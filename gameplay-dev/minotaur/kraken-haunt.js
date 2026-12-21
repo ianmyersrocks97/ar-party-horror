@@ -94,6 +94,16 @@ const STRIKE_DAMAGE = 20; // LOCKED sword
 const PUNCH_DAMAGE = 10; // LOCKED punch
 const STRIKE_COOLDOWN_MS = 1000;
 const HIT_RANGE_HOPS = 1;
+// DESIGN DRAFT (20 Dec polish P2-3): every R3 tentacle owns one slot on a 24-slot beat grid (250 ms apart) anchored at the R3 start. The
+// entry coil is spread evenly over the 6000 ms cycle; a burn's new tentacle takes the middle of the largest free gap. Checks stay on that
+// grid through recoveries, stuns and late ticks, so no two live tentacles ever start a tell in the same ms (at most N + 4 <= 12 of them).
+const TENTACLE_BEAT_SLOT_MS = 250;
+const TENTACLE_BEAT_SLOTS = 24; // = ENEMY_ATTACK_EVERY_MS / TENTACLE_BEAT_SLOT_MS
+// DESIGN DRAFT (20 Dec polish P2-2): a downed seat with this many live, unstunned tentacles within one hop is "surrounded": a revive in
+// place is cancelled by the next hit, so the public hint names the counter (sink the head, revive inside the 12 s freeze).
+const SURROUND_TENTACLES = 3;
+const SINK_HINT_CODE = 'SINK_THE_HEAD';
+const SINK_HINT_TEXT = 'a downed seat is surrounded: strike the head down (50 damage in 5 s) to freeze the coil for 12 s, then revive inside the freeze. It costs one recovery.';
 
 const PLAYER_HP = 100;
 const PLAYER_SANITY = 100;
@@ -186,6 +196,7 @@ function createKrakenHaunt(options = {}) {
       sabotage: { used: false, targetId: null, at: null },
       gutter: null, // { targetId, holdId, until }: PUBLIC (who is dimmed, never who dimmed it)
       lit: { since: null, hits: 0, throwers: [] }, // collective overlap clock + banked water hits + this overlap's throwers (reset together)
+      restingThrowers: [], // the seats that threw in the LAST burn (public): they cannot throw in the next one (the role rotates)
       items: new Map(),
       waterN: 0,
       restockAt: null,
@@ -370,15 +381,36 @@ function createKrakenHaunt(options = {}) {
     return node;
   }
 
+  // The first grid beat of a tentacle's slot at or after t0 (every beat is spawn-independent: one grid per R3, anchored at its start).
+  const tentacleBeatAt = (t0, slot) => {
+    const origin = S.round.startedAt + slot * TENTACLE_BEAT_SLOT_MS;
+    return origin + Math.ceil((t0 - origin) / ENEMY_ATTACK_EVERY_MS) * ENEMY_ATTACK_EVERY_MS;
+  };
+
+  // The middle of the widest gap between the live tentacles' slots (first widest wins).
+  function freeBeatSlot() {
+    const used = liveEnemies().filter((e) => !e.killable).map((e) => e.beatSlot).sort((a, b) => a - b);
+    let best = 0;
+    let widest = 0;
+    used.forEach((slot, i) => {
+      const gap = (used[(i + 1) % used.length] - slot + TENTACLE_BEAT_SLOTS) % TENTACLE_BEAT_SLOTS || TENTACLE_BEAT_SLOTS;
+      if (gap > widest) { widest = gap; best = (slot + Math.floor(gap / 2)) % TENTACLE_BEAT_SLOTS; }
+    });
+    return best;
+  }
+
   function spawnSwarm(count, wave, killable) {
     for (let i = 0; i < count; i += 1) {
-      const stagger = killable ? 0 : Math.floor((ENEMY_ATTACK_EVERY_MS * i) / count); // R3 tentacles never share one beat
       S.serialN += 1;
       const kind = killable ? 'tentacle-tip' : 'tentacle';
+      // R3: a whole coil (count > 1, at R3 entry) spreads evenly; a single burn spawn fills the widest gap.
+      const beatSlot = killable ? null : count > 1 ? Math.floor((TENTACLE_BEAT_SLOTS * i) / count) : freeBeatSlot();
       const e = {
         id: `${kind}-${S.serialN}`, serial: S.serialN, kind, wave, nodeId: spawnNode(), killable,
         hp: SWARM_HP, maxHp: SWARM_HP, damage: SWARM_DAMAGE, dead: false, stunnedUntil: 0,
-        nextMoveAt: S.vt + ENEMY_MOVE_MS, nextAttackAt: S.vt + ENEMY_ATTACK_FIRST_MS + stagger,
+        nextMoveAt: S.vt + ENEMY_MOVE_MS,
+        beatSlot,
+        nextAttackAt: killable ? S.vt + ENEMY_ATTACK_FIRST_MS : tentacleBeatAt(S.vt + ENEMY_ATTACK_FIRST_MS, beatSlot), // R3 tentacles never share one beat
       };
       S.enemies.push(e);
       log('enemy-spawned', { enemyId: e.id, kind: e.kind, nodeId: e.nodeId });
@@ -540,9 +572,9 @@ function createKrakenHaunt(options = {}) {
     damageWindow.recover(window, S.vt, b); // SETS hp to floor(50% of max)
     b.hitWindow = window.hits;
     b.nextLashAt = S.vt + LASH_EVERY_MS;
-    for (const e of liveEnemies()) { // the coil starts again from now
+    for (const e of liveEnemies()) { // the coil starts again from now, each tentacle back on its OWN beat slot (never one shared beat)
       e.nextMoveAt = S.vt + ENEMY_MOVE_MS;
-      e.nextAttackAt = S.vt + ENEMY_ATTACK_FIRST_MS;
+      e.nextAttackAt = e.killable ? S.vt + ENEMY_ATTACK_FIRST_MS : tentacleBeatAt(S.vt + ENEMY_ATTACK_FIRST_MS, e.beatSlot);
     }
     syncLit(); // a head that is up again is lit again if two valid lights still stand
     log('kraken-recovered', { cause, recoveries: b.recoveries, maxRecoveries: MAX_RECOVERIES });
@@ -551,6 +583,7 @@ function createKrakenHaunt(options = {}) {
   // A burn (finishLight before the last one): the head sinks for BURN_DOWN_MS, the coil thickens by one tentacle, the crush lands again.
   function burnHead(pid) {
     const b = S.boss;
+    S.restingThrowers = S.lit.throwers.slice().sort(cmpStr); // read BEFORE syncLit() resets the overlap: this burn's throwers rest the next burn
     b.burns += 1;
     b.state = 'BURNED';
     b.burn = { until: S.vt + BURN_DOWN_MS };
@@ -721,6 +754,7 @@ function createKrakenHaunt(options = {}) {
     S.boss.fall = null;
     S.crush = { state: 'idle', dueAt: null };
     S.lit = { since: null, hits: 0, throwers: [] };
+    S.restingThrowers = [];
     S.gutter = null;
     S.round.wave = 0;
     S.spawnCursor = 0; // every round spawns corner-a, corner-b, spine from the top
@@ -847,7 +881,7 @@ function createKrakenHaunt(options = {}) {
     // 1) attack checks: nearest able hero <= 1 hop that is not in a live hold, locked pid + node, 1000 ms tell
     for (const e of enemies) {
       if (S.vt < e.nextAttackAt) continue;
-      e.nextAttackAt = S.vt + ENEMY_ATTACK_EVERY_MS;
+      e.nextAttackAt = e.killable ? S.vt + ENEMY_ATTACK_EVERY_MS : tentacleBeatAt(S.vt + 1, e.beatSlot); // the next beat of its own slot (late ticks skip, never collapse)
       if (isStunned(e) || !kit.canScheduleActions() || S.attacks.some((a) => a.sourceId === e.id)) continue;
       const hero = nearestHero(e.nodeId, targetables().filter((p) => !shielded(p.id)));
       if (hero && hero.dist <= HIT_RANGE_HOPS) {
@@ -972,6 +1006,8 @@ function createKrakenHaunt(options = {}) {
     if (p.nodeId !== WINDOW_NODE) return fail('NOT_AT_WINDOW', 'throw from the window');
     if (!bossUp()) return fail('KRAKEN_WITHDRAWN', 'the head has sunk');
     if (S.crush.state !== 'cleared') return fail('NODE_DENIED', 'clear the crushed node first');
+    // 20 Dec polish P2-1: the seat that threw in the last burn rests this one (the role rotates). Public history only, never the traitor.
+    if (S.restingThrowers.includes(pid)) return fail('THROWER_RESTING', 'you threw last burn: another seat throws this one');
     syncLit();
     if (litHolds().length < LIGHTS_REQUIRED || S.lit.since === null) return fail('LIGHTS_NOT_LIT', 'two steady lights must burn at the window');
     if (S.lit.hits >= WATER_HITS) return fail('WATER_ENOUGH', 'the water has landed: finish the light');
@@ -1320,6 +1356,20 @@ function createKrakenHaunt(options = {}) {
     return Object.keys(floor).sort(cmpStr).map((nodeId) => ({ nodeId, typeId: WATER_TYPE, count: floor[nodeId] }));
   }
 
+  // 20 Dec polish P2-2: public, derived from public positions only (never tracking, never the traitor). A downed seat with
+  // SURROUND_TENTACLES live tentacles within one hop cannot be revived in place; the counter is sinking the head (it costs one recovery, so
+  // it is only named while the third recovery is not the next one).
+  function sinkHint() {
+    if (phase() !== 'R3' || !bossUp() || S.boss.recoveries >= MAX_RECOVERIES - 1) return null;
+    const live = liveEnemies().filter((e) => !isStunned(e));
+    for (const p of playersSorted()) {
+      if (!p.downed || !p.connected) continue;
+      const near = live.filter((e) => hops(e.nodeId, p.nodeId) <= HIT_RANGE_HOPS).length;
+      if (near >= SURROUND_TENTACLES) return { code: SINK_HINT_CODE, targetId: p.id, tentacles: near, text: SINK_HINT_TEXT };
+    }
+    return null;
+  }
+
   function getSnapshot(pid, opts) {
     const ph = phase();
     const me = pid ? player(pid) : null;
@@ -1383,7 +1433,9 @@ function createKrakenHaunt(options = {}) {
         deniedNode: S.crush.state === 'denied' ? DENIED_NODE : null,
         crush: { state: S.crush.state, nodeId: DENIED_NODE, landsInMs: crushTell ? Math.max(0, crushTell.hitAt - S.vt) : null },
         clearDurationMs: CLEAR_MS,
-        water: { hits: ph === 'R3' ? S.lit.hits : 0, needed: WATER_HITS, available: flasksAvailable(), floorItems: floorItemsView(), cooldownMs: THROW_COOLDOWN_MS },
+        water: { hits: ph === 'R3' ? S.lit.hits : 0, needed: WATER_HITS, available: flasksAvailable(), floorItems: floorItemsView(), cooldownMs: THROW_COOLDOWN_MS,
+          resting: ph === 'R3' ? S.restingThrowers.slice() : [] },
+        hint: sinkHint(),
         boss: bossView(),
         enemies,
         spawnSerial: S.serialN,
@@ -1415,6 +1467,7 @@ function createKrakenHaunt(options = {}) {
       sabotage: S.sabotage,
       gutter: S.gutter,
       lit: S.lit,
+      restingThrowers: S.restingThrowers,
       items: Array.from(S.items.values()),
       waterN: S.waterN,
       restockAt: S.restockAt,
@@ -1441,6 +1494,7 @@ function createKrakenHaunt(options = {}) {
     S.sabotage = Object.assign({}, S.sabotage, c.sabotage || {});
     S.gutter = c.gutter || null;
     S.lit = Object.assign({}, S.lit, c.lit || {});
+    S.restingThrowers = c.restingThrowers || [];
     S.items = new Map((c.items || []).map((it) => [it.id, it]));
     S.waterN = c.waterN || 0;
     S.restockAt = c.restockAt === undefined ? null : c.restockAt;
@@ -1523,6 +1577,10 @@ module.exports = {
   WATER_CAP_SLACK,
   BURNS_REQUIRED,
   BURN_DOWN_MS,
+  TENTACLE_BEAT_SLOT_MS,
+  TENTACLE_BEAT_SLOTS,
+  SURROUND_TENTACLES,
+  SINK_HINT_CODE,
   MIN_DISTINCT_STRIKERS,
   WATER_TYPE,
   MIN_PLAYERS,

@@ -1713,29 +1713,43 @@ test('BURNS: a finish before the last one burns the head down (sunk 20000 ms, no
   clearWith(g, holders, 'p1');
   assert.equal(crushState(g), 'cleared');
   assert.equal(g.snap().haunt.window.lit, true, 'the lights stayed lit through the clear');
+  // P2-1: this burn's thrower rests the next one; the list is public and the same for every viewer
+  assert.deepEqual(g.snap().haunt.water.resting, ['p1']);
+  assert.deepEqual(g.snap('p2').haunt.water.resting, ['p1']);
+  g.walkTo('p1', K.WINDOW_NODE);
+  assert.equal(g.cmd('p1', 'throwWater').error.code, 'THROWER_RESTING');
 });
 
-test('BURNS: a full honest 3-seat win takes five burns, five re-cleared denials and a refilled floor (scripted, hostile mechanics frozen)', () => {
+test('BURNS: a full honest 3-seat win takes five burns, five re-cleared denials and a refilled floor, the thrower role rotating (scripted, hostile mechanics frozen)', () => {
   const g = opened(makeHarness());
   atWindow(g, ['p1', 'p2', 'p3']);
-  const holders = lightUp(g);
+  let holders = lightUp(g);
+  let thrower = 'p1';
   const floor = () => g.snap().haunt.water.floorItems.filter((f) => f.nodeId === 'hall').reduce((a, x) => a + x.count, 0);
   let finished = null;
   for (let burn = 1; burn <= K.BURNS_REQUIRED; burn += 1) {
     quiet(g, { keepCrush: true });
     for (let guard = 0; guard < 400 && !(crushState(g) === 'cleared' && g.snap().haunt.boss.state === 'UP'); guard += 1) {
-      if (crushState(g) === 'denied') { clearWith(g, holders, 'p1'); quiet(g, { keepCrush: true }); } else holdFor(g, holders, 1000);
+      if (crushState(g) === 'denied') { clearWith(g, holders, thrower); quiet(g, { keepCrush: true }); } else holdFor(g, holders, 1000);
     }
     assert.equal(g.snap().haunt.boss.state, 'UP', `burn ${burn}: the head is up`);
-    if (g.snap('p1').you.inventory.length < K.WATER_HITS) { // ferry
-      for (let guard = 0; guard < 400 && floor() < K.WATER_HITS; guard += 1) holdFor(g, holders, 1000);
-      g.walkTo('p1', 'hall');
-      for (const id of g.snap('p1').you.nearbyItems.slice(0, K.WATER_HITS - g.snap('p1').you.inventory.length)) assert.equal(g.cmd('p1', 'pickupItem', { itemId: id }).ok, true);
-      g.walkTo('p1', 'mouth');
+    if (burn > 1) { // P2-1 rotation: the next seat drops its light to throw, and the resting thrower takes that light
+      const last = thrower;
+      assert.deepEqual(g.snap().haunt.water.resting, [last], `burn ${burn}`);
+      thrower = ['p1', 'p2', 'p3'][(burn - 1) % 3];
+      assert.equal(g.cmd(thrower, 'cancel', { channelId: holders.find((x) => x.pid === thrower).channelId }).ok, true);
+      g.walkTo(last, K.WINDOW_NODE);
+      holders = holders.filter((x) => x.pid !== thrower).concat(begun(g, last, 'beginLight'));
     }
-    for (let i = 0; i < K.WATER_HITS; i += 1) { holdFor(g, holders, 1000); throwOk(g, 'p1'); }
+    if (g.snap(thrower).you.inventory.length < K.WATER_HITS) { // ferry
+      for (let guard = 0; guard < 400 && floor() < K.WATER_HITS; guard += 1) holdFor(g, holders, 1000);
+      g.walkTo(thrower, 'hall');
+      for (const id of g.snap(thrower).you.nearbyItems.slice(0, K.WATER_HITS - g.snap(thrower).you.inventory.length)) assert.equal(g.cmd(thrower, 'pickupItem', { itemId: id }).ok, true);
+    }
+    g.walkTo(thrower, 'mouth');
+    for (let i = 0; i < K.WATER_HITS; i += 1) { holdFor(g, holders, 1000); throwOk(g, thrower); }
     holdFor(g, holders, 2000);
-    finished = g.cmd('p2', 'finishLight', { channelId: holders[0].channelId });
+    finished = g.cmd(holders[0].pid, 'finishLight', { channelId: holders[0].channelId });
     assert.equal(finished.ok, true, `burn ${burn}: ${JSON.stringify(finished)}`);
     assert.equal(finished.completed, burn === K.BURNS_REQUIRED, `burn ${burn}`);
   }
@@ -1893,19 +1907,26 @@ test('finishLight is ROSTER_UNSETTLED while a seat is past grace (r1 P2-4 m11): 
 function playR3(g, pids, o = {}) {
   const limit = o.limitMs ?? K.KRAKEN_LIMIT_MS - 5000;
   const t0 = g.getNow();
-  const thrower = o.thrower || 'p1';
-  const lights = o.lights || pids.filter((p) => p !== thrower).slice(0, 2);
+  let thrower = o.thrower || 'p1';
+  let lights = o.lights || pids.filter((p) => p !== thrower).slice(0, 2);
+  const honest = o.honest || pids;
   const sabotageBy = o.sabotageBy || null;
   while (g.h.getPhase() === 'R3' && g.getNow() - t0 < limit) {
     g.advance(500);
     if (g.h.getPhase() !== 'R3') break;
     const sn = g.snap(pids[0]).haunt;
+    if (sn.water.resting.includes(thrower)) { // P2-1: the burn's thrower rests, so the role passes to the next honest seat
+      const last = thrower;
+      thrower = honest.find((p) => !sn.water.resting.includes(p));
+      lights = [last, ...honest.filter((p) => p !== thrower && p !== last)].slice(0, 2);
+    }
     for (const pid of pids) {
       const me = g.snap(pid).you;
       if (me.downed) continue;
       const aimed = g.snap(pid).haunt.tells.find((x) => x.targetId === pid && x.hitInMs <= 500);
       if (aimed && !me.hold) { g.cmd(pid, 'sidestep'); }
       const hold = me.hold;
+      if (hold && hold.kind !== 'kraken-clear' && !lights.includes(pid)) { g.cmd(pid, 'cancel', { channelId: hold.id }); continue; } // the new thrower drops its light
       if (hold) {
         if (hold.kind === 'kraken-clear') {
           if (g.h.getNow() - hold.startedAt >= K.CLEAR_MS) g.cmd(pid, 'finishClear', { channelId: hold.id });
@@ -2492,4 +2513,182 @@ test('chunked vs coarse across a cleared denial, a sabotage gutter, a restock an
   assert.equal(A.getLog().some((e) => e.type === 'light-guttered'), true);
   assert.equal(A.getLog().some((e) => e.type === 'hold-cancelled' && e.reason === 'lease-expired'), true, 'un-acked lights lapse');
   assert.equal(A.getLog().some((e) => e.type === 'water-restocked'), true);
+});
+
+// ============================================================ 20-21 Dec P2 polish (reviews/kraken-r2.md)
+const beatResidues = (cp) => cp.enemies.filter((e) => !e.killable).map((e) => ((e.nextAttackAt - cp.round.startedAt) % K.ENEMY_ATTACK_EVERY_MS));
+
+// P2-1: the thrower role rotates.
+test('p2 polish P2-1: a live 3-seat win is shared: the thrower role passes on at every burn and no seat throws two burns running', () => {
+  for (const nonce of [11, 12, 13]) {
+    const g = toR3(makeHarness({ engine: { matchNonce: nonce } }), 'p1', { quiet: false });
+    playR3(g, ['p1', 'p2', 'p3']);
+    assert.equal(g.snap().haunt.boss.outcome, 'KRAKEN_BANISHED');
+    const perBurn = [new Set()];
+    for (const e of g.h.getLog()) {
+      if (e.type === 'water-thrown') perBurn[perBurn.length - 1].add(e.playerId);
+      if (e.type === 'kraken-burned') perBurn.push(new Set());
+    }
+    assert.equal(perBurn.length, K.BURNS_REQUIRED);
+    for (let i = 1; i < perBurn.length; i += 1) for (const p of perBurn[i]) assert.equal(perBurn[i - 1].has(p), false, `nonce ${nonce} burn ${i + 1}: ${p} threw twice running`);
+    assert.equal(new Set(perBurn.flatMap((s) => [...s])).size >= 2, true);
+  }
+});
+
+test('p2 polish P2-1: the resting list survives a restore and names only the last burn\'s throwers', () => {
+  const g = opened(makeHarness());
+  atWindow(g, ['p1', 'p2', 'p3']);
+  assert.deepEqual(g.snap().haunt.water.resting, []);
+  winSequence(g, ['p2', 'p3'], 'p1', { burns: false });
+  assert.deepEqual(g.h.checkpoint().restingThrowers, ['p1']);
+  tweak(g, () => {});
+  assert.deepEqual(g.snap('p3').haunt.water.resting, ['p1']);
+});
+
+// P2-2: the sink-the-head counter is stated, and it works.
+test('p2 polish P2-2: a downed seat under the coil: public hint, a revive in place fails, sink-and-revive wins the fight', () => {
+  const g = opened(makeHarness());
+  atWindow(g, ['p1', 'p2', 'p3']);
+  lastBurn(g);
+  for (const id of ['water-1', 'water-2', 'water-3']) giveFlask(g, 'p1', id);
+  let holders = lightUp(g);
+  assert.equal(g.snap().haunt.hint, null, 'nobody is down');
+  tweak(g, (cp) => { cp.enemies.forEach((e, i) => { e.nodeId = 'mouth'; e.nextAttackAt = cp.vt + 1000 + 2000 * i; e.nextMoveAt = cp.vt + FAR; }); });
+  downPlayer(g, 'p1');
+  const hint = g.snap().haunt.hint;
+  assert.deepEqual([hint.code, hint.targetId, hint.tentacles], [K.SINK_HINT_CODE, 'p1', 3]);
+  assert.match(hint.text, /strike the head down/);
+  for (const v of ['p1', 'p2', 'p3']) assert.deepEqual(g.snap(v).haunt.hint, hint);
+  for (const h of holders) assert.equal(g.cmd(h.pid, 'cancel', { channelId: h.channelId }).ok, true);
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p1' }).ok, true);
+  g.advance(K.REVIVE_MS);
+  assert.equal(g.snap('p1').you.downed, true, 'the coil cuts a revive in place');
+  nearHead(g, ['p2', 'p3']);
+  g.advance(1000);
+  sinkHead(g, 'p2', 'p3');
+  assert.equal(g.snap().haunt.hint, null, 'no hint while the head is down');
+  atWindow(g, ['p2']);
+  assert.equal(g.cmd('p2', 'revive', { targetId: 'p1' }).ok, true);
+  g.advance(K.REVIVE_MS);
+  assert.equal(g.snap('p1').you.downed, false, 'the freeze lets the revive land');
+  g.advance(K.SUPPRESSED_DURATION_MS - K.REVIVE_MS);
+  assert.equal(g.snap().haunt.boss.state, 'UP');
+  assert.equal(new Set(beatResidues(g.h.checkpoint())).size, 3, 'P2-3: the recovered coil is not on one beat');
+  atWindow(g, ['p2', 'p3']);
+  holders = lightUp(g);
+  for (let i = 0; i < K.WATER_HITS; i += 1) { holdFor(g, holders, 1000); throwOk(g, 'p1'); }
+  holdFor(g, holders, 2000);
+  assert.equal(g.cmd('p2', 'finishLight', { channelId: holders[0].channelId }).ok, true);
+  assert.equal(g.snap().haunt.boss.outcome, 'KRAKEN_BANISHED');
+});
+
+test('p2 polish P2-2: the hint needs three tentacles in reach and a recovery to spare', () => {
+  const g = opened(makeHarness());
+  atWindow(g, ['p1', 'p2', 'p3']);
+  tweak(g, (cp) => { cp.enemies.forEach((e) => { e.nodeId = 'mouth'; }); });
+  downPlayer(g, 'p1');
+  assert.notEqual(g.snap().haunt.hint, null);
+  tweak(g, (cp) => { cp.enemies[0].nodeId = 'corner-a'; });
+  assert.equal(g.snap().haunt.hint, null, 'two tentacles are not a surround');
+  tweak(g, (cp) => { cp.enemies[0].nodeId = 'mouth'; cp.boss.recoveries = K.MAX_RECOVERIES - 1; });
+  assert.equal(g.snap().haunt.hint, null, 'sinking again would lose the run: never advise it');
+});
+
+// P2-3: beats never re-sync.
+test('p2 polish P2-3: a burn\'s new tentacle takes the widest free gap; every beat stays distinct', () => {
+  const g = opened(makeHarness());
+  atWindow(g, ['p1', 'p2', 'p3']);
+  assert.deepEqual(g.h.checkpoint().enemies.map((e) => e.beatSlot), [0, 8, 16]);
+  winSequence(g, ['p2', 'p3'], 'p1', { burns: false });
+  assert.deepEqual(g.h.checkpoint().enemies.map((e) => e.beatSlot), [0, 8, 16, 4]);
+});
+
+test('p2 polish P2-3: through a full live 8-seat run no two tentacle tells ever start in the same ms', () => {
+  const players = Array.from({ length: 8 }, (_, i) => `p${i + 1}`);
+  const g = toR3(makeHarness({ players, engine: { matchNonce: 31 } }), 'p1', { quiet: false });
+  playR3(g, players);
+  const cp = g.h.checkpoint();
+  assert.equal(new Set(cp.enemies.map((e) => e.beatSlot)).size, 8 + K.BURNS_REQUIRED - 1);
+  const starts = g.h.getLog().filter((e) => e.type === 'attack-started' && e.kind === 'tentacle-strike').map((e) => e.t);
+  assert.equal(starts.length > 50, true);
+  assert.equal(new Set(starts).size, starts.length);
+  for (const e of cp.enemies) assert.equal((e.nextAttackAt - cp.round.startedAt) % K.ENEMY_ATTACK_EVERY_MS, e.beatSlot * K.TENTACLE_BEAT_SLOT_MS, `${e.id} stayed on its own slot`);
+});
+
+// P2-4: the three mutants that survived r2.
+test('p2 polish P2-4 (q04): flasks dumped away from hall are not floor stock: the hall still restocks', () => {
+  const g = opened(makeHarness());
+  tweak(g, (cp) => {
+    cp.items.forEach((it, i) => { it.state = i < 3 ? 'STAGED' : 'CONSUMED'; it.nodeId = i < 3 ? 'corner-b' : null; it.carriedBy = null; });
+    cp.restockAt = cp.vt + K.WATER_RESTOCK_MS;
+  });
+  g.advance(K.WATER_RESTOCK_MS);
+  assert.deepEqual(g.snap().haunt.water.floorItems.filter((f) => f.nodeId === 'hall').map((f) => f.count), [1]);
+});
+
+// q07 (burn end is a timer edge) + P2-3: chunked == coarse THROUGH burns, with rotation, restock and live hostiles.
+let burnBase = null;
+function litBase() {
+  if (burnBase) return burnBase;
+  const g = opened(makeHarness({ players: ['p1', 'p2', 'p3', 'p4'] }));
+  atWindow(g, ['p1', 'p2', 'p3', 'p4']);
+  const holders = lightUp(g);
+  for (let i = 0; i < K.WATER_HITS; i += 1) { holdFor(g, holders, 1000); throwOk(g, 'p1'); giveFlask(g, 'p4', `water-${4 + i}`); }
+  holdFor(g, holders, 2000);
+  burnBase = Object.assign(g.h.checkpoint(), { _at: g.getNow(), _ch: holders[0].channelId });
+  return burnBase;
+}
+
+test(`p2 polish q07: chunked advance equals one big advance THROUGH burns with live hostiles, ${EQUIV_N} seeds (KRAKEN_EQUIV_N raises it)`, () => {
+  const seen = { burned: 0, rose: 0, tells: 0, moved: 0 };
+  for (let seed = 0; seed < EQUIV_N; seed += 1) {
+    const base = JSON.parse(JSON.stringify(litBase()));
+    const rnd = lcg(seed + 5000);
+    base.opts.matchNonce = seed * 11 + 1;
+    base.boss.burns = rnd(K.BURNS_REQUIRED - 1);
+    base.boss.nextLashAt = base.vt + 500 + rnd(6000);
+    base.enemies.forEach((e) => { e.nextMoveAt = base.vt + 1 + rnd(4000); e.nextAttackAt = base.round.startedAt + e.beatSlot * K.TENTACLE_BEAT_SLOT_MS + Math.ceil((base.vt - base.round.startedAt) / 6000 + 1) * 6000; });
+    const A = K.createKrakenHaunt({ checkpoint: JSON.parse(JSON.stringify(base)) });
+    const B = K.createKrakenHaunt({ checkpoint: JSON.parse(JSON.stringify(base)) });
+    let now = base._at;
+    let a = now;
+    const both = (pid, cmd, i) => {
+      const full = Object.assign({ commandId: `b-${seed}-${i}`, stopGeneration: A.getStopGeneration() }, cmd);
+      const ra = A.dispatch(pid, full, now);
+      assert.deepEqual(B.dispatch(pid, full, now), ra, `seed ${seed} ${cmd.type}`);
+      return ra;
+    };
+    assert.equal(both('p2', { type: 'finishLight', channelId: base._ch }, 'f').completed, false);
+    for (let step = 0; step < 14; step += 1) {
+      const target = now + 200 + rnd(5000);
+      while (a < target) { a = Math.min(target, a + 1 + rnd(700)); A.advanceTo(a); }
+      now = target;
+      const pid = ['p1', 'p2', 'p3', 'p4'][rnd(4)];
+      const you = A.getSnapshot(pid).you;
+      const ch = you.hold ? you.hold.id : 'hold-0';
+      const t = rnd(7);
+      both(pid, [{ type: 'sidestep' }, { type: 'throwWater' }, { type: 'beginLight' }, { type: 'holdAck', channelId: ch }, { type: 'cancel', channelId: ch }, { type: 'beginClear', nodeId: 'hall-fork' }, { type: 'strike', targetId: 'kraken' }][t], step);
+    }
+    now += 23000;
+    B.advanceTo(now);
+    while (a < now) { a = Math.min(now, a + 1 + rnd(700)); A.advanceTo(a); }
+    assert.equal(hash(A.checkpoint()), hash(B.checkpoint()), `seed ${seed}`);
+    assert.equal(hash(A.getLog()), hash(B.getLog()), `seed ${seed} log`);
+    const types = A.getLog().map((e) => e.type);
+    seen.burned += types.includes('kraken-burned') ? 1 : 0;
+    seen.rose += types.includes('kraken-rose') ? 1 : 0;
+    seen.tells += types.includes('attack-started') ? 1 : 0;
+    seen.moved += types.includes('enemy-moved') ? 1 : 0;
+  }
+  assert.deepEqual([seen.burned, seen.rose, seen.tells], [EQUIV_N, EQUIV_N, EQUIV_N], JSON.stringify(seen));
+});
+
+test('p2 polish P2-4 (q07): the burn ends on its own timer edge: one coarse advance raises the head exactly BURN_DOWN_MS after it sank', () => {
+  const g = opened(makeHarness());
+  atWindow(g, ['p1', 'p2', 'p3']);
+  winSequence(g, ['p2', 'p3'], 'p1', { burns: false });
+  quiet(g, { keepCrush: true });
+  g.advance(K.BURN_DOWN_MS + 3000);
+  const at = (type) => g.h.getLog().find((e) => e.type === type).t;
+  assert.equal(at('kraken-rose') - at('kraken-burned'), K.BURN_DOWN_MS);
 });
