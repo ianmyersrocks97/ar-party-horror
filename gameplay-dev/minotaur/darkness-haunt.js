@@ -88,9 +88,15 @@ const REVIVE_HP = 50; // LOCKED
 const REVIVE_SANITY = 0; // LOCKED
 const TRACKING_IMMUNITY_DELAY_MS = 2500;
 const SOLO_NOTICE = 'solo: hard';
-const SOLO_RULE = 'burn all 5 anchors before the third tag';
+// Declared before start (owner lock): it must state the real rule. HP, not tags, ends most solo losses (measured r3: 6 HP wipes vs 3 tag losses).
+const SOLO_RULE = 'burn all 5 anchors before the third tag; each anchor you burn out forgives one tag, and losing all your HP also ends the run';
 const HALL_NODE = 'hall';
-const WATCHER_HINT = 'stand with the burner and strike what comes';
+const WATCHER_HINT = 'stand with the burner, strike what comes, draw the dark away';
+// DESIGN DRAFT (overseer lesson "no free dodges", r3 P2-1): a burn that its own burner ends (cancel, a move away, a lapsed lease, a tracking
+// loss) starts a re-begin cooldown for THAT seat, so begin / cancel can never squat the room's single burn slot. A burn ended by anything
+// else (a hit, the Watcher lost, a stop, a round end) costs nothing: the victim is not punished for the boss's hit.
+const BURN_COOLDOWN_MS = 3000;
+const BURN_COOLDOWN_REASONS = Object.freeze(['cancel', 'bearer-moved', 'lease-expired', 'tracking-lost']);
 
 // cancelChannels reasons that freeze (rather than end) in-flight tells.
 const KEEP_TELLS_REASONS = new Set(['all-stop', 'host-disconnected', 'host-expired']);
@@ -111,6 +117,7 @@ function createDarknessHaunt(options = {}) {
       runCommand,
       judge: judgeRun,
       judgeUnsettled,
+      onHoldCancelled,
       checkProgress,
       validateChannels,
       cancelChannels: cancelChannelExtras,
@@ -482,8 +489,10 @@ function createDarknessHaunt(options = {}) {
     const targets = targetablePlayers();
     // R3: shamblers walk toward the active burner (nearest burner by path, then node id, then hero id), else the nearest able hero.
     const burners = phase() === 'R3' ? heroes.filter((p) => S.holds.has(p.id) && S.holds.get(p.id).kind === 'burn') : [];
-    if (S.darkness.present) stepActor(S.darkness, 'runner', targets, heroes);
-    for (const e of liveShamblers()) stepActor(e, 'shambler', targets, burners.length ? burners : heroes);
+    // r3 P2-3: enemies walk toward the same set their tells select (`targets`), so a short tracking loss never changes public movement and a
+    // lure does not silently fail on a blip. Past the immunity delay the hero drops out of both (spec §11: the accepted residual).
+    if (S.darkness.present) stepActor(S.darkness, 'runner', targets, targets);
+    for (const e of liveShamblers()) stepActor(e, 'shambler', targets, burners.length ? burners : targets);
   }
 
   function refillTick() {
@@ -545,7 +554,7 @@ function createDarknessHaunt(options = {}) {
     S.attacks = [];
     S.strikeAt = new Map();
     S.darkness = newDarkness();
-    for (const p of S.players.values()) p.tags = 0;
+    for (const p of S.players.values()) { p.tags = 0; p.burnCdUntil = null; }
     if (n === 1) for (let i = 0; i < R1_SHAMBLERS; i += 1) spawnShambler(1);
     else if (n === 2) for (let i = 0; i < R2_WAVE_SIZE; i += 1) spawnShambler(1);
     else {
@@ -677,6 +686,14 @@ function createDarknessHaunt(options = {}) {
   const needChannelId = (pid, cmd) => (S.holds.has(pid) && typeof cmd.channelId !== 'string'
     ? fail('INVALID_COMMAND', 'channelId required') : null);
 
+  // r3 P2-1: the burn that its own burner ended starts the re-begin cooldown (vt-based, so chunked == coarse and it survives a restore).
+  function onHoldCancelled(ch, pid, reason) {
+    const p = player(pid);
+    if (ch.kind === 'burn' && p && BURN_COOLDOWN_REASONS.includes(reason)) p.burnCdUntil = S.vt + BURN_COOLDOWN_MS;
+  }
+
+  const burnCooldownMs = (p) => (p && p.burnCdUntil !== null && p.burnCdUntil !== undefined ? Math.max(0, p.burnCdUntil - S.vt) : 0);
+
   function startBurn(pid, p) {
     const ph = phase();
     if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'anchors burn in R2 and R3');
@@ -684,6 +701,7 @@ function createDarknessHaunt(options = {}) {
     if (!able(p)) return fail('NOT_ABLE', 'you cannot act right now');
     if (!ANCHOR_NODES.includes(p.nodeId)) return fail('NOT_AT_ANCHOR', 'reach an anchor first');
     if (S.round.burned.includes(p.nodeId)) return fail('ALREADY_BURNED', 'that anchor is already burned out');
+    if (burnCooldownMs(p) > 0) return fail('BURN_COOLDOWN', `your flame needs ${burnCooldownMs(p)} ms before it can be lit again`);
     if (burnHolds().some((c) => c.nodeId === p.nodeId)) return fail('ANCHOR_BUSY', 'someone is already burning this anchor');
     if (burnHolds().length) return fail('ANCHOR_BUSY', 'the dark lets one flame die at a time'); // one burn in the room, whatever the party size
     if (!soloHard() && !watcherFor(pid, p.nodeId)) return fail('NO_WATCHER', 'a free teammate must watch the anchor (same node or one hop away)');
@@ -861,7 +879,7 @@ function createDarknessHaunt(options = {}) {
 
   // ------------------------------------------------------------ roster / connection / seat expiry
   function newSeat() {
-    return { nodeId: HALL_NODE, hp: PLAYER_HP, sanity: PLAYER_SANITY, tags: 0, downedBy: null };
+    return { nodeId: HALL_NODE, hp: PLAYER_HP, sanity: PLAYER_SANITY, tags: 0, downedBy: null, burnCdUntil: null };
   }
 
   function afterJoin(id) {
@@ -900,6 +918,9 @@ function createDarknessHaunt(options = {}) {
       maxHp: bossMaxHp(),
       untouchable: true,
       windup: tell ? { targetId: tell.targetId, hitInMs: Math.max(0, tell.hitAt - S.vt) } : null,
+      // Its cadence is public by design (r3 P2-4): a hop every 2000 ms, a check (a tell at a hero within one hop) every 6000 ms.
+      nextStepInMs: d.present ? Math.max(0, d.nextMoveAt - S.vt) : null,
+      nextCheckInMs: d.present ? Math.max(0, d.nextAttackAt - S.vt) : null,
     };
   }
 
@@ -941,6 +962,7 @@ function createDarknessHaunt(options = {}) {
         trackingImmune: me.trackingImmune,
         strikeTargets,
         strikeReadyInMs: Math.max(0, (S.strikeAt.has(me.id) ? S.strikeAt.get(me.id) : -Infinity) + STRIKE_COOLDOWN_MS - S.vt),
+        burnReadyInMs: burnCooldownMs(me),
         hold: myHold ? kit.holdView(myHold) : null,
         revive: (S.revives.find((r) => r.reviverId === me.id) || null) && { targetId: S.revives.find((r) => r.reviverId === me.id).targetId },
       } : null,
@@ -1073,6 +1095,8 @@ module.exports = {
   ANCHOR_STAGES,
   REHEARSAL_STAGES,
   WATCHER_HINT,
+  BURN_COOLDOWN_MS,
+  BURN_COOLDOWN_REASONS,
   TAG_LIMIT,
   MIN_PLAYERS,
   MULTI_MIN_HUMANS,

@@ -160,6 +160,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   leviathan: 'scavenger_hunt',
   // Hunter: the quiet mode again. hide_and_seek's concealment would shadow the hunt's own private noise and stillness rules.
   hunter: 'scavenger_hunt',
+  // Darkness: the spec's suggestion (H1-01 s4): solo-legal, and the dead walking toward the lit matches the fiction.
+  darkness: 'zombie_lava',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

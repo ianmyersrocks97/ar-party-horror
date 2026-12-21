@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { describe, test } from 'node:test';
 import {
-  HUNTER_SCENARIO_ID, LEVIATHAN_SCENARIO_ID, MIRROR_COLD_MS, SCENARIO_ID, advance, attempt, beginHold, carryAndName,
-  openRoom, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
+  DARKNESS_SCENARIO_ID, HUNTER_SCENARIO_ID, LEVIATHAN_SCENARIO_ID, MIRROR_COLD_MS, SCENARIO_ID, advance, attempt, beginHold,
+  carryAndName, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
 } from './support/wave14-room.mjs';
 
 const GAME_TYPE = 'scavenger_hunt';
@@ -50,10 +50,10 @@ describe('Wave 14 LAN / llorona', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'llorona', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 19);
-    assert.equal(initial.availableHaunts.at(-3), 'llorona');
-    assert.equal(initial.availableHaunts.at(-2), 'leviathan');
-    assert.equal(initial.availableHaunts.at(-1), 'hunter');
+    assert.equal(initial.availableHaunts.length, 20);
+    assert.equal(initial.availableHaunts.at(-4), 'llorona');
+    assert.equal(initial.availableHaunts.at(-3), 'leviathan');
+    assert.equal(initial.availableHaunts.at(-2), 'hunter');
     assert.equal(initial.hauntType, 'llorona');
     assert.equal(initial.scenarioId, SCENARIO_ID);
     assert.equal(initial.llorona.scenarioId, SCENARIO_ID);
@@ -370,8 +370,8 @@ describe('Wave 14 LAN / leviathan', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'leviathan', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 19);
-    assert.equal(initial.availableHaunts.at(-2), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 20);
+    assert.equal(initial.availableHaunts.at(-3), 'leviathan');
     assert.equal(initial.hauntType, 'leviathan');
     assert.equal(initial.scenarioId, LEVIATHAN_SCENARIO_ID);
     assert.equal(initial.leviathan.scenarioId, LEVIATHAN_SCENARIO_ID);
@@ -701,8 +701,8 @@ describe('Wave 14 LAN / hunter', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'hunter', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 19);
-    assert.equal(initial.availableHaunts.at(-1), 'hunter');
+    assert.equal(initial.availableHaunts.length, 20);
+    assert.equal(initial.availableHaunts.at(-2), 'hunter');
     assert.equal(initial.hauntType, 'hunter');
     assert.equal(initial.scenarioId, HUNTER_SCENARIO_ID);
     assert.equal(initial.hunter.scenarioId, HUNTER_SCENARIO_ID);
@@ -1187,3 +1187,231 @@ async function publicStatusAt(room) {
   const { roomId, serverTimeMs, ...rest } = await room.status();
   return view(rest);
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// H1-01 The Darkness ("Burn the Darkness"). Solo is legal (and declared hard). There is no hidden schedule: the only
+// secrets are the match nonce, the Director log and each seat's own hold id, HP, Sanity, tracking and burn cooldown.
+const DARKNESS_GAME_TYPE = 'zombie_lava';
+const DARKNESS_NONCES = [11, 804760351];
+
+// No items, no motion report, no damage, no anchor or stage argument.
+const BAD_DARKNESS = [
+  ['beginBurn', { nodeId: 'hall' }], ['beginBurn', { anchorId: 'burn-1' }], ['beginBurn', { channelId: 'c1' }],
+  ['beginBurn', { durationMs: 1 }], ['beginBurn', { stage: 3 }], ['finishBurn'], ['finishBurn', { channelId: ' ' }],
+  ['finishBurn', { channelId: 'c1', nodeId: 'hall' }], ['finishBurn', { channelId: 'c1', creditMs: 5_000 }],
+  ['strike'], ['strike', { targetId: 'darkness', damage: 999 }], ['strike', { targetId: 'darkness', amount: 20 }],
+  ['strike', { targetId: 'darkness', weapon: 'sword' }], ['sidestep', { targetId: 'darkness' }], ['revive'], ['move'],
+  ['pickupItem', { itemId: 'x' }], ['dropItem', { itemId: 'x' }], ['useItem', { itemId: 'x', targetId: 'y' }],
+  ['hitDarkness', { amount: 20 }], ['burn'], ['extinguish'], ['relight', { nodeId: 'hall' }], ['beginSeal'], ['beginMirror'],
+  ['beginWipe'], ['beginCircle'],
+];
+
+const DARKNESS_KEYS = /"(matchNonce|privateLog|director|trackingLostAtVt|burnCdUntil|strikeAt)":/;
+// The zombie_lava overlay draws its own public lava from the match nonce and is not Darkness state: its events carry a
+// gameType tag and share the console's recent-event window, so they are dropped and the window is read from its newest end.
+const darknessEvents = (events) => events.filter((e) => e.gameType === undefined).slice(-6);
+const darknessView = (value) => JSON.stringify(value, (key, v) => {
+  if (key.startsWith('gameType')) return undefined;
+  return key === 'recentEvents' && Array.isArray(v) ? darknessEvents(v) : v;
+});
+
+async function darknessParty(t, names, nonce = NONCE) {
+  const room = await openRoom(t, 'darkness', { matchNonce: nonce });
+  const phones = [];
+  for (const name of names) phones.push(await room.join(name));
+  return { room, phones };
+}
+
+async function winDarkness(room, phones, hooks = {}) {
+  const host = phones[0];
+  await host.phase('begin', 'PREP');
+  await host.phase('start', 'R1');
+  await playDarknessRound(room, phones, 'R1', hooks);
+  assert.equal(host.last.haunt.phase, 'BREATHER_1');
+  await host.phase('skipBreather', 'R2');
+  await playDarknessRound(room, phones, 'R2', hooks);
+  assert.equal(host.last.haunt.phase, 'BREATHER_2');
+  const finale = await host.phase('skipBreather', 'R3');
+  await playDarknessRound(room, phones, 'R3', hooks);
+  return finale;
+}
+
+describe('Wave 14 LAN / darkness', () => {
+  test('direct startup, lobby switch, solo declared, strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'darkness', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 20);
+    assert.equal(initial.availableHaunts.at(-1), 'darkness');
+    assert.equal(initial.hauntType, 'darkness');
+    assert.equal(initial.scenarioId, DARKNESS_SCENARIO_ID);
+    assert.equal(initial.darkness.scenarioId, DARKNESS_SCENARIO_ID);
+    assert.equal(initial.hunter, null);
+    assert.equal(initial.gameType, DARKNESS_GAME_TYPE);
+    const host = await room.join('Host');
+    assert.equal(host.last.haunt.soloNotice, 'solo: hard');
+    assert.match(host.last.haunt.soloRule, /before the third tag/);
+    assert.equal(host.last.haunt.darkness.maxHp, 100);
+    assert.equal(host.last.you.burnReadyInMs, 0);
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_DARKNESS]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    assert.doesNotMatch(JSON.stringify([initial, host.frames, await room.status()]), DARKNESS_KEYS);
+    await room.post('switch-haunt', host, { hauntType: 'hunter' });
+    assert.equal((await room.status()).darkness, null);
+    const back = await room.post('switch-haunt', host, { hauntType: 'darkness' });
+    assert.equal(back.scenarioId, DARKNESS_SCENARIO_ID);
+    assert.equal(back.gameType, DARKNESS_GAME_TYPE);
+  });
+
+  test('phone rejections: burn and strike refuse outside their phase, node and state; a cancelled burn cools down', {
+    timeout: 60_000,
+  }, async (t) => {
+    const { room, phones: [hero] } = await darknessParty(t, ['Alone']);
+    await hero.expectReply('beginBurn', {}, 'WRONG_PHASE');
+    await hero.phase('begin', 'PREP');
+    await hero.expectReply('beginBurn', {}, 'WRONG_PHASE');
+    await hero.phase('start', 'R1');
+    await hero.expectReply('beginBurn', {}, 'WRONG_PHASE');
+    await hero.expectReply('sidestep', {}, 'NO_CHARGE');
+    await hero.expectReply('strike', { targetId: 'darkness' }, 'DARKNESS_UNTOUCHABLE');
+    await hero.expectReply('strike', { targetId: 'no-such-target' }, 'NOT_IN_WAVE');
+    await hero.expectReply('finishBurn', { channelId: 'hold-1' }, 'WRONG_PHASE');
+    await playDarknessRound(room, [hero], 'R1');
+    await hero.phase('skipBreather', 'R2');
+    await walk(hero, 'spine');
+    await hero.expectReply('beginBurn', {}, 'NOT_AT_ANCHOR');
+    await walk(hero, 'hall');
+    await hero.expectReply('finishBurn', { channelId: 'hold-1' }, 'NO_ACTIVE_HOLD');
+    const held = await hero.command('beginBurn', {}, (f) => f.you.hold?.kind === 'burn');
+    const channelId = held.you.hold.id;
+    await hero.expectReply('beginBurn', {}, 'ALREADY_CHANNELLING');
+    await hero.expectReply('sidestep', {}, 'ALREADY_CHANNELLING');
+    await hero.expectReply('finishBurn', { channelId }, 'HOLD_TOO_SHORT');
+    await hero.expectReply('finishBurn', { channelId: 'stale' }, 'STALE_CHANNEL');
+    const off = await hero.command('cancel', { channelId }, (f) => f.you.hold === null);
+    assert.equal(off.you.burnReadyInMs, 3_000);
+    await hero.expectReply('beginBurn', {}, 'BURN_COOLDOWN');
+  });
+
+  describe('campaign', () => {
+    for (const names of [['Alone'], ['Burner', 'Watcher', 'Third']]) {
+      test(`${names.length} player(s) win R1-R3 through real WebSockets`, { timeout: 280_000 }, async (t) => {
+        const { room, phones } = await darknessParty(t, names);
+        const host = phones[0];
+        const seen = { hint: 0, progress: 0, cadence: 0 };
+        const finale = await winDarkness(room, phones, {
+          onTick: async () => {
+            const { haunt } = host.last;
+            if (haunt.watcherHint !== null) seen.hint += 1;
+            if (haunt.anchors.some((a) => a.burn && a.burn.progressMs > 0)) seen.progress += 1;
+            if (haunt.darkness.nextStepInMs !== null && haunt.darkness.nextCheckInMs !== null) seen.cadence += 1;
+          },
+        });
+        const solo = names.length === 1;
+        assert.equal(finale.haunt.darkness.maxHp, solo ? 100 : 200);
+        assert.equal(finale.haunt.anchors.every((a) => a.stages === 3 && !a.burned), true);
+        assert.equal(host.last.haunt.phase, 'COMPLETE');
+        assert.equal(host.last.haunt.outcome, 'DARKNESS_BURNED_OUT');
+        assert.equal(host.last.haunt.burnedCount, 5);
+        assert.ok(seen.progress > 5 && seen.cadence > 5, JSON.stringify(seen));
+        assert.equal(seen.hint > 0, !solo, 'the watcher hint is a party rule');
+        const log = room.engine.getLog();
+        assert.equal(log.filter((e) => e.type === 'anchor-burned' && e.phase === 'R3').length, 5);
+        assert.ok(log.some((e) => e.type === 'attack-started' && e.kind === 'runner'), 'the Darkness hunted');
+        const status = await room.status();
+        assert.equal(status.phase, 'COMPLETE');
+        assert.equal(status.darkness.outcome, 'DARKNESS_BURNED_OUT');
+        assert.equal(status.darkness.burnedCount, 5);
+        assert.ok(status.players.every((p) => Number.isInteger(p.tags)), 'the tag count is public');
+        assert.doesNotMatch(JSON.stringify(status), /"(sanity|hold|you|channelId|leaseExpiresAt|burnReadyInMs|trackingState)"/);
+      });
+    }
+  });
+
+  test('ALL-STOP and a rejoin in the middle of a burn: the hold drops, nothing is banked, the anchor burns afterwards', {
+    timeout: 120_000,
+  }, async (t) => {
+    const { room, phones: [host, burner] } = await darknessParty(t, ['Watcher', 'Burner']);
+    await host.phase('begin', 'PREP');
+    await host.phase('start', 'R1');
+    await playDarknessRound(room, [host, burner], 'R1');
+    await walk(host, 'hall');
+    await walk(burner, 'hall');
+    await host.phase('skipBreather', 'R2');
+
+    const light = async (phone) => {
+      const frame = await phone.command('beginBurn', {}, (f) => f.you.hold?.kind === 'burn');
+      assert.equal(roles(frame, phone).burner, true);
+      return { phone, channelId: frame.you.hold.id };
+    };
+    const first = await light(burner);
+    await sustain(room, 1_000, first);
+    await host.snapshot((f) => f.haunt.anchors.some((a) => a.burn?.burnerId === burner.id && a.burn.progressMs > 0), 'peer sees the burn');
+    assert.equal(roles(host.last, host).watcher, true);
+    assert.match(host.last.haunt.watcherHint, /stand with the burner/);
+    const generation = host.last.stopGeneration;
+    await host.command('allStop', {}, (f) => f.haunt.phase === 'STOPPED');
+    const stopped = await burner.snapshot((f) => f.haunt.phase === 'STOPPED', 'burner sees the stop');
+    assert.equal(stopped.you.hold, null);
+    assert.equal(stopped.you.burnReadyInMs, 0, 'a safety stop costs nothing');
+    assert.equal(stopped.stopGeneration, generation + 1);
+    await burner.expectReply('finishBurn', { channelId: first.channelId, stopGeneration: generation }, 'STALE_GENERATION');
+    await burner.expectReply('beginBurn', {}, 'STOPPED');
+    await host.phase('resume', 'R2');
+    const anchor = () => host.last.haunt.anchors.find((a) => a.nodeId === 'hall');
+    assert.equal(anchor().burned, false);
+    assert.equal(anchor().burn, null);
+
+    await burner.snapshot((f) => f.haunt.phase === 'R2', 'burner sees the resume');
+    const second = await light(burner);
+    await sustain(room, 1_000, second);
+    await burner.disconnect();
+    await host.snapshot((f) => f.haunt.anchors.every((a) => a.burn === null) &&
+      f.players.some((p) => p.id === burner.id && !p.connected), 'the dropped burner loses the hold');
+    const back = await room.join('Burner again', { previous: burner });
+    assert.equal(back.last.you.id, burner.id);
+    assert.equal(back.last.you.hold, null);
+    assert.equal(back.last.you.nodeId, 'hall');
+    assert.equal(anchor().burned, false);
+    await back.expectReply('finishBurn', { channelId: second.channelId }, 'NO_ACTIVE_HOLD');
+    // Burn again and let the ordinary player finish the round: a shambler on the node may pause it on the way.
+    await light(back);
+    await playDarknessRound(room, [back, host], 'R2');
+    assert.equal(host.last.haunt.phase, 'BREATHER_2');
+    assert.ok(room.engine.getLog().some((e) => e.type === 'anchor-burned' && e.playerId === back.id));
+  });
+
+  describe('privacy', () => {
+    test('two match nonces give identical unauthorized views; hold ids, HP and tracking stay with their own seat', {
+      timeout: 280_000,
+    }, async (t) => {
+      const runs = [];
+      for (const nonce of DARKNESS_NONCES) {
+        const { room, phones } = await darknessParty(t, ['Burner', 'Watcher'], nonce);
+        const [burner, watcher] = phones;
+        const samples = [];
+        let ticks = 0;
+        await winDarkness(room, phones, {
+          onTick: async () => {
+            if (++ticks % 8 !== 0) return;
+            const { roomId, serverTimeMs, ...status } = await room.status();
+            samples.push(darknessView([watcher.last.haunt, watcher.last.players, status, room.engine.getSnapshot(null),
+              darknessEvents(room.engine.getLog())]));
+          },
+        });
+        assert.equal(burner.last.haunt.phase, 'COMPLETE');
+        const holds = new Set(burner.frames.filter((f) => f.type === 'snapshot' && f.you.hold).map((f) => f.you.hold.id));
+        assert.ok(holds.size > 0, 'non-vacuous: the owner sees its own hold ids');
+        const shared = JSON.stringify([await room.status(), room.engine.getSnapshot(null), room.engine.getLog(),
+          watcher.frames.concat(watcher.events).map((f) => (f.type === 'snapshot' ? { ...f, you: undefined } : f))]);
+        for (const id of holds) assert.ok(!shared.includes(JSON.stringify(id)), `hold ${id} leaked`);
+        assert.doesNotMatch(shared, DARKNESS_KEYS);
+        assert.ok(!shared.includes(String(804760351)), 'nonce on the wire');
+        assert.ok(watcher.frames.every((f) => f.type !== 'snapshot' || f.players.every((p) => !('hp' in p) && !('trackingState' in p))));
+        assert.equal(typeof watcher.last.you.hp, 'number');
+        runs.push({ samples, nonce: room.engine.checkpoint().opts.matchNonce });
+      }
+      assert.notEqual(runs[0].nonce, runs[1].nonce, 'the secrets differ');
+      assert.ok(runs[0].samples.length >= 12, `non-vacuous (${runs[0].samples.length})`);
+      assert.deepEqual(runs[0].samples, runs[1].samples);
+    });
+  });
+});

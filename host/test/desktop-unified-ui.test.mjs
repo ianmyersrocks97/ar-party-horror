@@ -1322,7 +1322,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1611,7 +1611,7 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Talos telemetry & markers hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness']);
   assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
   assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
@@ -2490,11 +2490,11 @@ test('8-haunt LOBBY switcher to Humming Clown H0-03, Clown telemetry, "C" glyph,
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness'],
   );
   assert.equal(container.findByAttr('data-role', 'clown-telemetry'), null);
 
@@ -3020,11 +3020,11 @@ test('10-haunt LOBBY switcher to Cerberus H5-03, Cerberus telemetry, "H" glyph, 
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness'],
   );
   assert.equal(container.findByAttr('data-role', 'cerberus-telemetry'), null);
 
@@ -3502,7 +3502,7 @@ const W12_PKG = {
     { nodeId: 'tribute-door', position: [3.2, 0, -1.8], enterRadiusMeters: 0.75, forbidden: false },
   ],
 };
-const CONSOLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter'];
+const CONSOLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness'];
 const W12_NUMERIC_ATTRS = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
 
 function w12Players() {
@@ -4032,7 +4032,20 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
     attacks: [{ id: 'atk-3', kind: 'hunter-beam', sourceId: 'hunter', targetId: 'p2', hitInMs: 2000 }],
     thaws: [], revives: [],
   };
+  const darkness = {
+    scenarioId: 'H1-01.burn-the-darkness', soloHard: false, soloRule: null, tagLimit: 3, anchorsActive: true,
+    anchorsRequired: 5, burnedCount: 1, rehearsalDone: false, nextRefillInMs: 12000,
+    watcherHint: 'stand with the burner, strike what comes, draw the dark away',
+    enemies: [{ id: 'shambler-001', nodeId: 'corner-a', alive: true }],
+    anchors: [
+      { nodeId: 'hall', burned: true, stage: 0, stages: 3, burn: null },
+      { nodeId: 'hall-fork', burned: false, stage: 1, stages: 3, burn: { burnerId: 'p1', progressMs: 2000, durationMs: 5000, paused: true } },
+    ],
+    darkness: { present: true, nodeId: 'mouth', hp: 160, maxHp: 200, untouchable: true, windup: { targetId: 'p2', hitInMs: 1000 }, nextStepInMs: 2000, nextCheckInMs: 6000 },
+    attacks: [], revives: [], outcome: null,
+  };
   const { panel, container, currentStatus, switchRequests, delayNextStatus } = w12Harness({
+    darkness: { scenarioId: darkness.scenarioId, darkness },
     guardian: { scenarioId: guardian.scenarioId, guardian },
     flood: { scenarioId: flood.scenarioId, flood },
     brute: { scenarioId: brute.scenarioId, brute },
@@ -4050,8 +4063,8 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
   const summary = container.findByDataset('unifiedSummary');
   const telemetry = (type) => container.findByAttr('data-role', type + '-telemetry');
   assert.deepEqual(select.children.map((option) => option.value), CONSOLE_HAUNTS);
-  assert.deepEqual(select.children.slice(-7).map((option) => option.textContent), [
-    'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter',
+  assert.deepEqual(select.children.slice(-8).map((option) => option.textContent), [
+    'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness',
   ]);
 
   async function phase(phaseName) {
@@ -4071,7 +4084,7 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
     assert.equal(secret.value, '');
     assert.equal(select.value, type);
     assert.ok(summary.allText().includes('Haunt: ' + type + (scenarioId ? ' (' + scenarioId + ')' : '')));
-    for (const inactive of ['guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter'].filter((id) => id !== type)) {
+    for (const inactive of ['guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness'].filter((id) => id !== type)) {
       assert.equal(telemetry(inactive), null);
     }
   }
@@ -4196,6 +4209,17 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
   await phase('COMPLETE');
   assert.match(telemetry('hunter').allText(), /The hunter is exposed: three tags landed/);
 
+  await switchTo('darkness', darkness.scenarioId);
+  await phase('PREP');
+  assert.match(telemetry('darkness').allText(), /a second hero watches whoever burns/);
+  await phase('R2');
+  assert.match(telemetry('darkness').allText(), /Rehearsal burn: not yet/);
+  await phase('R3');
+  assert.match(telemetry('darkness').allText(), /Shamblers standing: 1.*Anchors burned: 1 \/ 5.*Anchor at hall: burned out.*Anchor at hall-fork: stage 1 \/ 3\. Burn by p1: 2s \/ 5s \(paused: strike the shambler\).*Darkness at mouth \(cannot be struck\): 160 \/ 200.*Darkness moves in 2s, checks in 6s.*Darkness tag on p2 in 1s.*Next shamblers in 12s.*Watcher: stand with the burner/s);
+  currentStatus.darkness.outcome = 'DARKNESS_BURNED_OUT';
+  await phase('COMPLETE');
+  assert.match(telemetry('darkness').allText(), /all five anchors/);
+
   await phase('LOBBY');
   const release = delayNextStatus();
   const oldRefresh = panel.refresh();
@@ -4207,6 +4231,7 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
   assert.equal(telemetry('llorona'), null, 'a late La Llorona poll cannot restore stale telemetry after the switch');
   assert.equal(telemetry('leviathan'), null, 'a late Leviathan poll cannot restore stale telemetry after the switch');
   assert.equal(telemetry('hunter'), null, 'a late Hunter poll cannot restore stale telemetry after the switch');
+  assert.equal(telemetry('darkness'), null, 'a late Darkness poll cannot restore stale telemetry after the switch');
   assert.equal(telemetry('drowned'), null, 'stale Flood data cannot activate Drowned telemetry');
 });
 

@@ -873,3 +873,140 @@ test('hunter | a restored checkpoint keeps the hidden hunter and the noise table
   assert.deepEqual(projection(copy), projection(h));
   assert.doesNotMatch(JSON.stringify(projection(copy)), /"(noise|ping|hunterNodeId|privateLog|director)"/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// H1-01 The Darkness. The same public API the host uses. There is no random draw at all: the private state is the match
+// nonce, the replay keys, the Director log and each seat's own hold, HP, Sanity, tracking and burn cooldown.
+const DK = require('./darkness-haunt.js');
+
+function darkness(extra = {}, ids = seats) {
+  const h = DK.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+// begin -> start in R1 with the shamblers removed, p1 and p2 on hall, then the R2 clock (shamblers alive, anchors open).
+function toDarknessBurn(h) {
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const cp = h.checkpoint();
+  for (const e of cp.shamblers) e.status = 'DEAD';
+  h.restore(cp);
+  h.dispatch('p1', packet(h, 'cancel'), T); // any dispatched command lets the engine notice the clear
+  assert.equal(h.getPhase(), 'BREATHER_1');
+  send(h, 'p1', T, 'skipBreather');
+  assert.equal(h.getPhase(), 'R2');
+}
+
+test('darkness | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(DK.createHaunt, DK.createDarknessHaunt);
+  assert.equal(DK.SCENARIO_ID, 'H1-01.burn-the-darkness');
+  assert.equal(DK.MIN_PLAYERS, 1);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'getPrivateLog', 'getDirectorSnapshot', 'checkpoint', 'restore',
+    'setConnected', 'expireSeats', 'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase',
+    'isHostPaused', 'getGraph']) {
+    assert.equal(typeof darkness({}, ['p1'])[name], 'function', name);
+  }
+});
+
+test('darkness | solo: hard and its rule are declared in the lobby and at begin; a party is not told so', () => {
+  const lone = darkness({}, ['p1']);
+  const lobby = lone.getSnapshot('p1').haunt;
+  assert.equal(lobby.soloNotice, 'solo: hard');
+  assert.equal(lobby.soloRule, DK.SOLO_RULE);
+  const begun = send(lone, 'p1', T, 'begin');
+  assert.equal(begun.soloRule, DK.SOLO_RULE);
+  assert.equal(begun.bossHpMax, 100);
+  const party = darkness({}, ['p1', 'p2']);
+  const result = send(party, 'p1', T, 'begin');
+  assert.equal(result.soloNotice, null);
+  assert.equal(result.bossHpMax, 200);
+});
+
+test('darkness | tracking details belong to the affected player and Director even after restore', () => {
+  function observe(state) {
+    const h = darkness();
+    toDarknessBurn(h);
+    send(h, 'p2', T, 'trackingState', { state });
+    h.advanceTo(T + 2501);
+    h.restore(JSON.parse(JSON.stringify(h.checkpoint())));
+    assert.equal(h.getSnapshot('p2').you.trackingState, state);
+    const peer = h.getSnapshot('p1');
+    const result = [h.getSnapshot(null), peer.haunt, peer.players, h.getRecentLog(), h.getLog()];
+    assert.doesNotMatch(JSON.stringify(result), /"(limited|lost)"|trackingState|trackingImmune/i);
+    return result;
+  }
+  assert.deepEqual(observe('limited'), observe('lost'));
+});
+
+test('darkness | the nonce changes no public byte; the burn hold id, lease and cooldown stay with their owner', () => {
+  const run = (matchNonce) => {
+    const h = darkness({ matchNonce }, ['p1', 'p2']);
+    toDarknessBurn(h);
+    const hold = send(h, 'p1', T, 'beginBurn');
+    const mine = JSON.stringify(h.getSnapshot('p1').you.hold);
+    assert.ok(mine.includes(hold.channelId) && mine.includes('leaseExpiresAt'), 'the owner sees the hold');
+    const shared = JSON.stringify([h.getSnapshot('p2'), h.getSnapshot(null), h.getLog(), h.getRecentLog(12)]);
+    assert.ok(!shared.includes(hold.channelId), 'channel id leaked');
+    assert.doesNotMatch(shared, /leaseExpiresAt|matchNonce|privateLog|director|wire-private-/);
+    send(h, 'p1', T, 'cancel', { channelId: hold.channelId });
+    assert.equal(h.getSnapshot('p1').you.burnReadyInMs, 3000);
+    assert.equal(h.getSnapshot('p2').you.burnReadyInMs, 0);
+    h.advanceTo(T + 8000);
+    return JSON.stringify(projection(h, ['p2']));
+  };
+  assert.equal(run(11), run(804760351));
+});
+
+test('darkness | disconnect and all-stop gates precede replay, only host resume thaws play', () => {
+  const h = darkness();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const move = packet(h, 'move', { toNodeId: 'hall-fork' });
+  const first = accepted(h.dispatch('p2', move, T + 299.9));
+  assert.equal(h.getNow(), 299);
+  accepted(h.setConnected('p2', false, T + 300));
+  denied(h.dispatch('p2', move, T + 300), 'NOT_CONNECTED');
+  accepted(h.setConnected('p2', true, T + 300));
+  assert.deepEqual(h.dispatch('p2', move, T + 300), { ...first, replayed: true });
+  accepted(h.setConnected('p1', false, T + 300));
+  assert.equal(h.isHostPaused(), true);
+  denied(h.dispatch('p2', move, T + 5000), 'HOST_PAUSED');
+
+  const stop = packet(h, 'allStop');
+  accepted(h.dispatch('p3', stop, T + 5000));
+  assert.equal(h.getStopGeneration(), stop.stopGeneration + 1);
+  accepted(h.setConnected('p1', true, T + 7000));
+  assert.equal(h.getPhase(), 'STOPPED');
+  denied(h.dispatch('p3', packet(h, 'resume'), T + 8000), 'NOT_HOST');
+  send(h, 'p1', T + 9000, 'resume');
+  assert.equal(h.getPhase(), 'R1');
+  denied(h.dispatch('p2', move, T + 9000), 'STALE_GENERATION');
+});
+
+test('darkness | expiry over stopped PREP rebuilds a fresh connected-only lobby with a new private nonce', () => {
+  const h = darkness();
+  send(h, 'p1', T, 'begin');
+  const nonce = h.checkpoint().opts.matchNonce;
+  send(h, 'p4', T, 'allStop');
+  for (const pid of ['p1', 'p3']) accepted(h.setConnected(pid, false, T));
+  assert.equal(accepted(h.expireSeats(['p4', 'p1'], T + 30000)).lobbyReset, true);
+  assert.equal(h.getPhase(), 'LOBBY');
+  assert.equal(h.getHost(), 'p2');
+  assert.notEqual(h.checkpoint().opts.matchNonce, nonce);
+  send(h, 'p2', T + 30000, 'begin');
+  assert.equal(h.getPhase(), 'PREP');
+});
+
+test('darkness | a restored checkpoint mid-burn keeps the burn and continues with the same public views', () => {
+  const h = darkness({}, ['p1', 'p2']);
+  toDarknessBurn(h);
+  send(h, 'p1', T, 'beginBurn');
+  h.advanceTo(T + 600);
+  const copy = DK.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy, ['p1', 'p2']), projection(h, ['p1', 'p2']));
+  h.advanceTo(T + 600 + 800);
+  copy.advanceTo(5_000_000 + 800);
+  assert.deepEqual(projection(copy, ['p1', 'p2']), projection(h, ['p1', 'p2']));
+});

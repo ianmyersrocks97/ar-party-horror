@@ -165,7 +165,11 @@ test('solo: hard is declared in the lobby and at begin, with boss HP 100 and the
   const lobby = m.snap().haunt;
   assert.equal(lobby.soloHard, true);
   assert.equal(lobby.soloNotice, 'solo: hard');
-  assert.equal(lobby.soloRule, 'burn all 5 anchors before the third tag');
+  assert.equal(lobby.soloRule, D.SOLO_RULE);
+  // r3 P2-2: the rule declared before start is the REAL rule: tag forgiveness, and HP (not tags) ends most solo runs
+  assert.match(lobby.soloRule, /^burn all 5 anchors before the third tag/);
+  assert.match(lobby.soloRule, /each anchor you burn out forgives one tag/);
+  assert.match(lobby.soloRule, /losing all your HP also ends the run/);
   assert.equal(lobby.tagLimit, 3);
   const r = m.begin();
   assert.equal(r.ok, true);
@@ -647,6 +651,8 @@ test('lease: only holdAck renews it; other accepted commands do not; 1499 ms sur
   m.adv(500);
   assert.equal(m.me('p1').hold, null); // lapsed at 1500
   assert.equal(code(m.cmd('p1', 'holdAck', { channelId: a.channelId })), 'NO_ACTIVE_HOLD');
+  assert.equal(code(m.cmd('p1', 'beginBurn')), 'BURN_COOLDOWN'); // r3 P2-1: a lapsed lease is the burner's own ending
+  m.adv(3000);
   const b = m.cmd('p1', 'beginBurn');
   m.adv(1499);
   const r = m.cmd('p1', 'holdAck', { channelId: b.channelId });
@@ -665,6 +671,7 @@ test('class 2: abandoning a hold banks nothing; a fresh begin restarts the 5000 
   const a = m.cmd('p1', 'beginBurn');
   m.hold('p1', a.channelId, 4500);
   assert.equal(m.cmd('p1', 'cancel', { channelId: a.channelId }).cancelled, true);
+  m.adv(3000); // r3 P2-1: the burner's own cancel costs a 3000 ms re-begin cooldown
   const b = m.cmd('p1', 'beginBurn');
   assert.notEqual(b.channelId, a.channelId);
   assert.equal(code(m.cmd('p1', 'finishBurn', { channelId: b.channelId })), 'HOLD_TOO_SHORT');
@@ -675,6 +682,7 @@ test('class 2: abandoning a hold banks nothing; a fresh begin restarts the 5000 
   m.cmd('p1', 'cancel', { channelId: b.channelId });
   m.cmd('p1', 'move', { toNodeId: 'corner-a' });
   m.cmd('p1', 'move', { toNodeId: 'hall' });
+  m.adv(3000);
   const c = m.cmd('p1', 'beginBurn');
   assert.equal(code(m.cmd('p1', 'finishBurn', { channelId: c.channelId })), 'HOLD_TOO_SHORT');
 });
@@ -725,6 +733,7 @@ test('multiplayer beginBurn needs a free Watcher: same node or one hop; two hops
   const a = m.cmd('p1', 'beginBurn');
   assert.equal(a.ok, true);
   m.cmd('p1', 'cancel', { channelId: a.channelId });
+  m.adv(3000); // past the r3 P2-1 re-begin cooldown
   m.place('p2', 'hall'); // same node
   assert.equal(m.cmd('p1', 'beginBurn').ok, true);
   // the solo hero needs none
@@ -1814,8 +1823,10 @@ test('r2 P2-8: a host drop does not cancel a revive running on the host; it surv
 test('r2 judgeUnsettled hook: a multiplayer third tag resolves (a down, not a loss) inside the unsettled window, the round clock fires with a seat past grace, roster verdicts wait for the expiry batch', () => {
   assert.equal(typeof D.createDarknessHaunt, 'function');
   // The kit provides the hook (the engine registers judgeUnsettled, the one door for a loss while the roster is unsettled).
-  // Solo THREE_TAGS needs a connected hero (a solo seat that is gone is the host: the match is frozen), so it cannot meet an
-  // unsettled seat; in a party the third tag DOWNS and never fails the run, whatever the roster state.
+  // A solo third tag can never meet an unsettled roster. Not because a gone solo seat freezes the match (it only does with the default
+  // pauseOnHostDisconnect; the option is supported), but because a tag only grows on a LANDED hit, a hit needs a connected target, and it
+  // lands inside kit.batch where judgeRun runs in the same step: judgeUnsettled can never see a new third tag (mutant N04 is equivalent).
+  // In a party the third tag DOWNS and never fails the run, whatever the roster state.
   const party = mk({ players: P3 });
   party.r3Calm();
   party.place('p1', 'hall');
@@ -1984,7 +1995,8 @@ test('r3 P1 one burn at a time: any second burn is ANCHOR_BUSY while a hold runs
   assert.equal(m.pub().anchors.filter((a) => a.burn).length, 1);
   assert.equal(m.cmd('p1', 'cancel', { channelId: b.channelId }).ok, true);
   assert.equal(m.cmd('p3', 'beginBurn').ok, true); // free again
-  for (const id of ['p1', 'p2', 'p4', 'p5']) assert.equal(code(m.cmd(id, 'beginBurn')), 'ANCHOR_BUSY', id);
+  for (const id of ['p2', 'p4', 'p5']) assert.equal(code(m.cmd(id, 'beginBurn')), 'ANCHOR_BUSY', id);
+  assert.equal(code(m.cmd('p1', 'beginBurn')), 'BURN_COOLDOWN'); // p1 ended its own burn a moment ago (r3 P2-1)
 });
 
 test('r3 P1 solo knob: each extinguished anchor forgives ONE tag of the lone hero (never in a party); the third tag still ends it', () => {
@@ -2009,6 +2021,14 @@ test('r3 P1 solo knob: each extinguished anchor forgives ONE tag of the lone her
   party.tweak((cp) => { cp.players[0].tags = 2; });
   party.burn('p1');
   assert.equal(tagsOf(party, 'p1'), 2);
+  // r3 P2-6 (mutant R5): forgiveness needs a tag to forgive. A clean solo hero who extinguishes an anchor stays at 0, never -1.
+  const clean = mk({ players: ['p1'] });
+  clean.r3Calm();
+  clean.place('p1', 'hall');
+  assert.equal(clean.burn('p1').completed, true);
+  assert.equal(tagsOf(clean, 'p1'), 0);
+  assert.equal(clean.me('p1').tags, 0);
+  assert.equal(clean.h.getLog().filter((e) => e.type === 'tag-forgiven').length, 0);
 });
 
 test('r3 P2-2 hint: a public watcherHint appears while a party burn runs ("stand with the burner"), never solo, and names no private state', () => {
@@ -2020,6 +2040,7 @@ test('r3 P2-2 hint: a public watcherHint appears while a party burn runs ("stand
   const b = m.cmd('p1', 'beginBurn');
   assert.equal(m.pub().watcherHint, D.WATCHER_HINT);
   assert.match(D.WATCHER_HINT, /stand with the burner/);
+  assert.match(D.WATCHER_HINT, /draw the dark away/); // r3 P2-5: the lure job is in the hint
   assert.equal(JSON.stringify(m.snap('p2').haunt.watcherHint), JSON.stringify(m.snap('p1').haunt.watcherHint)); // the same for every viewer
   m.cmd('p1', 'cancel', { channelId: b.channelId });
   assert.equal(m.pub().watcherHint, null);
@@ -2215,7 +2236,10 @@ function pacingRun(n, seed) {
       const isBurnerRole = id === lead || (n >= 3 && id === free[1]);
       const watcherHere = n === 1 || free.some((w) => w !== id && dist(pub[w].nodeId, me.nodeId) <= 1);
       const dHops = H.darkness.nodeId ? dist(H.darkness.nodeId, me.nodeId) : 9;
-      const beatSafe = dHops >= 3 || (sinceBeat >= pp.slop * 0.25 && sinceBeat <= 900 + pp.slop * 0.5);
+      // r3 P2-1: a burn the burner cancels costs a 3000 ms re-begin cooldown, so a human starts a stage only when no tell is aimed at them and
+      // the next check (public cadence) is far enough away for the 5 s stage to finish first; a late starter (slop) takes the hit instead.
+      const tellOnMe = H.attacks.some((a) => a.targetId === id && a.kind === 'runner');
+      const beatSafe = dHops >= 3 || (!tellOnMe && 6000 - sinceBeat >= 4400 + pp.slop * 0.5);
       const shamblerNear = H.enemies.some((e) => dist(e.nodeId, me.nodeId) <= 1);
       if (isBurnerRole && open.includes(me.nodeId) && watcherHere && beatSafe && !(n === 1 && shamblerNear)) {
         if (m.cmd(id, 'beginBurn').ok) { pp.nextAct = vt + pp.react; continue; }
@@ -2315,4 +2339,251 @@ test(`chunked advance equals one big advance: ${EQUIV_N} seeded scripts with sea
   assert.ok(kinds.has('beginBurn'), 'holds were started');
   assert.ok(expired >= 1, 'seat expiry happened');
   void burned;
+});
+
+// ============================================================ 20 Dec P2 polish (reviews/darkness-r3.md)
+// P2-1: a burn its own burner ends starts a 3000 ms re-begin cooldown for that seat (the "no free dodges" lesson).
+test('p2 polish P2-1: the griefer squat is closed: begin / ack / cancel loops no longer starve the honest burner', () => {
+  const m = mk({ players: P3 });
+  m.r3Calm();
+  m.place('p1', 'hall'); m.place('p2', 'hall'); m.place('p3', 'hall-fork'); // griefer p3 next to two free teammates
+  const held = { p1: null, p3: null };
+  let griefBegins = 0; let griefCooldowns = 0; let honestBegins = 0; let stages = 0;
+  for (let t = 0; t < 60000; t += 500) { // the griefer acts FIRST each tick (worst case for the honest player)
+    m.adv(500);
+    const g = held.p3;
+    if (g) { if (m.cmd('p3', 'holdAck', { channelId: g.id }).ok && m.h.getNow() - g.at >= 4500) { m.cmd('p3', 'cancel', { channelId: g.id }); held.p3 = null; } else if (!m.me('p3').hold) held.p3 = null; }
+    else {
+      const r = m.cmd('p3', 'beginBurn');
+      if (r.ok) { griefBegins += 1; held.p3 = { id: r.channelId, at: m.h.getNow() }; } else if (code(r) === 'BURN_COOLDOWN') griefCooldowns += 1;
+    }
+    const h = held.p1;
+    if (h) {
+      if (!m.me('p1').hold) held.p1 = null;
+      else if (m.h.getNow() - h.at >= 5000) { if (m.cmd('p1', 'finishBurn', { channelId: h.id }).ok) stages += 1; held.p1 = null; } else m.cmd('p1', 'holdAck', { channelId: h.id });
+    } else {
+      const r = m.cmd('p1', 'beginBurn');
+      if (r.ok) { honestBegins += 1; held.p1 = { id: r.channelId, at: m.h.getNow() }; }
+    }
+  }
+  assert.ok(griefCooldowns > 0, 'the griefer ran into its own cooldown');
+  assert.ok(griefBegins <= 7, `the griefer got ${griefBegins} begins in 60 s (was 12, with the honest player at 0)`);
+  assert.ok(honestBegins >= 3 && stages >= 3, `honest begins ${honestBegins}, stages banked ${stages}`);
+});
+
+test('p2 polish P2-1: the cooldown is exactly 3000 ms, per seat, public to its owner only, and survives a restore', () => {
+  const m = mk({ players: P3 });
+  m.r3Calm();
+  m.place('p1', 'hall'); m.place('p2', 'hall'); m.place('p3', 'corner-a');
+  assert.equal(m.me('p1').burnReadyInMs, 0);
+  const a = m.cmd('p1', 'beginBurn');
+  m.adv(700);
+  assert.equal(m.cmd('p1', 'cancel', { channelId: a.channelId }).ok, true);
+  assert.equal(m.me('p1').burnReadyInMs, 3000);
+  const err = m.cmd('p1', 'beginBurn');
+  assert.equal(code(err), 'BURN_COOLDOWN');
+  assert.match(err.error.message, /3000 ms/);
+  assert.equal(m.me('p2').burnReadyInMs, 0); // per seat: p2 and p3 are not slowed
+  m.place('p3', 'hall-fork');
+  m.adv(1500);
+  m.tweak(() => {}); // checkpoint + restore mid-cooldown
+  assert.equal(m.me('p1').burnReadyInMs, 1500);
+  m.adv(1499);
+  assert.equal(code(m.cmd('p1', 'beginBurn')), 'BURN_COOLDOWN'); // 2999 ms: still cooling
+  assert.equal(m.me('p1').burnReadyInMs, 1);
+  m.adv(1);
+  assert.equal(m.cmd('p1', 'beginBurn').ok, true); // 3000 ms
+  // privacy: the meter is in the owner's own view only, never in the public player list or another seat's view
+  assert.equal(JSON.stringify(m.snap('p2').players).includes('burnReady'), false);
+  assert.equal(JSON.stringify(m.snap('p2').haunt).includes('burnReady'), false);
+  assert.equal(m.snap('p3').you.burnReadyInMs, 0);
+  // a new round clears it
+  const b = mk({ players: ['p1', 'p2'] });
+  b.toWave2();
+  b.place('p1', 'hall'); b.place('p2', 'hall');
+  b.tweak((cp) => { cp.players[0].burnCdUntil = cp.vt + 99000; });
+  assert.ok(b.me('p1').burnReadyInMs > 0);
+  b.tweak((cp) => { for (const e of cp.shamblers) e.status = 'DEAD'; cp.round.burned = ['hall']; });
+  b.cmd('p1', 'cancel');
+  b.cmd('p1', 'skipBreather');
+  assert.equal(b.h.getPhase(), 'R3');
+  assert.equal(b.me('p1').burnReadyInMs, 0);
+});
+
+test('p2 polish P2-1: which endings cost the cooldown: cancel, a move away, a lapsed lease, tracking loss do; a hit, a lost Watcher, an all-stop, a finished stage do not', () => {
+  const setup = () => {
+    const m = mk({ players: ['p1', 'p2'] });
+    m.r3Calm();
+    m.place('p1', 'hall'); m.place('p2', 'hall');
+    const b = m.cmd('p1', 'beginBurn');
+    assert.equal(b.ok, true);
+    return { m, ch: b.channelId };
+  };
+  const costs = {
+    cancel: ({ m, ch }) => m.cmd('p1', 'cancel', { channelId: ch }),
+    move: ({ m }) => m.cmd('p1', 'move', { toNodeId: 'corner-a' }),
+    lease: ({ m }) => m.adv(1500),
+    tracking: ({ m }) => m.cmd('p1', 'trackingState', { state: 'lost' }),
+  };
+  for (const [name, act] of Object.entries(costs)) {
+    const s = setup();
+    act(s);
+    assert.equal(s.m.me('p1').hold, null, name);
+    assert.equal(s.m.me('p1').burnReadyInMs, 3000, `${name} costs the cooldown`);
+  }
+  const free = {
+    watcherLost: ({ m }) => m.cmd('p2', 'move', { toNodeId: 'corner-b' }) && m.cmd('p2', 'move', { toNodeId: 'corner-a' }) && m.cmd('p2', 'move', { toNodeId: 'corner-b' }),
+    allStop: ({ m }) => m.cmd('p1', 'allStop'),
+    hit: ({ m }) => {
+      m.tweak((cp) => { m.mkShambler(cp, 1, 'hall', { nextMoveAt: cp.vt + 1e9, nextAttackAt: cp.vt + 100 }); });
+      for (let t = 0; t < 1100; t += 500) { m.adv(500); m.cmd('p1', 'holdAck'); }
+      m.adv(100);
+    },
+  };
+  for (const [name, act] of Object.entries(free)) {
+    const s = setup();
+    act(s);
+    assert.equal(s.m.me('p1').hold, null, `${name} ended the burn`);
+    assert.equal(s.m.me('p1').burnReadyInMs, 0, `${name} costs nothing`);
+  }
+  const done = mk({ players: ['p1'] });
+  done.r3Calm();
+  done.place('p1', 'hall');
+  done.burnStage('p1');
+  assert.equal(done.me('p1').burnReadyInMs, 0); // a finished stage is not a cancel: the burner may start the next one at once
+  assert.equal(done.cmd('p1', 'beginBurn').ok, true);
+});
+
+// P2-4: the Darkness's cadence is public by design.
+test('p2 polish P2-4: nextStepInMs / nextCheckInMs are public, identical for every viewer, null until it arrives, and name the real beats', () => {
+  const m = mk({ players: P3 });
+  m.start();
+  assert.equal(m.pub().darkness.nextStepInMs, null);
+  assert.equal(m.pub().darkness.nextCheckInMs, null);
+  m.toR3();
+  const d = m.pub().darkness;
+  assert.equal(d.nextStepInMs, D.RUNNER_STEP_MS);
+  assert.equal(d.nextCheckInMs, D.ATTACK_EVERY_MS);
+  for (const v of ['p2', 'p3', undefined]) assert.equal(JSON.stringify(m.snap(v).haunt.darkness), JSON.stringify(m.snap('p1').haunt.darkness));
+  m.adv(500);
+  assert.equal(m.pub().darkness.nextStepInMs, 1500);
+  assert.equal(m.pub().darkness.nextCheckInMs, 5500);
+  // the numbers are the truth: the hop lands exactly when nextStepInMs says, the tell opens exactly when nextCheckInMs says
+  m.tweak((cp) => { cp.darkness.nodeId = 'hall-fork'; for (const e of cp.shamblers) e.status = 'DEAD'; cp.round.nextRefillAt = cp.vt + 1e9; });
+  m.place('p1', 'hall'); m.place('p2', 'hall'); m.place('p3', 'hall');
+  const step = m.pub().darkness.nextStepInMs;
+  const check = m.pub().darkness.nextCheckInMs;
+  const t0 = m.h.getNow();
+  m.adv(step - 1);
+  assert.equal(m.h.getLog().filter((e) => e.type === 'enemy-moved' && e.enemyId === 'darkness' && e.t > t0).length, 0);
+  assert.equal(m.pub().darkness.nextStepInMs, 1);
+  m.adv(1);
+  assert.equal(m.h.getLog().filter((e) => e.type === 'enemy-moved' && e.enemyId === 'darkness' && e.t > t0).length, 1);
+  assert.equal(m.pub().darkness.nextStepInMs, D.RUNNER_STEP_MS);
+  assert.equal(m.pub().darkness.windup, null);
+  m.adv(check - step - 1);
+  assert.equal(m.pub().darkness.windup, null);
+  m.adv(1);
+  assert.ok(m.pub().darkness.windup, 'the check opened a tell exactly on the public beat');
+  assert.equal(m.pub().darkness.nextCheckInMs, D.ATTACK_EVERY_MS);
+  // coarse and sliced advances agree on the published beat
+  const c = mk({ players: P3 });
+  const f = mk({ players: P3 });
+  c.toR3(); f.toR3();
+  c.adv(7777);
+  for (let i = 0; i < 7777; i += 37) f.adv(Math.min(37, 7777 - i));
+  assert.equal(JSON.stringify(c.pub().darkness), JSON.stringify(f.pub().darkness));
+});
+
+// P2-6 (mutant R7): the exact-beat boundary of nextBeat. A late tick that lands EXACTLY on a later beat must hop ONCE, not twice at one instant.
+test('p2 polish P2-6 N-R7: a late settle that lands exactly on a Darkness beat hops once and stays on its 2000 ms grid', () => {
+  const m = mk({ players: P3 });
+  m.toR3();
+  m.tweak((cp) => { cp.shamblers = []; cp.round.nextRefillAt = cp.vt + 1e9; cp.darkness.nextAttackAt = cp.vt + 1e9; });
+  for (const id of P3) m.place(id, 'corner-a');
+  const start = m.h.checkpoint().round.startedAt;
+  m.h.setConnected('p3', false, m.now());
+  const vt0 = m.h.getNow();
+  const next = m.h.checkpoint().darkness.nextMoveAt;
+  const target = next + 2000 * Math.ceil((vt0 + 60000 - next) / 2000) + 4000; // an exact multiple of 2000 from the grid, well after p3's grace
+  m.adv(61000);
+  for (const [to] of [['hall'], ['hall-fork'], ['tribute-door']]) for (const id of ['p1', 'p2']) m.cmd(id, 'move', { toNodeId: to });
+  m.adv(target - m.h.getNow());
+  assert.equal(m.h.getNow(), target);
+  assert.equal((target - start) % 2000, 0);
+  m.h.expireSeat('p3', m.now());
+  const hopsAtSettle = m.h.getLog().filter((e) => e.type === 'enemy-moved' && e.enemyId === 'darkness' && e.t === target);
+  assert.ok(hopsAtSettle.length <= 1, `the Darkness hopped ${hopsAtSettle.length}x at one instant`);
+  const cp = m.h.checkpoint();
+  assert.ok(cp.darkness.nextMoveAt > target, 'no beat is left overdue');
+  assert.equal((cp.darkness.nextMoveAt - start) % 2000, 0);
+  assert.equal(cp.darkness.nextMoveAt, target + 2000);
+});
+
+// P2-6: the 300-seed property must reach the r3 state: burn stages, relight, forgiveness.
+const STAGE_EQUIV_N = Number(process.env.DARKNESS_EQUIV_N) || 50;
+test(`p2 polish P2-6: chunked advance equals one big advance THROUGH burn stages, relight and forgiveness: ${STAGE_EQUIV_N} seeds (DARKNESS_EQUIV_N raises it)`, () => {
+  const seen = { stage: 0, burned: 0, relit: 0, forgiven: 0 };
+  for (let seed = 1; seed <= STAGE_EQUIV_N; seed += 1) {
+    const rng = createMulberry32(seed, 1234);
+    const slicer = createMulberry32(seed, 4321);
+    const mkRun = () => mk({ players: ['p1'], seed, matchNonce: seed * 17 });
+    const A = mkRun();
+    const C = mkRun();
+    for (const x of [A, C]) {
+      x.toR3();
+      x.tweak((cp) => { cp.shamblers = []; cp.round.nextRefillAt = cp.vt + 1e9; cp.players[0].tags = 2; cp.players[0].hp = 400; cp.darkness.nodeId = 'mouth'; cp.darkness.nextAttackAt = cp.vt + 1e9; cp.darkness.nextMoveAt = cp.vt + 1e9; });
+      x.place('p1', 'hall');
+    }
+    const advance = (dt) => { A.adv(dt); let left = dt; while (left > 0) { const piece = Math.min(left, 1 + slicer.int(333)); C.adv(piece); left -= piece; } };
+    const both = (type, f = {}) => { const ra = A.cmd('p1', type, f); const rc = C.cmd('p1', type, f); assert.deepEqual(rc, ra, `seed ${seed} ${type}`); return ra; };
+    const both2 = (fn) => { fn(A); fn(C); };
+    // one stage with a seeded heartbeat cadence (lease is 1500 ms)
+    const stage = () => {
+      const b = both('beginBurn');
+      if (!b.ok) { advance(500 + rng.int(3000)); return null; }
+      const beat = 300 + rng.int(1100);
+      let held = 0;
+      while (held < 5000) { const d = Math.min(beat, 5000 - held); advance(d); held += d; if (held < 5000) both('holdAck', { channelId: b.channelId }); }
+      advance(rng.int(200));
+      return both('finishBurn', { channelId: b.channelId });
+    };
+    // phase 1: three stages at the hall with 2 tags in hand: the third stage extinguishes and forgives one tag
+    for (let i = 0; i < 3; i += 1) { const f = stage(); if (f && f.ok) { seen.stage += 1; if (f.completed) seen.burned += 1; } }
+    // phase 2: dim hall-fork once, walk to the (burned) hall; the Darkness is parked behind at spine and hunts through the dimmed anchor
+    both2((x) => { x.place('p1', 'hall-fork'); x.tweak((cp) => { cp.darkness.nodeId = 'spine'; }); });
+    const f2 = stage();
+    if (f2 && f2.ok) seen.stage += 1;
+    both2((x) => { x.place('p1', 'hall'); x.tweak((cp) => { cp.darkness.nextMoveAt = cp.vt + 1000 + 500 * (seed % 5); }); });
+    advance(6000 + rng.int(4000));
+    both('trackingState', { state: seed % 2 ? 'lost' : 'tracking' });
+    advance(2500 + rng.int(3000));
+    assert.equal(JSON.stringify(C.h.checkpoint()), JSON.stringify(A.h.checkpoint()), `seed ${seed}`);
+    assert.equal(JSON.stringify(C.h.getLog()), JSON.stringify(A.h.getLog()), `seed ${seed} log`);
+    const types = A.h.getLog().map((e) => e.type);
+    seen.relit += types.filter((t) => t === 'anchor-relit').length > 0 ? 1 : 0;
+    seen.forgiven += types.filter((t) => t === 'tag-forgiven').length > 0 ? 1 : 0;
+  }
+  // the property is not vacuous: stages complete, anchors go out, tags are forgiven and the Darkness relights, in many seeds
+  assert.ok(seen.stage >= STAGE_EQUIV_N, JSON.stringify(seen));
+  assert.ok(seen.burned >= STAGE_EQUIV_N * 0.5, JSON.stringify(seen));
+  assert.ok(seen.forgiven >= STAGE_EQUIV_N * 0.5, JSON.stringify(seen));
+  assert.ok(seen.relit >= 1, JSON.stringify(seen));
+});
+
+// P2-3: public movement must not flip the instant another hero's camera is covered (the reviewer's repro).
+test('p2 polish P2-3: a tracking blip never changes where the Darkness or a shambler walks; past the immunity delay it drops the hero (spec §11)', () => {
+  const hop = (lost, waitMs) => {
+    const m = mk({ players: ['p1', 'p2'] });
+    m.toR3();
+    m.tweak((cp) => { cp.shamblers = []; cp.round.nextRefillAt = cp.vt + 1e9; cp.darkness.nodeId = 'spine'; cp.darkness.nextMoveAt = cp.vt + waitMs; cp.darkness.nextAttackAt = cp.vt + 1e9; m.mkShambler(cp, 1, 'spine', { nextMoveAt: cp.vt + waitMs, nextAttackAt: cp.vt + 1e9 }); });
+    m.place('p1', 'hall-fork'); m.place('p2', 'corner-a'); // p1 is nearer the enemies
+    if (lost) assert.equal(m.cmd('p1', 'trackingState', { state: 'lost' }).ok, true);
+    m.adv(waitMs);
+    return [m.pub().darkness.nodeId, m.h.checkpoint().shamblers[0].nodeId];
+  };
+  assert.deepEqual(hop(false, 500), ['hall-fork', 'hall-fork']);
+  assert.deepEqual(hop(true, 500), ['hall-fork', 'hall-fork']);
+  assert.deepEqual(hop(true, 2499), ['hall-fork', 'hall-fork']);
+  for (const to of hop(true, 2500)) assert.notEqual(to, 'hall-fork'); // a covered camera is no permanent harmless lure either
 });

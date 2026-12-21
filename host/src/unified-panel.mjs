@@ -26,6 +26,7 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'llorona',
   'leviathan',
   'hunter',
+  'darkness',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -47,6 +48,7 @@ const HAUNT_LABELS = {
   llorona: 'La Llorona',
   leviathan: 'Leviathan',
   hunter: 'Reptilian Hunter',
+  darkness: 'The Darkness',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -137,6 +139,7 @@ const WAVE13_SCENARIOS = new Map([
   ['llorona', 'H4-01.seance-banish'],
   ['leviathan', 'H7-01.three-seals'],
   ['hunter', 'H3-02.no-more-hiding'],
+  ['darkness', 'H1-01.burn-the-darkness'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -156,6 +159,8 @@ const WAVE13_OUTCOMES = new Map([
   ['HUNTER_EXPOSED', 'The hunter is exposed: three tags landed'],
   ['HUNTER_RECOVERED_X3', 'The hunter recovered three times'],
   ['PARTY_FROZEN', 'Every living hero is frozen'],
+  ['DARKNESS_BURNED_OUT', 'The Darkness is burned out: all five anchors'],
+  ['DARKNESS_THREE_TAGS', 'The Darkness tagged the lone hero three times'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -210,6 +215,13 @@ const WAVE13_EVENTS = new Map([
   ['frozen', 'Hero frozen'],
   ['thaw-started', 'Thaw started'],
   ['thawed', 'Hero thawed'],
+  ['darkness-arrived', 'The Darkness arrives'],
+  ['burn-started', 'Burn started'],
+  ['anchor-dimmed', 'Anchor dimmed'],
+  ['anchor-relit', 'Anchor relit'],
+  ['anchor-burned', 'Anchor burned out'],
+  ['tagged', 'Hero tagged'],
+  ['tag-forgiven', 'Tag forgiven'],
 ]);
 
 function isWave13Status(s) {
@@ -239,6 +251,9 @@ function describeWave13(s) {
 
   if (view.soloHard === true) lines.push('Solo: hard');
   if (type === 'hunter' && view.soloNotice === 'solo: impossible') lines.push('Solo: impossible. Two players needed: one holds the mirror, one tags.');
+  if (type === 'darkness' && view.soloHard === true && typeof view.soloRule === 'string' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Solo rule: ' + view.soloRule);
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -251,6 +266,7 @@ function describeWave13(s) {
       llorona: 'Gather at hall. One player carries the keepsake to the mirror while the others hold the circle.',
       leviathan: 'Gather at hall. Seal the coil open at the three anchors while the party clears crushed doors.',
       hunter: 'Gather at hall. One player holds the mirror at spine while another tags the hunter from mouth.',
+      darkness: 'Gather at hall. Burn out the anchors. In a party, a second hero watches whoever burns.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -269,7 +285,8 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    lines.push((type === 'hunter' ? 'Hatchlings standing: ' : 'Enemies standing: ') + view.enemies.filter((enemy) => enemy?.alive === true).length);
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : 'Enemies';
+    lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
     const boss = view.boss;
@@ -503,6 +520,36 @@ function describeWave13(s) {
     for (const thaw of Array.isArray(view.thaws) ? view.thaws : []) {
       if (publicPlayer(thaw?.targetId)) lines.push(progress('Thaw of ' + thaw.targetId, thaw.progressMs, thaw.durationMs));
     }
+  } else if (type === 'darkness') {
+    const dark = view.darkness ?? {};
+    if (s.phase === 'R1') lines.push('Clear the shamblers. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') {
+      lines.push('Clear both waves and burn any one anchor as a rehearsal.');
+      lines.push('Rehearsal burn: ' + (view.rehearsalDone === true ? 'done' : 'not yet'));
+    }
+    if (view.anchorsActive === true) {
+      lines.push('Anchors burned: ' + count(view.burnedCount) + ' / ' + count(view.anchorsRequired ?? 5));
+      for (const anchor of Array.isArray(view.anchors) ? view.anchors : []) {
+        const at = 'Anchor at ' + node(anchor?.nodeId, 'unknown');
+        if (anchor?.burned === true) { lines.push(at + ': burned out'); continue; }
+        let line = at + ': stage ' + count(anchor?.stage) + ' / ' + count(anchor?.stages);
+        const burn = anchor?.burn;
+        if (burn) {
+          const burner = publicPlayer(burn.burnerId) || 'a hero';
+          line += '. ' + progress('Burn by ' + burner, burn.progressMs, burn.durationMs) + (burn.paused === true ? ' (paused: strike the shambler)' : '');
+        }
+        lines.push(line);
+      }
+    }
+    if (dark.present === true) {
+      lines.push('Darkness at ' + node(dark.nodeId, 'unknown') + ' (cannot be struck): ' + count(dark.hp) + ' / ' + count(dark.maxHp));
+      lines.push('Darkness moves in ' + time(dark.nextStepInMs) + ', checks in ' + time(dark.nextCheckInMs));
+      if (dark.windup) lines.push('Darkness tag on ' + (publicPlayer(dark.windup.targetId) || 'a hero') + ' in ' + time(dark.windup.hitInMs));
+    }
+    if (finale && typeof view.nextRefillInMs === 'number') lines.push('Next shamblers in ' + time(view.nextRefillInMs));
+    if (typeof view.watcherHint === 'string' && view.watcherHint) lines.push('Watcher: ' + view.watcherHint);
+    const tagged = (Array.isArray(s.players) ? s.players : []).filter((p) => count(p?.tags) > 0 && typeof p.id === 'string');
+    if (tagged.length > 0) lines.push('Tags: ' + tagged.map((p) => p.id + ' ' + count(p.tags) + ' / ' + count(view.tagLimit ?? 3)).join(', '));
   }
   return lines;
 }

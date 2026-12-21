@@ -63,6 +63,7 @@ const HAUNT_SCENARIOS = {
   llorona: 'H4-01.seance-banish',
   leviathan: 'H7-01.three-seals',
   hunter: 'H3-02.no-more-hiding',
+  darkness: 'H1-01.burn-the-darkness',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -286,6 +287,17 @@ const WAVE13_COMMANDS = {
     action('beginThaw').extend({ targetId: entityId, freezeId: opaqueId }),
     channel('finishThaw'),
   ]),
+  // Wave 14 (H1-01 The Darkness). The engine has no items and reads no stillness, so there is no pickup, drop, use or
+  // motion verb. The anchor is the actor's own node and no verb takes a damage, a time, a stage or a node to burn.
+  darkness: z.discriminatedUnion('type', [
+    action('begin'), action('start'), action('skipBreather'), action('allStop'), action('resume'),
+    action('move').extend({ toNodeId: entityId }),
+    action('trackingState').extend({ state: z.enum(['tracking', 'limited', 'lost']) }),
+    action('strike').extend({ targetId: entityId }), action('sidestep'),
+    action('revive').extend({ targetId: entityId }), action('cancelRevive'),
+    action('beginBurn'), channel('finishBurn'), channel('holdAck'), channel('cancel'),
+    action('castGameVote').extend({ targetId: entityId }),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -305,6 +317,8 @@ function publicSeat(p: any) {
     stone: p.stone, role: p.role, roles: p.roles,
     // Hunter: a freeze id is public so a teammate at the same node can thaw (undefined, so absent, for every other haunt).
     frozen: p.frozen,
+    // Darkness: the per-hero tag count is public.
+    tags: p.tags,
   };
 }
 
@@ -366,6 +380,15 @@ function wave13Status(type: Wave13Type, snap: any) {
       return {
         ...common, soloRule: h.soloRule, mirrorOpensInMs: h.mirrorOpensInMs, mirror: h.mirror, hunter: h.hunter,
         attacks: h.attacks, thaws: h.thaws, revives: h.revives, outcome: h.hunter?.outcome ?? h.outcome,
+      };
+    case 'darkness':
+      // Public view only: anchors, the Darkness and its public cadence, and the watcher hint. Hold ids, HP, Sanity,
+      // tracking and burn cooldowns are self-only and this snapshot has no viewer.
+      return {
+        ...common, soloRule: h.soloRule, tagLimit: h.tagLimit, nextRefillInMs: h.nextRefillInMs, anchorsActive: h.anchorsActive,
+        watcherHint: h.watcherHint, anchorsRequired: h.anchorsRequired, burnedCount: h.burnedCount,
+        rehearsalDone: h.rehearsalDone, anchors: h.anchors, darkness: h.darkness, attacks: h.attacks, revives: h.revives,
+        outcome: h.outcome,
       };
   }
 }
@@ -606,6 +629,7 @@ export function registerUnifiedHaunt(
     llorona: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'llorona-haunt.js')).createLloronaHaunt,
     leviathan: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'leviathan-haunt.js')).createLeviathanHaunt,
     hunter: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'hunter-haunt.js')).createHunterHaunt,
+    darkness: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'darkness-haunt.js')).createDarknessHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1439,6 +1463,7 @@ export function registerUnifiedHaunt(
       llorona: hauntType === 'llorona' ? waveView : null,
       leviathan: hauntType === 'leviathan' ? waveView : null,
       hunter: hauntType === 'hunter' ? waveView : null,
+      darkness: hauntType === 'darkness' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,

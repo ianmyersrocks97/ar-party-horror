@@ -359,3 +359,106 @@ export async function playHunterRound(room, phones, round, { limitMs = 305_000, 
   }
   return refused;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H1-01 The Darkness. Same rules as the bots above: decisions come from frames the seat received, actions are
+// public phone commands, the clock moves only through `stepClock`. `phones[0]` burns anchors; everyone else strikes
+// shamblers and stays free within one hop of the burner (the Watcher). A port of the engine test's ordinary player.
+export const DARKNESS_SCENARIO_ID = 'H1-01.burn-the-darkness';
+
+const stepAway = (phone, from) => {
+  const here = phone.last.you.nodeId;
+  const near = (node) => Math.min(...from.map((f) => route(phone, node, new Set([f]), new Set())?.length ?? Infinity));
+  const best = [...neighbours(phone, here)].filter((n) => graphOf(phone).has(n)).sort((x, y) => near(y) - near(x) || (x < y ? -1 : 1))[0];
+  return best && near(best) >= 2 ? best : null;
+};
+
+export async function playDarknessRound(room, phones, round, { limitMs = 305_000, onTick, until } = {}) {
+  const lead = phones[0];
+  const began = lead.last.at;
+  const refused = [];
+  const noted = (phone, type, outcome) => {
+    if (!outcome.ok) refused.push(`${phone.name}:${type}:${outcome.code}`);
+    return outcome;
+  };
+  const move = (phone, to) => attempt(phone, 'move', { toNodeId: to }, (f) => f.you.nodeId === to);
+  const strikeIfAble = async (phone) => {
+    const { you } = phone.last;
+    const prey = you.strikeTargets[0];
+    if (you.hold || !prey || you.strikeReadyInMs !== 0) return false;
+    noted(phone, 'strike', await attempt(phone, 'strike', { targetId: prey }, (f) => !f.haunt.enemies.some((e) => e.id === prey)));
+    return true;
+  };
+  while (lead.last.haunt.phase === round) {
+    assert.ok(lead.last.at - began < limitMs, `${round} did not finish in ${limitMs} ms`);
+    await stepClock(room, phones);
+    if (onTick) await onTick();
+    if (until?.(lead.last)) break;
+    // Watchers act first so the burner sees where they ended up.
+    for (const phone of [...phones.slice(1), lead]) {
+      const { you, haunt } = phone.last;
+      if (haunt.phase !== round) break;
+      if (you.downed || you.revive) continue;
+      if (you.hold && you.hold.remainingMs === 0) {
+        noted(phone, 'finishBurn', await attempt(phone, 'finishBurn', { channelId: you.hold.id }, (f) => f.you.hold === null));
+        continue;
+      }
+      const ack = async () => {
+        const lease = phone.last.at + 1_500;
+        noted(phone, 'holdAck', await attempt(phone, 'holdAck', { channelId: phone.last.you.hold.id },
+          (f) => f.you.hold === null || f.you.hold.leaseExpiresAt === lease));
+      };
+      const threats = haunt.attacks.filter((a) => a.targetId === phone.id);
+      if (threats.length) {
+        const soonest = Math.min(...threats.map((a) => a.hitInMs));
+        if (you.hold) {
+          if (you.hold.remainingMs <= soonest - 500) { await ack(); continue; }
+          noted(phone, 'cancel', await attempt(phone, 'cancel', { channelId: you.hold.id }, (f) => f.you.hold === null));
+        }
+        const from = threats.map((a) => (a.sourceId === 'darkness' ? haunt.darkness.nodeId
+          : haunt.enemies.find((e) => e.id === a.sourceId)?.nodeId)).filter(Boolean);
+        const away = from.length ? stepAway(phone, from) : null;
+        if (away) noted(phone, 'move', await move(phone, away));
+        else if (soonest <= 500) {
+          noted(phone, 'sidestep', await attempt(phone, 'sidestep', {},
+            (f) => !f.haunt.attacks.some((a) => threats.some((t) => t.id === a.id))));
+        }
+        continue;
+      }
+      if (you.hold) { await ack(); continue; }
+      if (await strikeIfAble(phone)) continue;
+      const down = phone.last.players.find((p) => p.id !== phone.id && p.downed && p.connected &&
+        (route(phone, you.nodeId, new Set([p.nodeId]), new Set())?.length ?? Infinity) <= 1);
+      if (down) {
+        noted(phone, 'revive', await attempt(phone, 'revive', { targetId: down.id }, (f) => f.you.revive !== null));
+        continue;
+      }
+      if (phone !== lead) {
+        const burner = phone.last.players.find((p) => p.id === lead.id);
+        const path = route(phone, you.nodeId, new Set([burner.nodeId]), new Set()) ?? [];
+        for (const to of path.slice(0, -1).slice(0, 3)) await move(phone, to);
+        continue;
+      }
+      const wantBurn = (round === 'R3' && haunt.burnedCount < haunt.anchorsRequired) || (round === 'R2' && haunt.burnedCount < 1);
+      const dist = (a, b) => route(phone, a, new Set([b]), new Set())?.length ?? Infinity;
+      if (wantBurn) {
+        const open = haunt.anchors.filter((a) => !a.burned).map((a) => a.nodeId);
+        if (open.includes(you.nodeId)) {
+          const { nextCheckInMs } = haunt.darkness;
+          if (you.burnReadyInMs === 0 && (nextCheckInMs === null || nextCheckInMs >= 5_000)) {
+            const begun = await attempt(phone, 'beginBurn', {}, (f) => f.you.hold?.kind === 'burn');
+            if (!begun.ok && begun.code !== 'NO_WATCHER') noted(phone, 'beginBurn', begun);
+          }
+          continue;
+        }
+        const dark = haunt.darkness.nodeId;
+        const goal = open.sort((x, y) => (dark ? dist(y, dark) - dist(x, dark) : 0) || dist(you.nodeId, x) - dist(you.nodeId, y))[0];
+        for (const to of (route(phone, you.nodeId, new Set([goal]), new Set()) ?? []).slice(0, 3)) await move(phone, to);
+        continue;
+      }
+      const near = haunt.enemies.slice().sort((a, b) => dist(you.nodeId, a.nodeId) - dist(you.nodeId, b.nodeId))[0];
+      if (near && dist(you.nodeId, near.nodeId) > 1) await move(phone, route(phone, you.nodeId, new Set([near.nodeId]), new Set())[0]);
+    }
+  }
+  return refused;
+}
