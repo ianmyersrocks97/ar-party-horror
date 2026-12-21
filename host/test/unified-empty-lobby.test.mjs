@@ -4,7 +4,7 @@ import { openRoom, start } from './support/wave13-room.mjs';
 
 const legacy = ['minotaur', 'queen', 'dracula', 'talos', 'golem', 'clown', 'drowned', 'werewolf',
   'fairy', 'cerberus', 'troll', 'demon'];
-const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan'];
+const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter'];
 
 for (const type of [...legacy, ...current]) {
   test(type + ' | a new host can start after every reservation expires', async (t) => {
@@ -35,8 +35,13 @@ for (const type of [...legacy, ...current]) {
     assert.equal(fresh.last.at, 0);
     assert.ok(fresh.last.hauntRevision > initial.hauntRevision || fresh.last.stopGeneration > initial.stopGeneration);
     await room.join('Retired', { previous: guest, denied: true });
+    // Solo is impossible for the Hunter: a lone host is refused and stays in the lobby until a second seat joins.
+    if (type === 'hunter') {
+      await fresh.expectReply('begin', {}, 'SOLO_IMPOSSIBLE');
+      await room.join('Second seat');
+    }
     const prepared = await fresh.phase('begin', 'PREP');
-    assert.equal(prepared.players.length, 1);
+    assert.equal(prepared.players.length, type === 'hunter' ? 2 : 1);
     assert.equal(prepared.players[0].id, fresh.id);
     assert.doesNotMatch(JSON.stringify(prepared), /Previous host|Previous guest/);
   });

@@ -574,3 +574,302 @@ test('leviathan | a restored checkpoint keeps the schedule, which stays out of e
   assert.deepEqual(projection(copy), projection(h));
   assert.doesNotMatch(JSON.stringify(projection(copy)), /"(nextAt|crush-chosen|privateLog|director)"/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// H3-02 Hunter. The same public API the host uses. The private state is the hunter's node while it is camouflaged,
+// the noise table with its current ping, and the match nonce. Everything the host forwards is a public command; the
+// host derives stillness from the pose stream and sends `reportMotion{isStill}` only. Worlds are staged with a
+// checkpoint edit (the engine's own server-side store) exactly as hunter-haunt.test.js does.
+const HT = require('./hunter-haunt.js');
+
+function hunter(extra = {}, ids = seats) {
+  const h = HT.createHunterHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+function edit(h, fn) {
+  const cp = h.checkpoint();
+  fn(cp);
+  h.restore(cp);
+}
+
+// begin -> R3 with everyone standing at `where` when the finale opens (positions carry over from the breather).
+function toHunterFinale(h, { where = 'mouth', open = false } = {}) {
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const clear = (extra = () => {}) => {
+    edit(h, (cp) => { for (const e of cp.hatch) e.status = 'DEAD'; extra(cp); });
+    h.dispatch('p1', packet(h, 'cancel'), T); // any dispatched command lets the engine notice the clear
+  };
+  clear();
+  assert.equal(h.getPhase(), 'BREATHER_1');
+  send(h, 'p1', T, 'skipBreather');
+  clear();
+  clear((cp) => { cp.round.practiceDone = true; });
+  assert.equal(h.getPhase(), 'BREATHER_2');
+  edit(h, (cp) => { for (const p of cp.players) p.nodeId = where; });
+  send(h, 'p1', T, 'skipBreather');
+  assert.equal(h.getPhase(), 'R3');
+  if (open) edit(h, (cp) => { cp.round.mirrorOpensAt = cp.vt; });
+}
+
+test('hunter | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(HT.createHaunt, HT.createHunterHaunt);
+  assert.equal(HT.SCENARIO_ID, 'H3-02.no-more-hiding');
+  assert.equal(HT.MIN_PLAYERS, 2);
+  assert.equal(HT.R3_MIRROR_COLD_MS, 85000);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'getPrivateLog', 'getDirectorSnapshot', 'checkpoint', 'restore',
+    'setConnected', 'expireSeats', 'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase',
+    'isHostPaused', 'getGraph', 'reportPose']) {
+    assert.equal(typeof hunter({}, ['p1'])[name], 'function', name);
+  }
+});
+
+test('hunter | solo is impossible: declared before the haunt starts, refused at begin, and a full party is not told so', () => {
+  const lone = hunter({}, ['p1']);
+  const lobby = lone.getSnapshot('p1').haunt;
+  assert.equal(lobby.soloRule, 'impossible');
+  assert.equal(lobby.soloNotice, 'solo: impossible');
+  assert.equal(lobby.hunter.maxHp, 200, 'the solo value never applies');
+  denied(lone.dispatch('p1', packet(lone, 'begin'), T), 'SOLO_IMPOSSIBLE');
+  assert.equal(lone.getPhase(), 'LOBBY');
+  assert.equal(lone.getSnapshot('p1').haunt.soloNotice, 'solo: impossible');
+  for (const n of [2, 5]) {
+    const h = hunter({}, seats.slice(0, n));
+    assert.equal(h.getSnapshot('p1').haunt.soloNotice, null);
+    send(h, 'p1', T, 'begin');
+    const begun = h.getSnapshot('p1').haunt;
+    assert.equal(h.getPhase(), 'PREP');
+    assert.equal(begun.soloRule, 'impossible');
+    assert.equal(begun.soloNotice, null);
+    assert.equal(begun.hunter.maxHp, 200);
+  }
+});
+
+test('hunter | tracking details belong to the affected player and Director even after restore', () => {
+  function observe(state) {
+    const h = hunter();
+    send(h, 'p1', T, 'begin');
+    send(h, 'p1', T, 'start');
+    send(h, 'p2', T, 'trackingState', { state });
+    h.advanceTo(T + 2501);
+    h.restore(JSON.parse(JSON.stringify(h.checkpoint())));
+    assert.equal(h.getSnapshot('p2').you.trackingState, state);
+    const peer = h.getSnapshot('p1');
+    const result = [h.getSnapshot(null), peer.haunt, peer.players, h.getRecentLog(), h.getLog()];
+    assert.doesNotMatch(JSON.stringify(result), /"(limited|lost)"|trackingState|trackingImmune/i);
+    return result;
+  }
+  assert.deepEqual(observe('limited'), observe('lost'));
+});
+
+// Two nonces whose hidden hunters spawn on different nodes while the public history is identical.
+function differingHunterNonces() {
+  const spawn = (nonce) => {
+    const h = hunter({ matchNonce: nonce });
+    toHunterFinale(h);
+    return h.getDirectorSnapshot().director.hunterNodeId;
+  };
+  const first = spawn(11);
+  const other = [13, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10].find((n) => spawn(n) !== first);
+  assert.ok(other, 'the nonces gave no differing spawn');
+  return [11, other];
+}
+
+test('hunter | the hidden hunter, the noise table and the ping stay out of every shared view until the mirror discloses it', () => {
+  const [na, nb] = differingHunterNonces();
+  const bystanders = ['p2', 'p3', 'p4', 'p5'];
+  const run = (nonce) => {
+    const h = hunter({ matchNonce: nonce });
+    toHunterFinale(h, { open: true });
+    // A noise record exists in both runs (an accepted public action) and the hidden hunter walks (privately).
+    edit(h, (cp) => { cp.hunter.stepAt = cp.vt + 500; });
+    const trace = [];
+    const sample = () => {
+      const out = projection(h, seats);
+      const shared = JSON.stringify({ log: out.log, frames: out.frames.map((f) => ({ ...f, you: undefined })) });
+      assert.doesNotMatch(shared, /"(matchNonce|privateLog|director|hunterNodeId|noise|ping|patrolIdx|beamImmuneUntil|stillSince|lastSampleAt|leaseExpiresAt)":|wire-private-|hunter-moved|hunter-spawned/);
+      trace.push(JSON.stringify({
+        views: [null, ...bystanders].map((pid) => ({ ...h.getSnapshot(pid), you: undefined })), log: out.log,
+        errors: [h.dispatch('p2', packet(h, 'strike', { targetId: 'hunter' }), T + h.getNow()), h.dispatch('p3', packet(h, 'tagHunter', { revealId: 'reveal-1' }), T + h.getNow())]
+          .map((r) => ({ ...r, commandId: 0 })),
+      }));
+    };
+    sample();
+    for (let at = T + 500; at <= T + 2500; at += 500) { h.advanceTo(at); sample(); }
+    const secret = h.getDirectorSnapshot().director;
+    // The one authorized disclosure: a valid mirror hold shows the node, and only for as long as it stands.
+    edit(h, (cp) => { for (const p of cp.players) if (p.id === 'p1') p.nodeId = 'spine'; });
+    const hold = send(h, 'p1', T + 2500, 'beginMirror');
+    const shown = h.getSnapshot('p2').haunt.hunter;
+    assert.equal(shown.revealed, true);
+    assert.equal(shown.nodeId, h.getDirectorSnapshot().director.hunterNodeId, 'the disclosure is the Director truth');
+    send(h, 'p1', T + 2500, 'cancel', { channelId: hold.channelId });
+    assert.equal(h.getSnapshot('p2').haunt.hunter.nodeId, null, 'hidden again at once');
+    return { trace, secret, privateLog: h.getPrivateLog() };
+  };
+  const a = run(na);
+  const b = run(nb);
+  assert.deepEqual(a.trace, b.trace, 'identical public history gives byte-identical unauthorized views, logs and errors');
+  assert.ok(a.trace.length >= 6, 'non-vacuous');
+  assert.ok(a.privateLog.some((e) => e.type === 'hunter-spawned') && b.privateLog.some((e) => e.type === 'hunter-spawned'));
+  const spawned = (r) => r.privateLog.find((e) => e.type === 'hunter-spawned' && e.phase === 'R3').nodeId;
+  assert.notEqual(spawned(a), spawned(b), 'the secrets differ');
+  assert.ok(a.secret.privateLog.length > 0, 'the Director store holds the path');
+});
+
+test('hunter | simultaneous noises tie on ordinal player id for every nonce and the ping never leaves the Director', () => {
+  const pings = new Set();
+  for (const nonce of [1, 2, 3, 4, 5, 6, 7, 8]) {
+    const h = hunter({ matchNonce: nonce });
+    toHunterFinale(h, { where: 'hall' });
+    edit(h, (cp) => {
+      cp.hatch = []; // two hatchlings at hall's neighbours so both heroes can strike at one instant
+      for (const [i, nodeId] of [[91, 'corner-a'], [92, 'hall-fork']]) {
+        cp.hatch.push({ id: `hatchling-0${i}`, serial: i, wave: 1, nodeId, hp: 20, status: 'ALIVE', stunnedUntil: 0, spawnedAt: cp.vt, nextMoveAt: cp.vt + 1e9, nextAttackAt: cp.vt + 1e9 });
+      }
+      cp.hatchN = 92;
+      cp.round.nextRefillAt = cp.vt + 1e9;
+      cp.hunter.stepAt = cp.hunter.meleeAt = cp.hunter.beamAt = cp.vt + 1e9;
+    });
+    send(h, 'p4', T, 'strike', { targetId: 'hatchling-092' });
+    send(h, 'p2', T, 'strike', { targetId: 'hatchling-091' });
+    const { noise, ping } = h.getDirectorSnapshot().director;
+    assert.deepEqual(noise.map((n) => n.id), ['p2', 'p4']);
+    assert.equal(ping.pid, 'p2');
+    pings.add(ping.pid);
+    assert.doesNotMatch(JSON.stringify(projection(h)), /"(noise|ping|pid)"/);
+  }
+  assert.deepEqual([...pings], ['p2']);
+});
+
+test('hunter | stillness is the host\'s: only 2 s of continuous reportMotion samples clear a ping, and a total from a phone proves nothing', () => {
+  const h = hunter();
+  toHunterFinale(h, { where: 'hall' });
+  edit(h, (cp) => {
+    cp.hatch = [{ id: 'hatchling-091', serial: 91, wave: 1, nodeId: 'corner-a', hp: 20, status: 'ALIVE', stunnedUntil: 0, spawnedAt: cp.vt, nextMoveAt: cp.vt + 1e9, nextAttackAt: cp.vt + 1e9 }];
+    cp.hatchN = 91;
+    cp.round.nextRefillAt = cp.vt + 1e9;
+    cp.hunter.stepAt = cp.hunter.meleeAt = cp.hunter.beamAt = cp.vt + 1e9;
+  });
+  const still = (at, isStill = true) => send(h, 'p2', at, 'reportMotion', { isStill });
+  still(T);
+  send(h, 'p2', T, 'strike', { targetId: 'hatchling-091' });
+  const noise = () => h.getDirectorSnapshot().director.noise.map((n) => n.id);
+  assert.deepEqual(noise(), ['p2']);
+  send(h, 'p2', T, 'reportMotion', { isStill: true, steadyMs: 600000 }); // a client total is ignored
+  assert.deepEqual(noise(), ['p2'], 'a client steadyMs proves nothing');
+  denied(h.dispatch('p2', packet(h, 'reportMotion', { isStill: 'yes' }), T), 'INVALID_COMMAND');
+  denied(h.dispatch('p2', packet(h, 'reportMotion', {}), T), 'INVALID_COMMAND');
+  still(T + 500);
+  still(T + 1000);
+  still(T + 1500, false); // two moving samples: the 2 s start over
+  still(T + 1500, false);
+  still(T + 2000);
+  assert.deepEqual(noise(), ['p2'], 'moving broke the stillness');
+  still(T + 2500);
+  still(T + 3000);
+  still(T + 3500);
+  assert.deepEqual(noise(), ['p2'], '1500 ms since the last movement');
+  still(T + 4000);
+  assert.deepEqual(noise(), [], '2000 ms of continuous host-observed stillness');
+});
+
+test('hunter | the mirror hold id and lease never reach another seat or the shared views', () => {
+  const h = hunter();
+  toHunterFinale(h, { open: true });
+  edit(h, (cp) => { for (const p of cp.players) if (p.id === 'p1') p.nodeId = 'spine'; });
+  const hold = send(h, 'p1', T, 'beginMirror');
+  assert.equal(hold.revealId, 'reveal-1');
+  const mine = JSON.stringify(h.getSnapshot('p1').you.hold);
+  assert.ok(mine.includes(hold.channelId) && mine.includes('leaseExpiresAt'), 'the owner sees the hold');
+  const others = [...['p2', 'p3', 'p4', 'p5'].map((p) => h.getSnapshot(p)), h.getSnapshot(null)];
+  const shared = JSON.stringify([others, h.getLog(), h.getRecentLog(12)]);
+  assert.ok(!shared.includes(hold.channelId), 'channel id leaked');
+  assert.ok(!shared.includes('leaseExpiresAt'), 'a lease reached another seat or a shared view');
+  assert.ok(shared.includes('reveal-1'), 'the reveal id is public by design');
+  for (const snap of others) assert.equal(snap.you?.hold ?? null, null);
+  send(h, 'p1', T, 'cancel', { channelId: hold.channelId });
+  const line = h.getLog().filter((e) => e.type === 'hold-cancelled').pop();
+  assert.ok(!('channelId' in line) && !('itemId' in line));
+  assert.ok(h.getPrivateLog().some((e) => e.type === 'hold-cancelled' && e.channelId === hold.channelId), 'the private log keeps it');
+});
+
+test('hunter | disconnect and all-stop gates precede replay, only host resume thaws play', () => {
+  const h = hunter();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const move = packet(h, 'move', { toNodeId: 'hall-fork' });
+  const first = accepted(h.dispatch('p2', move, T + 299.9));
+  assert.equal(h.getNow(), 299);
+  assert.equal(h.advanceTo(T + 298), false);
+  send(h, 'p2', T + 300, 'trackingState', { state: 'lost' });
+  denied(h.dispatch('p2', move, T + 300), 'TRACKING_LOST');
+  send(h, 'p2', T + 300, 'trackingState', { state: 'tracking' });
+  accepted(h.setConnected('p2', false, T + 300));
+  denied(h.dispatch('p2', move, T + 300), 'NOT_CONNECTED');
+  accepted(h.setConnected('p2', true, T + 300));
+  assert.deepEqual(h.dispatch('p2', move, T + 300), { ...first, replayed: true });
+  accepted(h.setConnected('p1', false, T + 300));
+  assert.equal(h.isHostPaused(), true);
+  const paused = projection(h);
+  denied(h.dispatch('p2', move, T + 5000), 'HOST_PAUSED');
+  assert.deepEqual(projection(h), paused);
+
+  const stop = packet(h, 'allStop');
+  accepted(h.dispatch('p3', stop, T + 5000));
+  assert.equal(h.getStopGeneration(), stop.stopGeneration + 1);
+  assert.equal(send(h, 'p4', T + 6000, 'allStop').alreadyStopped, true);
+  accepted(h.setConnected('p1', true, T + 7000));
+  assert.equal(h.getPhase(), 'STOPPED');
+  denied(h.dispatch('p2', packet(h, 'move', { toNodeId: 'hall' }), T + 8000), 'STOPPED');
+  denied(h.dispatch('p3', packet(h, 'resume'), T + 8000), 'NOT_HOST');
+  send(h, 'p1', T + 9000, 'resume');
+  assert.equal(h.getPhase(), 'R1');
+  assert.equal(h.getNow(), 300);
+  denied(h.dispatch('p2', move, T + 9000), 'STALE_GENERATION');
+  denied(h.dispatch('p3', stop, T + 9000), 'STALE_GENERATION');
+  const fresh = packet(h, 'move', { toNodeId: 'hall' });
+  const reply = accepted(h.dispatch('p2', fresh, T + 9001));
+  const after = projection(h);
+  assert.deepEqual(h.dispatch('p2', fresh, T + 9001), { ...reply, replayed: true });
+  assert.deepEqual(projection(h), after);
+});
+
+test('hunter | expiry over stopped PREP rebuilds a fresh connected-only lobby with a new private nonce', () => {
+  const h = hunter();
+  send(h, 'p1', T, 'begin');
+  const nonce = h.checkpoint().opts.matchNonce;
+  send(h, 'p4', T, 'allStop');
+  const late = packet(h, 'allStop');
+  for (const pid of ['p1', 'p3']) accepted(h.setConnected(pid, false, T));
+  assert.equal(accepted(h.expireSeats(['p4', 'p1'], T + 30000)).lobbyReset, true);
+  assert.equal(h.getPhase(), 'LOBBY');
+  assert.equal(h.getHost(), 'p2');
+  assert.notEqual(h.checkpoint().opts.matchNonce, nonce);
+  assert.deepEqual(h.getLog().map((ev) => ev.type), ['lobby-reset']);
+  denied(h.dispatch('p4', late, T + 30000), 'STALE_GENERATION');
+  send(h, 'p2', T + 30000, 'begin');
+  assert.equal(h.getPhase(), 'PREP');
+});
+
+test('hunter | a restored checkpoint keeps the hidden hunter and the noise table, which stay out of every other view', () => {
+  const h = hunter();
+  toHunterFinale(h, { open: true });
+  edit(h, (cp) => { for (const p of cp.players) if (p.id === 'p1') p.nodeId = 'spine'; });
+  const hold = send(h, 'p1', T, 'beginMirror');
+  send(h, 'p1', T, 'cancel', { channelId: hold.channelId });
+  h.advanceTo(T + 600);
+  const secret = h.getDirectorSnapshot().director;
+  assert.ok(secret.noise.length > 0 && typeof secret.hunterNodeId === 'string');
+  const copy = HT.createHunterHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(copy.getDirectorSnapshot().director.noise, secret.noise);
+  assert.equal(copy.getDirectorSnapshot().director.hunterNodeId, secret.hunterNodeId);
+  assert.deepEqual(projection(copy), projection(h), 'every public view is identical after a restore');
+  h.advanceTo(T + 600 + 8000);
+  copy.advanceTo(5_000_000 + 8000);
+  assert.deepEqual(projection(copy), projection(h));
+  assert.doesNotMatch(JSON.stringify(projection(copy)), /"(noise|ping|hunterNodeId|privateLog|director)"/);
+});

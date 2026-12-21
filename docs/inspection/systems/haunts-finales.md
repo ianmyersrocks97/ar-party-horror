@@ -7,13 +7,13 @@ system_id: haunts-finales
 
 ## LAN campaigns
 
-The lobby offers 18 haunts with preparation, three rounds and breathers. The host can change the selection in the lobby. These are the names shown by the operator console, in display order.
+The lobby offers 19 haunts with preparation, three rounds and breathers. The host can change the selection in the lobby. These are the names shown by the operator console, in display order.
 
 - Minotaur, Dracula, Queen and Talos
 - Golem, Drowned, Clown and Werewolf
 - Cerberus, Fairy Queen, Demon Lord and Jotunn Troll
 - Guardian Wakes, The Flood, Hulking Brute and Speak the Name
-- La Llorona and Leviathan
+- La Llorona, Leviathan and Reptilian Hunter
 
 The four before La Llorona are Wave 13. Each has its own encounter rules, phone controls and console display. They share timing, reconnect, interruption and privacy rules. Their default game types reuse the existing rules catalog. Changing a game type does not add another haunt.
 
@@ -21,12 +21,14 @@ La Llorona is the first Wave 14 haunt. A seance finale: one player carries a kee
 
 Leviathan is the second Wave 14 haunt. A serpent coils around the room and crushes doors shut. The party clears each crushed door from next door, which unlocks three floodgate seals. A full party holds the seals together for five seconds before the coil closes. Two players hold two seals together. A solo player sets the three seals one at a time and gets a longer clock. Hurting the serpent only makes it withdraw, and three recoveries lose. When and where the next door will be crushed is hidden until the warning opens, and the shared screen shows only what the warning shows. It uses the same private views and reconnect rules as Wave 13.
 
+The Reptilian Hunter is the third Wave 14 haunt. A reptile that has stopped camouflaging hunts the party in the open, fast and loud. One player holds a mirror at spine, which reveals the hunter for as long as the mirror is held steady and hides it again the moment it is released. A different player tags the revealed hunter from mouth. In the finale the mirror stays cold for the first 85 seconds while the party survives the hunt and the shared screen counts down to it. Fifty damage in five seconds pins the hunter for twelve seconds, and three tags inside that one pin expose it. A pin that runs out is a recovery, and three recoveries lose. The hunter freezes a hero who stands still in its sight for three seconds, and a teammate at the same node thaws them with a two second hold. Moving breaks the freeze, and the host works out stillness from the phone's pose stream, so a phone cannot claim it. Solo play is impossible: the lobby says so before the haunt starts and a lone host cannot begin. Where the hunter is hidden, what it has heard and which hero it will follow next stay on the server. The shared screen shows the hunter's node only while a mirror is held, and shows who holds it, the tags landed, the recoveries and the cold-mirror countdown. It uses the same private views and reconnect rules as Wave 13.
+
 ## Scene lab finales
 
 The browser lab offers 27 finale scenarios. These isolate objectives so testers can exercise item effects, profession abilities, player counts and win or loss conditions in a simulated room. The lab can save and restore its own runs. A matching theme in the LAN lobby does not imply identical controls, timing or progression.
 
 ## What the checks establish
 
-The content checks cover finale definitions, runtime decisions and saved state. Separate LAN tests drive Wave 13 through complete campaigns with simulated phones, including solo and multiplayer coverage for Hulking Brute. La Llorona has solo and two-player campaign wins through real connections, and a privacy check that her private hints never reach another phone, the shared screen, the console or the logs. Leviathan has solo and two-player campaign wins through real connections, and a privacy check that the hidden crush schedule never reaches another phone, the shared screen, the console or the logs before its warning opens. The phone compatibility check replays captured test frames through the staged native parsers. Physical movement, camera alignment and two-phone play still require a device run.
+The content checks cover finale definitions, runtime decisions and saved state. Separate LAN tests drive Wave 13 through complete campaigns with simulated phones, including solo and multiplayer coverage for Hulking Brute. La Llorona has solo and two-player campaign wins through real connections, and a privacy check that her private hints never reach another phone, the shared screen, the console or the logs. Leviathan has solo and two-player campaign wins through real connections, and a privacy check that the hidden crush schedule never reaches another phone, the shared screen, the console or the logs before its warning opens. The Reptilian Hunter has a two-player campaign win through real connections, a refusal of a solo begin, a freeze that lands on a hero the host has seen standing still and one that two moving samples break, a thaw, and a privacy check that its hidden position, noise and next target never reach another phone, the shared screen, the console or the logs before a mirror shows it. The phone compatibility check replays captured test frames through the staged native parsers. Physical movement, camera alignment and two-phone play still require a device run.
 
 See [haunt runtime](haunt-runtime.md), [content runtime](content-runtime.md) and [phone and host](phone-host.md).

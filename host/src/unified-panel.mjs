@@ -25,6 +25,7 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'sage',
   'llorona',
   'leviathan',
+  'hunter',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -45,6 +46,7 @@ const HAUNT_LABELS = {
   sage: 'Speak the Name',
   llorona: 'La Llorona',
   leviathan: 'Leviathan',
+  hunter: 'Reptilian Hunter',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -134,6 +136,7 @@ const WAVE13_SCENARIOS = new Map([
   ['sage', 'H9-01.name-and-wards'],
   ['llorona', 'H4-01.seance-banish'],
   ['leviathan', 'H7-01.three-seals'],
+  ['hunter', 'H3-02.no-more-hiding'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -150,6 +153,9 @@ const WAVE13_OUTCOMES = new Map([
   ['LEVIATHAN_THREE_SEALS', 'The coil is held open: three seals closed'],
   ['LEVIATHAN_RECOVERED_X3', 'Leviathan recovered three times'],
   ['COIL_CLOSED', 'The coil closed on the party'],
+  ['HUNTER_EXPOSED', 'The hunter is exposed: three tags landed'],
+  ['HUNTER_RECOVERED_X3', 'The hunter recovered three times'],
+  ['PARTY_FROZEN', 'Every living hero is frozen'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -194,6 +200,16 @@ const WAVE13_EVENTS = new Map([
   ['clear-started', 'Door clear started'],
   ['leviathan-withdrew', 'Leviathan withdrew'],
   ['leviathan-recovered', 'Leviathan recovered'],
+  ['hunter-arrived', 'The hunter arrives'],
+  ['hunter-revealed', 'Mirror held: the hunter is revealed'],
+  ['hunter-hidden', 'The hunter hides again'],
+  ['hunter-pinned', 'The hunter is pinned'],
+  ['hunter-recovered', 'The hunter recovered'],
+  ['hunter-tagged', 'Hunter tagged'],
+  ['hunter-exposed', 'The hunter is exposed'],
+  ['frozen', 'Hero frozen'],
+  ['thaw-started', 'Thaw started'],
+  ['thawed', 'Hero thawed'],
 ]);
 
 function isWave13Status(s) {
@@ -222,6 +238,7 @@ function describeWave13(s) {
   const deadline = view.roundRemainingMs ?? view.roundDeadlineInMs ?? view.round?.remainingMs;
 
   if (view.soloHard === true) lines.push('Solo: hard');
+  if (type === 'hunter' && view.soloNotice === 'solo: impossible') lines.push('Solo: impossible. Two players needed: one holds the mirror, one tags.');
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -233,6 +250,7 @@ function describeWave13(s) {
       sage: 'Gather at hall. Ward requirements depend on party size.',
       llorona: 'Gather at hall. One player carries the keepsake to the mirror while the others hold the circle.',
       leviathan: 'Gather at hall. Seal the coil open at the three anchors while the party clears crushed doors.',
+      hunter: 'Gather at hall. One player holds the mirror at spine while another tags the hunter from mouth.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -240,7 +258,7 @@ function describeWave13(s) {
     return [...lines, 'Regroup at hall for the next round.'];
   }
   if (s.phase === 'COMPLETE' || s.phase === 'FAILED') {
-    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome ?? view.llorona?.outcome ?? view.leviathan?.outcome;
+    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome ?? view.llorona?.outcome ?? view.leviathan?.outcome ?? view.hunter?.outcome;
     return [...lines, WAVE13_OUTCOMES.get(outcome) ?? (s.phase === 'COMPLETE' ? 'Haunt complete' : 'Haunt failed')];
   }
   if (!['R1', 'R2', 'R3'].includes(s.phase)) return lines;
@@ -251,7 +269,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    lines.push('Enemies standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
+    lines.push((type === 'hunter' ? 'Hatchlings standing: ' : 'Enemies standing: ') + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
     const boss = view.boss;
@@ -448,6 +466,42 @@ function describeWave13(s) {
         }
         lines.push('Recoveries: ' + count(boss.recoveries) + ' / ' + count(boss.maxRecoveries ?? 3));
       }
+    }
+  } else if (type === 'hunter') {
+    const hunter = view.hunter ?? {};
+    const holder = publicPlayer(view.mirror?.holderId);
+    if (s.phase === 'R1') lines.push('Clear the hatchlings. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') {
+      lines.push('Clear both waves, then hold the mirror at spine while another hero tags from mouth.');
+      lines.push('Practice tag: ' + (hunter.practiceTagged === true ? 'landed' : 'not yet'));
+    }
+    if (hunter.present === true) {
+      lines.push('Hunter ' + (hunter.revealed === true ? 'revealed at ' + node(hunter.nodeId, 'the marked position') : 'hidden') +
+        (hunter.invulnerable === true ? ' (invulnerable)' : ''));
+      lines.push('Mirror: ' + (holder ? 'held by ' + holder : 'not held'));
+    }
+    if (finale) {
+      lines.push(count(view.mirrorOpensInMs) > 0 ? 'Mirror cold: opens in ' + time(view.mirrorOpensInMs) : 'Mirror ready');
+      lines.push('Hunter HP: ' + count(hunter.hp) + ' / ' + count(hunter.maxHp));
+      if (hunter.fall) {
+        lines.push('Hunter pinned: ' + time(hunter.fall.remainingMs) + ' left');
+        if (publicPlayer(hunter.fall.strikerId)) lines.push('Striker: ' + hunter.fall.strikerId);
+        lines.push('Tags: ' + count(hunter.fall.tags) + ' / ' + count(hunter.fall.tagsRequired ?? 3));
+      } else {
+        lines.push('Tags: 0 / 3 (pin the hunter first)');
+      }
+      lines.push('Recoveries: ' + count(hunter.recoveries) + ' / ' + count(hunter.maxRecoveries ?? 3));
+    }
+    for (const attack of Array.isArray(view.attacks) ? view.attacks : []) {
+      if (attack?.sourceId !== 'hunter') continue;
+      const target = publicPlayer(attack.targetId) || 'a hero';
+      lines.push(attack.kind === 'hunter-beam' ? 'Freeze beam on ' + target + ' in ' + time(attack.hitInMs)
+        : 'Hunter melee on ' + target + ' in ' + time(attack.hitInMs));
+    }
+    const frozen = (Array.isArray(s.players) ? s.players : []).filter((p) => p?.frozen && typeof p.id === 'string').map((p) => p.id);
+    if (frozen.length > 0) lines.push('Frozen: ' + frozen.join(', ') + '. Thaw from the same node.');
+    for (const thaw of Array.isArray(view.thaws) ? view.thaws : []) {
+      if (publicPlayer(thaw?.targetId)) lines.push(progress('Thaw of ' + thaw.targetId, thaw.progressMs, thaw.durationMs));
     }
   }
   return lines;

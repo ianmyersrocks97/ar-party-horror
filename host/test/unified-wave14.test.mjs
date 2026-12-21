@@ -6,8 +6,8 @@ import assert from 'node:assert/strict';
 import crypto from 'node:crypto';
 import { describe, test } from 'node:test';
 import {
-  LEVIATHAN_SCENARIO_ID, SCENARIO_ID, advance, beginHold, carryAndName, openRoom, playRound, roles, slay, slayAll,
-  stepClock, sustain, toFinale, walk,
+  HUNTER_SCENARIO_ID, LEVIATHAN_SCENARIO_ID, MIRROR_COLD_MS, SCENARIO_ID, advance, attempt, beginHold, carryAndName,
+  openRoom, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
 } from './support/wave14-room.mjs';
 
 const GAME_TYPE = 'scavenger_hunt';
@@ -50,9 +50,10 @@ describe('Wave 14 LAN / llorona', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'llorona', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 18);
-    assert.equal(initial.availableHaunts.at(-2), 'llorona');
-    assert.equal(initial.availableHaunts.at(-1), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 19);
+    assert.equal(initial.availableHaunts.at(-3), 'llorona');
+    assert.equal(initial.availableHaunts.at(-2), 'leviathan');
+    assert.equal(initial.availableHaunts.at(-1), 'hunter');
     assert.equal(initial.hauntType, 'llorona');
     assert.equal(initial.scenarioId, SCENARIO_ID);
     assert.equal(initial.llorona.scenarioId, SCENARIO_ID);
@@ -369,8 +370,8 @@ describe('Wave 14 LAN / leviathan', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'leviathan', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 18);
-    assert.equal(initial.availableHaunts.at(-1), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 19);
+    assert.equal(initial.availableHaunts.at(-2), 'leviathan');
     assert.equal(initial.hauntType, 'leviathan');
     assert.equal(initial.scenarioId, LEVIATHAN_SCENARIO_ID);
     assert.equal(initial.leviathan.scenarioId, LEVIATHAN_SCENARIO_ID);
@@ -651,6 +652,520 @@ describe('Wave 14 LAN / leviathan', () => {
       assert.equal(late.samples.get(offset).tells, 0, 'and only for that one');
       assert.ok(early.log.some((e) => e.type === 'roar' && e.t >= 0));
     });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H3-02 Hunter ("No more hiding"). Two phones minimum: one holds the mirror at spine, the other tags from mouth.
+// The bot in the support file plays every round from public frames and steps the injected clock, so the 85 s cold
+// mirror in R3 costs 170 half-second steps, not 85 s. The engine is read directly only to prove what it keeps private:
+// the Director store (hunter node, noise table, ping), its log and its party snapshot.
+const HUNTER_GAME_TYPE = 'scavenger_hunt';
+// Same public R1 and R2 history. The hidden hunter spawns on a different node for each pair.
+const HUNTER_NONCES = [11, 13];
+
+// reportMotion and reportPose are host observations, never phone verbs. No verb takes a damage, a time, a count of
+// tags, a node of the hunter or a noise. The delayed answers carry only public ids (revealId, freezeId).
+const BAD_HUNTER = [
+  ['beginMirror', { revealId: 'reveal-1' }], ['beginMirror', { nodeId: 'spine' }], ['beginMirror', { channelId: 'c1' }],
+  ['tagHunter'], ['tagHunter', { revealId: ' ' }], ['tagHunter', { revealId: 7 }],
+  ['tagHunter', { revealId: 'reveal-1', count: 3 }], ['tagHunter', { revealId: 'reveal-1', nodeId: 'mouth' }],
+  ['tagHunter', { revealId: 'reveal-1', damage: 999 }], ['tagHunter', { revealId: 'r'.repeat(129) }],
+  ['beginThaw'], ['beginThaw', { targetId: 'p1' }], ['beginThaw', { freezeId: 'freeze-1' }],
+  ['beginThaw', { targetId: ' ', freezeId: 'freeze-1' }], ['beginThaw', { targetId: 'p1', freezeId: ' ' }],
+  ['beginThaw', { targetId: 'p1', freezeId: 'freeze-1', durationMs: 1 }],
+  ['beginThaw', { targetId: 'p1', freezeId: 'freeze-1', channelId: 'c1' }],
+  ['finishThaw'], ['finishThaw', { channelId: ' ' }], ['finishThaw', { channelId: 'c1', targetId: 'p1' }],
+  ['finishThaw', { channelId: 'c1', freezeId: 'freeze-1' }], ['finishThaw', { channelId: 'c1', creditMs: 2_000 }],
+  ['strike', { targetId: 'hunter', weapon: 'sword' }], ['strike', { targetId: 'hunter', damage: 999 }],
+  ['strike', { targetId: 'hunter', amount: 20 }], ['strike', { weapon: 'sword' }], ['strike'],
+  ['sidestep', { targetId: 'hunter' }], ['revive'], ['move'],
+  ['useItem'], ['useItem', { itemId: 'throwable-1' }], ['useItem', { targetId: 'hatchling-001' }],
+  ['useItem', { itemId: 'throwable-1', targetId: 'hatchling-001', stunMs: 99_999 }],
+  ['hitHunter', { amount: 20 }], ['revealHunter'], ['pingHunter', { nodeId: 'hall' }], ['setNoise', { nodeId: 'hall' }],
+  ['freezeBeam', { targetId: 'p1' }], ['thaw', { targetId: 'p1' }], ['finishMirror'], ['tag'], ['mirror'],
+  ['beginSeal'], ['beginClear', { nodeId: 'hall' }], ['beginCircle'], ['speakTrueName'], ['beginBoard'],
+  ['beginWard'], ['placeWard'], ['beginBanish'], ['beginWipe'],
+];
+
+// What a seat, the TV and the console can read must hold none of the private hunt: the Director store, the nonce,
+// the noise table, the ping, the hidden node, the stillness clock, the beam immunity clock or the replay keys.
+const HUNTER_KEYS = /"(matchNonce|privateLog|director|hunterNodeId|noise|ping|patrolIdx|beamImmuneUntil|stillSince|lastSampleAt|lastStill|poseWindow)":/;
+const PRIVATE_LOG_TYPES = ['hunter-moved', 'hunter-spawned', 'item-picked-up'];
+
+describe('Wave 14 LAN / hunter', () => {
+  test('direct startup, new match draw on switch, strict command allowlist', async (t) => {
+    const randomInt = crypto.randomInt;
+    let nextNonce = 1000;
+    t.mock.method(crypto, 'randomInt', (...args) =>
+      args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
+    const room = await openRoom(t, 'hunter', { matchNonce: undefined });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 19);
+    assert.equal(initial.availableHaunts.at(-1), 'hunter');
+    assert.equal(initial.hauntType, 'hunter');
+    assert.equal(initial.scenarioId, HUNTER_SCENARIO_ID);
+    assert.equal(initial.hunter.scenarioId, HUNTER_SCENARIO_ID);
+    assert.equal(initial.leviathan, null);
+    assert.equal(initial.gameType, HUNTER_GAME_TYPE);
+    const nonce = room.engine.checkpoint().opts.matchNonce;
+    assert.ok(nonce > 1000);
+    const host = await room.join('Host');
+    const switched = await room.post('switch-haunt', host, { hauntType: 'hunter' });
+    assert.equal(switched.scenarioId, HUNTER_SCENARIO_ID);
+    assert.equal(switched.gameType, HUNTER_GAME_TYPE);
+    assert.ok(room.engine.checkpoint().opts.matchNonce > nonce, 'a switch draws a fresh private nonce');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_HUNTER]) {
+      await host.expectReply(command, fields, 'BAD_COMMAND');
+    }
+    assert.doesNotMatch(JSON.stringify([initial, host.frames, await room.status()]), HUNTER_KEYS);
+  });
+
+  test('a lobby switch to the Hunter and away keeps the public lobby order and clears its status', async (t) => {
+    const room = await openRoom(t, 'minotaur');
+    const host = await room.join('Host');
+    const lobby = await room.status();
+    assert.equal(lobby.availableHaunts.indexOf('hunter'), 18);
+    assert.equal(lobby.hunter, null);
+    const to = await room.post('switch-haunt', host, { hauntType: 'hunter' });
+    assert.equal(to.hauntType, 'hunter');
+    assert.equal(to.scenarioId, HUNTER_SCENARIO_ID);
+    assert.equal((await room.status()).hunter.scenarioId, HUNTER_SCENARIO_ID);
+    await room.post('switch-haunt', host, { hauntType: 'leviathan' });
+    assert.equal((await room.status()).hunter, null);
+  });
+
+  test('solo is impossible: declared in the lobby, refused at begin, never reached by a second seat leaving', {
+    timeout: 30_000,
+  }, async (t) => {
+    const room = await openRoom(t, 'hunter', { matchNonce: NONCE });
+    const hero = await room.join('Alone');
+    assert.equal(hero.last.haunt.soloRule, 'impossible');
+    assert.equal(hero.last.haunt.soloNotice, 'solo: impossible');
+    assert.equal(hero.last.haunt.hunter.maxHp, 200, 'the solo value (100) never applies');
+    const lobby = (await room.status()).hunter;
+    assert.equal(lobby.soloRule, 'impossible');
+    assert.equal(lobby.soloNotice, 'solo: impossible');
+    await hero.expectReply('begin', {}, 'SOLO_IMPOSSIBLE');
+    assert.equal(hero.last.haunt.phase, 'LOBBY');
+    assert.equal((await room.status()).phase, 'LOBBY');
+    await room.join('Partner');
+    await hero.snapshot((f) => f.haunt.soloNotice === null, 'the notice clears with a second seat');
+    const begun = await hero.phase('begin', 'PREP');
+    assert.equal(begun.haunt.soloRule, 'impossible');
+    assert.equal(begun.haunt.soloNotice, null);
+    assert.equal(begun.haunt.hunter.maxHp, 200);
+    assert.equal(begun.haunt.hunter.present, false);
+    assert.equal(begun.haunt.floorItems[0].count, 2, 'one spent throwable per seat waits at hall');
+  });
+
+  test('phone rejections: the mirror, the tag, the thaw and the hunter refuse outside their phase, node and state', {
+    timeout: 120_000,
+  }, async (t) => {
+    const room = await openRoom(t, 'hunter', { matchNonce: NONCE });
+    const mirror = await room.join('Mirror');
+    const tagger = await room.join('Tagger');
+    const phones = [mirror, tagger];
+    await mirror.phase('begin', 'PREP');
+    await mirror.expectReply('pickupItem', { itemId: 'no-such-item' }, 'ITEM_UNAVAILABLE');
+    await mirror.expectReply('beginMirror', {}, 'WRONG_PHASE');
+    await mirror.expectReply('tagHunter', { revealId: 'reveal-1' }, 'WRONG_PHASE');
+    await mirror.expectReply('strike', { targetId: 'hunter' }, 'WRONG_PHASE');
+    await mirror.expectReply('beginThaw', { targetId: tagger.id, freezeId: 'freeze-1' }, 'WRONG_PHASE');
+    await mirror.phase('start', 'R1');
+    await mirror.expectReply('beginMirror', {}, 'WRONG_PHASE');
+    await mirror.expectReply('tagHunter', { revealId: 'reveal-1' }, 'WRONG_PHASE');
+    await mirror.expectReply('sidestep', {}, 'NO_CHARGE');
+    await mirror.expectReply('strike', { targetId: 'no-such-target' }, 'NOT_IN_WAVE');
+    assert.deepEqual(await playHunterRound(room, phones, 'R1'), []);
+    await mirror.phase('skipBreather', 'R2');
+    await mirror.expectReply('beginMirror', {}, 'HUNTER_ABSENT');
+    await mirror.expectReply('strike', { targetId: 'hunter' }, 'HUNTER_ABSENT');
+    await mirror.expectReply('tagHunter', { revealId: 'reveal-1' }, 'NOT_AT_TAG_NODE');
+    assert.deepEqual(await playHunterRound(room, phones, 'R2', { until: (f) => f.haunt.hunter.present }), []);
+    // The hunter is here but invulnerable and camouflaged. Every probe answers the same near or far.
+    assert.equal(mirror.last.haunt.hunter.invulnerable, true);
+    assert.equal(mirror.last.haunt.hunter.nodeId, null);
+    await mirror.expectReply('strike', { targetId: 'hunter' }, 'HUNTER_INVULNERABLE');
+    await mirror.expectReply('beginThaw', { targetId: tagger.id, freezeId: 'freeze-1' }, 'NOT_FROZEN');
+    await mirror.expectReply('finishThaw', { channelId: 'hold-1' }, 'NO_ACTIVE_HOLD');
+    await mirror.expectReply('holdAck', { channelId: 'hold-1' }, 'NO_ACTIVE_HOLD');
+    assert.deepEqual(await playHunterRound(room, phones, 'R2'), []);
+    assert.equal(mirror.last.haunt.phase, 'BREATHER_2');
+    const finale = await mirror.phase('skipBreather', 'R3');
+    assert.equal(finale.haunt.hunter.present, true);
+    assert.equal(finale.haunt.hunter.nodeId, null);
+    assert.equal(finale.haunt.hunter.revealed, false);
+    assert.equal(finale.haunt.mirrorOpensInMs, MIRROR_COLD_MS);
+    // The cold clock is public and the same answer wherever the hero stands.
+    await mirror.expectReply('beginMirror', {}, 'MIRROR_COLD');
+    await stepToward(mirror, 'spine');
+    await stepClock(room, phones);
+    assert.equal(mirror.last.haunt.mirrorOpensInMs, MIRROR_COLD_MS - 500);
+    await stepToward(mirror, 'spine');
+    assert.equal(mirror.last.you.nodeId, 'spine');
+    await mirror.expectReply('beginMirror', {}, 'MIRROR_COLD');
+    await walk(tagger, 'hall');
+    await tagger.expectReply('strike', { targetId: 'hunter' }, 'HUNTER_HIDDEN'); // near or far, the same answer
+    await tagger.expectReply('tagHunter', { revealId: 'reveal-1' }, 'NOT_AT_TAG_NODE');
+    await walk(tagger, 'mouth');
+    await tagger.expectReply('tagHunter', { revealId: 'reveal-1' }, 'HUNTER_HIDDEN');
+    await tagger.expectReply('strike', { targetId: 'hunter' }, 'HUNTER_HIDDEN');
+    assert.equal(tagger.last.haunt.hunter.nodeId, null);
+  });
+
+  describe('campaign', () => {
+    test('duo: the mirror holder and the tagger win R1-R3 through real WebSockets, with the cold mirror stepped not waited', {
+      timeout: 180_000,
+    }, async (t) => {
+      const room = await openRoom(t, 'hunter', { matchNonce: NONCE });
+      const mirror = await room.join('Mirror');
+      const tagger = await room.join('Tagger');
+      const phones = [mirror, tagger];
+      const begun = await mirror.phase('begin', 'PREP');
+      assert.equal(begun.haunt.soloRule, 'impossible');
+      assert.equal(begun.haunt.soloNotice, null);
+      await mirror.phase('start', 'R1');
+      assert.deepEqual(mirror.last.haunt.enemies.map((e) => e.id), ['hatchling-001', 'hatchling-002', 'hatchling-003']);
+      assert.equal(mirror.last.haunt.hunter.present, false);
+      assert.deepEqual(await playHunterRound(room, phones, 'R1'), []);
+      assert.equal(mirror.last.haunt.phase, 'BREATHER_1');
+      assert.equal((await mirror.phase('skipBreather', 'R2')).haunt.enemies.length, 2);
+      assert.deepEqual(await playHunterRound(room, phones, 'R2'), []);
+      assert.equal(mirror.last.haunt.phase, 'BREATHER_2');
+      const practice = room.engine.getLog().filter((e) => e.type === 'hunter-tagged');
+      assert.deepEqual(practice.map((e) => e.practice), [true], 'the practice tag cleared R2');
+
+      const finale = await mirror.phase('skipBreather', 'R3');
+      assert.equal(finale.haunt.hunter.hp, 200);
+      assert.equal(finale.haunt.hunter.recoveries, 0);
+      assert.equal(finale.haunt.mirrorOpensInMs, MIRROR_COLD_MS);
+      assert.equal(finale.haunt.enemies.length, 2, 'N hatchlings');
+      let firstHold = null;
+      const seen = { revealed: 0, hidden: 0, pinned: 0 };
+      assert.deepEqual(await playHunterRound(room, phones, 'R3', {
+        onTick: async () => {
+          const { hunter } = mirror.last.haunt;
+          if (mirror.last.you.hold && firstHold === null) firstHold = mirror.last.at - finale.at;
+          if (hunter.pinned) seen.pinned += 1;
+          seen[hunter.revealed ? 'revealed' : 'hidden'] += 1;
+          assert.equal(hunter.nodeId !== null, hunter.revealed, 'the hunter node is public only while revealed');
+        },
+      }), []);
+      assert.ok(firstHold >= MIRROR_COLD_MS, `the mirror opened at ${firstHold} ms`);
+      assert.ok(seen.hidden > 100 && seen.revealed > 3 && seen.pinned > 0, JSON.stringify(seen));
+
+      const won = mirror.last;
+      assert.equal(won.haunt.phase, 'COMPLETE');
+      assert.equal(won.haunt.outcome, 'HUNTER_EXPOSED');
+      assert.equal(won.you.hold, null);
+      const tags = room.engine.getLog().filter((e) => e.type === 'hunter-tagged' && !e.practice);
+      assert.equal(tags.length, 3);
+      assert.deepEqual(new Set(tags.map((e) => e.mirrorHolderId)), new Set([mirror.id]));
+      assert.ok(tags.every((e) => e.playerId === tagger.id));
+      const status = await room.status();
+      assert.equal(status.phase, 'COMPLETE');
+      assert.equal(status.hunter.outcome, 'HUNTER_EXPOSED');
+      assert.equal(status.hunter.soloRule, 'impossible');
+      assert.ok(status.recentEvents.some((e) => e.type === 'complete'));
+      const end = await tagger.snapshot((f) => f.haunt.phase === 'COMPLETE', 'tagger sees the win');
+      assert.equal(end.you.hold, null);
+      // Hold ids and leases belong to their seat only. The console status holds no seat's private meters.
+      for (const viewer of phones) {
+        const other = phones.find((p) => p !== viewer);
+        const mine = new Set(viewer.frames.filter((f) => f.type === 'snapshot' && f.you.hold).map((f) => f.you.hold.id));
+        const theirs = JSON.stringify(other.frames.map((f) => (f.type === 'snapshot' ? { ...f, you: undefined } : f)));
+        for (const id of mine) assert.ok(!theirs.includes(JSON.stringify(id)), `${id} leaked to ${other.name}`);
+        for (const frame of viewer.frames.filter((f) => f.type === 'snapshot')) {
+          assert.ok(!JSON.stringify(frame.players).match(/"(hp|sanity|inventory|hold|lease\w*|channelId)"/));
+        }
+      }
+      assert.ok(mirror.frames.some((f) => f.type === 'snapshot' && f.you.hold?.kind === 'mirror'), 'the mirror hold was seen');
+      assert.doesNotMatch(JSON.stringify(status), /"(sanity|inventory|hold|you|channelId|leaseExpiresAt)"/);
+    });
+  });
+
+  describe('privacy', () => {
+    test('the noise table, the ping, the hidden node and the Director never reach any phone, the TV, status, the party snapshot or the logs', {
+      timeout: 180_000,
+    }, async (t) => {
+      const room = await openRoom(t, 'hunter', { matchNonce: NONCE });
+      const mirror = await room.join('Mirror');
+      const tagger = await room.join('Tagger');
+      const phones = [mirror, tagger];
+      const reads = [];
+      let secretSeen = 0;
+      let noiseSeen = 0;
+      let lastWire = '';
+      let hiddenWhileSecret = 0;
+      let revealedWhileSecret = 0;
+      const sample = async () => {
+        const director = room.engine.getDirectorSnapshot().director;
+        const hunter = tagger.last.haunt.hunter;
+        if (director.hunterNodeId) {
+          secretSeen += 1;
+          if (hunter.revealed) {
+            revealedWhileSecret += 1;
+            assert.equal(hunter.nodeId, director.hunterNodeId, 'the authorized disclosure is the Director truth');
+          } else {
+            hiddenWhileSecret += 1;
+            assert.equal(hunter.nodeId, null);
+          }
+        }
+        if (director.noise.length > 0) noiseSeen += 1;
+        const text = JSON.stringify([await room.status(), room.engine.getSnapshot(null), room.engine.getLog(), room.engine.getRecentLog(12),
+          phones.map((p) => p.frames.concat(p.events))]);
+        assert.doesNotMatch(text, HUNTER_KEYS);
+        reads.push(text.length);
+        lastWire = text;
+      };
+      await mirror.phase('begin', 'PREP');
+      await mirror.phase('start', 'R1');
+      let ticks = 0;
+      const onTick = async () => { if (++ticks % 15 === 0 || (tagger.last.haunt.hunter.revealed && ticks % 3 === 0)) await sample(); };
+      await playHunterRound(room, phones, 'R1', { onTick });
+      await mirror.phase('skipBreather', 'R2');
+      await playHunterRound(room, phones, 'R2', { onTick });
+      await mirror.phase('skipBreather', 'R3');
+      await playHunterRound(room, phones, 'R3', { onTick });
+      await sample();
+      assert.ok(reads.length >= 12, 'sampled across the whole campaign');
+      assert.ok(hiddenWhileSecret >= 8 && revealedWhileSecret >= 1 && noiseSeen >= 3, `non-vacuous ${hiddenWhileSecret}/${revealedWhileSecret}/${noiseSeen}`);
+      assert.ok(!lastWire.includes(String(NONCE)), 'nonce on the wire');
+      // The public log carries only public outcomes. The hunter's path, spawn and every item id stay in the private log.
+      const types = new Set(room.engine.getLog().map((e) => e.type));
+      for (const secret of PRIVATE_LOG_TYPES) assert.ok(!types.has(secret), secret);
+      assert.ok(types.has('hunter-arrived') && types.has('hunter-revealed') && types.has('hunter-tagged'));
+      const privateTypes = new Set(room.engine.getPrivateLog().map((e) => e.type));
+      assert.ok(privateTypes.has('hunter-moved') && privateTypes.has('hunter-spawned'), 'the private log is the one place the path exists');
+      for (const phone of phones) {
+        const got = JSON.stringify(phone.frames.concat(phone.events));
+        assert.ok(!got.includes('hunter-moved') && !got.includes('hunter-spawned'));
+      }
+      assert.ok(secretSeen >= 12, `sampled while the hunter existed (${secretSeen})`);
+    });
+
+    test('two actions in the same millisecond tie on ordinal player id, with no seeded draw, and the ping stays on the Director', {
+      timeout: 60_000,
+    }, async (t) => {
+      const pings = [];
+      for (const nonce of HUNTER_NONCES) {
+        const room = await openRoom(t, 'hunter', { matchNonce: nonce });
+        const first = await room.join('First');
+        const second = await room.join('Second');
+        const phones = [first, second];
+        await first.phase('begin', 'PREP');
+        await first.phase('start', 'R1');
+        // hall touches hatchling-001 at corner-a, hall-fork touches hatchling-003 at spine: two accepted strikes at one instant.
+        await walk(second, 'hall-fork');
+        await stepClock(room, phones, 1_000);
+        const mark = room.engine.getDirectorSnapshot().director.noise.length;
+        assert.equal(mark, 0);
+        // Both frames are sent before either reply is awaited, and the injected clock does not move between them.
+        const gone = (id) => (f) => !f.haunt.enemies.some((e) => e.id === id);
+        const hits = await Promise.all([
+          attempt(first, 'strike', { targetId: 'hatchling-001' }, gone('hatchling-001')),
+          attempt(second, 'strike', { targetId: 'hatchling-003' }, gone('hatchling-003')),
+        ]);
+        assert.deepEqual(hits.map((h) => h.ok), [true, true]);
+        const { noise, ping } = room.engine.getDirectorSnapshot().director;
+        assert.deepEqual(noise.map((n) => n.id).sort(), [first.id, second.id].sort());
+        assert.equal(new Set(noise.map((n) => n.at)).size, 1, 'both records share one instant');
+        assert.equal(ping.pid, [first.id, second.id].sort()[0], 'ordinal-first, never a draw');
+        pings.push(ping.pid);
+        const wire = JSON.stringify([await room.status(), room.engine.getSnapshot(null), room.engine.getLog(), phones.map((p) => p.frames.concat(p.events))]);
+        assert.doesNotMatch(wire, HUNTER_KEYS);
+      }
+      assert.equal(new Set(pings.map((p) => p.replace(/\D/g, ''))).size >= 1, true);
+    });
+
+    test('identical public history with a different nonce gives identical unauthorized views until the first tell names a target', {
+      timeout: 120_000,
+    }, async (t) => {
+      const runs = [];
+      for (const nonce of HUNTER_NONCES) {
+        const room = await openRoom(t, 'hunter', { matchNonce: nonce });
+        const mirror = await room.join('Mirror');
+        const tagger = await room.join('Tagger');
+        const phones = [mirror, tagger];
+        await mirror.phase('begin', 'PREP');
+        await mirror.phase('start', 'R1');
+        await playHunterRound(room, phones, 'R1');
+        await mirror.phase('skipBreather', 'R2');
+        await playHunterRound(room, phones, 'R2');
+        // Both heroes stand at mouth, so all three far nodes are open to the hidden hunter: the nonce picks one.
+        await walk(mirror, 'mouth');
+        await walk(tagger, 'mouth');
+        await mirror.phase('skipBreather', 'R3');
+        const at0 = mirror.last.at;
+        const samples = [];
+        // The hunter makes its first private move at +3000. Its first melee check (the first public tell that can name
+        // a target) is at +6000, so everything up to +5500 is public history that does not depend on the secret.
+        for (let n = 0; n <= 11; n += 1) {
+          if (n > 0) await stepClock(room, phones);
+          samples.push({
+            offset: mirror.last.at - at0,
+            watcher: view(tagger.last),
+            status: await publicStatusAt(room),
+            party: view(room.engine.getSnapshot(null)),
+            log: JSON.stringify([engineEvents(room.engine.getLog(), Infinity), engineEvents(room.engine.getRecentLog(12), 8)]),
+          });
+        }
+        const director = room.engine.getDirectorSnapshot().director;
+        const spawn = director.privateLog.find((e) => e.type === 'hunter-spawned' && e.phase === 'R3');
+        assert.deepEqual(spawn.pool, ['corner-a', 'corner-b', 'tribute-door']);
+        runs.push({ nonce, samples, spawned: spawn.nodeId, moved: director.privateLog.filter((e) => e.type === 'hunter-moved').length });
+      }
+      const [a, b] = runs;
+      assert.equal(a.samples.length, 12);
+      assert.ok(a.samples.at(-1).offset < 6_000, 'sampled before the first melee check');
+      for (let i = 0; i < a.samples.length; i += 1) {
+        const [left, right] = [a.samples[i], b.samples[i]];
+        assert.equal(left.offset, right.offset);
+        assert.equal(left.watcher, right.watcher, `another phone at +${left.offset}`);
+        assert.equal(left.status, right.status, `status at +${left.offset}`);
+        assert.equal(left.party, right.party, `party snapshot at +${left.offset}`);
+        assert.equal(left.log, right.log, `log at +${left.offset}`);
+        assert.ok(!left.watcher.includes('"hunter-moved"'));
+      }
+      // Non-vacuous: the secret exists, differs, and the hidden hunter really walked in both runs.
+      assert.notEqual(a.spawned, b.spawned, 'the hidden hunters spawned on different nodes');
+      assert.ok(a.moved >= 1 && b.moved >= 1, 'the hunter moved privately while the views stayed equal');
+      assert.notEqual(a.nonce, b.nonce);
+    });
+  });
+});
+
+// A seat's stillness is derived by the host from its pose stream and forwarded to the engine. The phone never says it.
+// Everything below is driven by poseUpdate frames from real WebSockets; the engine is read only for its Director store.
+describe('Wave 14 LAN / hunter / host-derived stillness', () => {
+  async function toHunterArrival(t, nonce) {
+    const room = await openRoom(t, 'hunter', { matchNonce: nonce });
+    const still = await room.join('Still');
+    const fighter = await room.join('Fighter');
+    const phones = [still, fighter];
+    await still.phase('begin', 'PREP');
+    await still.phase('start', 'R1');
+    await playHunterRound(room, phones, 'R1');
+    await still.phase('skipBreather', 'R2');
+    await playHunterRound(room, phones, 'R2', { until: (f) => f.haunt.hunter.present });
+    return { room, still, fighter, phones };
+  }
+
+  test('two moving pose samples restart the 2 s of stillness that clears a ping; a phone cannot claim it', {
+    timeout: 60_000,
+  }, async (t) => {
+    const room = await openRoom(t, 'hunter', { matchNonce: NONCE });
+    const broken = await room.join('Broken');
+    const steady = await room.join('Steady');
+    const phones = [broken, steady];
+    await broken.phase('begin', 'PREP');
+    await broken.phase('start', 'R1');
+    await walk(steady, 'hall-fork');
+    await stepClock(room, phones, 1_000);
+    await broken.pose('hall');
+    await steady.pose('hall-fork');
+    // hall touches hatchling-001 at corner-a, hall-fork touches hatchling-003 at spine: two accepted strikes at one instant.
+    const gone = (id) => (f) => !f.haunt.enemies.some((e) => e.id === id);
+    await Promise.all([
+      attempt(broken, 'strike', { targetId: 'hatchling-001' }, gone('hatchling-001')),
+      attempt(steady, 'strike', { targetId: 'hatchling-003' }, gone('hatchling-003')),
+    ]);
+    const pinged = () => room.engine.getDirectorSnapshot().director.noise.map((n) => n.id).sort();
+    assert.deepEqual(pinged(), [broken.id, steady.id].sort());
+    const timeline = [];
+    for (let k = 1; k <= 8; k += 1) {
+      await stepClock(room, phones);
+      await steady.pose('hall-fork');
+      if (k === 3) {
+        // Two moving samples one after the other: the stillness clock restarts from nothing.
+        await broken.pose('hall', { dx: 0.3 });
+        await broken.pose('hall');
+      } else await broken.pose('hall');
+      timeline.push(pinged());
+    }
+    // steady: still since the strike, so its record was cleared 2000 ms later (k = 4) and stays gone.
+    // broken: moving at k = 3, still again from k = 4, so its record is cleared 2000 ms after THAT (k = 8).
+    assert.deepEqual(timeline[2], [broken.id, steady.id].sort(), 'both records stand at +1500');
+    assert.deepEqual(timeline[3], [broken.id], 'steady proved 2 s of stillness; broken moved');
+    assert.deepEqual(timeline[6], [broken.id], 'the moving samples restarted the broken seat\'s 2 s');
+    assert.deepEqual(timeline[7], [], 'and 2 s of fresh stillness clears it');
+    // Claiming stillness is not a phone verb. It never reaches the engine however it is phrased.
+    await broken.expectReply('reportMotion', { isStill: true }, 'BAD_COMMAND');
+    await broken.expectReply('reportPose', { still: true }, 'BAD_COMMAND');
+    await broken.expectReply('reportMotion', { isStill: true, steadyMs: 600_000 }, 'BAD_COMMAND');
+    assert.doesNotMatch(JSON.stringify([await room.status(), room.engine.getSnapshot(null), room.engine.getLog()]), HUNTER_KEYS);
+  });
+
+  async function stillAtHall(t, nonce, { breakAt = false } = {}) {
+    const run = await toHunterArrival(t, nonce);
+    const { room, still, fighter, phones } = run;
+    await walk(still, 'hall');
+    await walk(fighter, 'mouth');
+    await still.pose('hall');
+    let tell = null;
+    let broke = false;
+    for (let tick = 0; tick < 60 && !(tell && still.last.at >= tell.impactAt + 500); tick += 1) {
+      await stepClock(room, phones);
+      await still.pose('hall');
+      const beam = still.last.haunt.attacks.find((a) => a.kind === 'hunter-beam' && a.targetId === still.id);
+      if (beam && !tell) tell = { id: beam.id, impactAt: still.last.at + beam.hitInMs };
+      if (beam && breakAt && !broke) {
+        broke = true;
+        await still.pose('hall', { dx: 0.3 });
+        await still.pose('hall');
+      }
+      if (still.last.you.downed) assert.fail('the stillness seat was downed before the beam resolved');
+    }
+    assert.ok(tell, 'the hunter beamed the hero it could see standing still');
+    return { ...run, tell };
+  }
+
+  test('a hero host-proven still in sight is frozen when the beam lands; the roster shows the freeze id and the verbs refuse', {
+    timeout: 60_000,
+  }, async (t) => {
+    const { room, still, fighter, tell } = await stillAtHall(t, HUNTER_NONCES[0]);
+    const resolved = room.engine.getLog().find((e) => e.type === 'attack-resolved' && e.id === tell.id);
+    assert.equal(resolved.outcome, 'hit');
+    assert.equal(resolved.targetId, still.id);
+    assert.ok(still.last.you.frozen, 'the beam landed');
+    assert.equal(fighter.last.players.find((p) => p.id === still.id).frozen.freezeId, still.last.you.frozen.freezeId);
+    await still.expectReply('strike', { targetId: 'hatchling-001' }, 'FROZEN');
+    await still.expectReply('move', { toNodeId: 'hall-fork' }, 'FROZEN');
+    // The hunter's own node never rode along with the beam tell.
+    assert.doesNotMatch(JSON.stringify(still.frames.concat(fighter.frames).flatMap((f) => (f.type === 'snapshot' ? [f.haunt.attacks] : []))), /"nodeId"/);
+    assert.equal((await room.status()).players.find((p) => p.id === still.id).frozen.freezeId, still.last.you.frozen.freezeId);
+  });
+
+  test('a teammate at the same node thaws a frozen hero: a stale freeze id is refused, the hold needs its full 2 s', {
+    timeout: 60_000,
+  }, async (t) => {
+    const { room, still, fighter } = await stillAtHall(t, HUNTER_NONCES[0]);
+    const { freezeId } = still.last.you.frozen;
+    await walk(fighter, 'hall');
+    await fighter.expectReply('beginThaw', { targetId: still.id, freezeId: 'freeze-99' }, 'STALE_FREEZE');
+    await fighter.expectReply('beginThaw', { targetId: fighter.id, freezeId }, 'NOT_FROZEN');
+    const begun = await fighter.command('beginThaw', { targetId: still.id, freezeId }, (f) => f.you.hold?.kind === 'thaw');
+    const { id: channelId } = begun.you.hold;
+    assert.ok(fighter.last.players.find((p) => p.id === fighter.id).roles.thawer);
+    await still.snapshot((f) => f.haunt.thaws.some((th) => th.targetId === still.id), 'the frozen seat sees the thaw');
+    assert.equal(still.last.you.hold, null, 'the thawer\'s hold id is not the frozen hero\'s');
+    assert.ok(!JSON.stringify(still.frames).includes(JSON.stringify(channelId)), 'the thaw channel id stayed on its seat');
+    await fighter.expectReply('finishThaw', { channelId }, 'HOLD_TOO_SHORT');
+    assert.equal(fighter.last.you.hold.id, channelId, 'an early finish does not cancel the hold');
+    await sustain(room, 2_000, { phone: fighter, channelId });
+    const thawed = await fighter.command('finishThaw', { channelId }, (f) => f.you.hold === null);
+    assert.equal(thawed.players.find((p) => p.id === still.id).frozen, null);
+    await still.snapshot((f) => f.you.frozen === null, 'the thawed seat is free');
+  });
+
+  test('two moving pose samples during the lock break the beam: the same hunt, the same hero, no freeze', {
+    timeout: 60_000,
+  }, async (t) => {
+    const { room, still, tell } = await stillAtHall(t, HUNTER_NONCES[0], { breakAt: true });
+    const resolved = room.engine.getLog().find((e) => e.type === 'attack-resolved' && e.id === tell.id);
+    assert.equal(resolved.outcome, 'broken');
+    assert.equal(still.last.you.frozen, null);
   });
 });
 

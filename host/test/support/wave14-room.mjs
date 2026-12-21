@@ -252,3 +252,110 @@ export async function playRound(room, phones, round, { limitMs = 290_000, onTick
   }
   return refused;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H3-02 Hunter. Same rules as the Leviathan bot above: every decision is read from frames the seat itself
+// received (its own `you`, the public `haunt`, `nodes`, the public roster), every action is a public phone command and
+// the clock only moves through `stepClock`. The bot sends NO pose samples, so stillness is never proven and the freeze
+// beam can never start: the campaign is the hunt, the mirror and the tags.
+export const HUNTER_SCENARIO_ID = 'H3-02.no-more-hiding';
+export const MIRROR_COLD_MS = 85_000;
+const MIRROR_NODE = 'spine';
+const TAG_NODE = 'mouth';
+
+const hopsFrom = (phone, a, b) => route(phone, a, new Set([b]), new Set())?.length ?? Infinity;
+
+export async function stepToward(phone, goal) {
+  const path = route(phone, phone.last.you.nodeId, new Set([goal]), new Set());
+  if (!path?.length) return { ok: false, code: 'NO_PATH' };
+  return attempt(phone, 'move', { toNodeId: path[0] }, (f) => f.you.nodeId === path[0]);
+}
+
+// Play one round with `mirror` (seat 0) holding the mirror at spine and `tagger` (seat 1) tagging from mouth, everyone
+// else fighting hatchlings. Sidestep every tell in its last 500 ms, as a player on a phone would. `until` stops the
+// loop early on a frame predicate (used to freeze a moment of the run for a differential). Returns the refused commands.
+export async function playHunterRound(room, phones, round, { limitMs = 305_000, onTick, until } = {}) {
+  const [mirror, tagger] = phones;
+  const lead = phones[0];
+  const began = lead.last.at;
+  const refused = [];
+  const noted = (phone, type, outcome) => {
+    if (!outcome.ok) refused.push(`${phone.name}:${type}:${outcome.code}`);
+    return outcome;
+  };
+  while (lead.last.haunt.phase === round) {
+    assert.ok(lead.last.at - began < limitMs, `${round} did not finish in ${limitMs} ms`);
+    await stepClock(room, phones);
+    if (onTick) await onTick();
+    if (until?.(lead.last)) break;
+    for (const phone of phones) {
+      const { you, haunt } = phone.last;
+      if (haunt.phase !== round) break;
+      if (you.downed || you.frozen || you.revive) continue;
+      const hv = haunt.hunter;
+      const aimed = haunt.attacks.filter((a) => a.targetId === phone.id && a.hitInMs <= 500 && a.kind !== 'hunter-beam');
+      if (!you.hold && aimed.length) {
+        noted(phone, 'sidestep', await attempt(phone, 'sidestep', {},
+          (f) => !f.haunt.attacks.some((a) => aimed.some((x) => x.id === a.id))));
+        continue;
+      }
+      if (phone !== mirror) {
+        const down = phone.last.players.find((p) => p.id !== phone.id && p.downed && p.connected && hopsFrom(phone, you.nodeId, p.nodeId) <= 1);
+        if (down && !you.hold) {
+          noted(phone, 'revive', await attempt(phone, 'revive', { targetId: down.id }, (f) => f.you.revive !== null));
+          continue;
+        }
+      }
+      const finale = haunt.phase !== 'R1' && hv.present;
+      if (finale && phone === mirror) {
+        if (you.hold) {
+          const lease = phone.last.at + 1_500;
+          noted(phone, 'holdAck', await attempt(phone, 'holdAck', { channelId: you.hold.id }, (f) => f.you.hold?.leaseExpiresAt === lease));
+        } else if (you.nodeId !== MIRROR_NODE) await stepToward(phone, MIRROR_NODE);
+        else if (haunt.mirrorOpensInMs === null) {
+          noted(phone, 'beginMirror', await attempt(phone, 'beginMirror', {}, (f) => f.you.hold?.kind === 'mirror'));
+        }
+        continue;
+      }
+      if (finale && phone === tagger) {
+        const near = hv.revealed && hopsFrom(phone, TAG_NODE, hv.nodeId) <= 1;
+        if (you.nodeId === TAG_NODE && near && round === 'R2' && !hv.practiceTagged) {
+          noted(phone, 'tagHunter', await attempt(phone, 'tagHunter', { revealId: hv.revealId }, (f) => f.haunt.phase !== round || f.haunt.hunter.practiceTagged));
+          continue;
+        }
+        if (round === 'R3' && hv.revealed && hv.pinned && you.nodeId === TAG_NODE && near && you.tagReadyInMs === 0) {
+          const tags = hv.fall?.tags ?? 0;
+          noted(phone, 'tagHunter', await attempt(phone, 'tagHunter', { revealId: hv.revealId },
+            (f) => f.haunt.phase !== round || (f.haunt.hunter.fall?.tags ?? 0) > tags));
+          continue;
+        }
+        if (round === 'R3' && hv.revealed && !hv.pinned && you.strikeReadyInMs === 0 && you.strikeTargets.includes('hunter')) {
+          noted(phone, 'strike', await attempt(phone, 'strike', { targetId: 'hunter' },
+            (f) => f.haunt.hunter.hp < hv.hp || f.haunt.hunter.pinned));
+          continue;
+        }
+        const prey = you.strikeTargets.find((t) => t !== 'hunter');
+        if (prey && you.strikeReadyInMs === 0) {
+          noted(phone, 'strike', await attempt(phone, 'strike', { targetId: prey }, (f) => !f.haunt.enemies.some((e) => e.id === prey)));
+        } else if (!prey && you.nodeId !== TAG_NODE) await stepToward(phone, TAG_NODE);
+        continue;
+      }
+      // Everyone else, and everyone before the hunter arrives: strike what is in reach, else chase the nearest hatchling.
+      const prey = you.strikeTargets.find((t) => t !== 'hunter');
+      if (prey) {
+        if (you.strikeReadyInMs === 0) {
+          noted(phone, 'strike', await attempt(phone, 'strike', { targetId: prey }, (f) => !f.haunt.enemies.some((e) => e.id === prey)));
+        }
+        continue;
+      }
+      if (haunt.phase === 'R3') {
+        if (you.nodeId !== MIRROR_NODE) await stepToward(phone, MIRROR_NODE);
+        continue;
+      }
+      const nearest = haunt.enemies.slice().sort((a, b) =>
+        hopsFrom(phone, you.nodeId, a.nodeId) - hopsFrom(phone, you.nodeId, b.nodeId))[0];
+      if (nearest && hopsFrom(phone, you.nodeId, nearest.nodeId) > 1) await stepToward(phone, nearest.nodeId);
+    }
+  }
+  return refused;
+}

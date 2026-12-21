@@ -158,6 +158,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   llorona: 'scavenger_hunt',
   // Leviathan: scavenger_hunt is the quiet mode; obstacle_trap's own overlay telegraphs would sit beside the real crush tell.
   leviathan: 'scavenger_hunt',
+  // Hunter: the quiet mode again. hide_and_seek's concealment would shadow the hunt's own private noise and stillness rules.
+  hunter: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

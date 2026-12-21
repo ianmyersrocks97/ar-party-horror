@@ -62,6 +62,7 @@ const HAUNT_SCENARIOS = {
   sage: 'H9-01.name-and-wards',
   llorona: 'H4-01.seance-banish',
   leviathan: 'H7-01.three-seals',
+  hunter: 'H3-02.no-more-hiding',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -274,6 +275,17 @@ const WAVE13_COMMANDS = {
     action('beginSeal'), channel('finishSeal'),
     action('beginClear').extend({ nodeId: entityId }), channel('finishClear'),
   ]),
+  // Wave 14 (H3-02 Hunter). reportMotion is deliberately absent: the host derives stillness from the pose stream and
+  // forwards it, so a phone can never assert its own stillness. Every delayed answer carries a public id (revealId on a
+  // tag, freezeId on a thaw) and no verb takes a damage, a time, a node of the hunter or a count of tags.
+  hunter: z.discriminatedUnion('type', [
+    ...commonKitCommands,
+    action('useItem').extend({ itemId: entityId, targetId: entityId }),
+    action('beginMirror'),
+    action('tagHunter').extend({ revealId: opaqueId }),
+    action('beginThaw').extend({ targetId: entityId, freezeId: opaqueId }),
+    channel('finishThaw'),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -291,6 +303,8 @@ function publicSeat(p: any) {
   return {
     id: p.id, name: p.name, nodeId: p.nodeId, connected: Boolean(p.connected), downed: Boolean(p.downed),
     stone: p.stone, role: p.role, roles: p.roles,
+    // Hunter: a freeze id is public so a teammate at the same node can thaw (undefined, so absent, for every other haunt).
+    frozen: p.frozen,
   };
 }
 
@@ -345,6 +359,13 @@ function wave13Status(type: Wave13Type, snap: any) {
         anchors: h.anchors, seals: h.seals, deniedNode: h.deniedNode, sealsOpen: h.sealsOpen,
         clearsDone: h.clearsDone, clearsNeeded: h.clearsNeeded, clearDurationMs: h.clearDurationMs,
         coilRemainingMs: h.coilRemainingMs, tells: h.tells, boss: h.boss, outcome: h.boss?.outcome,
+      };
+    case 'hunter':
+      // Public view only: the hunter's node appears inside `hunter` only while a valid mirror hold stands. The noise
+      // table, ping, Director node and the next-target computation are server-private and never reach this projection.
+      return {
+        ...common, soloRule: h.soloRule, mirrorOpensInMs: h.mirrorOpensInMs, mirror: h.mirror, hunter: h.hunter,
+        attacks: h.attacks, thaws: h.thaws, revives: h.revives, outcome: h.hunter?.outcome ?? h.outcome,
       };
   }
 }
@@ -584,6 +605,7 @@ export function registerUnifiedHaunt(
     sage: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'sage-haunt.js')).createSageHaunt,
     llorona: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'llorona-haunt.js')).createLloronaHaunt,
     leviathan: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'leviathan-haunt.js')).createLeviathanHaunt,
+    hunter: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'hunter-haunt.js')).createHunterHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -862,7 +884,7 @@ export function registerUnifiedHaunt(
   function publicGameTypeState() {
     const pub = gameTypeOverlay.getPublicState();
     // Concealment mirrors stillness. Only the actor's own overlay may reveal it in a noise hunt.
-    return hauntType === 'brute' || hauntType === 'sage' ? { ...pub, concealedPlayerIds: [] } : pub;
+    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' ? { ...pub, concealedPlayerIds: [] } : pub;
   }
 
   function advanceOverlay(t: number = now()): any[] {
@@ -871,7 +893,7 @@ export function registerUnifiedHaunt(
     const active = phase === 'R1' || phase === 'R2' || phase === 'R3';
     const paused = Boolean(haunt.isHostPaused()) || phase === 'STOPPED';
     const pending = gameTypeOverlay.advanceTo(overlayTime(t), { active, paused });
-    const events = hauntType === 'brute' || hauntType === 'sage'
+    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter'
       ? pending.filter((ev: any) => ev.type !== 'player-concealed' && ev.type !== 'concealment-broken')
       : pending;
     if (Array.isArray(events) && events.length > 0) {
@@ -1416,6 +1438,7 @@ export function registerUnifiedHaunt(
       sage: hauntType === 'sage' ? waveView : null,
       llorona: hauntType === 'llorona' ? waveView : null,
       leviathan: hauntType === 'leviathan' ? waveView : null,
+      hunter: hauntType === 'hunter' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2198,7 +2221,7 @@ export function registerUnifiedHaunt(
       if (isPlayPhase && !haunt.isHostPaused()) {
         if (hauntType === 'brute') {
           haunt.reportPose(entry.playerId, { still: isStill }, t);
-        } else if (hauntType === 'sage' || hauntType === 'llorona') {
+        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter') {
           haunt.dispatch(entry.playerId, {
             type: 'reportMotion', commandId: internalCommandId('motion'),
             stopGeneration: getHauntStopGeneration(), isStill,
