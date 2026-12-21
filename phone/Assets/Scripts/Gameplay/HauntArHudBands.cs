@@ -56,6 +56,14 @@ namespace ARPartyHorror.Haunt
     ///   Revive                             0.40  .. 0.48    x 0.03..0.49
     ///   Strike                             0.485 .. 0.55    x 0.51..0.97
     ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
+    ///
+    /// HUNTER HUD (467), the same touch grid.
+    ///   Mirror hold / Tag or strike hunter 0.555 .. 0.63    x 0.03..0.49  (never both: the hunter button needs a held mirror)
+    ///   Thaw hold                          0.485 .. 0.55    x 0.03..0.49
+    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
+    ///   Strike hatchling                   0.485 .. 0.55    x 0.51..0.97
+    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
+    ///   Take / throw throwable             0.442 .. 0.482   x 0.51..0.73 / 0.75..0.97
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -84,6 +92,15 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand LeviathanRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
         public static readonly HudBand LeviathanStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
         public static readonly HudBand LeviathanDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+
+        // Hunter touch row (Wave 14). The mirror band is shared with the tag / strike-the-hunter button.
+        public static readonly HudBand HunterMirrorBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand HunterThawBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand HunterRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand HunterStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand HunterDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand HunterPickupBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
+        public static readonly HudBand HunterThrowBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

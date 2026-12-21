@@ -13,6 +13,7 @@ namespace ARPartyHorror.Tests
         const string Sage = "H9-01.name-and-wards";
         const string Llorona = "H4-01.seance-banish";
         const string Leviathan = "H7-01.three-seals";
+        const string Hunter = "H3-02.no-more-hiding";
 
         static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
         {
@@ -36,6 +37,7 @@ namespace ARPartyHorror.Tests
         [TestCase(Sage)]
         [TestCase(Llorona)]
         [TestCase(Leviathan)]
+        [TestCase(Hunter)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -55,12 +57,14 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Sage, view.IsSageHaunt);
             Assert.AreEqual(scenario == Llorona, view.IsLloronaHaunt);
             Assert.AreEqual(scenario == Leviathan, view.IsLeviathanHaunt);
+            Assert.AreEqual(scenario == Hunter, view.IsHunterHaunt);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
             Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
             Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
             Assert.AreEqual(view.IsSageHaunt, SageArLogic.Parse(frame, "p1", true).IsSage);
             Assert.AreEqual(view.IsLloronaHaunt, LloronaArLogic.Parse(frame, "p1", true).IsLlorona);
             Assert.AreEqual(view.IsLeviathanHaunt, LeviathanArLogic.Parse(frame, "p1", true).IsLeviathan);
+            Assert.AreEqual(view.IsHunterHaunt, HunterArLogic.Parse(frame, "p1", true).IsHunter);
         }
 
         [TestCase("minotaur", false)]
@@ -86,6 +90,7 @@ namespace ARPartyHorror.Tests
         [TestCase(Brute)]
         [TestCase(Sage)]
         [TestCase(Llorona)]
+        [TestCase(Hunter)]
         public void StationarySamplesStayWithinTheHalfSecondContinuityWindow(string scenario)
         {
             var view = new MinotaurView { scenarioId = scenario };

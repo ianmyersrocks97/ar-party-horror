@@ -428,7 +428,7 @@ namespace ARPartyHorror.Haunt
             // Encounter inventories contain seat-private IDs. Each of these encounters has one carried item type.
             string label = scenario.IsGuardianHaunt ? "Athena's Shuttle" :
                            scenario.IsFloodHaunt ? "Sandbag" :
-                           scenario.IsBruteHaunt ? "Spent Throwable" :
+                           scenario.IsBruteHaunt || scenario.IsHunterHaunt ? "Spent Throwable" :
                            scenario.IsLloronaHaunt ? "Keepsake" : "Offering";
             var seen = new HashSet<string>(StringComparer.Ordinal);
             foreach (var token in inventory)

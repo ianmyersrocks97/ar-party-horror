@@ -122,8 +122,9 @@ namespace ARPartyHorror.Haunt
         public bool IsSageHaunt => string.Equals(scenarioId, "H9-01.name-and-wards", StringComparison.OrdinalIgnoreCase);
         public bool IsLloronaHaunt => string.Equals(scenarioId, "H4-01.seance-banish", StringComparison.OrdinalIgnoreCase);
         public bool IsLeviathanHaunt => string.Equals(scenarioId, "H7-01.three-seals", StringComparison.OrdinalIgnoreCase);
-        /// <summary>The per-scenario wire family: Wave 13 plus La Llorona and Leviathan (Wave 14). The host owns revive and sidestep.</summary>
-        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt;
+        public bool IsHunterHaunt => string.Equals(scenarioId, "H3-02.no-more-hiding", StringComparison.OrdinalIgnoreCase);
+        /// <summary>The per-scenario wire family: Wave 13 plus La Llorona, Leviathan and Hunter (Wave 14). The host owns revive and sidestep.</summary>
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt;
         public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
             IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
             IsWave13Haunt;
@@ -1543,7 +1544,7 @@ namespace ARPartyHorror.Haunt
         // Stillness needs continuous, host-timed samples. Leave the other engines' idle cadence unchanged.
         public static float PoseHeartbeat(MinotaurView view, float configured)
         {
-            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt) ? Math.Min(0.25f, configured) : configured;
+            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt || view.IsHunterHaunt) ? Math.Min(0.25f, configured) : configured;
         }
 
         void PumpPose()
