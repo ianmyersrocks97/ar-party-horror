@@ -46,7 +46,7 @@ for (const [type, [scenarioId, gameType]] of Object.entries(SCENARIOS)) {
         args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
       const room = await openRoom(t, type, { matchNonce: undefined });
       const initial = await room.status();
-      assert.equal(initial.availableHaunts.length, 17);
+      assert.equal(initial.availableHaunts.length, 18);
       assert.equal(initial.hauntType, type);
       assert.equal(initial.scenarioId, scenarioId);
       assert.equal(initial[type].scenarioId, scenarioId);

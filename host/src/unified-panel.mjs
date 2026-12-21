@@ -24,6 +24,7 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'brute',
   'sage',
   'llorona',
+  'leviathan',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -43,6 +44,7 @@ const HAUNT_LABELS = {
   brute: 'Hulking Brute',
   sage: 'Speak the Name',
   llorona: 'La Llorona',
+  leviathan: 'Leviathan',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -131,6 +133,7 @@ const WAVE13_SCENARIOS = new Map([
   ['brute', 'H1-02.lay-them-to-rest'],
   ['sage', 'H9-01.name-and-wards'],
   ['llorona', 'H4-01.seance-banish'],
+  ['leviathan', 'H7-01.three-seals'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -144,6 +147,9 @@ const WAVE13_OUTCOMES = new Map([
   ['SAGE_ALL_TRANSFORMED', 'All survivors turned to stone'],
   ['LLORONA_BANISHED', 'La Llorona laid to rest'],
   ['LLORONA_RECOVERED_X3', 'La Llorona recovered three times'],
+  ['LEVIATHAN_THREE_SEALS', 'The coil is held open: three seals closed'],
+  ['LEVIATHAN_RECOVERED_X3', 'Leviathan recovered three times'],
+  ['COIL_CLOSED', 'The coil closed on the party'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -180,6 +186,14 @@ const WAVE13_EVENTS = new Map([
   ['llorona-suppressed', 'La Llorona suppressed'],
   ['llorona-recovered', 'La Llorona recovered'],
   ['LLORONA_BANISHED', 'La Llorona laid to rest'],
+  ['roar', 'The coil roars'],
+  ['node-crushed', 'Door crushed'],
+  ['node-cleared', 'Door cleared'],
+  ['seal-started', 'Seal hold started'],
+  ['seal-set', 'Seal set'],
+  ['clear-started', 'Door clear started'],
+  ['leviathan-withdrew', 'Leviathan withdrew'],
+  ['leviathan-recovered', 'Leviathan recovered'],
 ]);
 
 function isWave13Status(s) {
@@ -218,6 +232,7 @@ function describeWave13(s) {
       brute: 'Gather at hall and ready the throwables.',
       sage: 'Gather at hall. Ward requirements depend on party size.',
       llorona: 'Gather at hall. One player carries the keepsake to the mirror while the others hold the circle.',
+      leviathan: 'Gather at hall. Seal the coil open at the three anchors while the party clears crushed doors.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -225,7 +240,7 @@ function describeWave13(s) {
     return [...lines, 'Regroup at hall for the next round.'];
   }
   if (s.phase === 'COMPLETE' || s.phase === 'FAILED') {
-    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome ?? view.llorona?.outcome;
+    const outcome = view.outcome ?? view.boss?.outcome ?? view.brute?.outcome ?? view.sage?.outcome ?? view.llorona?.outcome ?? view.leviathan?.outcome;
     return [...lines, WAVE13_OUTCOMES.get(outcome) ?? (s.phase === 'COMPLETE' ? 'Haunt complete' : 'Haunt failed')];
   }
   if (!['R1', 'R2', 'R3'].includes(s.phase)) return lines;
@@ -397,6 +412,42 @@ function describeWave13(s) {
     }
     if (view.whispers && count(view.whispers.beats) > 0) {
       lines.push('Whispers: ' + count(view.whispers.count) + ' over ' + count(view.whispers.beats) + ' beats');
+    }
+  } else if (type === 'leviathan') {
+    const boss = view.boss ?? {};
+    const seals = view.seals ?? {};
+    const anchors = Array.isArray(view.anchors) ? view.anchors : [];
+    if (s.phase === 'R1') lines.push('Clear the flood-spawn. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves, then clear the rehearsal crush from an adjacent node.');
+    if (finale) {
+      lines.push('Coil closes in ' + time(view.coilRemainingMs));
+      lines.push('Seals set: ' + count(seals.sealedCount) + ' / ' + count(view.sealsRequired) +
+        (seals.mode === 'sequential' ? ' (one at a time)' : ' (held together)'));
+      for (const anchor of anchors) {
+        if (anchor?.active !== true) continue;
+        const where = node(anchor.nodeId, 'the marked anchor');
+        const holder = publicPlayer(anchor.holderId);
+        lines.push(anchor.sealed === true ? 'Sealed at ' + where
+          : anchor.denied === true ? 'Crushed (denied) at ' + where
+          : (holder ? 'Seal held at ' + where + ' by ' + holder : 'Seal at ' + where) +
+            (Number.isFinite(anchor.crushInMs) ? '. Crush lands in ' + time(anchor.crushInMs) : ''));
+      }
+      lines.push('Doors cleared: ' + count(view.clearsDone) + ' / ' + count(view.clearsNeeded) +
+        (view.sealsOpen === true ? ' (seals open)' : ' (seals locked)'));
+      if (typeof view.deniedNode === 'string' && view.deniedNode) {
+        lines.push('Denied node: ' + view.deniedNode + '. Clear it from next door (' + time(view.clearDurationMs) + ').');
+      }
+      if (seals.mode === 'simultaneous' && seals.overlapActive === true) {
+        lines.push(progress('Seal overlap', seals.overlapMs, seals.durationMs));
+      }
+      if (boss.present === true) {
+        lines.push('Serpent at ' + node(boss.nodeId, 'spine') + ': ' + count(boss.hp) + ' / ' + count(boss.maxHp) + ' HP (' + String(boss.state ?? '').toLowerCase() + ')');
+        if (boss.withdrawn === true) {
+          lines.push('Leviathan withdrawn: ' + time(boss.suppressionRemainingMs));
+          if (publicPlayer(boss.strikerId)) lines.push('Striker: ' + boss.strikerId);
+        }
+        lines.push('Recoveries: ' + count(boss.recoveries) + ' / ' + count(boss.maxRecoveries ?? 3));
+      }
     }
   }
   return lines;

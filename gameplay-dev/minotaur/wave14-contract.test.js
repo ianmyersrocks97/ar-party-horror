@@ -318,3 +318,259 @@ test('llorona | a restored checkpoint keeps the lie store, which stays out of ev
   for (const pid of ['p1', 'p2', 'p3', 'p5']) assert.deepEqual(copy.getSnapshot(pid).you.lies, []);
   assert.doesNotMatch(JSON.stringify([copy.getSnapshot(null), copy.getRecentLog(12)]), /lie-r1|"lies":\[\{/);
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// H7-01 Leviathan. The same public API the host uses (the host never touches the engine's private store or log).
+// The hidden crush schedule (when the coil next crushes a door and which anchor) and the boss dodge draws are the
+// private state. Everything below drives public commands only.
+const L = require('./leviathan-haunt.js');
+
+function leviathan(extra = {}, ids = seats) {
+  const h = L.createLeviathanHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+function route(h, from, goals, blocked = []) {
+  const graph = h.getGraph();
+  const paths = new Map([[from, []]]);
+  for (const [node, path] of paths) {
+    if (goals.includes(node)) return path;
+    for (const next of graph.get(node).connections) {
+      if (!graph.get(next).forbidden && !blocked.includes(next) && !paths.has(next)) paths.set(next, [...path, next]);
+    }
+  }
+  throw new Error(`no route ${from} -> ${goals}`);
+}
+
+function walkTo(h, pid, goals, at) {
+  const denied = h.getSnapshot(null).haunt.deniedNode;
+  for (const step of route(h, h.getSnapshot(pid).you.nodeId, [].concat(goals), denied ? [denied] : [])) {
+    send(h, pid, at, 'move', { toNodeId: step });
+  }
+}
+
+// Ordinary play by one seat from begin to the first moment of R3: strike every flood-spawn with a real strike,
+// stay off a telegraphed door, then clear the rehearsal denial from next door.
+function toLeviathanFinale(h, pid = 'p1') {
+  let at = T;
+  const clock = (ms) => { at += ms; h.advanceTo(at); };
+  send(h, 'p1', at, 'begin');
+  send(h, 'p1', at, 'start');
+  const killAll = () => {
+    for (let guard = 0; guard < 40; guard += 1) {
+      const snap = h.getSnapshot(pid).haunt;
+      if (snap.enemies.length === 0) return;
+      const crush = snap.tells.find((t) => t.kind === 'coil-crush');
+      if (crush && h.getSnapshot(pid).you.nodeId === crush.nodeId) walkTo(h, pid, ['hall'], at);
+      const e = snap.enemies[0];
+      const near = [e.nodeId, ...h.getGraph().get(e.nodeId).connections].filter((n) => !h.getGraph().get(n).forbidden);
+      walkTo(h, pid, near, at);
+      const r = h.dispatch(pid, packet(h, 'strike', { targetId: e.id }), at);
+      if (!r.ok) assert.equal(r.error.code, 'COOLDOWN', JSON.stringify(r));
+      clock(1000);
+    }
+    assert.fail('could not clear enemies');
+  };
+  killAll();
+  assert.equal(h.getPhase(), 'BREATHER_1');
+  send(h, 'p1', at, 'skipBreather');
+  killAll();
+  walkTo(h, pid, ['hall'], at);
+  for (let guard = 0; guard < 80 && h.getSnapshot(null).haunt.deniedNode === null; guard += 1) clock(100);
+  const denied = h.getSnapshot(null).haunt.deniedNode;
+  assert.notEqual(denied, null, 'the rehearsal crush landed');
+  walkTo(h, pid, h.getGraph().get(denied).connections.filter((n) => !h.getGraph().get(n).forbidden), at);
+  const hold = send(h, pid, at, 'beginClear', { nodeId: denied });
+  for (let ms = 0; ms < L.CLEAR_MS; ms += 500) { clock(500); if (ms + 500 < L.CLEAR_MS) send(h, pid, at, 'holdAck', { channelId: hold.channelId }); }
+  send(h, pid, at, 'finishClear', { channelId: hold.channelId });
+  assert.equal(h.getPhase(), 'BREATHER_2');
+  send(h, 'p1', at, 'skipBreather');
+  assert.equal(h.getPhase(), 'R3');
+  return { at, clock };
+}
+
+test('leviathan | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(L.createHaunt, L.createLeviathanHaunt);
+  assert.equal(L.SCENARIO_ID, 'H7-01.three-seals');
+  assert.equal(L.MIN_PLAYERS, 1);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'getPrivateLog', 'getDirectorSnapshot', 'checkpoint', 'restore',
+    'setConnected', 'expireSeats', 'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase',
+    'isHostPaused', 'getGraph']) {
+    assert.equal(typeof leviathan({}, ['p1'])[name], 'function', name);
+  }
+});
+
+test('leviathan | solo, duo and party are declared before the haunt starts', () => {
+  const declared = (n) => {
+    const h = leviathan({}, seats.slice(0, n));
+    const lobby = h.getSnapshot('p1').haunt;
+    send(h, 'p1', T, 'begin');
+    return { lobby, begun: h.getSnapshot('p1').haunt };
+  };
+  for (const [n, solo, required, hp, mode] of [[1, true, 3, 100, 'sequential'], [2, false, 2, 200, 'simultaneous'], [5, false, 3, 200, 'simultaneous']]) {
+    const { lobby, begun } = declared(n);
+    for (const view of [lobby, begun]) {
+      assert.equal(view.soloHard, solo);
+      assert.equal(view.soloNotice, solo ? 'solo: hard' : null);
+      assert.equal(view.boss.maxHp, hp);
+    }
+    assert.equal(begun.sealsRequired, required);
+    assert.equal(begun.seals.mode, mode);
+    assert.equal(begun.anchors.filter((a) => a.active).length, required);
+  }
+});
+
+test('leviathan | tracking details belong to the affected player and Director even after restore', () => {
+  function observe(state) {
+    const h = leviathan();
+    send(h, 'p1', T, 'begin');
+    send(h, 'p1', T, 'start');
+    send(h, 'p2', T, 'trackingState', { state });
+    h.advanceTo(T + 2501);
+    const cp = h.checkpoint();
+    h.restore(JSON.parse(JSON.stringify(cp)));
+    assert.equal(h.getSnapshot('p2').you.trackingState, state);
+    const peer = h.getSnapshot('p1');
+    const result = [h.getSnapshot(null), peer.haunt, peer.players, h.getRecentLog(), h.getLog()];
+    assert.doesNotMatch(JSON.stringify(result), /"(limited|lost)"|trackingState|trackingImmune/i);
+    return result;
+  }
+  assert.deepEqual(observe('limited'), observe('lost'));
+});
+
+test('leviathan | the hidden crush schedule stays out of every shared view until its telegraph opens', () => {
+  // Nonces 4 and 12 share the same public R2 history (the rehearsal door) and have different private R3 schedules.
+  const run = (matchNonce) => {
+    const h = leviathan({ matchNonce });
+    const { at, clock } = toLeviathanFinale(h);
+    return { h, abs: at, secret: h.getDirectorSnapshot().director.coil.nextAt - h.getNow() };
+  };
+  const runs = [run(4), run(12)];
+  assert.notEqual(runs[0].secret, runs[1].secret, 'the schedules differ');
+  assert.deepEqual(runs[0].h.getLog().filter((e) => e.type === 'node-crushed'), runs[1].h.getLog().filter((e) => e.type === 'node-crushed'));
+  const open = Math.min(runs[0].secret, runs[1].secret);
+  const bystanders = ['p2', 'p3', 'p4', 'p5'];
+  let compared = 0;
+  const KEYS = /"(matchNonce|privateLog|director|dodgeDraws|crush-chosen|crush-skipped|targetN|eligible|nextAt|nextLashAt|coil|channelId)":|wire-private-/;
+  for (let offset = 0; offset < open; offset += 250) {
+    const shared = runs.map(({ h }) => JSON.stringify({ ...projection(h, bystanders), frames: undefined, views: projection(h, bystanders).frames.map((f) => ({ ...f, you: undefined })) }));
+    assert.equal(shared[0], shared[1], `shared views identical at +${offset}`);
+    assert.doesNotMatch(shared[0], KEYS);
+    for (const pid of bystanders) {
+      assert.equal(JSON.stringify(runs[0].h.getSnapshot(pid).you), JSON.stringify(runs[1].h.getSnapshot(pid).you), `${pid} own view`);
+    }
+    compared += 1;
+    for (const r of runs) { r.abs += 250; r.h.advanceTo(r.abs); }
+  }
+  assert.ok(compared >= 4, 'non-vacuous');
+  // Just after the earlier telegraph the one authorized disclosure differs, and only for the earlier schedule.
+  const early = runs[0].secret < runs[1].secret ? runs[0] : runs[1];
+  early.abs += 500;
+  early.h.advanceTo(early.abs);
+  const tells = (r) => r.h.getSnapshot(null).haunt.tells.filter((t) => t.kind === 'coil-crush');
+  assert.equal(tells(early).length, 1);
+  assert.equal(tells(runs.find((r) => r !== early)).length, 0);
+  // The Director store is server-private: only the Director snapshot and the private log carry the schedule.
+  assert.ok(!('director' in early.h.getSnapshot(null)));
+  assert.ok(early.h.getPrivateLog().some((e) => e.type === 'crush-chosen'));
+  assert.doesNotMatch(JSON.stringify(projection(early.h, bystanders)), /crush-chosen|"eligible"|targetN/);
+});
+
+test('leviathan | a seat\'s hold id and lease never reach another seat or the shared views', () => {
+  const h = leviathan();
+  let { at } = toLeviathanFinale(h);
+  // Wait for the first door of the finale to be crushed, then clear it from next door.
+  for (let guard = 0; guard < 200 && h.getSnapshot(null).haunt.deniedNode === null; guard += 1) { at += 100; h.advanceTo(at); }
+  const door = h.getSnapshot(null).haunt.deniedNode;
+  assert.notEqual(door, null);
+  walkTo(h, 'p1', h.getGraph().get(door).connections.filter((n) => !h.getGraph().get(n).forbidden && n !== 'spine'), at);
+  const hold = send(h, 'p1', at, 'beginClear', { nodeId: door });
+  const mine = JSON.stringify(h.getSnapshot('p1').you.hold);
+  assert.ok(mine.includes(hold.channelId) && mine.includes('leaseExpiresAt'), 'the owner sees the hold');
+  const others = [...['p2', 'p3', 'p4', 'p5'].map((p) => h.getSnapshot(p)), h.getSnapshot(null)];
+  const shared = JSON.stringify([others, h.getLog(), h.getRecentLog(12)]);
+  assert.ok(!shared.includes(hold.channelId), 'channel id leaked');
+  assert.ok(!shared.includes('leaseExpiresAt'), 'a lease reached another seat or a shared view');
+  for (const snap of others) assert.equal(snap.you?.hold ?? null, null);
+  // A public cancel line carries who, where and why, but never the channel id.
+  send(h, 'p1', at, 'cancel', { channelId: hold.channelId });
+  const line = h.getLog().filter((e) => e.type === 'hold-cancelled').pop();
+  assert.deepEqual(Object.keys(line).sort(), ['kind', 'nodeId', 'phase', 'playerId', 'reason', 't', 'type']);
+  assert.ok(h.getPrivateLog().some((e) => e.type === 'hold-cancelled' && e.channelId === hold.channelId), 'the private log keeps it');
+});
+
+test('leviathan | disconnect and all-stop gates precede replay, only host resume thaws play', () => {
+  const h = leviathan();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const move = packet(h, 'move', { toNodeId: 'hall-fork' });
+  const first = accepted(h.dispatch('p2', move, T + 299.9));
+  assert.equal(h.getNow(), 299);
+  assert.equal(h.advanceTo(T + 298), false);
+  send(h, 'p2', T + 300, 'trackingState', { state: 'lost' });
+  denied(h.dispatch('p2', move, T + 300), 'TRACKING_LOST');
+  send(h, 'p2', T + 300, 'trackingState', { state: 'tracking' });
+  accepted(h.setConnected('p2', false, T + 300));
+  denied(h.dispatch('p2', move, T + 300), 'NOT_CONNECTED');
+  accepted(h.setConnected('p2', true, T + 300));
+  assert.deepEqual(h.dispatch('p2', move, T + 300), { ...first, replayed: true });
+  accepted(h.setConnected('p1', false, T + 300));
+  assert.equal(h.isHostPaused(), true);
+  const paused = projection(h);
+  denied(h.dispatch('p2', move, T + 5000), 'HOST_PAUSED');
+  assert.deepEqual(projection(h), paused);
+
+  const stop = packet(h, 'allStop');
+  accepted(h.dispatch('p3', stop, T + 5000));
+  assert.equal(h.getStopGeneration(), stop.stopGeneration + 1);
+  assert.equal(send(h, 'p4', T + 6000, 'allStop').alreadyStopped, true);
+  accepted(h.setConnected('p1', true, T + 7000));
+  assert.equal(h.getPhase(), 'STOPPED');
+  denied(h.dispatch('p2', packet(h, 'move', { toNodeId: 'hall' }), T + 8000), 'STOPPED');
+  denied(h.dispatch('p3', packet(h, 'resume'), T + 8000), 'NOT_HOST');
+  send(h, 'p1', T + 9000, 'resume');
+  assert.equal(h.getPhase(), 'R1');
+  assert.equal(h.getNow(), 300);
+  denied(h.dispatch('p2', move, T + 9000), 'STALE_GENERATION');
+  denied(h.dispatch('p3', stop, T + 9000), 'STALE_GENERATION');
+  const fresh = packet(h, 'move', { toNodeId: 'hall' });
+  const reply = accepted(h.dispatch('p2', fresh, T + 9001));
+  const after = projection(h);
+  assert.deepEqual(h.dispatch('p2', fresh, T + 9001), { ...reply, replayed: true });
+  assert.deepEqual(projection(h), after);
+});
+
+test('leviathan | expiry over stopped PREP rebuilds a fresh connected-only lobby with a new private nonce', () => {
+  const h = leviathan();
+  send(h, 'p1', T, 'begin');
+  const nonce = h.checkpoint().opts.matchNonce;
+  send(h, 'p4', T, 'allStop');
+  const late = packet(h, 'allStop');
+  for (const pid of ['p1', 'p3']) accepted(h.setConnected(pid, false, T));
+  assert.equal(accepted(h.expireSeats(['p4', 'p1'], T + 30000)).lobbyReset, true);
+  assert.equal(h.getPhase(), 'LOBBY');
+  assert.equal(h.getHost(), 'p2');
+  assert.notEqual(h.checkpoint().opts.matchNonce, nonce);
+  assert.deepEqual(h.getLog().map((ev) => ev.type), ['lobby-reset']);
+  denied(h.dispatch('p4', late, T + 30000), 'STALE_GENERATION');
+  send(h, 'p2', T + 30000, 'begin');
+  assert.equal(h.getPhase(), 'PREP');
+});
+
+test('leviathan | a restored checkpoint keeps the schedule, which stays out of every other view', () => {
+  const h = leviathan();
+  const { at } = toLeviathanFinale(h);
+  h.advanceTo(at + 600);
+  const schedule = h.getDirectorSnapshot().director.coil;
+  assert.equal(typeof schedule.nextAt, 'number');
+  const copy = L.createLeviathanHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(copy.getDirectorSnapshot().director.coil, schedule, 'the private schedule survives a restore');
+  assert.deepEqual(projection(copy), projection(h), 'every public view is identical after a restore');
+  // The restored engine reaches the same telegraph at the same moment and the old one does the same.
+  h.advanceTo(at + 600 + 8000);
+  copy.advanceTo(5_000_000 + 8000);
+  assert.deepEqual(projection(copy), projection(h));
+  assert.doesNotMatch(JSON.stringify(projection(copy)), /"(nextAt|crush-chosen|privateLog|director)"/);
+});

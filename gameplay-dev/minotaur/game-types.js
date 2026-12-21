@@ -156,6 +156,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   sage: 'scavenger_hunt',
   // Wave 14: carrying the keepsake to the mirror reuses the solo-legal walk-and-hold mode.
   llorona: 'scavenger_hunt',
+  // Leviathan: scavenger_hunt is the quiet mode; obstacle_trap's own overlay telegraphs would sit beside the real crush tell.
+  leviathan: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

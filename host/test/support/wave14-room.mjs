@@ -95,3 +95,160 @@ export async function carryAndName(caller) {
   const named = await caller.command('speakTrueName', { attemptId }, (f) => f.haunt.ritual.step === 'named');
   return { attemptId, frame: named };
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H7-01 Leviathan. A scripted party of real phones: every decision is read from frames a seat itself
+// received (its own `you`, the public `haunt`, `nodes`), every action is a public phone command, and the clock only
+// moves by the injected `room.now`. Nothing here may read the engine or the Director store.
+export const LEVIATHAN_SCENARIO_ID = 'H7-01.three-seals';
+export const SEAL_MS = 5_000;
+export const CLEAR_MS = 2_000;
+const TICK_MS = 500;
+const REST = 'hall';
+
+// Send a command and wait for its outcome: an error frame with the same commandId, or a snapshot satisfying `done`.
+export async function attempt(phone, type, fields, done) {
+  const mark = phone.frames.length;
+  const id = phone.send(type, fields);
+  const frame = await phone.wait(`${type} outcome`, () => phone.frames.slice(mark).find((f) =>
+    f.type === 'snapshot' ? done(f) : f.commandId === id));
+  return frame.type === 'snapshot' ? { ok: true, frame } : { ok: false, code: frame.code };
+}
+
+function graphOf(phone) {
+  return new Map(phone.last.nodes.filter((n) => !n.forbidden).map((n) => [n.id, n.connections]));
+}
+
+// Shortest legal route over the nodes this phone sees, never entering a blocked node.
+function route(phone, from, goals, blocked) {
+  const graph = graphOf(phone);
+  const paths = new Map([[from, []]]);
+  for (const [node, path] of paths) {
+    if (goals.has(node)) return path;
+    for (const next of graph.get(node) ?? []) {
+      if (graph.has(next) && !blocked.has(next) && !paths.has(next)) paths.set(next, [...path, next]);
+    }
+  }
+  return null;
+}
+
+async function walkRoute(phone, goals, blocked) {
+  const path = route(phone, phone.last.you.nodeId, goals, blocked);
+  if (!path) return false;
+  for (const to of path) {
+    const moved = await attempt(phone, 'move', { toNodeId: to }, (f) => f.you.nodeId === to);
+    if (!moved.ok) return false;
+  }
+  return true;
+}
+
+const neighbours = (phone, id) => new Set(graphOf(phone).get(id) ?? []);
+
+// Advance the injected clock one step and wait until every phone has received the host tick for it.
+export async function stepClock(room, phones, ms = TICK_MS) {
+  const phase = phones[0].last.haunt.phase;
+  const at = phones[0].last.at + ms;
+  const marks = phones.map((p) => p.frames.length);
+  room.now += ms;
+  // Only frames that arrive after the clock moved count: a terminal state stops the engine clock, so a changed phase ends the wait too.
+  await Promise.all(phones.map((p, i) => p.wait(`tick ${at}`, () => p.frames.slice(marks[i]).find((f) =>
+    f.type === 'snapshot' && (f.at === at || f.haunt.phase !== phase)))));
+}
+
+// Play one round (R1, R2 or R3) as ordinary phone players would: strike what comes close, step off a crush telegraph,
+// clear the denied door from next door, then hold the seals (together when the party is big enough) and finish.
+// Returns the commands that were refused, by code, so a test can assert a clean run.
+export async function playRound(room, phones, round, { limitMs = 290_000, onTick } = {}) {
+  const lead = phones[0];
+  const began = lead.last.at;
+  const lastStrike = new Map();
+  const refused = [];
+  const noted = (phone, type, outcome) => {
+    if (!outcome.ok) refused.push(`${phone.name}:${type}:${outcome.code}`);
+    return outcome;
+  };
+  while (lead.last.haunt.phase === round) {
+    assert.ok(lead.last.at - began < limitMs, `${round} did not finish in ${limitMs} ms`);
+    await stepClock(room, phones);
+    if (onTick) await onTick();
+    if (lead.last.haunt.phase !== round) break;
+    for (const phone of phones) {
+      const { you, haunt } = phone.last;
+      if (haunt.phase !== round) break;
+      if (you.downed) continue;
+      const crush = new Set(haunt.tells.filter((t) => t.kind === 'coil-crush').map((t) => t.nodeId));
+      const denied = haunt.deniedNode;
+      const blocked = new Set([denied, ...crush].filter(Boolean));
+      const solo = haunt.soloHard === true;
+      const holding = (p) => p.last.you.hold?.kind;
+
+      if (you.hold) {
+        const { hold } = you;
+        if (hold.kind === 'leviathan-clear') {
+          if (phone.last.at - hold.startedAt >= CLEAR_MS) {
+            noted(phone, 'finishClear', await attempt(phone, 'finishClear', { channelId: hold.id },
+              (f) => f.you.hold === null));
+            continue;
+          }
+        } else if (solo ? phone.last.at - hold.startedAt >= SEAL_MS : haunt.seals.overlapMs >= SEAL_MS) {
+          const done = await attempt(phone, 'finishSeal', { channelId: hold.id },
+            (f) => f.you.hold === null || f.haunt.phase !== round);
+          noted(phone, 'finishSeal', done);
+          if (done.ok && done.frame.haunt.phase === round) await walkRoute(phone, new Set([REST]), blocked);
+          continue;
+        }
+        const lease = phone.last.at + 1_500;
+        noted(phone, 'holdAck', await attempt(phone, 'holdAck', { channelId: hold.id },
+          (f) => f.you.hold?.leaseExpiresAt === lease));
+        continue;
+      }
+
+      // Leave a node the coil is about to crush.
+      if (crush.has(you.nodeId)) {
+        const away = [...neighbours(phone, you.nodeId)].find((n) => n !== 'spine' && !blocked.has(n));
+        noted(phone, 'move', await attempt(phone, 'move', { toNodeId: away }, (f) => f.you.nodeId === away));
+        continue;
+      }
+
+      // Strike the nearest flood-spawn (one hit kills it), then come back to rest.
+      const struck = lastStrike.get(phone);
+      if (haunt.enemies.length > 0 && (struck === undefined || phone.last.at - struck >= 1_000)) {
+        const enemy = haunt.enemies[0];
+        const near = new Set([enemy.nodeId, ...neighbours(phone, enemy.nodeId)]);
+        if (await walkRoute(phone, near, blocked)) {
+          const hit = await attempt(phone, 'strike', { targetId: enemy.id },
+            (f) => !f.haunt.enemies.some((e) => e.id === enemy.id));
+          if (hit.ok) lastStrike.set(phone, phone.last.at);
+          else if (hit.code !== 'COOLDOWN') noted(phone, 'strike', hit);
+        }
+      }
+
+      // The first idle seat clears a crushed door, unless somebody already is.
+      const idle = phones.filter((p) => !p.last.you.downed && !holding(p));
+      if (denied && idle[0] === phone && !phones.some((p) => holding(p) === 'leviathan-clear')) {
+        const spots = neighbours(phone, denied);
+        if (await walkRoute(phone, spots, blocked)) {
+          noted(phone, 'beginClear', await attempt(phone, 'beginClear', { nodeId: denied },
+            (f) => f.you.hold?.kind === 'leviathan-clear'));
+          continue;
+        }
+      }
+
+      // Seals: one anchor each. A solo hero takes the next open one, a party takes one anchor per seat.
+      if (round === 'R3' && haunt.sealsOpen) {
+        const open = haunt.anchors.filter((a) => a.active && !a.sealed && !a.denied && a.crushInMs === null);
+        const seat = phones.indexOf(phone);
+        const anchor = solo ? open[0] : open.find((a) => haunt.anchors.filter((x) => x.active)[seat]?.nodeId === a.nodeId);
+        if (anchor && !phones.some((p) => p !== phone && holding(p) === 'leviathan-clear' && solo)) {
+          if (await walkRoute(phone, new Set([anchor.nodeId]), blocked)) {
+            noted(phone, 'beginSeal', await attempt(phone, 'beginSeal', {}, (f) => f.you.hold?.kind === 'leviathan-seal'));
+            continue;
+          }
+        }
+      }
+
+      if (phone.last.you.nodeId !== REST) await walkRoute(phone, new Set([REST]), blocked);
+    }
+  }
+  return refused;
+}

@@ -61,6 +61,7 @@ const HAUNT_SCENARIOS = {
   brute: 'H1-02.lay-them-to-rest',
   sage: 'H9-01.name-and-wards',
   llorona: 'H4-01.seance-banish',
+  leviathan: 'H7-01.three-seals',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -265,6 +266,14 @@ const WAVE13_COMMANDS = {
     action('beginLight').extend({ attemptId: opaqueId }),
     channel('finishLight').extend({ attemptId: opaqueId }),
   ]),
+  // Wave 14 (H7-01 Leviathan). The engine consumes no stillness, so there is no motion verb at all. A seal or clear
+  // is a leased hold; the crush schedule is private until its telegraph opens and no verb accepts a time or a target.
+  leviathan: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginSeal'), channel('finishSeal'),
+    action('beginClear').extend({ nodeId: entityId }), channel('finishClear'),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -291,7 +300,7 @@ function isBruteSwing(type: HauntType, attack: any): boolean {
 }
 
 function publicAttacks(type: HauntType, view: any): any[] {
-  const attacks = type === 'guardian' ? view?.tells : view?.attacks;
+  const attacks = type === 'guardian' || type === 'leviathan' ? view?.tells : view?.attacks;
   if (!Array.isArray(attacks)) return [];
   if (type !== 'brute') return attacks;
   // A stable attack id lets a phone play the windup just once, even across repeated snapshots.
@@ -329,6 +338,14 @@ function wave13Status(type: Wave13Type, snap: any) {
         llorona: snap.llorona, outcome: snap.llorona?.outcome,
       };
     }
+    case 'leviathan':
+      // Public view only: anchors, coil denial, boss and seal progress. The crush schedule never leaves the Director.
+      return {
+        ...common, partyN: h.partyN, soloAdaptations: h.soloAdaptations, sealsRequired: h.sealsRequired,
+        anchors: h.anchors, seals: h.seals, deniedNode: h.deniedNode, sealsOpen: h.sealsOpen,
+        clearsDone: h.clearsDone, clearsNeeded: h.clearsNeeded, clearDurationMs: h.clearDurationMs,
+        coilRemainingMs: h.coilRemainingMs, tells: h.tells, boss: h.boss, outcome: h.boss?.outcome,
+      };
   }
 }
 
@@ -566,6 +583,7 @@ export function registerUnifiedHaunt(
     brute: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'brute-haunt.js')).createBruteHaunt,
     sage: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'sage-haunt.js')).createSageHaunt,
     llorona: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'llorona-haunt.js')).createLloronaHaunt,
+    leviathan: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'leviathan-haunt.js')).createLeviathanHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1397,6 +1415,7 @@ export function registerUnifiedHaunt(
       brute: hauntType === 'brute' ? waveView : null,
       sage: hauntType === 'sage' ? waveView : null,
       llorona: hauntType === 'llorona' ? waveView : null,
+      leviathan: hauntType === 'leviathan' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,

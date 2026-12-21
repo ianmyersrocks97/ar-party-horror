@@ -8,7 +8,7 @@ import { createUnifiedLanServer } from '../dist/unified-haunt.js';
 const require = createRequire(import.meta.url);
 const choices = [
   'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
-  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan',
 ];
 const scenarios = {
   guardian: ['H7-03.guardian-wakes', /web-cutting item/],
@@ -16,6 +16,7 @@ const scenarios = {
   brute: ['H1-02.lay-them-to-rest', /ready the throwables/],
   sage: ['H9-01.name-and-wards', /Ward requirements/],
   llorona: ['H4-01.seance-banish', /carries the keepsake to the mirror/],
+  leviathan: ['H7-01.three-seals', /Seal the coil open at the three anchors/],
 };
 const panelPath = fileURLToPath(new URL('../src/unified-panel.mjs', import.meta.url));
 const awaitOptions = { timeout: 5000 };
