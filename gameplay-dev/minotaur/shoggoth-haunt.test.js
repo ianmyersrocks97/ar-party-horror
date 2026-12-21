@@ -892,7 +892,7 @@ test('the Chosen seat expiring during possession re-possesses by the public rule
   assert.equal(logs(g, 'POSSESSED').length, 2);
 });
 
-test('the Chosen disconnecting stalls the cure (credit zero) and a reconnect inside the grace resumes it', () => {
+test('the Chosen disconnecting stalls the cure (short credit is spent) and a reconnect inside the grace resumes it', () => {
   const g = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
   g.mutate((cp) => { cp.rite.chosen = 'p2'; }); // a non-host Chosen: a host drop would freeze play instead
   const s = cureSetup(g);
@@ -910,7 +910,7 @@ test('the Chosen disconnecting stalls the cure (credit zero) and a reconnect ins
 });
 
 // ----------------------------------------------------------------------------------------------- 7. the cure
-test('cure credit counts only while every cure hold is live and the room is calm; it pauses, never banks, and resets on any loss', () => {
+test('cure credit counts only while every cure hold is live and the room is calm; it pauses, never banks, and a loss costs a slice', () => {
   const g = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
   const s = cureSetup(g);
   g.run(3000, s.all);
@@ -1842,6 +1842,7 @@ test('exports: constants match the spec', () => {
   assert.equal(S.MIN_PLAYERS, 2);
   assert.equal(S.MIRROR_MS, 5000);
   assert.equal(S.CURE_MS, 26000);
+  assert.equal(S.CURE_SLIP_MS, 7000);
   assert.equal(S.THROUGH_MS, 45000);
   assert.equal(S.RITE_IDLE_MS, 15000);
   assert.equal(S.INTENSITY_CAP, 2);
@@ -2110,4 +2111,177 @@ test(`property: whole games are chunk-independent (${EQUIV_N} seeds, 2/3/5/8 sea
     breaks += a.resets;
   }
   assert.ok(ends.size >= 2 && breaks > 0, `not exercised: ${[...ends]} breaks ${breaks}`);
+});
+
+// ----------------------------------------------------------------------------------------------- r2 fixes
+const down = (cp, id) => { const s = cp.players.find((p) => p.id === id); s.hp = 0; s.downed = true; };
+const longRun = (g, ms) => { for (let t = 0; t < ms; t += 10000) g.advance(10000); };
+function duoLastStanding() {
+  const g = toR3(makeHarness({ players: ['p1', 'p2'] }));
+  g.quiet();
+  g.mutate((cp) => {
+    cp.shadows = cp.shadows.slice(0, 1);
+    cp.shadows[0].nodeId = 'hall';
+    for (const p of cp.players) p.nodeId = 'hall';
+    down(cp, 'p2');
+    cp.rite.throughAt = cp.vt;
+  });
+  assert.equal(g.cmd('p1', 'strike', { targetId: g.hz('p1').enemies[0].id }).ok, true);
+  return g;
+}
+
+test('r2 P2-1: the last standing hero is never taken; the pick waits for a revive, and the round clock still ends a party that never does', () => {
+  const g = duoLastStanding();
+  assert.equal(g.h.getPhase(), 'R3');
+  assert.equal(g.rit().chosenId, null);
+  assert.equal(g.rit().stage, 'through');
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).ok, true);
+  g.advance(S.REVIVE_MS);
+  assert.equal(g.rit().stage, 'possession');
+  assert.ok(g.rit().chosenId);
+
+  const idle = duoLastStanding();
+  longRun(idle, S.ROUND_LIMIT_MS);
+  assert.equal(idle.h.getPhase(), 'FAILED');
+  assert.equal(pub(idle).shoggoth.outcome, S.ROUND_TIME_UP_OUTCOME);
+});
+
+test('r2 P2-1: the Chosen seat expiring while a mate is down holds the re-pick instead of wiping the party', () => {
+  const g = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  g.mutate((cp) => { cp.rite.chosen = 'p2'; down(cp, 'p3'); });
+  g.h.setConnected('p2', false, g.getNow());
+  g.advance(S.DISCONNECT_GRACE_MS + 1);
+  g.h.expireSeats(['p2'], g.getNow());
+  assert.equal(g.h.getPhase(), 'R3');
+  assert.equal(g.rit().chosenId, null);
+  g.walk('p1', g.node('p3'));
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
+  g.advance(S.REVIVE_MS);
+  assert.ok(g.rit().chosenId);
+});
+
+function aimedHolder() {
+  const g = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  cureDone(g);
+  g.walk('p2', 'hall');
+  assert.equal(g.cmd('p2', 'beginCircle').ok, true);
+  g.mutate((cp) => { cp.rite.nextStepAt = cp.vt + 1; });
+  g.advance(500);
+  assert.ok(g.hz().attacks.some((a) => a.targetId === 'p2'));
+  g.h.setConnected('p2', false, g.getNow());
+  return g;
+}
+
+test('r2 P2-2: a quick reconnect keeps the locked tell and does not skip the 3 s hold cooldown', () => {
+  const g = aimedHolder();
+  g.advance(10);
+  g.h.setConnected('p2', true, g.getNow());
+  assert.ok(g.hz().attacks.some((a) => a.targetId === 'p2'));
+  assert.equal(errCode(g.cmd('p2', 'beginCircle')), 'HOLD_COOLDOWN');
+  g.advance(1400);
+  assert.equal(g.snap('p2').you.hp, 100 - S.STEP_DAMAGE);
+
+  const across = aimedHolder(); // staying away over the hit is no dodge either
+  across.advance(1400);
+  across.h.setConnected('p2', true, across.getNow());
+  assert.equal(across.snap('p2').you.hp, 100 - S.STEP_DAMAGE);
+});
+
+test('r2 P2-4: losing a required cure hold pauses the cure and costs one bounded slice; nobody banks it alone', () => {
+  const g = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  const s = cureSetup(g);
+  g.run(20000, s.all);
+  const twitch = (pid) => { g.cmd(pid, 'reportMotion', { isStill: false }); g.cmd(pid, 'reportMotion', { isStill: false }); };
+  twitch(s.touchers[0]);
+  const kept = 20000 - S.CURE_SLIP_MS;
+  assert.equal(g.rit().cure.creditMs, kept);
+  g.cmd(s.touchers[1], 'cancel', { channelId: s.held[1].id }); // a second loss in the same outage costs nothing more
+  assert.equal(g.rit().cure.creditMs, kept);
+  g.run(S.CURE_MS, [s.yh]); // the Chosen alone: paused, never completes
+  assert.equal(g.rit().cure.creditMs, kept);
+  assert.equal(errCode(g.cmd(s.chosen, 'finishCure', { channelId: s.yh.id })), 'RITUAL_BLOCKED');
+  const back = s.touchers.map((pid) => ({ pid, id: g.cmd(pid, 'beginTouch').channelId }));
+  g.run(1000, [s.yh, ...back]);
+  assert.equal(g.rit().cure.creditMs, kept + 1000);
+  twitch(s.touchers[0]); // credit accrued again, so a new loss is charged again
+  assert.equal(g.rit().cure.creditMs, kept + 1000 - S.CURE_SLIP_MS);
+});
+
+function banishTrio() {
+  const g = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  cureDone(g);
+  g.walk('p3', 'hall');
+  g.walk('p1', S.MIRROR_NODE);
+  g.walk('p2', S.MIRROR_NODE);
+  return g;
+}
+const stepAimed = (g) => g.hz().attacks.some((a) => a.creatureId === 'shoggoth' && a.targetId === 'p3');
+
+test('r2 P2-6: a stun delays the banish lunge to its end, whether it was due or already telegraphed', () => {
+  const due = banishTrio();
+  due.mutate((cp) => { cp.boss.suppressedUntil = cp.vt + 12000; cp.rite.nextStepAt = cp.vt + 4000; });
+  due.advance(11999);
+  assert.equal(stepAimed(due), false);
+  due.advance(1);
+  assert.equal(stepAimed(due), true);
+  due.advance(S.STEP_TELL_MS);
+  assert.equal(due.snap('p3').you.hp, 100 - S.STEP_DAMAGE);
+
+  const open = banishTrio();
+  const hit = (pid) => assert.equal(open.cmd(pid, 'strike', { targetId: 'shoggoth' }).ok, true);
+  hit('p1'); hit('p2');
+  open.mutate((cp) => { cp.rite.nextStepAt = cp.vt + 1; });
+  open.advance(1000);
+  assert.equal(stepAimed(open), true);
+  hit('p1');
+  assert.equal(stepAimed(open), false);
+  open.advance(S.SUPPRESSED_DURATION_MS);
+  assert.equal(stepAimed(open), true);
+});
+
+// ----------------------------------------------------------------------------------------------- r2 P2-10 test gaps
+test('r2 P2-10: the mirror earns no credit while the Shoggoth is suppressed', () => {
+  const g = toPossession(makeHarness({ players: ['p1', 'p2'] }));
+  cureDone(g);
+  const m = mirrorSetup(g, 'p1');
+  g.mutate((cp) => { cp.boss.suppressedUntil = cp.vt + 3000; });
+  g.run(3000, m.all);
+  assert.equal(g.rit().creditMs, 0);
+  g.run(1000, m.all);
+  assert.equal(g.rit().creditMs, 1000);
+});
+
+test('r2 P2-10: an unsettled roster stands still the named-step idle clock and the through gate', () => {
+  const named = toPossession(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  cureDone(named);
+  pastGrace(named, 'p3');
+  named.walk('p1', S.MIRROR_NODE);
+  assert.equal(named.cmd('p1', 'speakTrueName').ok, true);
+  named.advance(S.RITE_IDLE_MS * 2);
+  assert.equal(named.rit().step, 'named');
+
+  const gate = toR3(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  gate.quiet();
+  pastGrace(gate, 'p3');
+  gate.mutate((cp) => { cp.shadows = []; cp.rite.throughAt = cp.vt + 500; });
+  gate.advance(5000);
+  assert.equal(gate.rit().stage, 'through');
+});
+
+test('r2 P2-10: the taking cancels the revive its Chosen was channelling and the tell already aimed at them', () => {
+  const g = toR3(makeHarness({ players: ['p1', 'p2', 'p3'] }));
+  g.quiet();
+  g.walk('p1', S.MIRROR_NODE);
+  g.walk('p3', S.MIRROR_NODE);
+  g.mutate((cp) => { down(cp, 'p3'); cp.shadows = []; cp.rite.throughAt = cp.vt + 500; });
+  assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
+  g.mutate((cp) => {
+    cp.attacks = [{ id: 'atk-90', creatureId: 'shoggoth', targetId: 'p1', lockedNode: S.MIRROR_NODE, startedAt: cp.vt, hitAt: cp.vt + 1500, gen: cp.stopGeneration }];
+  });
+  g.advance(600);
+  assert.equal(g.rit().chosenId, 'p1');
+  assert.equal(g.hz().revives.length, 0);
+  assert.equal(g.hz().attacks.length, 0);
+  g.advance(S.REVIVE_MS);
+  assert.equal(g.snap('p3').you.downed, true);
 });

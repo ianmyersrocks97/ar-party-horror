@@ -58,6 +58,7 @@ const RITUAL_KINDS = [CIRCLE_KIND, MIRROR_KIND, TOUCH_KIND, YIELD_KIND];
 const MIN_PLAYERS = 2; // SOURCE (L02:298 + slice minPlayers 2): impossible solo
 const MIRROR_MS = 5000; // SOURCE: slice durationMs 5000
 const CURE_MS = 26000; // DESIGN DRAFT: credited gentle-touch time (calm room, all holders live)
+const CURE_SLIP_MS = 7000; // DESIGN DRAFT (r2 P2-4): losing a required cure hold pauses the cure and costs this much credit, once per loss
 const CURE_TOUCHERS_CAP = 2; // DESIGN DRAFT: simultaneous touchers = min(2, retained seats - 1)
 const THROUGH_MS = 45000; // DESIGN DRAFT (r1 ruling P2-9): stage 1 "it comes through" lasts at least this long (and the room must be clear); never a pure timer, the cure and banish carry the pacing
 // DESIGN DRAFT (r1 P2-9 pacing): the Chosen's release steadies the room: every hero still standing recovers this much HP when the cure lands.
@@ -73,7 +74,7 @@ const SANITY_REGEN = 10;
 const SANITY_BROKEN_REASON = 'sanity-broken';
 // DESIGN DRAFT (r1 ruling P2-3): a hold its own holder ended starts a re-begin cooldown for THAT seat (hanged/darkness precedent).
 const HOLD_COOLDOWN_MS = 3000;
-const HOLD_COOLDOWN_REASONS = Object.freeze(['cancel', 'released', 'bearer-moved', 'lease-expired', 'hands-out-of-view', 'tracking-lost', 'hold-cap']);
+const HOLD_COOLDOWN_REASONS = Object.freeze(['cancel', 'released', 'bearer-moved', 'lease-expired', 'hands-out-of-view', 'tracking-lost', 'hold-cap', 'disconnected']);
 // DESIGN DRAFT (r1 P2-3): the open-ended circle hold is capped and re-lit under the same cooldown; never cut once the mirror is committed.
 const CIRCLE_CAP_MS = 20000;
 // OPEN OWNER QUESTION O-1: true = the Chosen is a public rule (nearest the mirror); false = a seeded server-secret draw.
@@ -177,7 +178,7 @@ function createShoggothHaunt(options = {}) {
   const freshRound = () => ({ tutorialStarted: false, wave: 0, lieSent: false, beat: 0 });
   const freshRite = () => ({
     stage: 'through', step: 'idle', attempt: 1, caller: null, lastAt: null, creditMs: 0, intensity: 0,
-    chosen: null, lastChosen: null, cured: false, cureCreditMs: 0, possessions: 0, steps: 0, throughAt: null, nextStepAt: null,
+    chosen: null, lastChosen: null, cured: false, cureCreditMs: 0, cureSlipped: false, possessions: 0, steps: 0, throughAt: null, nextStepAt: null,
   });
 
   function build(opts) {
@@ -313,6 +314,8 @@ function createShoggothHaunt(options = {}) {
   // only when somebody else is left (in a duo the Caller is protected before the rotation).
   function pickChosen(previous = null, committed = null) {
     const d = distMap(MIRROR_NODE);
+    // r2 P2-1: never take the last standing hero (nobody could revive or cure): hold the pick until another seat stands.
+    if (playersSorted().filter((p) => !p.downed).length < 2) return null;
     const eligible = playersSorted().filter((p) => p.connected && !p.downed);
     const without = (list, id) => (list.some((p) => p.id !== id) ? list.filter((p) => p.id !== id) : list);
     const pool = without(without(eligible, committed), previous);
@@ -357,7 +360,6 @@ function createShoggothHaunt(options = {}) {
     if (r.nextStepAt === null) r.nextStepAt = S.vt + STEP_FIRST_MS;
     takeHero(chosen);
     log('POSSESSED', { playerId: chosen, attemptId: riteId(), reason });
-    kit.judge(); // a pick that leaves nobody able to cure is judged AT the pick, never at the next kit step (chunk-independent)
     return true;
   }
 
@@ -372,7 +374,6 @@ function createShoggothHaunt(options = {}) {
       S.rite.possessions += 1;
       takeHero(chosen);
       log('POSSESSED', { playerId: chosen, attemptId: riteId(), reason });
-      kit.judge();
     }
   }
 
@@ -467,19 +468,25 @@ function createShoggothHaunt(options = {}) {
     const from = S.vt - dt;
     // r1 P2-2: no cure or mirror credit accrues while the Shoggoth is stunned (holds stay leased, the clock does not bank).
     if (damageWindow.suppressed(S.boss, from) || unsettledBefore(dt)) return;
-    if (r.stage === 'possession' && r.cured === false && cureActive(from) && calm()) r.cureCreditMs = Math.min(CURE_MS, r.cureCreditMs + dt);
-    else if (r.stage === 'banish' && r.step === 'mirror' && mirrorHoldOf(r.caller, from) && circleComplete(from)) {
+    if (r.stage === 'possession' && r.cured === false && cureActive(from) && calm()) {
+      r.cureCreditMs = Math.min(CURE_MS, r.cureCreditMs + dt);
+      r.cureSlipped = false;
+    } else if (r.stage === 'banish' && r.step === 'mirror' && mirrorHoldOf(r.caller, from) && circleComplete(from)) {
       r.creditMs = Math.min(MIRROR_MS, r.creditMs + dt);
     }
   }
 
   // r1 P2-3: a hold its own holder ended starts the re-begin cooldown (vt-based: chunked == coarse, survives a restore).
-  // r1 P2-7: cure credit resets only when the cure is no longer ACTIVE (the required live holds): a surplus toucher's lapse never does.
+  // r1 P2-7: cure credit is charged only when the cure is no longer ACTIVE (the required live holds): a surplus toucher's lapse never is.
+  // r2 P2-4: the charge is one bounded slice, once until credit accrues again (two holders dropping together pay once).
   function onHoldCancelled(ch, pid, reason) {
     const p = player(pid);
     if (p && RITUAL_KINDS.includes(ch.kind) && HOLD_COOLDOWN_REASONS.includes(reason)) p.holdCdUntil = S.vt + HOLD_COOLDOWN_MS;
     if (ch.kind === MIRROR_KIND) S.rite.creditMs = 0;
-    else if ((ch.kind === TOUCH_KIND || ch.kind === YIELD_KIND) && !cureActive()) S.rite.cureCreditMs = 0;
+    else if ((ch.kind === TOUCH_KIND || ch.kind === YIELD_KIND) && !S.rite.cureSlipped && !cureActive()) {
+      S.rite.cureCreditMs = Math.max(0, S.rite.cureCreditMs - CURE_SLIP_MS);
+      S.rite.cureSlipped = true;
+    }
   }
   const holdCooldownMs = (p) => (p && p.holdCdUntil !== null && p.holdCdUntil !== undefined ? Math.max(0, p.holdCdUntil - S.vt) : 0);
 
@@ -644,7 +651,7 @@ function createShoggothHaunt(options = {}) {
       if (a.gen !== S.stopGeneration) dropAttack(a, 'stop-generation');
       else if (boss && (isSuppressed() || !r3())) dropAttack(a, 'step-ended');
       else if (!boss && !e) dropAttack(a, 'enemy-dead');
-      else if (!t || !t.connected || t.downed || t.trackingImmune) dropAttack(a, 'target-incapacitated');
+      else if (!t || t.downed || t.trackingImmune) dropAttack(a, 'target-incapacitated');
       else if (isLit(t.id)) dropAttack(a, 'target-lit'); // only the committed final channel (the lit mirror Caller) is out of reach
       else if (S.vt >= a.hitAt) {
         S.attacks.splice(S.attacks.indexOf(a), 1);
@@ -678,6 +685,11 @@ function createShoggothHaunt(options = {}) {
   function scheduleLunge() {
     const r = S.rite;
     if (r.nextStepAt === null || S.vt < r.nextStepAt || phase() !== 'R3' || isBossDone()) return;
+    if (isSuppressed() && r.stage === 'banish') { // r2 P2-6: the banish lunge waits for the stun to end
+      r.nextStepAt = S.boss.suppressedUntil;
+      log('shoggoth-step-delayed', { reason: 'suppressed' });
+      return;
+    }
     r.nextStepAt += STEP_EVERY_MS;
     while (r.nextStepAt <= S.vt) r.nextStepAt += STEP_EVERY_MS; // a missed step is never caught up
     if (isSuppressed()) { log('shoggoth-step-skipped', { reason: 'suppressed' }); return; }
@@ -725,7 +737,10 @@ function createShoggothHaunt(options = {}) {
   // ------------------------------------------------------------ ghost damage ledger, suppression, beats, drain
   function suppressGhost(by) {
     S.lies = []; // its hold on the mind falters: every hallucination currently shown disappears (from its own viewer only)
-    for (const a of S.attacks.filter((x) => x.creatureId === 'shoggoth')) dropAttack(a, 'suppressed');
+    for (const a of S.attacks.filter((x) => x.creatureId === 'shoggoth')) {
+      dropAttack(a, 'suppressed');
+      if (S.rite.stage === 'banish') S.rite.nextStepAt = S.boss.suppressedUntil; // r2 P2-6: delayed, not skipped
+    }
     log('shoggoth-suppressed', { by, durationMs: SUPPRESSED_DURATION_MS });
   }
 
@@ -1049,7 +1064,7 @@ function createShoggothHaunt(options = {}) {
     if (connected || hostDrop) return; // the host's loss freezes even a revive targeting that host
     for (const r of S.revives.filter((x) => x.targetId === p.id)) log('revive-cancelled', { reviverId: r.reviverId, targetId: p.id, reason: 'target-disconnected' });
     S.revives = S.revives.filter((r) => r.targetId !== p.id);
-    dropAttacksAimedAt(p.id, 'target-disconnected');
+    // r2 P2-2: an open tell stays locked on its node (a tell lasts <= 1500 ms, so a drop-and-rejoin is never a dodge).
   }
 
   // Cleanup for ONE expiring (disconnected) seat. The kit deletes the seat, promotes the host once and judges ONCE after the batch.
@@ -1665,6 +1680,7 @@ module.exports = {
   MIRROR_MS,
   CURE_MS,
   CURE_TOUCHERS_CAP,
+  CURE_SLIP_MS,
   THROUGH_MS,
   RITE_IDLE_MS,
   INTENSITY_CAP,
