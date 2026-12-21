@@ -64,6 +64,12 @@ namespace ARPartyHorror.Haunt
     ///   Strike hatchling                   0.485 .. 0.55    x 0.51..0.97
     ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
     ///   Take / throw throwable             0.442 .. 0.482   x 0.51..0.73 / 0.75..0.97
+    ///
+    /// DARKNESS HUD (468), the same touch grid, no item row.
+    ///   Burn hold                          0.555 .. 0.63    x 0.03..0.49
+    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55    x 0.51..0.97
+    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -101,6 +107,12 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand HunterDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
         public static readonly HudBand HunterPickupBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
         public static readonly HudBand HunterThrowBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+
+        // Darkness touch row (Wave 14). Same grid; there is one hold and no item row.
+        public static readonly HudBand DarknessBurnBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand DarknessRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand DarknessStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand DarknessDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

@@ -225,6 +225,65 @@ namespace ARPartyHorror.Tests
             }
         }
 
+        // ------------------------------------------------------------------ the five-verse rite
+
+        [Test]
+        public void AFinishedVerseIsProgressNotAWinOrAnAbandonment()
+        {
+            var light = View(LloronaVerseFrames.VerseLight);
+            var surge = View(LloronaVerseFrames.VerseSurge);
+            Assert.AreEqual(1, light.verse);
+            Assert.AreEqual(5, light.verses);
+            Assert.AreEqual(2, surge.verse);
+            Assert.AreEqual(7, surge.surge);
+            Assert.AreEqual("R3", surge.phase);
+            Assert.IsFalse(surge.banished);
+            StringAssert.Contains("Verse 1 of 5", LloronaArLogic.Status(light));
+            StringAssert.Contains("Verse 2 of 5 · SURGE: kill 7", LloronaArLogic.Status(surge));
+            var cues = new List<string>();
+            LloronaArLogic.Cues(light, surge, cues);
+            CollectionAssert.Contains(cues, "Verse 1 done · verse 2 of 5 · a surge rises");
+            Assert.IsFalse(cues.Exists(cue => cue.Contains("abandoned") || cue.Contains("breaks")), string.Join(" / ", cues));
+            cues.Clear();
+            LloronaArLogic.Cues(surge, light, cues);
+            CollectionAssert.Contains(cues, "Back to verse 1 of 5");
+        }
+
+        [Test]
+        public void TheSurgeHoldsBackTheLightAndItsShadowsAreStruckFirst()
+        {
+            var named = View(LloronaVerseFrames.VerseNamed);
+            Assert.AreEqual(LloronaAction.BeginLight, LloronaArLogic.Objective(named, false).action);
+            var blocked = View(Edit(LloronaVerseFrames.VerseNamed, f => f["haunt"]["ritual"]["surge"] = 2));
+            Assert.IsNull(LloronaArLogic.Objective(blocked, false).ToWire());
+            StringAssert.Contains("The surge blocks the light", LloronaArLogic.Status(blocked));
+            var mixed = View(Edit(LloronaVerseFrames.VerseSurge, f =>
+            {
+                var enemies = (JArray)f["haunt"]["enemies"];
+                enemies[0]["surge"] = false;
+                f["haunt"]["strikeTargets"] = new JArray("llorona", enemies[0]["id"], enemies[1]["id"]);
+            }));
+            Assert.AreEqual((string)JObject.Parse(LloronaVerseFrames.VerseSurge)["haunt"]["enemies"][1]["id"],
+                LloronaArLogic.Combat(mixed, false, false).id);
+        }
+
+        [Test]
+        public void SanityAndSurgeRefusalsAreExplained()
+        {
+            StringAssert.Contains("Sanity returns", LloronaArLogic.ErrorText("SANITY_BROKEN"));
+            StringAssert.Contains("surge", LloronaArLogic.ErrorText("RITUAL_BLOCKED"));
+            var broken = View(Edit(LloronaVerseFrames.VerseSurge, f =>
+            {
+                f["you"]["sanity"] = 0;
+                f["you"]["nodeId"] = "hall";
+            }));
+            Assert.IsNull(LloronaArLogic.Objective(broken, false).ToWire());
+            StringAssert.Contains("Sanity broken", LloronaArLogic.Status(broken));
+            var grasp = View(Edit(LloronaVerseFrames.VerseSurge, f => f["haunt"]["attacks"] =
+                JArray.Parse("[{'id':'atk-9','creatureId':'llorona','targetId':'p1','hitInMs':1500}]")));
+            StringAssert.Contains("HER GRASP · Incoming", LloronaArLogic.Status(grasp));
+        }
+
         // ------------------------------------------------------------------ wire contract
 
         [Test]

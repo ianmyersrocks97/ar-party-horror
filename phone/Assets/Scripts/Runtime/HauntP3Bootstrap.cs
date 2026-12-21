@@ -18,7 +18,7 @@ namespace ARPartyHorror
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
     /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
     /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, LeviathanArPresenter,
-    /// HunterArPresenter, OfferingInteractionController and BreatherShopController.
+    /// HunterArPresenter, DarknessArPresenter, OfferingInteractionController and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -75,6 +75,7 @@ namespace ARPartyHorror
         [SerializeField] private LloronaArPresenter lloronaPresenter;
         [SerializeField] private LeviathanArPresenter leviathanPresenter;
         [SerializeField] private HunterArPresenter hunterPresenter;
+        [SerializeField] private DarknessArPresenter darknessPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -111,6 +112,7 @@ namespace ARPartyHorror
         public LloronaArPresenter LloronaPresenter => lloronaPresenter;
         public LeviathanArPresenter LeviathanPresenter => leviathanPresenter;
         public HunterArPresenter HunterPresenter => hunterPresenter;
+        public DarknessArPresenter DarknessPresenter => darknessPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -403,6 +405,7 @@ namespace ARPartyHorror
             if (lloronaPresenter == null) lloronaPresenter = GetOrAddChildComponent<LloronaArPresenter>(nameof(LloronaArPresenter));
             if (leviathanPresenter == null) leviathanPresenter = GetOrAddChildComponent<LeviathanArPresenter>(nameof(LeviathanArPresenter));
             if (hunterPresenter == null) hunterPresenter = GetOrAddChildComponent<HunterArPresenter>(nameof(HunterArPresenter));
+            if (darknessPresenter == null) darknessPresenter = GetOrAddChildComponent<DarknessArPresenter>(nameof(DarknessArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -505,6 +508,7 @@ namespace ARPartyHorror
                 if (lloronaPresenter != null) lloronaPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (leviathanPresenter != null) leviathanPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (hunterPresenter != null) hunterPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (darknessPresenter != null) darknessPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -750,6 +754,7 @@ namespace ARPartyHorror
             if (lloronaPresenter != null) lloronaPresenter.SetUiVisible(hasView && view.IsLloronaHaunt);
             if (leviathanPresenter != null) leviathanPresenter.SetUiVisible(hasView && view.IsLeviathanHaunt);
             if (hunterPresenter != null) hunterPresenter.SetUiVisible(hasView && view.IsHunterHaunt);
+            if (darknessPresenter != null) darknessPresenter.SetUiVisible(hasView && view.IsDarknessHaunt);
             if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.

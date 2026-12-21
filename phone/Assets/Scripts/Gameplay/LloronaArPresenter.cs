@@ -106,6 +106,10 @@ namespace ARPartyHorror.Haunt
         public int creditMs;
         public int durationMs = 5000;
         public int intensity;
+        public int verse;
+        public int verses;
+        public int surge;
+        public bool grasp;
         public string circleNode = "hall";
         public string mirrorNode = "spine";
         public int circleRequired;
@@ -204,6 +208,9 @@ namespace ARPartyHorror.Haunt
             view.creditMs = Int(rite, "creditMs");
             view.durationMs = Math.Max(1, Int(rite, "durationMs", 5000));
             view.intensity = Int(rite, "intensity");
+            view.verse = Int(rite, "verse");
+            view.verses = Int(rite, "stages");
+            view.surge = Int(rite, "surge");
             view.circleNode = Str(circle, "nodeId") ?? view.circleNode;
             view.mirrorNode = Str(rite, "mirrorNodeId") ?? view.mirrorNode;
             view.circleRequired = Int(circle, "required");
@@ -247,7 +254,11 @@ namespace ARPartyHorror.Haunt
                     if (Str(attack, "targetId") != view.playerId || remaining < 0) continue;
                     string attackId = Str(attack, "id");
                     if (!string.IsNullOrEmpty(attackId)) view.incomingIds.Add(attackId);
-                    if (view.incomingMs < 0 || remaining < view.incomingMs) view.incomingMs = remaining;
+                    if (view.incomingMs < 0 || remaining < view.incomingMs)
+                    {
+                        view.incomingMs = remaining;
+                        view.grasp = Str(attack, "creatureId") == "llorona";
+                    }
                     if (remaining > 0 && remaining <= 500) view.canSidestep = true;
                 }
 
@@ -278,6 +289,11 @@ namespace ARPartyHorror.Haunt
                         view.reviveTarget = id;
                 }
 
+            var surging = new HashSet<string>(StringComparer.Ordinal);
+            if (haunt?["enemies"] is JArray enemies)
+                foreach (JObject enemy in enemies.Children<JObject>())
+                    if (Bool(enemy, "surge")) surging.Add(Str(enemy, "id"));
+
             if (haunt?["strikeTargets"] is JArray targets)
                 foreach (JToken target in targets)
                 {
@@ -288,6 +304,8 @@ namespace ARPartyHorror.Haunt
                         if (view.strikeTarget == null && view.phase == "R3" && !view.suppressed) view.strikeTarget = id;
                         continue;
                     }
+                    if (view.strikeTarget == null || view.strikeTarget == "llorona") view.strikeTarget = id;
+                    if (!surging.Contains(id)) continue;
                     view.strikeTarget = id;
                     break;
                 }
@@ -371,11 +389,12 @@ namespace ARPartyHorror.Haunt
         {
             if (!Idle(view, gated)) return default;
             if (view.phase == "R3" && view.step == "named" && view.callerId == view.playerId &&
-                view.nodeId == view.mirrorNode && view.circleComplete && !string.IsNullOrEmpty(view.attemptId))
+                view.nodeId == view.mirrorNode && view.circleComplete && view.surge <= 0 &&
+                !(view.soloHard && view.sanity == 0) && !string.IsNullOrEmpty(view.attemptId))
                 return new LloronaCommand(LloronaAction.BeginLight, attemptId: view.attemptId);
             // Solo has no circle (NOT_REQUIRED). The caller is never a circle holder.
             if ((view.phase == "R2" || view.phase == "R3") && view.circleRequired > 0 && !view.iAmCaller &&
-                view.nodeId == view.circleNode && !view.iAmCircle)
+                view.nodeId == view.circleNode && !view.iAmCircle && !(view.phase == "R3" && view.sanity == 0))
                 return new LloronaCommand(LloronaAction.BeginCircle);
             return default;
         }
@@ -484,17 +503,28 @@ namespace ARPartyHorror.Haunt
                 "STAGE 3 · Banish";
             if (view.roundRemainingMs >= 0) status += $" · {Seconds(view.roundRemainingMs)}s";
             if (view.phase == "R3" && view.sanity >= 0) status += $" · Sanity {view.sanity}";
-            if (view.phase == "R3") status += "\n" + RiteLine(view);
+            if (view.phase == "R3") status += "\n" + VerseLine(view) + RiteLine(view);
             else if (view.phase == "R2" && view.circleRequired > 0) status += $"\nCircle {view.circleHolders.Count}/{view.circleRequired}";
             if (view.phase == "R3" && view.suppressed)
                 status += $" · She is quiet {Seconds(view.suppressedRemainingMs)}s";
             else if (view.phase == "R3" && view.recoveries > 0)
                 status += $" · She has recovered {view.recoveries}/3";
             if (NeedsStillness(view)) status += "\nKeep your hands and phone still";
-            if (view.incomingMs >= 0) status += view.canSidestep ? "\nSHADOW ATTACK · Sidestep now" : "\nSHADOW ATTACK · Incoming";
+            if (view.incomingMs >= 0)
+                status += (view.grasp ? "\nHER GRASP" : "\nSHADOW ATTACK") + (view.canSidestep ? " · Sidestep now" : " · Incoming");
             if (view.reviving) status += $"\nReviving · {Seconds(view.reviveRemainingMs)}s";
             foreach (var whisper in view.whispers) status += "\n" + WhisperText(view, whisper);
             return status;
+        }
+
+        /// <summary>Which verse of the rite, and what is holding it back.</summary>
+        private static string VerseLine(LloronaArView view)
+        {
+            if (view.verses <= 0 || view.banished) return "";
+            string line = $"Verse {view.verse} of {view.verses}";
+            if (view.surge > 0) line += $" · SURGE: kill {view.surge} before the light";
+            if (view.sanity == 0) line += "\nSanity broken · wait, without holding, for it to return";
+            return line + "\n";
         }
 
         private static string RiteLine(LloronaArView view)
@@ -509,7 +539,8 @@ namespace ARPartyHorror.Haunt
                         : $"{ShortLabel(view.NameOf(view.callerId))} presented the keepsake" + circle;
                 case "named":
                     return view.callerId == view.playerId
-                        ? (view.circleComplete ? "Hold the light at the mirror" : "Wait for the circle at " + NodeLabel(view.circleNode)) + circle
+                        ? (view.surge > 0 ? "The surge blocks the light" : view.circleComplete ? "Hold the light at the mirror" :
+                            "Wait for the circle at " + NodeLabel(view.circleNode)) + circle
                         : $"Hold the circle at {NodeLabel(view.circleNode)}" + circle;
                 case "light":
                     return $"LIGHT {Math.Min(view.creditMs, view.durationMs)}/{view.durationMs} ms" + circle;
@@ -535,7 +566,10 @@ namespace ARPartyHorror.Haunt
             foreach (var whisper in previous.whispers) heard.Add(whisper.id);
             foreach (var whisper in next.whispers)
                 if (!heard.Contains(whisper.id)) { cues.Add("She whispers…"); break; }
-            if (previous.attemptId != next.attemptId && previous.step != "idle" && next.step == "idle")
+            // A finished verse also moves the attempt back to idle: it is progress, never an abandonment.
+            if (next.verse > previous.verse && previous.verse > 0)
+                cues.Add($"Verse {previous.verse} done · verse {next.verse} of {next.verses} · a surge rises");
+            else if (previous.attemptId != next.attemptId && previous.step != "idle" && next.step == "idle")
                 cues.Add(next.intensity > previous.intensity ? "The rite breaks · she grows stronger" : "The rite is abandoned · fetch the keepsake again");
             else if (previous.step != next.step)
             {
@@ -545,10 +579,35 @@ namespace ARPartyHorror.Haunt
                 else if (previous.step == "light" && next.intensity > previous.intensity) cues.Add("The rite breaks · she grows stronger");
             }
             else if (next.intensity > previous.intensity) cues.Add("She grows stronger");
+            if (next.verse > 0 && next.verse < previous.verse) cues.Add($"Back to verse {next.verse} of {next.verses}");
+            if (next.phase == "R3" && previous.sanity > 0 && next.sanity == 0) cues.Add("Your Sanity breaks");
             if (!previous.suppressed && next.suppressed) cues.Add("She falters");
             if (previous.suppressed && !next.suppressed && next.recoveries > previous.recoveries)
                 cues.Add($"She recovers ({next.recoveries}/3)");
             if (!previous.banished && next.banished) cues.Add("LLORONA BANISHED");
+        }
+
+        /// <summary>The line shown for a host rejection.</summary>
+        public static string ErrorText(string code)
+        {
+            switch (code)
+            {
+                case "STALE_ATTEMPT": return "The rite changed. Check the current step.";
+                case "RITUAL_BLOCKED":
+                    return "The light cannot go on yet. Kill every surge shadow, keep the circle whole and your Sanity above 0.";
+                case "SANITY_BROKEN":
+                    return "Too shaken to hold the circle. Wait without holding until your Sanity returns.";
+                case "ITEM_UNAVAILABLE": return "Nothing to take or drop here.";
+                case "NOT_REQUIRED": return "No circle is needed. The light is the circle.";
+                case "LLORONA_SUPPRESSED": return "She is quiet. Wait for her to return.";
+                case "COOLDOWN": return "Strike is cooling down.";
+                case "ALREADY_CHANNELLING": return "Finish what you are holding first.";
+                case "HOLD_INTERRUPTED":
+                case "NO_ACTIVE_HOLD":
+                case "STALE_CHANNEL": return "Hold interrupted. Press again when ready.";
+                case "ALREADY_REVIVING": return "A teammate is already doing that.";
+                default: return null;
+            }
         }
 
         /// <summary>Counts shadow attacks aimed at this seat that were not seen before, so each windup is announced once.</summary>
@@ -994,7 +1053,8 @@ namespace ARPartyHorror.Haunt
             cueScratch.Clear();
             LloronaArLogic.Cues(CurrentView, next, cueScratch);
             if (LloronaArLogic.FreshAttacks(announcedAttacks, next) > 0)
-                cueScratch.Add(next.canSidestep ? "A shadow lunges · Sidestep now" : "A shadow winds up at you");
+                cueScratch.Add(next.grasp ? "Her grasp reaches for you" :
+                    next.canSidestep ? "A shadow lunges · Sidestep now" : "A shadow winds up at you");
             if (cueScratch.Count > 0) ShowCue(cueScratch[cueScratch.Count - 1]);
 
             displayedGeneration = next.generation;
@@ -1036,21 +1096,9 @@ namespace ARPartyHorror.Haunt
                 awaitingBeginSnapshot = code == "HOST_PAUSED";
                 beginCommandId = null;
             }
-            switch (code)
-            {
-                case "STALE_ATTEMPT": feedback = "The rite changed. Check the current step."; break;
-                case "RITUAL_BLOCKED": feedback = "The rite cannot continue yet."; break;
-                case "ITEM_UNAVAILABLE": feedback = "Nothing to take or drop here."; break;
-                case "NOT_REQUIRED": feedback = "No circle is needed. The light is the circle."; break;
-                case "LLORONA_SUPPRESSED": feedback = "She is quiet. Wait for her to return."; break;
-                case "COOLDOWN": feedback = "Strike is cooling down."; break;
-                case "ALREADY_CHANNELLING": feedback = "Finish what you are holding first."; break;
-                case "HOLD_INTERRUPTED":
-                case "NO_ACTIVE_HOLD":
-                case "STALE_CHANNEL": feedback = "Hold interrupted. Press again when ready."; break;
-                case "ALREADY_REVIVING": feedback = "A teammate is already doing that."; break;
-                default: return;
-            }
+            string text = LloronaArLogic.ErrorText(code);
+            if (text == null) return;
+            feedback = text;
             feedbackUntil = Time.unscaledTime + 2f;
         }
 

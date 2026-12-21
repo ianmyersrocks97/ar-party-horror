@@ -14,6 +14,7 @@ namespace ARPartyHorror.Tests
         const string Llorona = "H4-01.seance-banish";
         const string Leviathan = "H7-01.three-seals";
         const string Hunter = "H3-02.no-more-hiding";
+        const string Darkness = "H1-01.burn-the-darkness";
 
         static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
         {
@@ -38,6 +39,7 @@ namespace ARPartyHorror.Tests
         [TestCase(Llorona)]
         [TestCase(Leviathan)]
         [TestCase(Hunter)]
+        [TestCase(Darkness)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -58,6 +60,7 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Llorona, view.IsLloronaHaunt);
             Assert.AreEqual(scenario == Leviathan, view.IsLeviathanHaunt);
             Assert.AreEqual(scenario == Hunter, view.IsHunterHaunt);
+            Assert.AreEqual(scenario == Darkness, view.IsDarknessHaunt);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
             Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
             Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
@@ -65,6 +68,7 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(view.IsLloronaHaunt, LloronaArLogic.Parse(frame, "p1", true).IsLlorona);
             Assert.AreEqual(view.IsLeviathanHaunt, LeviathanArLogic.Parse(frame, "p1", true).IsLeviathan);
             Assert.AreEqual(view.IsHunterHaunt, HunterArLogic.Parse(frame, "p1", true).IsHunter);
+            Assert.AreEqual(view.IsDarknessHaunt, DarknessArLogic.Parse(frame, "p1", true).IsDarkness);
         }
 
         [TestCase("minotaur", false)]
