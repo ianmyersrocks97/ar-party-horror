@@ -17,8 +17,8 @@ namespace ARPartyHorror
     /// QueenVentSealArPresenter, TalosDefuseArPresenter, GolemWipeArPresenter, DrownedSealArPresenter,
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
     /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
-    /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, OfferingInteractionController and
-    /// BreatherShopController.
+    /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, LeviathanArPresenter,
+    /// OfferingInteractionController and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -73,6 +73,7 @@ namespace ARPartyHorror
         [SerializeField] private BruteArPresenter brutePresenter;
         [SerializeField] private SageArPresenter sagePresenter;
         [SerializeField] private LloronaArPresenter lloronaPresenter;
+        [SerializeField] private LeviathanArPresenter leviathanPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -107,6 +108,7 @@ namespace ARPartyHorror
         public BruteArPresenter BrutePresenter => brutePresenter;
         public SageArPresenter SagePresenter => sagePresenter;
         public LloronaArPresenter LloronaPresenter => lloronaPresenter;
+        public LeviathanArPresenter LeviathanPresenter => leviathanPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -397,6 +399,7 @@ namespace ARPartyHorror
             if (brutePresenter == null) brutePresenter = GetOrAddChildComponent<BruteArPresenter>(nameof(BruteArPresenter));
             if (sagePresenter == null) sagePresenter = GetOrAddChildComponent<SageArPresenter>(nameof(SageArPresenter));
             if (lloronaPresenter == null) lloronaPresenter = GetOrAddChildComponent<LloronaArPresenter>(nameof(LloronaArPresenter));
+            if (leviathanPresenter == null) leviathanPresenter = GetOrAddChildComponent<LeviathanArPresenter>(nameof(LeviathanArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -497,6 +500,7 @@ namespace ARPartyHorror
                 if (brutePresenter != null) brutePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (sagePresenter != null) sagePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (lloronaPresenter != null) lloronaPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (leviathanPresenter != null) leviathanPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -740,6 +744,7 @@ namespace ARPartyHorror
             if (brutePresenter != null) brutePresenter.SetUiVisible(hasView && view.IsBruteHaunt);
             if (sagePresenter != null) sagePresenter.SetUiVisible(hasView && view.IsSageHaunt);
             if (lloronaPresenter != null) lloronaPresenter.SetUiVisible(hasView && view.IsLloronaHaunt);
+            if (leviathanPresenter != null) leviathanPresenter.SetUiVisible(hasView && view.IsLeviathanHaunt);
             if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.

@@ -49,6 +49,13 @@ namespace ARPartyHorror.Haunt
     ///   Strike                             0.485 .. 0.55    x 0.51..0.97
     ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
     ///   Take / drop keepsake               0.442 .. 0.482   x 0.51..0.97 (halved)
+    ///
+    /// LEVIATHAN HUD (466), the same touch grid, no item row. The status banner sits in the same mid strip.
+    ///   Seal hold                          0.555 .. 0.63    x 0.03..0.49
+    ///   Clear-the-door hold                0.485 .. 0.55    x 0.03..0.49
+    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55    x 0.51..0.97
+    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -70,6 +77,13 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand LloronaRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
         public static readonly HudBand LloronaStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
         public static readonly HudBand LloronaDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+
+        // Leviathan touch row (Wave 14). Same grid as La Llorona and the Sage; there is no item row.
+        public static readonly HudBand LeviathanSealBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand LeviathanClearBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand LeviathanRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand LeviathanStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand LeviathanDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)
