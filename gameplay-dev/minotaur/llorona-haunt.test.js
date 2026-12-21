@@ -149,12 +149,42 @@ function lightSetup(g, caller = 'p1', holders, park = true) {
   return { light, held, all: [light, ...held] };
 }
 
-function winRite(g, caller = 'p1', holders) {
-  const s = lightSetup(g, caller, holders);
+// ONE verse: carry, present, name, hold the circle and the light for 5000 ms, finish. Returns { f, s }.
+function verse(g, caller = 'p1', holders, park = true) {
+  const s = lightSetup(g, caller, holders, park);
   g.run(S.LIGHT_MS, s.all);
   const f = g.cmd(caller, 'finishLight', { channelId: s.light.id });
   assert.equal(f.ok, true, JSON.stringify(f));
-  return f;
+  return { f, s };
+}
+
+// After a non-final verse: the holders break off (release), the surge is parked at the hall and the caller strikes it down.
+function clearSurge(g, caller, s) {
+  for (const hd of s.held) g.cmd(hd.pid, 'finishCircle', { channelId: hd.id });
+  g.park();
+  g.walk(caller, S.CIRCLE_NODE);
+  for (let guard = 0; guard < 60; guard += 1) {
+    const live = g.hz(caller).enemies.filter((e) => e.surge);
+    if (!live.length) return;
+    const r = g.cmd(caller, 'strike', { targetId: live[0].id });
+    g.advance(r.ok ? 1000 : 250);
+  }
+  assert.fail('surge did not clear');
+}
+
+// The whole rite: every verse, clearing each surge. Returns the final finishLight result.
+function winRite(g, caller = 'p1', holders) {
+  const stages = g.hz(caller).ritual.stages;
+  let last;
+  for (let v = 1; v <= stages; v += 1) {
+    const { f, s } = verse(g, caller, holders);
+    last = f;
+    if (v < stages) {
+      assert.equal(f.verseDone, true, JSON.stringify(f));
+      clearSurge(g, caller, s);
+    }
+  }
+  return last;
 }
 
 const lastLog = (g, type) => g.h.getLog().filter((e) => e.type === type).pop();
@@ -362,12 +392,14 @@ test('WIN duo: caller + one circle holder, ordinary play with live shadows', () 
   assert.equal(g.h.getPhase(), 'COMPLETE');
 });
 
-test('WIN duo with live (unparked) shadows: lit caller and circle holder both survive the whole rite', () => {
+test('WIN duo with live (unparked) shadows: lit caller and circle holder both survive the first verse', () => {
   const g = toR3(makeHarness({ players: ['p1', 'p2'] }));
   const s = lightSetup(g, 'p1', ['p2'], false);
   g.run(S.LIGHT_MS, s.all);
-  assert.equal(g.cmd('p1', 'finishLight', { channelId: s.light.id }).ok, true);
-  assert.equal(g.h.getPhase(), 'COMPLETE');
+  const f = g.cmd('p1', 'finishLight', { channelId: s.light.id });
+  assert.equal(f.ok, true);
+  assert.equal(f.verseDone, true); // the first of five verses: she is not banished yet
+  assert.equal(g.h.getPhase(), 'R3');
 });
 
 test('WIN with 3 and 8 seats: every retained seat but the caller holds the circle', () => {
@@ -520,15 +552,16 @@ test('suppression skips the beat, the drain and the lies for 12000 ms and never 
   assert.equal(g.cmd('p1', 'strike', { targetId: 'llorona' }).suppressedNow, true); // t0 + 24000, suppressed to t0 + 36000
   const sanity = g.snap('p2').you.sanity;
   assert.equal(sanity, 100 - 8);
-  g.run(S.BEAT_MS + 5999 - 24000, holders); // up to t0 + 35999
+  g.run(35999 - 24000, holders); // up to t0 + 35999
   assert.equal(g.getNow(), t0 + 35999);
   assert.equal(g.snap('p2').you.sanity, sanity); // drain ticks at 27000, 30000, 33000 skipped
-  assert.equal(g.h.getLog().filter((e) => e.type === 'GHOST_WHISPERS' && e.phase === 'R3').length, 0); // beat at 30000 skipped
+  const whispers = () => g.h.getLog().filter((e) => e.type === 'GHOST_WHISPERS' && e.phase === 'R3').length;
+  assert.equal(whispers(), 1); // the beat at 15000 ran; the beat at 30000 was skipped
   assert.equal(g.h.getLog().filter((e) => e.type === 'llorona-beat-skipped').length, 1);
   g.run(1, holders);
   assert.equal(g.snap('p2').you.sanity, sanity - 1); // the tick at 36000 runs: recovery first, no banked catch-up
   g.run(S.BEAT_MS, holders);
-  assert.equal(g.h.getLog().filter((e) => e.type === 'GHOST_WHISPERS' && e.phase === 'R3').length, 1); // only the next beat
+  assert.equal(whispers(), 2); // only the next beat (45000), never the skipped one
 });
 
 // ----------------------------------------------------------------------------------------------- 5. commands and errors
@@ -841,9 +874,9 @@ test('Sanity drain: 1 per 3000 ms (-20 per minute) for circle holders only; solo
 test('Sanity drain in solo: the mirror hold counts as the circle', () => {
   const g = toR3(makeHarness({ players: ['p1'] }));
   const s = lightSetup(g, 'p1');
+  const before = g.snap('p1').you.sanity;
   g.run(S.LIGHT_MS, s.all);
-  assert.equal(g.snap('p1').you.sanity < 100, true);
-  assert.equal(g.snap('p1').you.sanity >= 100 - 2, true);
+  assert.equal(g.snap('p1').you.sanity < before, true);
 });
 
 test('shadow targeting: a circle holder takes Sanity damage only and keeps the circle; a walker takes HP and loses its channel', () => {
@@ -926,6 +959,8 @@ test('a downed seat is no quota discount: the light is blocked until the downed 
   assert.equal(g.cmd('p2', 'revive', { targetId: 'p3' }).ok, true);
   g.advance(S.REVIVE_MS);
   assert.equal(g.snap('p3').you.downed, false);
+  assert.equal(errCode(g.cmd('p3', 'beginCircle')), 'SANITY_BROKEN'); // revived at 0 Sanity: wait for it to return
+  g.advance(S.REGEN_EVERY_MS);
   const hs = ['p2', 'p3'].map((pid) => ({ pid, id: g.cmd(pid, 'beginCircle').channelId }));
   const l = g.cmd('p1', 'beginLight');
   assert.equal(l.ok, true, JSON.stringify(l));
@@ -1324,6 +1359,24 @@ test('exports: constants match the spec', () => {
   assert.equal(S.createHaunt, S.createLloronaHaunt);
   assert.equal(S.DEFINITION_ID, 'campaign.tribute-is-due.draft');
   assert.deepEqual(S.PLAYABLE_NODES.length, 7);
+  // pacing r3 constants
+  assert.equal(S.LIGHT_STAGES, 5);
+  assert.equal(S.SOLO_STAGES_EXTRA, 1);
+  assert.equal(S.VERSE_RETURNS_KEEPSAKE, true);
+  assert.equal(S.SURGE_PER_SEAT, 3);
+  assert.equal(S.SURGE_FLAT, 1);
+  assert.equal(S.SOLO_SURGE_EXTRA, 1);
+  assert.equal(S.BEAT_MS, 15000);
+  assert.equal(S.BREAK_BACK_VERSES, 1);
+  assert.equal(S.GRASP_TELL_MS, 1500);
+  assert.equal(S.GRASP_DAMAGE, 20);
+  assert.equal(S.GRASP_SEAT_MS, 55000);
+  assert.equal(S.GRASP_FIRST_MS, 8000);
+  assert.equal(S.SURGE_CAP, 8);
+  assert.equal(S.SOLO_DRAIN_SANITY, 3);
+  assert.equal(S.ROUND_LIMIT_MS, 300000);
+  assert.equal(S.REGEN_SANITY, 5);
+  assert.equal(S.REGEN_EVERY_MS, 1000);
 });
 
 // ----------------------------------------------------------------------------------------------- 9. r1 review fixes
@@ -1594,20 +1647,21 @@ test('a beat that falls due while the roster is unsettled fires ONCE afterwards 
   const t0 = g.getNow();
   const beats = () => g.h.getLog().filter((e) => e.type === 'GHOST_WHISPERS' && e.phase === 'R3').length;
   g.h.setConnected('p2', false, g.getNow());
-  g.advance(S.BEAT_MS); // beat 1 at +30000 (p2 is inside grace)
+  g.advance(S.DISCONNECT_GRACE_MS - 1000); // beats at +15000, +30000, +45000 fall inside grace and run
   g.park();
-  assert.equal(beats(), 1);
-  g.advance(S.BEAT_MS * 2 + 5000); // beats due at +60000 and +90000 fall while p2 is past grace (unsettled)
+  assert.equal(g.getNow(), t0 + 59000);
+  assert.equal(beats(), 3);
+  g.advance(41000); // beats due at +60000, +75000 and +90000 fall while p2 is past grace (unsettled)
   g.park();
-  assert.equal(g.getNow(), t0 + 95000);
-  assert.equal(beats(), 1); // deferred: actions wait for a settled roster
-  g.h.setConnected('p2', true, g.getNow()); // settled again at +95000
-  assert.equal(beats(), 2); // one late beat, not one per missed slot
+  assert.equal(g.getNow(), t0 + 100000);
+  assert.equal(beats(), 3); // deferred: actions wait for a settled roster
+  g.h.setConnected('p2', true, g.getNow()); // settled again at +100000
+  assert.equal(beats(), 4); // one late beat, not one per missed slot
   g.park();
   g.advance(1000);
-  assert.equal(beats(), 2); // the next beat is a full interval away, no banked beats
+  assert.equal(beats(), 4); // the next beat is a full interval away, no banked beats
   g.advance(S.BEAT_MS);
-  assert.equal(beats(), 3);
+  assert.equal(beats(), 5);
 });
 
 test('a lit caller is never picked at attack START: the shadow at the mirror starts no attack on a lit hero', () => {
@@ -1618,4 +1672,343 @@ test('a lit caller is never picked at attack START: the shadow at the mirror sta
   assert.equal(g.hz('p1').ritual.step, 'light'); // the light survived
   assert.equal(g.h.getLog().some((e) => e.type === 'attack-started' && e.targetId === 'p1'), false);
   assert.equal(g.snap('p1').you.hp, S.PLAYER_HP);
+});
+
+// ----------------------------------------------------------------------------------------------- 10. pacing r3 rules
+const logs = (g, type) => g.h.getLog().filter((e) => e.type === type);
+const seat = (cp, id) => cp.players.find((p) => p.id === id);
+const setSeat = (g, id, fields) => g.mutate((cp) => Object.assign(seat(cp, id), fields));
+const r3 = (players, opts = {}) => { const g = toR3(makeHarness(Object.assign({ players }, opts))); g.park(); return g; };
+const graspNow = (g) => g.mutate((cp) => { cp.nextGraspAt = cp.vt; });
+const openGrasp = (g) => g.hz(g.ids[0]).attacks.find((a) => a.creatureId === S.GHOST_ID) || null;
+const nextGrasp = (g) => { graspNow(g); g.advance(1); return openGrasp(g); };
+const circle = (g, pid) => { g.walk(pid, S.CIRCLE_NODE); const r = g.cmd(pid, 'beginCircle'); assert.equal(r.ok, true, JSON.stringify(r)); return { pid, id: r.channelId }; };
+
+test('verses: a non-final verse returns the keepsake under a new attempt id and raises min(3N+1, 8) surge shadows (+1 solo)', () => {
+  const all = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+  for (const [n, surge, stages] of [[1, 5, 6], [2, 7, 5], [3, 8, 5], [8, 8, 5]]) {
+    const g = r3(all.slice(0, n));
+    assert.equal(g.hz('p1').ritual.verse, 1);
+    assert.equal(g.hz('p1').ritual.stages, stages);
+    const { f } = verse(g, 'p1');
+    assert.deepEqual([f.completed, f.verseDone, f.verse, f.of, f.surge, f.attemptId], [false, true, 2, stages, surge, 'rite-a2']);
+    const z = g.hz('p1');
+    assert.equal(z.ritual.surge, surge, `n=${n}`);
+    assert.equal(z.enemies.filter((e) => e.surge).length, surge);
+    assert.deepEqual([z.ritual.step, z.ritual.verse, z.ritual.callerId], ['idle', 2, null]);
+    assert.deepEqual(z.ritual.keepsake, { itemId: S.KEEPSAKE_ID, nodeId: S.KEEPSAKE_NODE, carried: false });
+    const done = lastLog(g, 'VERSE_DONE');
+    assert.deepEqual([done.verse, done.of, done.surge], [1, stages, surge]);
+    assert.equal(g.h.getPhase(), 'R3');
+  }
+});
+
+test('surge gate: the light is RITUAL_BLOCKED while a surge shadow lives; ordinary shadows do not block it', () => {
+  const g = r3(['p1', 'p2']);
+  const { s } = verse(g, 'p1');
+  g.cmd('p2', 'finishCircle', { channelId: s.held[0].id });
+  g.park();
+  carryAndName(g, 'p1');
+  circle(g, 'p2');
+  assert.equal(errCode(g.cmd('p1', 'beginLight')), 'RITUAL_BLOCKED');
+  g.mutate((cp) => { const last = cp.shadows.filter((e) => e.surge).pop(); cp.shadows = cp.shadows.filter((e) => !e.surge || e === last); });
+  assert.equal(errCode(g.cmd('p1', 'beginLight')), 'RITUAL_BLOCKED'); // one is enough
+  g.mutate((cp) => { cp.shadows = cp.shadows.filter((e) => !e.surge); cp.shadows.push({ id: 'shadow-99', serial: 99, surge: false, nodeId: 'hall', health: 20, spawnedAt: cp.vt, nextMoveAt: cp.vt + 1e7, nextAtkAt: cp.vt + 1e7 }); });
+  assert.equal(g.cmd('p1', 'beginLight').ok, true);
+});
+
+test('break drops back one verse (never below 1); an abandon keeps the verse', () => {
+  const g = r3(['p1', 'p2']);
+  g.mutate((cp) => { cp.rite.verse = 3; });
+  let s = lightSetup(g, 'p1');
+  g.cmd('p2', 'finishCircle', { channelId: s.held[0].id });
+  assert.equal(g.hz('p1').ritual.verse, 2);
+  assert.equal(lastLog(g, 'STAGE_RESET').verse, 2);
+  g.mutate((cp) => { cp.rite.verse = 1; });
+  g.park();
+  s = lightSetup(g, 'p1');
+  g.cmd('p2', 'finishCircle', { channelId: s.held[0].id });
+  assert.equal(g.hz('p1').ritual.verse, 1);
+  g.mutate((cp) => { cp.rite.verse = 4; });
+  g.park();
+  carryAndName(g, 'p1');
+  g.walk('p1', 'corner-b');
+  assert.equal(g.hz('p1').ritual.step, 'idle');
+  assert.equal(g.hz('p1').ritual.verse, 4);
+});
+
+test('Sanity 0 breaks a circle hold; re-holding is SANITY_BROKEN until the regeneration brings it above 0', () => {
+  const g = r3(['p1', 'p2']);
+  const c = circle(g, 'p2');
+  setSeat(g, 'p2', { sanity: 1 });
+  g.run(S.DRAIN_EVERY_MS - 1, [c]);
+  assert.equal(g.snap('p2').you.hold.kind, S.CIRCLE_KIND);
+  g.advance(1);
+  assert.equal(g.snap('p2').you.hold, null);
+  assert.equal(lastLog(g, 'hold-cancelled').reason, 'sanity-broken');
+  if (g.snap('p2').you.sanity === 0) assert.equal(errCode(g.cmd('p2', 'beginCircle')), 'SANITY_BROKEN');
+  setSeat(g, 'p2', { sanity: 0 });
+  assert.equal(errCode(g.cmd('p2', 'beginCircle')), 'SANITY_BROKEN');
+  g.advance(S.REGEN_EVERY_MS);
+  assert.equal(g.snap('p2').you.sanity, S.REGEN_SANITY);
+  assert.equal(g.cmd('p2', 'beginCircle').ok, true);
+});
+
+test('a shadow bite that empties the Sanity of a holder breaks the hold (and the light with it)', () => {
+  const g = r3(['p1', 'p2']);
+  const s = lightSetup(g, 'p1');
+  setSeat(g, 'p2', { sanity: S.SHADOW_DAMAGE });
+  g.mutate((cp) => { cp.attacks = [{ id: 'atk-900', creatureId: cp.shadows[0].id, targetId: 'p2', lockedNode: 'hall', startedAt: cp.vt, hitAt: cp.vt + 100, gen: cp.stopGeneration }]; });
+  g.advance(100);
+  assert.equal(g.snap('p2').you.hold, null);
+  assert.equal(g.snap('p1').you.hold, null);
+  assert.equal(lastLog(g, 'STAGE_RESET').reason, 'circle-broken');
+  assert.equal(s.held.length, 1);
+});
+
+test('solo Sanity: the whole verse drains 3 per 3 s with no regeneration; 0 breaks and blocks the mirror light', () => {
+  const g = r3(['p1']);
+  setSeat(g, 'p1', { sanity: 50 });
+  g.walk('p1', S.KEEPSAKE_NODE);
+  g.advance(2 * S.DRAIN_EVERY_MS);
+  const idle = g.snap('p1').you.sanity;
+  assert.ok(idle > 50, 'regenerates while not in a verse');
+  setSeat(g, 'p1', { sanity: 50 });
+  assert.equal(g.cmd('p1', 'pickupItem', { itemId: S.KEEPSAKE_ID }).ok, true);
+  g.advance(3 * S.DRAIN_EVERY_MS);
+  assert.equal(g.snap('p1').you.sanity, 50 - 3 * S.SOLO_DRAIN_SANITY);
+  g.walk('p1', S.MIRROR_NODE);
+  g.cmd('p1', 'presentKeepsake');
+  g.cmd('p1', 'speakTrueName');
+  setSeat(g, 'p1', { sanity: 0 });
+  assert.equal(errCode(g.cmd('p1', 'beginLight')), 'RITUAL_BLOCKED');
+  setSeat(g, 'p1', { sanity: 1 });
+  const l = g.cmd('p1', 'beginLight');
+  assert.equal(l.ok, true);
+});
+
+test('solo Sanity: a running mirror hold is cancelled as sanity-broken', () => {
+  const g = r3(['p1']);
+  g.mutate((cp) => { cp.rite.verse = 2; });
+  const s = lightSetup(g, 'p1');
+  setSeat(g, 'p1', { sanity: 1 });
+  g.mutate((cp) => { cp.nextDrainAt = cp.vt + 500; });
+  g.advance(500);
+  assert.equal(g.snap('p1').you.hold, null);
+  assert.equal(logs(g, 'hold-cancelled').some((e) => e.reason === 'sanity-broken'), true);
+  assert.equal(g.hz('p1').ritual.verse, 1);
+  assert.equal(s.light.pid, 'p1');
+});
+
+test('Sanity regenerates 5 per second for everyone NOT holding, capped at 100, and never for a holder', () => {
+  const g = r3(['p1', 'p2']);
+  const c = circle(g, 'p2');
+  setSeat(g, 'p1', { sanity: 98 });
+  setSeat(g, 'p2', { sanity: 50 });
+  g.run(S.REGEN_EVERY_MS, [c]);
+  assert.equal(g.snap('p1').you.sanity, S.PLAYER_SANITY);
+  assert.equal(g.snap('p2').you.sanity, 50);
+  setSeat(g, 'p1', { sanity: 10 });
+  g.run(3 * S.REGEN_EVERY_MS, [c]);
+  assert.equal(g.snap('p1').you.sanity, 10 + 3 * S.REGEN_SANITY);
+});
+
+test('grasp: first one 8000 ms into R3 with a public 1500 ms tell, 20 HP, and the hold it hits survives', () => {
+  const g = toR3(makeHarness({ players: ['p1', 'p2'] }));
+  g.park();
+  const entry = lastLog(g, 'llorona-finale-ready').at ?? g.h.checkpoint().nextGraspAt - S.GRASP_FIRST_MS;
+  assert.equal(g.h.checkpoint().nextGraspAt, entry + S.GRASP_FIRST_MS);
+  g.mutate((cp) => { cp.graspLastId = 'p1'; }); // p2 is next in the rotation
+  const c = circle(g, 'p2');
+  g.run(g.h.checkpoint().nextGraspAt - g.h.getNow() - 1, [c]);
+  assert.equal(openGrasp(g), null);
+  g.run(1, []);
+  const a = openGrasp(g);
+  assert.deepEqual([a.targetId, a.hitInMs], ['p2', S.GRASP_TELL_MS]);
+  assert.equal(lastLog(g, 'attack-started').creatureId, S.GHOST_ID);
+  g.run(S.GRASP_TELL_MS - 1, [c]);
+  assert.equal(g.snap('p2').you.hp, S.PLAYER_HP);
+  g.run(1, []);
+  assert.equal(g.snap('p2').you.hp, S.PLAYER_HP - S.GRASP_DAMAGE);
+  assert.equal(g.snap('p2').you.hold.id, c.id);
+  assert.equal(lastLog(g, 'hit').source, 'llorona-grasp');
+});
+
+test('grasp: rotates over every able seat, holders included; the gap is 55 s / N', () => {
+  for (const [n, gap] of [[1, 55000], [2, 27500], [5, 11000], [8, 6875]]) {
+    const g = r3(['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'].slice(0, n));
+    graspNow(g);
+    const at = g.h.getNow();
+    g.advance(1);
+    assert.equal(g.h.checkpoint().nextGraspAt, at + gap, `n=${n}`);
+  }
+  const g = r3(['p1', 'p2', 'p3']);
+  const seen = [];
+  for (let i = 0; i < 4; i += 1) { seen.push(nextGrasp(g).targetId); g.advance(S.GRASP_TELL_MS); }
+  assert.deepEqual(seen, ['p1', 'p2', 'p3', 'p1']);
+  const h = [circle(g, 'p2'), circle(g, 'p3')];
+  const held = [];
+  for (let i = 0; i < 3; i += 1) { held.push(nextGrasp(g).targetId); g.run(S.GRASP_TELL_MS, h); }
+  assert.deepEqual(held, ['p2', 'p3', 'p1']); // holders take their turn
+});
+
+test('grasp: one at a time; a sidestep or a step away beats it', () => {
+  const g = r3(['p1', 'p2']);
+  const first = nextGrasp(g);
+  const n = logs(g, 'attack-started').length;
+  nextGrasp(g);
+  assert.equal(logs(g, 'attack-started').length, n);
+  assert.equal(errCode(g.cmd(first.targetId, 'sidestep')), 'TOO_EARLY');
+  g.advance(S.GRASP_TELL_MS - 400);
+  assert.equal(g.cmd(first.targetId, 'sidestep').ok, true);
+  g.advance(1000);
+  assert.equal(g.snap(first.targetId).you.hp, S.PLAYER_HP);
+  const second = nextGrasp(g);
+  g.walk(second.targetId, 'spine');
+  g.advance(S.GRASP_TELL_MS);
+  assert.equal(g.snap(second.targetId).you.hp, S.PLAYER_HP);
+  assert.equal(lastLog(g, 'attack-resolved').outcome, 'missed');
+});
+
+test('grasp vs the light: a non-final light is hit and survives; the final verse light is immune', () => {
+  const g = r3(['p1']);
+  const s = lightSetup(g, 'p1');
+  assert.equal(nextGrasp(g).targetId, 'p1');
+  g.run(1000, [s.light]);
+  g.advance(500);
+  assert.equal(g.snap('p1').you.hp, S.PLAYER_HP - S.GRASP_DAMAGE);
+  assert.equal(g.snap('p1').you.hold.id, s.light.id);
+  const f = r3(['p1']);
+  f.mutate((cp) => { cp.rite.verse = 6; });
+  lightSetup(f, 'p1');
+  assert.equal(nextGrasp(f), null);
+  assert.equal(f.snap('p1').you.hp, S.PLAYER_HP);
+  // a grasp already open when the final light goes up is dropped
+  const e = r3(['p1']);
+  e.mutate((cp) => { cp.rite.verse = 6; });
+  carryAndName(e, 'p1');
+  assert.equal(nextGrasp(e).targetId, 'p1');
+  assert.equal(e.cmd('p1', 'beginLight').ok, true);
+  e.advance(S.GRASP_TELL_MS);
+  assert.equal(e.snap('p1').you.hp, S.PLAYER_HP);
+  assert.equal(lastLog(e, 'attack-cancelled').reason, 'target-lit');
+});
+
+test('grasp: a lethal hit downs the holder and ends the hold; suppression cancels an open grasp and skips the next', () => {
+  const g = r3(['p1', 'p2', 'p3']);
+  const h = [circle(g, 'p2')];
+  setSeat(g, 'p2', { hp: S.GRASP_DAMAGE });
+  g.mutate((cp) => { cp.graspLastId = 'p1'; });
+  nextGrasp(g);
+  g.run(1000, h);
+  g.advance(500);
+  assert.equal(g.snap('p2').you.downed, true);
+  assert.equal(g.snap('p2').you.hold, null);
+  const s = r3(['p1', 'p2']);
+  s.walk('p1', 'spine');
+  s.walk('p2', 'spine');
+  s.cmd('p1', 'strike', { targetId: 'llorona' });
+  s.cmd('p2', 'strike', { targetId: 'llorona' });
+  s.advance(1000);
+  assert.ok(nextGrasp(s));
+  assert.equal(s.cmd('p1', 'strike', { targetId: 'llorona' }).suppressedNow, true);
+  assert.equal(openGrasp(s), null); // inside the command
+  assert.equal(lastLog(s, 'attack-cancelled').reason, 'suppressed');
+  assert.equal(nextGrasp(s), null);
+  assert.equal(lastLog(s, 'llorona-grasp-skipped').reason, 'suppressed');
+});
+
+test('grasp: all-stop / resume re-announces the same target for the full 1500 ms', () => {
+  const g = r3(['p1', 'p2']);
+  const a = nextGrasp(g);
+  g.advance(1000);
+  assert.equal(g.cmd('p2', 'allStop').ok, true);
+  g.advance(60000);
+  assert.equal(g.cmd('p1', 'resume').ok, true);
+  const b = openGrasp(g);
+  assert.deepEqual([b.targetId, b.hitInMs], [a.targetId, S.GRASP_TELL_MS]);
+  g.advance(S.GRASP_TELL_MS);
+  assert.equal(g.snap(a.targetId).you.hp, S.PLAYER_HP - S.GRASP_DAMAGE);
+});
+
+test('checkpoint/restore mid-verse (surge up) and mid-grasp continues byte-identically', () => {
+  const build = () => {
+    const g = r3(['p1', 'p2', 'p3']);
+    g.mutate((cp) => { cp.rite.verse = 2; });
+    verse(g, 'p1');
+    g.mutate((cp) => { cp.nextGraspAt = cp.vt; for (const e of cp.shadows) { e.nextMoveAt = cp.vt + 700; e.nextAtkAt = cp.vt + 900; } });
+    g.advance(600);
+    return g;
+  };
+  const g = build();
+  assert.ok(openGrasp(g));
+  assert.equal(g.hz('p1').ritual.verse, 3);
+  assert.ok(g.hz('p1').ritual.surge > 0);
+  const copy = S.createLloronaHaunt(g.engineOpts);
+  copy.restore(JSON.stringify(g.h.checkpoint()));
+  assert.equal(hash(copy.checkpoint()), hash(g.h.checkpoint()));
+  for (let i = 0; i < 40; i += 1) {
+    g.advance(1000);
+    copy.advanceTo(g.getNow());
+    assert.equal(hash(copy.getSnapshot('p2')), hash(g.h.getSnapshot('p2')), `diverged at step ${i}`);
+  }
+  assert.equal(hash(copy.checkpoint()), hash(g.h.checkpoint()));
+  assert.equal(hash(copy.getLog()), hash(g.h.getLog()));
+});
+
+// Long R3 script covering grasp, drain, regeneration, a Sanity break, a finished verse and its surge: coarse vs chunked.
+function longRun(seed, chunked) {
+  const rnd = mulberry(seed * 104729 + 3);
+  const pick = (n) => Math.floor(rnd() * n);
+  const players = [['p1'], ['p1', 'p2'], ['p1', 'p2', 'p3']][seed % 3];
+  const g = toR3(makeHarness({ players, seed, matchNonce: seed * 17 + 1 }));
+  const chunk = mulberry(seed + 5555);
+  const to = (t) => {
+    if (!chunked) { g.setNow(t); g.h.advanceTo(t); return; }
+    while (g.getNow() < t) { g.setNow(g.getNow() + Math.min(t - g.getNow(), 1 + Math.floor(chunk() * 1700))); g.h.advanceTo(g.getNow()); }
+  };
+  g.mutate((cp) => { for (const p of cp.players) p.sanity = 5 + pick(40); cp.nextGraspAt = cp.vt + 500 + pick(3000); });
+  for (const pid of players.slice(1)) { g.walk(pid, 'hall'); g.cmd(pid, 'beginCircle'); }
+  g.walk('p1', S.KEEPSAKE_NODE); g.cmd('p1', 'pickupItem', { itemId: S.KEEPSAKE_ID });
+  g.walk('p1', S.MIRROR_NODE); g.cmd('p1', 'presentKeepsake'); g.cmd('p1', 'speakTrueName');
+  g.cmd('p1', 'beginLight');
+  const trace = [];
+  for (let i = 0; i < 70; i += 1) {
+    to(g.getNow() + 300 + pick(800));
+    for (const pid of players) {
+      const you = g.snap(pid).you;
+      if (you.hold) { g.cmd(pid, 'holdAck', { channelId: you.hold.id }); if (you.hold.kind === S.LIGHT_KIND) g.cmd(pid, 'finishLight', { channelId: you.hold.id }); }
+      else if (pid !== 'p1' && !you.downed && you.nodeId === 'hall' && pick(4) === 0) g.cmd(pid, 'beginCircle');
+    }
+    trace.push(hash([players.map((pid) => g.h.getSnapshot(pid)), g.h.getLog().length]));
+  }
+  to(g.getNow() + 40000);
+  return { trace, cp: hash(g.h.checkpoint()), log: hash(g.h.getLog()), types: g.h.getLog() };
+}
+
+test(`property: chunked equals coarse over grasp, Sanity break, verse and surge (${EQUIV_N} seeds)`, () => {
+  const seen = { grasp: 0, broken: 0, verse: 0 };
+  for (let seed = 1; seed <= EQUIV_N; seed += 1) {
+    const a = longRun(seed, false);
+    const b = longRun(seed, true);
+    assert.deepEqual(b.trace, a.trace, `trace diverged for seed ${seed}`);
+    assert.equal(b.cp, a.cp, `checkpoint diverged for seed ${seed}`);
+    assert.equal(b.log, a.log, `log diverged for seed ${seed}`);
+    seen.grasp += a.types.filter((e) => e.type === 'hit' && e.source === 'llorona-grasp').length;
+    seen.broken += a.types.filter((e) => e.type === 'hold-cancelled' && e.reason === 'sanity-broken').length;
+    seen.verse += a.types.filter((e) => e.type === 'VERSE_DONE').length;
+  }
+  assert.ok(seen.grasp > 10 && seen.broken > 5 && seen.verse > 5, JSON.stringify(seen)); // not vacuous
+});
+
+test('privacy: grasps, verses and surges leave the log and public view byte-identical across secrets', () => {
+  const run = (opts) => {
+    const g = r3(['p1', 'p2', 'p3'], opts);
+    verse(g, 'p1');
+    for (let i = 0; i < 6; i += 1) g.advance(5000);
+    return [g.h.getLog(), g.h.getSnapshot(null)];
+  };
+  const a = run({ seed: 4, matchNonce: 8 });
+  assert.ok(a[0].some((e) => e.type === 'attack-started' && e.creatureId === S.GHOST_ID));
+  assert.equal(JSON.stringify(a), JSON.stringify(run({ seed: 77, matchNonce: 1234 })));
 });

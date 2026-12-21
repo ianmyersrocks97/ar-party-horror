@@ -33,22 +33,23 @@ Phases: LOBBY -> begin -> PREP -> start -> R1 -> BREATHER_1 -> R2 -> BREATHER_2 
 
 - **R1 (Stage 1, Contact)**: 3 shadows spawn at round start. The first shadow death sends ONE tutorial lie to the killer, labelled `tutorial: true` in their private view only (so players learn what a lie looks like). Clear when all 3 are dead and the tutorial lie was sent.
 - **R2 (Stage 2, Intense)**: wave one = 2 shadows; when dead, wave two = 2 shadows and ONE real lie beat. Circle holds are available as free practice (no effect on clearing, **no Sanity drain**: the drain is R3 only). Clear when all 4 are dead and the lie beat was sent. Practice state, lies and circle are reset at BREATHER_2.
-- **R3 (Stage 3, Banish)**: the keepsake is staged at `corner-a` (it is only in play in R3: `pickupItem` before R3 answers `ITEM_UNAVAILABLE`). N shadows spawn on entry (N = party at start). Every 30000 ms (`BEAT_MS`, no catch-up) the shadows refill to `N x (1 + intensity)` and a lie beat sends `1 + intensity` lies to distinct able heroes. Every 3000 ms each hero in the circle loses 1 Sanity (= -20 per minute, SOURCE DRAFT). The ritual:
+- **R3 (Stage 3, Banish)**: the keepsake is staged at `corner-a` (it is only in play in R3: `pickupItem` before R3 answers `ITEM_UNAVAILABLE`). N shadows spawn on entry (N = party at start). Every 15000 ms (`BEAT_MS`, no catch-up) the shadows refill to `N x (1 + intensity)` and a lie beat sends `1 + intensity` lies to distinct able heroes. Every 3000 ms each hero in the circle loses 1 Sanity (= -20 per minute, SOURCE DRAFT; solo: 3 per tick for the whole verse, carry through light). Her grasp attacks throughout (section 4). The ritual is **five verses** (solo six), each verse being steps 1-6:
   1. `pickupItem keepsake-1` at `corner-a`; the carrier walks to `spine`.
   2. `presentKeepsake{attemptId}` at `spine` (carrier only): step `present`, stage becomes `stage-3`.
   3. `speakTrueName{attemptId}` at `spine` (same player, no string): step `named`.
   4. Every other retained seat holds the circle at `hall` (`beginCircle`, heartbeat `holdAck`).
   5. `beginLight{attemptId}` at `spine` (needs the circle complete): step `light`, a 5000 ms light hold. Credit accrues only while the light hold is live AND the circle is complete.
-  6. `finishLight{attemptId, channelId}` with 5000 credited ms, circle complete at receipt: win.
-  - **Break** (only from step `light`): the light hold or the circle is lost for any reason (release, move, down, disconnect, tracking loss, lapse, hands out of view, keepsake gone). The attempt id advances, the stage returns to `stage-2`, intensity +1 (cap 2): one extra shadow per player spawns at once, and every later beat sends one more lie. The keepsake returns to `corner-a`; the carrier must fetch it again and present again. Credit is cleared.
-  - **Abandon** (steps `present` / `named`, no penalty): the caller leaves `spine`, goes down, disconnects, loses tracking, drops the keepsake, or idles 15000 ms. The attempt id advances, the keepsake returns to `corner-a`, no intensity change.
+  6. `finishLight{attemptId, channelId}` with 5000 credited ms, circle complete at receipt: the verse is done; the last verse wins.
+  - **Verse done (not the last)**: the keepsake returns to `corner-a` under a new attempt id, the verse number rises and a surge of `min(3N+1, 8)` shadows (+1 solo: 5) rises at once. `beginLight` stays `RITUAL_BLOCKED` while any surge shadow lives. Public log `VERSE_DONE {playerId, verse, of, surge}`.
+  - **Break** (only from step `light`): the light hold or the circle is lost for any reason (release, move, down, disconnect, tracking loss, lapse, hands out of view, keepsake gone). The attempt id advances, the stage returns to `stage-2`, intensity +1 (cap 2): one extra shadow per player spawns at once, and every later beat sends one more lie. The keepsake returns to `corner-a`; the carrier must fetch it again and present again. Credit is cleared. The party also **drops back one verse** (never below 1).
+  - **Abandon** (steps `present` / `named`, no penalty): the caller leaves `spine`, goes down, disconnects, loses tracking, drops the keepsake, or idles 15000 ms. The attempt id advances, the keepsake returns to `corner-a`, no intensity change; the verse is kept.
   - Safety stop / host loss: no attempt penalty. A running `light` step drops back to `named`; credit is cleared and everyone re-holds on resume.
 
 ### Win and loss codes
 
 | Code | Trigger |
 |---|---|
-| WIN `LLORONA_BANISHED` | `finishLight` accepted (section 5). Then COMPLETE. Never a kill win at zero HP. |
+| WIN `LLORONA_BANISHED` | `finishLight` accepted on the last verse (section 5). Then COMPLETE. Never a kill win at zero HP. |
 | LOSS `PARTY_WIPED` | zero living seats in a non-empty roster |
 | LOSS `INSUFFICIENT_ROSTER` | retained seats below the minimum after an expiry batch |
 | LOSS `LLORONA_RECOVERED_X3` | the ghost recovers from suppression a 3rd time (overseer ruling) |
@@ -63,7 +64,9 @@ Order after the round timeout at a tie: PARTY_WIPED, INSUFFICIENT_ROSTER, LLORON
 - Boss 200 HP party / 100 solo, vestigial (never lethal, never the win). Strike 20 (`weapon:"sword"`, default) or punch 10 (`weapon:"punch"`), range <= 1 hop, 1000 ms per-actor cooldown. The ghost can be struck only in R3.
 - Threshold: 50 damage in (now-5000, now] suppresses the ghost for 12000 ms (DESIGN DRAFT, golem/troll/demon/sage precedent). The crossing hit owns the Striker. Suppression ends every lie currently shown (each vanishes only from its own viewer's private view) and skips the beat, the lie beat, the Sanity drain and shadow refills (never banked, no catch-up). Damage while suppressed is rejected. Recovery fires exactly once and SETS boss HP to 50% of max. Third recovery loses. It does not advance the seance.
 - Shadows (swarm): 20 HP, 10 damage, move one shortest hop every 4000 ms toward the nearest able hero, first attack check at spawn+6000, every 6000 ms, 1000 ms public tell, one sidestep in the last 500 ms evades. Death or stun cancels attacks. **Target rule (brute re-board lesson, DESIGN DRAFT)**: a hero in an active light hold is never a valid shadow target (the light holds the shadows off), so a hold can never be the only valid target of an unavoidable hit. A **circle holder takes the hit as Sanity damage only (10 Sanity), no HP, no interruption** (the circle protects the body, the grief takes the mind; matches "the main damage is Sanity"). All other heroes take 10 HP, which interrupts their channel as usual. With no valid target the check is skipped.
-- Revive 3000 ms, restores 50 HP and 0 Sanity. Zero Sanity never downs a hero and has no further effect (shared rule).
+- **Her grasp** (R3 only, attacker id `llorona` in the ordinary attack tells): first 8000 ms after R3 entry, then one every `floor(55000 / N)` ms (N = party at start), one open at a time, rotating over every able seat, circle holders and the caller included. 1500 ms public tell, 20 HP. Sidestep (last 500 ms) or leaving the node beats it. A hit is damage only: it never cancels a hold or revive (reaching 0 HP downs the hero, which does). Only the final verse's light hold is immune. Suppression cancels an open grasp and skips the next (`llorona-grasp-skipped`, never banked). A stop/resume re-announces it for the full 1500 ms.
+- **Sanity** (R3): every living connected hero who is not holding regains 5 per second (solo: "holding" is the whole verse). At 0 Sanity a circle hold (solo: the mirror light) is cancelled with public reason `sanity-broken`; `beginCircle` answers `SANITY_BROKEN` (solo `beginLight`: `RITUAL_BLOCKED`) until Sanity is above 0.
+- Revive 3000 ms, restores 50 HP and 0 Sanity. Zero Sanity never downs a hero.
 - Hands in view: no hand tracking exists. DESIGN DRAFT approximation: while a hero is in the circle (circle hold, or the solo mirror hold) two consecutive `reportMotion{isStill:false}` samples <= 500 ms apart cancel that hold (`hands-out-of-view`). Only samples sent at or after the hold starts (`beginCircle`, or the solo `beginLight`) count: a moving sample from before the hold is discarded at the hold start. Missing telemetry is treated as still (the 1500 ms lease already proves the phone is held). The producer is host-forwarded pose-derived stillness; clients never send totals.
 
 ## 5. Commands (all carry commandId + stopGeneration; envelope errors come from the kit)
@@ -80,12 +83,12 @@ Common error order for actions: `PLAYER_DOWNED` (you are down), phase / node / s
 | `strike{targetId, weapon?}` | R1-R3 | targets `shadow-N` or `llorona` (R3 only). `WRONG_PHASE`, `INVALID_COMMAND`, `NOT_FOUND`, `OUT_OF_RANGE`, `COOLDOWN`, `ALREADY_CHANNELLING`, `LLORONA_SUPPRESSED`, `ALREADY_COMPLETED`. |
 | `sidestep` | R1-R3 | `NO_CHARGE`, `TOO_EARLY`, `ALREADY_CHANNELLING`, `WRONG_PHASE`. |
 | `revive{targetId}` / `cancelRevive` | R1-R3 | as sage: `NOT_DOWNED`, `NOT_CONNECTED`, `WRONG_NODE`, `ALREADY_REVIVING`, `ALREADY_CHANNELLING`, `NO_ACTIVE_REVIVE`. |
-| `beginCircle` | R2, R3 | at `hall`. `WRONG_PHASE`, `WRONG_NODE`, `NOT_REQUIRED` (solo: the mirror hold is the circle), `ALREADY_CHANNELLING`. Returns `channelId`. Leased, no elapsed completion. |
+| `beginCircle` | R2, R3 | at `hall`. `WRONG_PHASE`, `WRONG_NODE`, `NOT_REQUIRED` (solo: the mirror hold is the circle), `SANITY_BROKEN` (R3, your Sanity is 0), `ALREADY_CHANNELLING`. Returns `channelId`. Leased, no elapsed completion. |
 | `finishCircle{channelId}` | R2, R3 | releases. `NO_ACTIVE_HOLD`, `STALE_CHANNEL`, `INVALID_COMMAND` (no channelId). Releasing while step `light` is a break. |
 | `presentKeepsake{attemptId}` | R3 | at `spine`, the carrier of `keepsake-1`, step idle. `WRONG_PHASE`, `INVALID_COMMAND` (attemptId), `STALE_ATTEMPT` (not the current public attempt id, no mutation), `WRONG_NODE`, `RITUAL_BLOCKED` (not carrying, step not idle, already completed). |
 | `speakTrueName{attemptId}` | R3 | the caller, at `spine`, step `present`. Same errors; no string accepted or stored. |
-| `beginLight{attemptId}` | R3 | the caller, at `spine`, step `named`, circle complete, not busy. Returns `channelId` and `durationMs`. Errors as above plus `ALREADY_CHANNELLING`. |
-| `finishLight{attemptId, channelId}` | R3 | needs >= 5000 credited ms, circle complete AT RECEIPT, roster settled, caller still carrying at `spine`. Otherwise `RITUAL_BLOCKED` (caller only, never a hint of which part failed), `STALE_ATTEMPT`, `NO_ACTIVE_HOLD`, `STALE_CHANNEL`. Success: `LLORONA_BANISHED`. A refused early finish does not cancel the hold. |
+| `beginLight{attemptId}` | R3 | the caller, at `spine`, step `named`, circle complete, no surge shadow alive, not busy (solo: Sanity above 0). Returns `channelId` and `durationMs`. Errors as above plus `ALREADY_CHANNELLING`. |
+| `finishLight{attemptId, channelId}` | R3 | needs >= 5000 credited ms, circle complete AT RECEIPT, roster settled, caller still carrying at `spine`. Otherwise `RITUAL_BLOCKED` (caller only, never a hint of which part failed), `STALE_ATTEMPT`, `NO_ACTIVE_HOLD`, `STALE_CHANNEL`. Success: `LLORONA_BANISHED`. A refused early finish does not cancel the hold. On a non-final verse the success reply is `{completed:false, verseDone:true, verse, of, surge, attemptId, nodeId}` (`attemptId` is the NEW one). |
 | `reportMotion{isStill}` | telemetry | `INVALID_COMMAND` unless boolean. Bypasses the replay table. |
 
 Replay: kit tuple `[pid, commandId]`; a replay returns a clone with `replayed:true` and runs nothing. A delayed ritual command always carries an old `attemptId` and gets `STALE_ATTEMPT` with no break and no claim.
@@ -98,7 +101,7 @@ Replay: kit tuple `[pid, commandId]`; a replay returns a clone with `replayed:tr
 
 ## 7. Privacy rules
 
-Public state from an allowlist: roster id/name/node/connected/downed/public roles, ritual stage/step/attempt id/caller id/credit/intensity/circle count, enemies, tells, suppression, wave. Never public: HP and Sanity of any hero, inventory, lies, lie counts per viewer, replay keys, hold ids of others, raw motion, seeds, nonce. `you` carries only the viewer's own meters, inventory, hold and lies. Kit hold-cancelled public lines carry no ids. Unauthorized views, logs and error payloads are byte-identical across different seeds/nonces over identical public histories until a viewer is the target of a lie. Checkpoints are server-private.
+Public state from an allowlist: roster id/name/node/connected/downed/public roles, ritual stage/step/attempt id/caller id/credit/verse/stages/surge count/intensity/circle count, enemies, tells, suppression, wave. Never public: HP and Sanity of any hero, inventory, lies, lie counts per viewer, replay keys, hold ids of others, raw motion, seeds, nonce. `you` carries only the viewer's own meters, inventory, hold and lies. Kit hold-cancelled public lines carry no ids. Unauthorized views, logs and error payloads are byte-identical across different seeds/nonces over identical public histories until a viewer is the target of a lie. Checkpoints are server-private.
 
 ## 8. Kit use and gaps
 
@@ -117,7 +120,15 @@ Uses `createHauntKit` (clock, phases, ALL-STOP, seats, holds, replay, judge gate
 | Break returns keepsake | to `corner-a` | makes a break cost a re-carry |
 | `INTENSITY_CAP` | 2 | sage tier-cap precedent; bounds "one extra shadow per player" |
 | Extra shadows per intensity | +N at once, cap `N x (1+intensity)` | L02 "one extra shadow per player" |
-| `BEAT_MS` | 30000 | shared R3 refill cadence |
+| `BEAT_MS` | 15000 | the refill and lie beat must occur during an R3 of minutes (was 30000) |
+| `LIGHT_STAGES` / `SOLO_STAGES_EXTRA` | 5 / 1 | pacing: one light was a ~18 s R3 |
+| `VERSE_RETURNS_KEEPSAKE` | true | each verse costs a re-carry |
+| `SURGE_PER_SEAT` / `SURGE_FLAT` / `SURGE_CAP` / `SOLO_SURGE_EXTRA` | 3 / 1 / 8 / 1 | holders must break off and fight; big parties are not buried |
+| `BREAK_BACK_VERSES` | 1 | a break costs progress without restarting the chain |
+| `GRASP_TELL_MS` / `GRASP_DAMAGE` | 1500 / 20 | brief ruling: public-tell boss attack that can hit holders |
+| `GRASP_SEAT_MS` / `GRASP_FIRST_MS` | 55000 / 8000 | about one grasp per seat per minute; 40-seed bot grid |
+| `REGEN_SANITY` / `REGEN_EVERY_MS` | 5 / 1000 | a broken holder can re-hold |
+| `SOLO_DRAIN_SANITY` | 3 | solo only held for 5 s per verse, so Sanity was free |
 | `DRAIN_EVERY_MS` / `DRAIN_SANITY` | 3000 / 1 | L02 -20 Sanity per minute |
 | Circle holder shadow hit | Sanity 10, no HP | brute re-board lesson plus "main damage is Sanity" |
 | Lit caller untargetable | yes | same lesson; objective never impossible solo or duo |
@@ -137,7 +148,19 @@ Uses `createHauntKit` (clock, phases, ALL-STOP, seats, holds, replay, judge gate
 - **O-2** Should lies ever carry a real hint (e.g. a true shadow warning mixed in)? Default: lies are only false, the public state is the truth.
 - **O-3** Keep the C-13 "+50% channel while carrying the keepsake" rule (light 7500 ms)? Default: no, 5000 ms.
 - **O-4** Should a break also cost every circle holder Sanity? Default: no.
-- **O-5** Zero Sanity has no effect beyond the shared rule. Default: none.
+- **O-5** Zero Sanity breaks a hold (ruled; section 4).
+
+### Pacing (40 seeds per cell, scripted bot, R3 median seconds / wins / HP damage per hero)
+
+| Policy | 1 | 2 | 3 | 5 | 8 |
+|---|---|---|---|---|---|
+| ordinary | 163 / 40 / 20 | 117 / 40 / 20 | 115 / 40 / 17 | 116 / 40 / 23 | 115 / 40 / 23 |
+| cautious | 160 / 40 / 0 | 131 / 40 / 20 | 137 / 40 / 13 | 139 / 40 / 24 | 199 / 40 / 44 |
+| sloppy | 205 / 25 / 70 | 163 / 39 / 30 | 168 / 34 / 45 | 300 / 14 / 78 | 300 / 4 / 81 |
+| passive | 31 / 0 / 80 | 44 / 0 / 95 | 68 / 0 / 147 | 75 / 0 / 134 | 86 / 0 / 114 |
+| AFK holders | 163 / 40 / 20 | 227 / 5 / 120 | 206 / 4 / 125 | 163 / 0 / 98 | 169 / 0 / 98 |
+
+Targets: party 90-180 s, solo 120-240 s. Known risk: sloppy parties of 5+ mostly run out the 300000 ms round limit or wipe (a 420000 ms limit did not change the win counts). Solo AFK equals ordinary because solo has no holders.
 
 ## Shared replacement text for all four engines · DESIGN DRAFT
 

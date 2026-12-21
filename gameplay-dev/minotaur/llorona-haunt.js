@@ -12,6 +12,8 @@
  * shadows, and drains Sanity from the circle. Nobody wins by killing her. The party holds the circle at `hall` while ONE
  * player carries the keepsake to the mirror (`spine`), presents it, taps "I said her name" (no string is stored or sent) and
  * holds the light for 5000 credited ms. A break resets to Stage 2 with one more lie and one more shadow per player.
+ * R3 is five verses of that rite (solo six) with a shadow surge between them, a public-tell grasp that can hit holders, and
+ * Sanity that breaks a hold at 0 and regenerates while not holding (spec sections 3, 4).
  * Movement speed NEVER changes (owner lock).
  *
  * Flow: LOBBY -> begin -> PREP -> start -> R1 (3 shadows, tutorial lie) -> BREATHER_1 -> R2 (2 waves x 2 shadows, a real lie
@@ -56,9 +58,26 @@ const MIN_PLAYERS = 1; // DESIGN DRAFT (O-1): slice says 2, L02 allows solo hard
 const LIGHT_MS = 5000; // SOURCE: slice durationMs 5000
 const RITE_IDLE_MS = 15000; // DESIGN DRAFT: present/named abandonment (sage Namer precedent)
 const INTENSITY_CAP = 2; // DESIGN DRAFT: bounds "one extra lie, one extra shadow per player"
-const BEAT_MS = 30000; // DESIGN DRAFT: R3 shadow refill + lie beat cadence
+const BEAT_MS = 15000; // DESIGN DRAFT (pacing r3, was 30000): R3 shadow refill + lie beat cadence
 const DRAIN_EVERY_MS = 3000; // SOURCE DRAFT: -20 Sanity per minute in the circle = 1 per 3 s
 const DRAIN_SANITY = 1;
+// Pacing r3 (measured retune, overseer rulings). DESIGN DRAFT unless noted; every number is tuned by the 40-seed bot runs.
+const LIGHT_STAGES = 5; // verses of the light: each a normal 5000 ms credited light hold; the last verse banishes
+const SOLO_STAGES_EXTRA = 1; // solo plays 6 verses
+const VERSE_RETURNS_KEEPSAKE = true; // a finished non-final verse puts the keepsake back at corner-a (new attempt id)
+const SURGE_PER_SEAT = 3; // after each non-final verse: min(N x 3 + 1, SURGE_CAP) shadows at once ...
+const SURGE_FLAT = 1;
+const SURGE_CAP = 8; // ... so a big party is not buried (4 seats: 13 uncapped, 8 capped)
+const SOLO_SURGE_EXTRA = 1; // solo surge = min(4, cap) + 1
+const BREAK_BACK_VERSES = 1; // a broken light drops the party back one verse (min verse 1); an abandon keeps the verse
+const GHOST_ID = 'llorona'; // the grasp's attacker id (public in tells)
+const GRASP_TELL_MS = 1500; // public tell of her grasp
+const GRASP_DAMAGE = 20; // HP; damage only, never cancels a hold
+const GRASP_SEAT_MS = 55000; // each seat is grasped about once per this long: the ghost grasps every GRASP_SEAT_MS / N (staggered, rotating)
+const GRASP_FIRST_MS = 8000; // first grasp this long after R3 entry
+const REGEN_EVERY_MS = 1000; // R3 Sanity regeneration tick
+const REGEN_SANITY = 5; // +5 per second while NOT holding (a circle holder at 0 Sanity can re-hold once above 0)
+const SOLO_DRAIN_SANITY = 3; // solo drain per DRAIN_EVERY_MS tick for the WHOLE verse (carry through light), not only the mirror hold
 const CIRCLE_BREAK_SAMPLES = 2; // DESIGN DRAFT: consecutive non-still samples that put hands out of view
 const POSE_GAP_MS = 500; // DESIGN DRAFT: max gap between those samples
 const LIE_SHOW_MS = 10000; // DESIGN DRAFT: how long a lie stays in the target's private view
@@ -148,7 +167,7 @@ function createLloronaHaunt(options = {}) {
   });
 
   const freshRound = () => ({ tutorialStarted: false, wave: 0, lieSent: false, beat: 0 });
-  const freshRite = () => ({ step: 'idle', attempt: 1, caller: null, lastAt: null, creditMs: 0, stage: 'stage-3', intensity: 0 });
+  const freshRite = () => ({ verse: 1, step: 'idle', attempt: 1, caller: null, lastAt: null, creditMs: 0, stage: 'stage-3', intensity: 0 });
   const freshKeepsake = () => ({ id: KEEPSAKE_ID, typeId: 'KEEPSAKE', label: 'the keepsake', state: 'STAGED', nodeId: KEEPSAKE_NODE, carriedBy: null });
 
   function build(opts) {
@@ -194,6 +213,9 @@ function createLloronaHaunt(options = {}) {
       roundDeadlineAt: null,
       nextBeatAt: null,
       nextDrainAt: null,
+      nextRegenAt: null,
+      nextGraspAt: null,
+      graspLastId: null,
       holds: new Map(),
       holdN: 0,
       breatherElapsed: 0,
@@ -250,6 +272,14 @@ function createLloronaHaunt(options = {}) {
   // In the circle: a live circle hold, or (solo only) the mirror hold that stands as the circle.
   const inCircle = (p, at = S.vt) => Boolean(circleHoldOf(p.id, at)) || (S.solo && Boolean(lightHoldOf(p.id, at)));
   const shadowCap = () => S.N * (1 + S.rite.intensity);
+  const stagesTotal = () => LIGHT_STAGES + (S.solo ? SOLO_STAGES_EXTRA : 0);
+  const isFinalVerse = () => S.rite.verse >= stagesTotal();
+  const surgeLive = () => S.shadows.filter((e) => e.surge).length;
+  const graspGapMs = () => Math.floor(GRASP_SEAT_MS / Math.max(1, S.N));
+  // Solo has no circle: the whole verse (carry, present, name, light) stands as the haunting that drains it.
+  const inSoloVerse = (p) => S.solo && (carries(p.id) || S.rite.step !== 'idle');
+  // "Holding" = what drains and what blocks regeneration: a live circle hold, or (solo) the verse in progress.
+  const isHolding = (p) => (S.solo ? inSoloVerse(p) : Boolean(circleHoldOf(p.id)));
 
   function distMap(src) {
     const d = new Map([[src, 0]]);
@@ -315,11 +345,12 @@ function createLloronaHaunt(options = {}) {
     returnKeepsake();
     newAttempt();
     r.stage = 'stage-2';
+    r.verse = Math.max(1, r.verse - BREAK_BACK_VERSES);
     if (r.intensity < INTENSITY_CAP) {
       r.intensity += 1;
       for (let i = 0; i < S.N; i += 1) spawnShadow();
     }
-    log('STAGE_RESET', { stage: 2, attempt: r.attempt, intensity: r.intensity, reason });
+    log('STAGE_RESET', { stage: 2, attempt: r.attempt, intensity: r.intensity, verse: r.verse, reason });
     return true;
   }
 
@@ -400,13 +431,13 @@ function createLloronaHaunt(options = {}) {
   }
 
   // ------------------------------------------------------------ shadows
-  function spawnShadow() {
+  function spawnShadow(surge = false) {
     const nodes = SPAWN_CYCLE.filter((id) => S.graph.get(id) && !S.graph.get(id).forbidden);
     const nodeId = nodes[S.spawnCursor % nodes.length];
     S.spawnCursor += 1;
     S.shadowSerial += 1; // public spawn serial, independent of every private draw
     const e = {
-      id: `shadow-${S.shadowSerial}`, serial: S.shadowSerial, nodeId, health: SHADOW_HEALTH, spawnedAt: S.vt,
+      id: `shadow-${S.shadowSerial}`, serial: S.shadowSerial, surge: Boolean(surge), nodeId, health: SHADOW_HEALTH, spawnedAt: S.vt,
       nextMoveAt: S.vt + SHADOW_MOVE_EVERY_MS, nextAtkAt: S.vt + SHADOW_ATTACK_EVERY_MS,
     };
     S.shadows.push(e);
@@ -458,20 +489,23 @@ function createLloronaHaunt(options = {}) {
   function resolveDueAttacks() {
     for (const a of S.attacks.slice().sort((x, y) => (x.hitAt - y.hitAt) || cmpStr(x.id, y.id))) {
       if (!S.attacks.includes(a)) continue;
-      const e = shadowById(a.creatureId);
+      const ghost = a.creatureId === GHOST_ID;
+      const e = ghost ? null : shadowById(a.creatureId);
       const t = player(a.targetId);
       if (a.gen !== S.stopGeneration) dropAttack(a, 'stop-generation');
-      else if (!e) dropAttack(a, 'enemy-dead');
+      else if (!ghost && !e) dropAttack(a, 'enemy-dead');
       else if (!t || !t.connected || t.downed || t.trackingImmune) dropAttack(a, 'target-incapacitated');
-      else if (isLit(t.id)) dropAttack(a, 'target-lit');
+      // Shadows never hit a lit hero. Her grasp may (damage only); ONLY the final verse's light hold is immune to it.
+      else if (isLit(t.id) && (!ghost || isFinalVerse())) dropAttack(a, 'target-lit');
       else if (S.vt >= a.hitAt) {
         S.attacks.splice(S.attacks.indexOf(a), 1);
-        if (t.nodeId === a.lockedNode && hops(e.nodeId, t.nodeId) <= 1) {
-          log('attack-resolved', { id: a.id, creatureId: e.id, targetId: t.id, outcome: 'hit' });
-          if (circleHoldOf(t.id)) shaken(t, SHADOW_DAMAGE); // the circle protects the body; the grief takes the mind
+        if (t.nodeId === a.lockedNode && (ghost || hops(e.nodeId, t.nodeId) <= 1)) {
+          log('attack-resolved', { id: a.id, creatureId: a.creatureId, targetId: t.id, outcome: 'hit' });
+          if (ghost) damage(t.id, GRASP_DAMAGE, 'llorona-grasp', { keepHold: true }); // damage only: a hit never cancels a hold
+          else if (circleHoldOf(t.id)) shaken(t, SHADOW_DAMAGE); // the circle protects the body; the grief takes the mind
           else damage(t.id, SHADOW_DAMAGE, 'shadow-attack');
         } else {
-          log('attack-resolved', { id: a.id, creatureId: e.id, targetId: t.id, outcome: 'missed' });
+          log('attack-resolved', { id: a.id, creatureId: a.creatureId, targetId: t.id, outcome: 'missed' });
         }
       }
       if (!PLAY.includes(phase())) return;
@@ -495,15 +529,30 @@ function createLloronaHaunt(options = {}) {
   function shaken(p, amount) {
     p.sanity = Math.max(0, p.sanity - amount);
     log('hit', { playerId: p.id, source: 'shadow-attack', sanityOnly: true });
+    sanityBreak();
   }
 
-  function damage(pid, amount, source) {
+  // No passive carry: a holder at 0 Sanity loses the hold (public reason `sanity-broken`) and can re-hold once Sanity is above 0.
+  // Solo: the mirror hold is the circle. R3 only (R2 is free practice).
+  function sanityBreak() {
+    if (phase() !== 'R3') return;
+    for (const p of playersSorted()) {
+      if (p.sanity > 0) continue;
+      const ch = S.solo ? lightHoldOf(p.id) : circleHoldOf(p.id);
+      if (ch) cancelHold(p.id, 'sanity-broken');
+    }
+  }
+
+  // keepHold (her grasp): the damage lands, the hold and revive survive. Reaching 0 HP downs the hero, which ends them.
+  function damage(pid, amount, source, opts = {}) {
     const p = player(pid);
     if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
     p.hp = Math.max(0, p.hp - amount);
     log('hit', { playerId: pid, source });
-    cancelHold(pid, 'bearer-damaged'); // positive HP damage interrupts the actor's channel
-    cancelRevivesBy(pid, 'bearer-damaged');
+    if (!opts.keepHold) {
+      cancelHold(pid, 'bearer-damaged'); // positive HP damage interrupts the actor's channel
+      cancelRevivesBy(pid, 'bearer-damaged');
+    }
     if (p.hp === 0) kit.down(p.id, { source });
     return true;
   }
@@ -536,6 +585,7 @@ function createLloronaHaunt(options = {}) {
   // ------------------------------------------------------------ ghost damage ledger, suppression, beats, drain
   function suppressGhost(by) {
     S.lies = []; // her voice falters: every lie currently shown disappears (each only from its own viewer's private view)
+    for (const a of S.attacks.filter((x) => x.creatureId === GHOST_ID)) dropAttack(a, 'suppressed'); // a stun cancels her open grasp, inside the command
     log('llorona-suppressed', { by, durationMs: SUPPRESSED_DURATION_MS });
   }
 
@@ -554,8 +604,40 @@ function createLloronaHaunt(options = {}) {
     if (ph === 'R3' && (isSuppressed() || isBossDone())) return; // a suppressed tick is skipped, never banked
     for (const p of playersSorted()) {
       if (p.downed || !p.connected) continue;
-      if (inCircle(p)) p.sanity = Math.max(0, p.sanity - DRAIN_SANITY);
+      if (S.solo) { if (inSoloVerse(p)) p.sanity = Math.max(0, p.sanity - SOLO_DRAIN_SANITY); } // the whole verse, not only the mirror hold
+      else if (inCircle(p)) p.sanity = Math.max(0, p.sanity - DRAIN_SANITY);
     }
+    sanityBreak();
+  }
+
+  // +5 Sanity per second for every living, connected hero who is NOT holding (R3 only). Never banked while the clock is frozen.
+  function regenTick() {
+    if (phase() !== 'R3' || S.nextRegenAt === null || S.vt < S.nextRegenAt) return;
+    S.nextRegenAt += REGEN_EVERY_MS;
+    while (S.nextRegenAt <= S.vt) S.nextRegenAt += REGEN_EVERY_MS;
+    if (isBossDone()) return;
+    for (const p of playersSorted()) {
+      if (p.downed || !p.connected || isHolding(p)) continue;
+      p.sanity = Math.min(PLAYER_SANITY, p.sanity + REGEN_SANITY);
+    }
+  }
+
+  // Her grasp: one open at a time, one seat per grasp in a rotation (staggered, never a shared beat), 1500 ms public tell, 20 HP.
+  // Skipped while suppressed (never banked). The final verse's light hold is the only immune seat.
+  function graspTick() {
+    if (phase() !== 'R3' || S.nextGraspAt === null || S.vt < S.nextGraspAt || isBossDone()) return;
+    S.nextGraspAt += graspGapMs();
+    while (S.nextGraspAt <= S.vt) S.nextGraspAt += graspGapMs();
+    if (isSuppressed()) { log('llorona-grasp-skipped', { reason: 'suppressed' }); return; }
+    if (S.attacks.some((a) => a.creatureId === GHOST_ID)) return;
+    // Every able seat takes a turn, holders included: a hold cannot dodge, so a seat that only holds is slowly worn down.
+    const pool = playersSorted().filter(isTargetable).filter((p) => !(isFinalVerse() && isLit(p.id)));
+    if (!pool.length) return;
+    const t = pool.find((p) => S.graspLastId === null || cmpStr(p.id, S.graspLastId) > 0) || pool[0];
+    S.graspLastId = t.id;
+    const atk = { id: `atk-${++S.atkN}`, creatureId: GHOST_ID, targetId: t.id, lockedNode: t.nodeId, startedAt: S.vt, hitAt: S.vt + GRASP_TELL_MS, gen: S.stopGeneration };
+    S.attacks.push(atk);
+    log('attack-started', { id: atk.id, creatureId: GHOST_ID, targetId: t.id, hitInMs: GRASP_TELL_MS });
   }
 
   function beat() {
@@ -663,6 +745,9 @@ function createLloronaHaunt(options = {}) {
     S.spawnCursor = 0;
     S.nextBeatAt = null;
     S.nextDrainAt = null;
+    S.nextRegenAt = null;
+    S.nextGraspAt = null;
+    S.graspLastId = null;
     for (const p of playersSorted()) { p.strikeAt = null; p.lastPoseAt = null; p.movingSample = false; }
     if (round === 1) {
       for (let i = 0; i < R1_SHADOW_COUNT; i += 1) spawnShadow();
@@ -673,6 +758,8 @@ function createLloronaHaunt(options = {}) {
       for (let i = 0; i < S.N; i += 1) spawnShadow();
       S.nextBeatAt = S.vt + BEAT_MS;
       S.nextDrainAt = S.vt + DRAIN_EVERY_MS;
+      S.nextRegenAt = S.vt + REGEN_EVERY_MS;
+      S.nextGraspAt = S.vt + GRASP_FIRST_MS;
       log('llorona-finale-ready', { circleNode: CIRCLE_NODE, mirrorNode: MIRROR_NODE, ghostNode: GHOST_NODE, keepsakeNode: KEEPSAKE_NODE, lightMs: LIGHT_MS });
     }
   }
@@ -689,6 +776,8 @@ function createLloronaHaunt(options = {}) {
     S.roundDeadlineAt = null;
     S.nextBeatAt = null;
     S.nextDrainAt = null;
+    S.nextRegenAt = null;
+    S.nextGraspAt = null;
     for (const p of playersSorted()) {
       p.hp = PLAYER_HP;
       p.sanity = PLAYER_SANITY;
@@ -729,6 +818,7 @@ function createLloronaHaunt(options = {}) {
     // The kit calls progress after the last seat change and its loss verdict.
     if (!kit.canScheduleActions()) return;
     beat();
+    graspTick();
     scheduleShadows();
   }
 
@@ -778,6 +868,7 @@ function createLloronaHaunt(options = {}) {
       activateDueTrackingImmunities();
       resolveDueAttacks();
       drainTick();
+      regenTick();
       completeRevives();
     });
   }
@@ -796,11 +887,13 @@ function createLloronaHaunt(options = {}) {
     for (const e of S.shadows) { action(e.nextMoveAt); action(e.nextAtkAt); }
     if (phase() === 'R3' && !isBossDone() && S.nextBeatAt !== null) action(S.nextBeatAt);
     if (phase() === 'R3' && !isBossDone() && S.nextDrainAt !== null) edge(S.nextDrainAt);
+    if (phase() === 'R3' && !isBossDone() && S.nextRegenAt !== null) edge(S.nextRegenAt);
+    if (phase() === 'R3' && !isBossDone() && S.nextGraspAt !== null) action(S.nextGraspAt);
   }
 
   // A safety resume re-announces the same targets for the full tell. A host reconnect simply thaws the clock.
   function retelegraph() {
-    kit.retelegraph(S.attacks, () => SHADOW_TELL_MS);
+    kit.retelegraph(S.attacks, (a) => (a.creatureId === GHOST_ID ? GRASP_TELL_MS : SHADOW_TELL_MS));
     if (S.attacks.length) log('attacks-retelegraphed', { count: S.attacks.length });
   }
 
@@ -870,6 +963,26 @@ function createLloronaHaunt(options = {}) {
       if (ph === 'R1' && !S.rd.tutorialStarted) { S.rd.tutorialStarted = true; issueTutorialLie(pid); } // first death = tutorial lie
     }
     return ok({ targetId: e.id, damage: dmg, remainingHealth: e.health, dead });
+  }
+
+  // A finished NON-final verse: the keepsake goes back to corner-a under a new attempt id, the verse counter advances and a surge of
+  // shadows rises at once: min(N x 3 + 1, cap), +1 solo. The light cannot be raised again until every surge shadow is dead.
+  function finishVerse(pid) {
+    const r = S.rite;
+    const done = r.verse;
+    if (VERSE_RETURNS_KEEPSAKE) {
+      returnKeepsake();
+      newAttempt();
+    } else {
+      r.step = 'named';
+      r.lastAt = null;
+    }
+    r.verse += 1;
+    r.stage = 'stage-3';
+    const k = Math.min(S.N * SURGE_PER_SEAT + SURGE_FLAT, SURGE_CAP) + (S.solo ? SOLO_SURGE_EXTRA : 0);
+    for (let i = 0; i < k; i += 1) spawnShadow(true);
+    log('VERSE_DONE', { playerId: pid, verse: done, of: stagesTotal(), surge: k });
+    return ok({ completed: false, verseDone: true, verse: r.verse, of: stagesTotal(), surge: k, attemptId: riteId(), nodeId: MIRROR_NODE });
   }
 
   // Ritual commands carry the public attempt id: a delayed or replayed answer never reaches another attempt.
@@ -989,6 +1102,7 @@ function createLloronaHaunt(options = {}) {
         if (isBossDone()) return fail('ALREADY_COMPLETED', 'she is already at rest');
         if (S.solo) return fail('NOT_REQUIRED', 'solo: the mirror hold stands as the circle');
         if (p.nodeId !== CIRCLE_NODE) return fail('WRONG_NODE', `stand at ${CIRCLE_NODE} to hold the circle`);
+        if (ph === 'R3' && p.sanity <= 0) return fail('SANITY_BROKEN', 'too shaken to hold the circle; wait for your Sanity to return'); // your own meter only
         const h = startHold(pid, CIRCLE_KIND, CIRCLE_NODE, 0); // leased, no elapsed completion
         if (h.err) return h.err;
         p.movingSample = false; // only samples at/after the hold start count toward hands-out-of-view
@@ -1031,7 +1145,12 @@ function createLloronaHaunt(options = {}) {
         const e = ritePrecheck(cmd); if (e) return e;
         if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
         if (p.nodeId !== MIRROR_NODE) return fail('WRONG_NODE', `hold the light at ${MIRROR_NODE}`);
-        if (r.step !== 'named' || r.caller !== pid || !carries(pid) || !circleComplete()) { plog('light-blocked', { playerId: pid, step: r.step }); return blocked(); }
+        // The surge gate: while any surge shadow lives the light cannot be raised (the holders must break off and fight, then re-form).
+        // Solo: the mirror hold is the circle, so a solo hero at 0 Sanity cannot raise it either.
+        if (r.step !== 'named' || r.caller !== pid || !carries(pid) || !circleComplete() || surgeLive() > 0 || (S.solo && p.sanity <= 0)) {
+          plog('light-blocked', { playerId: pid, step: r.step });
+          return blocked();
+        }
         const h = startHold(pid, LIGHT_KIND, MIRROR_NODE, LIGHT_MS);
         if (h.err) return h.err;
         r.step = 'light';
@@ -1054,6 +1173,7 @@ function createLloronaHaunt(options = {}) {
         }
         S.holds.delete(pid);
         r.creditMs = 0;
+        if (!isFinalVerse()) return finishVerse(pid);
         S.boss.damageTaken += STRIKE_DAMAGE; // the rite contributes base 20 through the same ledger, once, then wins
         S.boss.hp = Math.max(0, S.boss.hp - STRIKE_DAMAGE);
         S.boss.banished = true;
@@ -1139,6 +1259,9 @@ function createLloronaHaunt(options = {}) {
       callerId: r.step === 'idle' ? null : r.caller,
       creditMs: r.step === 'light' ? r.creditMs : 0,
       durationMs: LIGHT_MS,
+      verse: r.verse,
+      stages: stagesTotal(),
+      surge: surgeLive(),
       intensity: r.intensity,
       circle: {
         nodeId: CIRCLE_NODE,
@@ -1171,7 +1294,7 @@ function createLloronaHaunt(options = {}) {
       id: n.id, label: n.label, tags: n.tags.slice(), forbidden: n.forbidden, connections: n.connections.slice(),
     }));
 
-    const enemies = S.shadows.map((e) => ({ id: e.id, kind: 'shadow', nodeId: e.nodeId, health: e.health, alive: true }));
+    const enemies = S.shadows.map((e) => ({ id: e.id, kind: 'shadow', surge: Boolean(e.surge), nodeId: e.nodeId, health: e.health, alive: true }));
     const strikeTargets = [];
     if (me && !me.downed && PLAY.includes(ph)) {
       for (const e of S.shadows) if ((d.has(e.nodeId) ? d.get(e.nodeId) : Infinity) <= STRIKE_RANGE_HOPS) strikeTargets.push(e.id);
@@ -1279,6 +1402,9 @@ function createLloronaHaunt(options = {}) {
       roundDeadlineAt: S.roundDeadlineAt,
       nextBeatAt: S.nextBeatAt,
       nextDrainAt: S.nextDrainAt,
+      nextRegenAt: S.nextRegenAt,
+      nextGraspAt: S.nextGraspAt,
+      graspLastId: S.graspLastId,
     }));
   }
 
@@ -1303,6 +1429,9 @@ function createLloronaHaunt(options = {}) {
     S.roundDeadlineAt = c.roundDeadlineAt ?? null;
     S.nextBeatAt = c.nextBeatAt ?? null;
     S.nextDrainAt = c.nextDrainAt ?? null;
+    S.nextRegenAt = c.nextRegenAt ?? null;
+    S.nextGraspAt = c.nextGraspAt ?? null;
+    S.graspLastId = c.graspLastId ?? null;
     kit.expireHolds();
     if (!S.hostPaused && !S.stopped) validateChannels();
     return api;
@@ -1372,6 +1501,22 @@ module.exports = {
   BEAT_MS,
   DRAIN_EVERY_MS,
   DRAIN_SANITY,
+  LIGHT_STAGES,
+  SOLO_STAGES_EXTRA,
+  VERSE_RETURNS_KEEPSAKE,
+  SURGE_PER_SEAT,
+  SURGE_FLAT,
+  SURGE_CAP,
+  SOLO_SURGE_EXTRA,
+  BREAK_BACK_VERSES,
+  GHOST_ID,
+  GRASP_TELL_MS,
+  GRASP_DAMAGE,
+  GRASP_SEAT_MS,
+  GRASP_FIRST_MS,
+  REGEN_EVERY_MS,
+  REGEN_SANITY,
+  SOLO_DRAIN_SANITY,
   CIRCLE_BREAK_SAMPLES,
   POSE_GAP_MS,
   LIE_SHOW_MS,
