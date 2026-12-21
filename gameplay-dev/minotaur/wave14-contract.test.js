@@ -1010,3 +1010,121 @@ test('darkness | a restored checkpoint mid-burn keeps the burn and continues wit
   copy.advanceTo(5_000_000 + 800);
   assert.deepEqual(projection(copy, ['p1', 'p2']), projection(h, ['p1', 'p2']));
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// H8-02 Pharaoh. The same public API the host uses.
+const PH = require('./pharaoh-haunt.js');
+
+function pharaoh(extra = {}, ids = seats) {
+  const h = PH.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('pharaoh | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(PH.createHaunt, PH.createPharaohHaunt);
+  assert.equal(PH.SCENARIO_ID, 'H8-02.pharaoh-burn');
+  assert.equal(PH.MIN_PLAYERS, 3);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof pharaoh()[name], 'function', name);
+  }
+});
+
+test('pharaoh | two seats are told it is impossible and cannot begin; the nonce changes no public byte before the tells', () => {
+  const duo = pharaoh({}, ['p1', 'p2']);
+  assert.match(duo.getSnapshot('p1').haunt.soloNotice, /solo: impossible/);
+  denied(duo.dispatch('p1', packet(duo, 'begin'), T), 'NOT_ENOUGH_PLAYERS');
+  const run = (matchNonce) => {
+    const h = pharaoh({ matchNonce });
+    send(h, 'p1', T, 'begin');
+    send(h, 'p1', T, 'start');
+    h.advanceTo(T + 6000);
+    return JSON.stringify(projection(h));
+  };
+  assert.equal(run(11), run(804760351));
+});
+
+test('pharaoh | a restored checkpoint continues with the same public views', () => {
+  const h = pharaoh();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  h.advanceTo(T + 2100);
+  const copy = PH.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy), projection(h));
+  h.advanceTo(T + 2100 + 4000);
+  copy.advanceTo(5_000_000 + 4000);
+  assert.deepEqual(projection(copy), projection(h));
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H10-03 Mech. The same public API the host uses.
+const MC = require('./mech-haunt.js');
+
+function mech(extra = {}, ids = seats) {
+  const h = MC.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('mech | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(MC.createHaunt, MC.createMechHaunt);
+  assert.equal(MC.SCENARIO_ID, 'finale:H10-03');
+  assert.equal(MC.MIN_PLAYERS, 4);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof mech()[name], 'function', name);
+  }
+});
+
+test('mech | three seats cannot begin; the traitor appears in no unauthorized view and survives restore', () => {
+  const few = mech({}, ['p1', 'p2', 'p3']);
+  assert.match(few.getSnapshot('p1').haunt.soloNotice, /needs 4\+/);
+  denied(few.dispatch('p1', packet(few, 'begin'), T), 'NOT_ENOUGH_PLAYERS');
+  const h = mech();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const traitorId = h.getDirectorSnapshot().director.traitorId;
+  const holders = seats.filter((id) => h.getSnapshot(id).you.traitor);
+  assert.deepEqual(holders, [traitorId]);
+  const open = JSON.stringify([h.getSnapshot(null), h.getLog(), h.getRecentLog(12)]);
+  assert.doesNotMatch(open, /traitorId|sabotageLeft|matchNonce|privateLog|director/);
+  const copy = MC.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy), projection(h));
+  assert.equal(copy.getDirectorSnapshot().director.traitorId, traitorId);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H4-02 Hanged. The same public API the host uses.
+const HG = require('./hanged-haunt.js');
+
+function hanged(ids) {
+  const h = HG.createHaunt({ ...options });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('hanged | factory aliases, one-seat minimum and the solo notice are the wired contract', () => {
+  assert.equal(HG.createHaunt, HG.createHangedHaunt);
+  assert.equal(HG.SCENARIO_ID, 'H4-02.noose-cut');
+  assert.equal(HG.MIN_PLAYERS, 1);
+  const h = hanged(['p1']);
+  assert.equal(h.getSnapshot('p1').haunt.soloNotice, 'solo: hard');
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof h[name], 'function', name);
+  }
+});
+
+test('hanged | stillness is a boolean sample and a checkpoint restores the same views', () => {
+  const h = hanged(seats);
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  send(h, 'p1', T, 'reportMotion', { isStill: false });
+  denied(h.dispatch('p1', packet(h, 'reportMotion', { isStill: 'no' }), T), 'INVALID_COMMAND');
+  const copy = HG.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy), projection(h));
+});

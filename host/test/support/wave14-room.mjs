@@ -462,3 +462,303 @@ export async function playDarknessRound(room, phones, round, { limitMs = 305_000
   }
   return refused;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H8-02 Pharaoh. Same rules as the bots above: frames in, public phone commands out, injected clock.
+export const PHARAOH_SCENARIO_ID = 'H8-02.pharaoh-burn';
+
+// One blow with the sword, after the 1000 ms cooldown. A mummy may have walked on; the caller simply looks again.
+async function hit(room, phones, phone, targetId, done) {
+  await stepClock(room, phones, 1_000);
+  return attempt(phone, 'strike', { targetId }, done);
+}
+
+// Put down every mummy standing (the seats take turns).
+export async function clearMummies(room, phones) {
+  let turn = 0;
+  while (phones[0].last.haunt.enemies.length > 0) {
+    const phone = phones[turn++ % phones.length];
+    assert.ok(turn < 60, 'mummies did not fall');
+    if (phone.last.you.downed) continue;
+    const enemy = phone.last.haunt.enemies[0];
+    if (!enemy) return;
+    await walk(phone, enemy.nodeId);
+    const before = phone.last.haunt.enemies.find((e) => e.id === enemy.id);
+    if (!before) continue;
+    await hit(room, phones, phone, enemy.id, (f) => (f.haunt.enemies.find((e) => e.id === enemy.id)?.health ?? 0) < before.health);
+  }
+}
+
+// Carry a torch (taking one from the floor if the bag is empty) to the brazier and hold the light.
+export async function lightTorches(room, phones, lighters = phones) {
+  for (const phone of lighters) {
+    if (phone.last.you.torches.length === 0) {
+      const row = phone.last.haunt.floorTorches.find((r) => r.count > 0);
+      await walk(phone, row.nodeId);
+      const itemId = phone.last.you.nearbyItems[0];
+      await phone.command('pickupItem', { itemId }, (f) => f.you.inventory.includes(itemId));
+    }
+    await walk(phone, 'hall');
+  }
+  const holds = [];
+  for (const phone of lighters) {
+    const { itemId } = phone.last.you.torches[0];
+    const frame = await phone.command('beginLight', { itemId }, (f) => f.you.hold?.kind === 'pharaoh-light');
+    holds.push({ phone, channelId: frame.you.hold.id });
+  }
+  await sustain(room, 1_500, ...holds);
+  for (const { phone, channelId } of holds) await phone.command('finishLight', { channelId }, (f) => f.you.hold === null);
+}
+
+export async function beginBurn(phone) {
+  const frame = await phone.command('beginBurn', {}, (f) => f.you.hold?.kind === 'pharaoh-burn');
+  return { phone, channelId: frame.you.hold.id };
+}
+
+// begin -> R1 -> R2 -> R3 -> procession -> stagger. Returns with three lit burners at the Pharaoh, window open.
+export async function toPharaohStagger(room, phones) {
+  const host = phones[0];
+  const sync = () => stepClock(room, phones);
+  await host.phase('begin', 'PREP');
+  await host.phase('start', 'R1');
+  await sync();
+  await clearMummies(room, phones);
+  await host.snapshot((f) => f.haunt.phase === 'BREATHER_1', 'R1 cleared');
+  await host.phase('skipBreather', 'R2');
+  await sync();
+  await lightTorches(room, phones, phones.slice(0, 1));
+  for (let guard = 0; guard < 4 && host.last.haunt.phase === 'R2'; guard += 1) {
+    await clearMummies(room, phones);
+    if (host.last.haunt.enemies.length === 0 && host.last.haunt.phase === 'R2') await sync(); // wave two rises
+  }
+  await host.snapshot((f) => f.haunt.phase === 'BREATHER_2', 'R2 cleared');
+  await host.phase('skipBreather', 'R3');
+  await sync();
+  for (let guard = 0; host.last.haunt.boss.shrouded; guard += 1) {
+    assert.ok(guard < 120, 'the procession never ended');
+    await clearMummies(room, phones);
+    // Wait for the refill at the brazier, three hops out of the Pharaoh's reach.
+    for (const phone of phones) await walk(phone, 'hall');
+    if (host.last.haunt.boss.shrouded) await stepClock(room, phones, 2_000);
+  }
+  await clearMummies(room, phones);
+  await lightTorches(room, phones);
+  await staggerPharaoh(room, phones);
+}
+
+export async function staggerPharaoh(room, phones) {
+  const host = phones[0];
+  await clearMummies(room, phones);
+  for (const phone of phones) await walk(phone, 'mouth');
+  await stepClock(room, phones);
+  for (let guard = 0; !host.last.haunt.boss.staggered; guard += 1) {
+    assert.ok(guard < 6, 'the Pharaoh never fell');
+    const phone = phones[guard % phones.length];
+    const { hp } = phone.last.haunt.boss;
+    await hit(room, phones, phone, 'pharaoh', (f) => f.haunt.boss.hp < hp || f.haunt.boss.staggered);
+    await stepClock(room, phones);
+  }
+}
+
+// All three hold together. A mummy may interrupt: the party puts the mummies down and lights up again.
+export async function burnPharaoh(room, phones) {
+  const host = phones[0];
+  const seen = [];
+  for (let round = 0; round < 6; round += 1) {
+    if (phones.some((p) => !p.last.you.torches.some((t) => t.litRemainingMs > 6_000))) await lightTorches(room, phones);
+    await staggerPharaoh(room, phones);
+    const holds = [];
+    for (const phone of phones) {
+      const begun = await attempt(phone, 'beginBurn', {}, (f) => f.you.hold?.kind === 'pharaoh-burn');
+      if (begun.ok) holds.push({ phone, channelId: begun.frame.you.hold.id });
+    }
+    seen.push(...holds);
+    for (let tick = 0; holds.length === 3 && tick < 9; tick += 1) {
+      await stepClock(room, phones);
+      let alive = true;
+      for (const { phone, channelId } of holds) {
+        const lease = phone.last.at + 1_500;
+        alive &&= (await attempt(phone, 'holdAck', { channelId }, (f) => f.you.hold?.leaseExpiresAt === lease)).ok;
+      }
+      if (!alive) break;
+      const done = await attempt(host, 'finishBurn', { channelId: holds[0].channelId }, (f) => f.haunt.phase === 'COMPLETE');
+      if (done.ok) return seen;
+    }
+    for (const { phone, channelId } of holds) {
+      if (phone.last.you.hold) await attempt(phone, 'cancel', { channelId }, (f) => f.you.hold === null);
+    }
+  }
+  assert.fail('the Pharaoh never burned');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H10-03 Mech. Four ordinary seats: decisions come from public fields only, never from who the traitor is.
+export const MECH_SCENARIO_ID = 'finale:H10-03';
+
+async function clearDrones(room, phones, tick) {
+  for (let guard = 0; phones[0].last.haunt.enemies.length > 0; guard += 1) {
+    assert.ok(guard < 60, 'drones did not fall');
+    const phone = phones[guard % phones.length];
+    const enemy = phone.last.haunt.enemies[0];
+    if (!enemy || phone.last.you.downed) continue;
+    await walk(phone, enemy.nodeId);
+    if (!phone.last.haunt.enemies.some((e) => e.id === enemy.id && e.nodeId === phone.last.you.nodeId)) continue;
+    await tick();
+    await tick();
+    if (!phone.last.haunt.enemies.some((e) => e.id === enemy.id)) continue;
+    await attempt(phone, 'strike', { targetId: enemy.id }, (f) => !f.haunt.enemies.some((e) => e.id === enemy.id && e.health === enemy.health));
+  }
+}
+
+// begin -> R1 -> R2 -> the three core words -> the anchor. `onTick` sees every clock step before the finishing blow.
+export async function winMech(room, phones, onTick = async () => {}) {
+  const [a, b, c, d] = phones;
+  const host = a;
+  const tick = async (ms = 500) => {
+    await stepClock(room, phones, ms);
+    await onTick();
+    for (const phone of phones) {
+      const tell = phone.last.haunt.tells.find((t) => t.targetId === phone.id && t.hitInMs <= 500);
+      if (tell && !phone.last.you.hold) await attempt(phone, 'sidestep', {}, (f) => !f.haunt.tells.some((t) => t.id === tell.id));
+    }
+  };
+  await host.phase('begin', 'PREP');
+  await host.phase('start', 'R1');
+  await tick();
+  await clearDrones(room, phones, tick);
+  await host.snapshot((f) => f.haunt.phase === 'BREATHER_1', 'R1 cleared');
+  await host.phase('skipBreather', 'R2');
+  await tick();
+  for (let guard = 0; guard < 4 && host.last.haunt.phase === 'R2'; guard += 1) {
+    await clearDrones(room, phones, tick);
+    if (host.last.haunt.phase === 'R2' && host.last.haunt.enemies.length === 0) await tick();
+  }
+  await host.snapshot((f) => f.haunt.phase === 'BREATHER_2', 'R2 cleared');
+  await host.phase('skipBreather', 'R3');
+  await tick();
+  for (let word = 0; word < 3; word += 1) {
+    await clearDrones(room, phones, tick);
+    // Wait for a vent with room for all three blows.
+    for (let guard = 0; !(host.last.haunt.mech.ventRemainingMs >= 3_000); guard += 1) {
+      assert.ok(guard < 120, 'the plating never vented');
+      for (const phone of phones) await walk(phone, 'hall');
+      await tick();
+      await clearDrones(room, phones, tick);
+    }
+    for (const phone of [a, b, c]) {
+      await walk(phone, phone.last.haunt.mech.nodeId);
+      const { hp } = phone.last.haunt.mech;
+      await attempt(phone, 'strike', { targetId: 'mech' }, (f) => f.haunt.mech.hp < hp || f.haunt.mech.fallen);
+    }
+    await tick();
+    assert.equal(host.last.haunt.mech.fallen, true, 'three blows from three seats bring it down');
+    await walk(d, 'mouth');
+    await walk(a, 'spine');
+    await a.command('beginWatch', { targetId: d.id }, (f) => f.you.hold?.kind === 'mech-watch');
+    const core = await d.command('beginCore', {}, (f) => f.you.hold?.kind === 'mech-core');
+    const holds = [{ phone: a, channelId: a.last.you.hold.id }, { phone: d, channelId: core.you.hold.id }];
+    await sustain(room, 3_000, ...holds);
+    await onTick();
+    await d.command('finishCore', { channelId: holds[1].channelId }, (f) => f.haunt.mech.wordsRemoved === word + 1);
+    await tick();
+    if (a.last.you.hold) await a.command('cancel', { channelId: a.last.you.hold.id }, (f) => f.you.hold === null);
+  }
+  for (let round = 0; round < 6; round += 1) {
+    await clearDrones(room, phones, tick);
+    for (const phone of phones) await walk(phone, 'spine');
+    const holds = [];
+    for (const phone of phones) {
+      const begun = await attempt(phone, 'beginDefuse', {}, (f) => f.you.hold?.kind === 'mech-defuse');
+      if (begun.ok) holds.push({ phone, channelId: begun.frame.you.hold.id });
+    }
+    for (let held = 0; holds.length === 4 && held < 11; held += 1) {
+      await tick();
+      let alive = true;
+      for (const { phone, channelId } of holds) {
+        const lease = phone.last.at + 1_500;
+        alive &&= (await attempt(phone, 'holdAck', { channelId }, (f) => f.you.hold?.leaseExpiresAt === lease)).ok;
+      }
+      if (!alive) break;
+      const done = await attempt(a, 'finishDefuse', { channelId: holds[0].channelId }, (f) => f.haunt.phase === 'COMPLETE');
+      if (done.ok) return;
+    }
+    for (const { phone, channelId } of holds) {
+      if (phone.last.you.hold) await attempt(phone, 'cancel', { channelId }, (f) => f.you.hold === null);
+    }
+  }
+  assert.fail('the anchor never held');
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H4-02 Hanged. One or two ordinary seats that strike, sidestep, revive and cure from their own frames.
+export const HANGED_SCENARIO_ID = 'H4-02.noose-cut';
+
+export async function hangedTick(room, phones) {
+  await stepClock(room, phones, 500);
+  for (const phone of phones) {
+    const { you, haunt } = phone.last;
+    if (you.downed || you.hold || !['R1', 'R2', 'R3'].includes(haunt.phase)) continue;
+    if (haunt.attacks.some((a) => a.targetId === you.id && a.hitInMs <= 500)) {
+      await attempt(phone, 'sidestep', {}, (f) => !f.haunt.attacks.some((a) => a.targetId === you.id && a.hitInMs <= 500));
+    }
+    const fallen = phones.find((p) => p.last.you.downed);
+    if (fallen) {
+      if (!phone.last.haunt.revives.some((r) => r.reviverId === phone.id)) {
+        await walk(phone, fallen.last.you.nodeId);
+        await attempt(phone, 'revive', { targetId: fallen.id }, (f) => f.haunt.revives.some((r) => r.reviverId === phone.id));
+      }
+      continue;
+    }
+    const enemy = phone.last.haunt.enemies.find((e) => phone.last.haunt.strikeTargets.includes(e.id));
+    if (enemy) {
+      await attempt(phone, 'strike', { targetId: enemy.id },
+        (f) => !f.haunt.enemies.some((e) => e.id === enemy.id && e.health === enemy.health));
+    }
+  }
+}
+
+async function hangedUntil(room, phones, done, label, extra = async () => {}) {
+  for (let guard = 0; !done(phones[0].last); guard += 1) {
+    assert.ok(guard < 600 && phones[0].last.haunt.phase !== 'FAILED', `${label} never happened`);
+    await extra();
+    await hangedTick(room, phones);
+  }
+}
+
+// begin -> R1 -> R2 (drill cure) -> everyone at the noose, waiting until the rope has descended.
+export async function toNoose(room, phones) {
+  const [host] = phones;
+  await host.phase('begin', 'PREP');
+  await host.phase('start', 'R1');
+  await hangedUntil(room, phones, (f) => f.haunt.phase === 'BREATHER_1', 'R1 clear');
+  await host.phase('skipBreather', 'R2');
+  await hangedUntil(room, phones, (f) => f.haunt.phase === 'BREATHER_2', 'R2 clear', async () => {
+    const id = host.last.haunt.ritual.possessedId;
+    if (!id) return;
+    const possessed = phones.find((p) => p.id === id);
+    const curer = phones.find((p) => p.id !== id);
+    if (curer.last.you.downed || possessed.last.you.downed) return;
+    await walk(curer, possessed.last.you.nodeId);
+    await attempt(curer, 'cure', { targetId: id }, (f) => f.haunt.ritual.possessedId === null);
+  });
+  for (const phone of phones) await walk(phone, 'hall-fork');
+  await host.phase('skipBreather', 'R3');
+  await hangedUntil(room, phones, (f) => f.haunt.ritual.noose.lowered, 'the rope descending');
+}
+
+// Light, tap, cut and (in a duo) cure, from the lowered rope to COMPLETE.
+export async function cutDown(room, phones) {
+  const [host] = phones;
+  const solo = phones.length === 1;
+  const { attemptId, possessedId } = host.last.haunt.ritual;
+  const holder = solo ? host : phones.find((p) => p.id === possessedId);
+  const cutter = solo ? host : phones.find((p) => p.id !== possessedId);
+  const light = await beginHold(holder, 'beginLight', 'hanged-light', 'light', { attemptId });
+  await cutter.command('tapNoose', { attemptId }, (f) => f.haunt.ritual.armedBy === cutter.id);
+  const holds = [light];
+  if (solo) await cutter.command('beginCut', { attemptId }, (f) => f.you.hold?.cutting === true);
+  else holds.push(await beginHold(cutter, 'beginCut', 'hanged-cut', 'cut', { attemptId }));
+  await sustain(room, 5_000, ...holds);
+  if (!solo) await cutter.command('cure', { targetId: possessedId, attemptId }, (f) => f.haunt.ritual.cureTappedAgoMs !== null);
+  return cutter.command('finishCut', { channelId: holds.at(-1).channelId, attemptId }, (f) => f.haunt.phase === 'COMPLETE');
+}

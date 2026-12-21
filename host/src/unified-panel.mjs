@@ -27,6 +27,9 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'leviathan',
   'hunter',
   'darkness',
+  'pharaoh',
+  'mech',
+  'hanged',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -49,6 +52,9 @@ const HAUNT_LABELS = {
   leviathan: 'Leviathan',
   hunter: 'Reptilian Hunter',
   darkness: 'The Darkness',
+  pharaoh: 'Pharaoh',
+  mech: 'Mech',
+  hanged: 'The Hanged',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -140,6 +146,9 @@ const WAVE13_SCENARIOS = new Map([
   ['leviathan', 'H7-01.three-seals'],
   ['hunter', 'H3-02.no-more-hiding'],
   ['darkness', 'H1-01.burn-the-darkness'],
+  ['pharaoh', 'H8-02.pharaoh-burn'],
+  ['mech', 'finale:H10-03'],
+  ['hanged', 'H4-02.noose-cut'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -161,6 +170,13 @@ const WAVE13_OUTCOMES = new Map([
   ['PARTY_FROZEN', 'Every living hero is frozen'],
   ['DARKNESS_BURNED_OUT', 'The Darkness is burned out: all five anchors'],
   ['DARKNESS_THREE_TAGS', 'The Darkness tagged the lone hero three times'],
+  ['PHARAOH_BURNED', 'The Pharaoh is burned'],
+  ['PHARAOH_RECOVERED_X3', 'The Pharaoh recovered three times'],
+  ['MECH_DEFUSED', 'The mech is defused'],
+  ['MECH_RECOVERED_X3', 'The mech recovered three times'],
+  ['HANGED_CUT_DOWN', 'She is cut down'],
+  ['HANGED_RECOVERED_X3', 'The Hanged recovered three times'],
+  ['HANGED_RETURNED', 'The rope rose too high'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -191,6 +207,8 @@ const WAVE13_EVENTS = new Map([
   ['KEEPSAKE_PRESENTED', 'Keepsake presented'],
   ['TRUE_NAME_SPOKEN', 'True name spoken'],
   ['light-started', 'Light hold started'],
+  ['VERSE_DONE', 'Verse finished'],
+  ['llorona-grasp-skipped', 'Grasp skipped while suppressed'],
   ['STAGE_RESET', 'Seance stage reset'],
   ['RITE_ABANDONED', 'Rite abandoned'],
   ['GHOST_WHISPERS', 'Ghost whispers'],
@@ -222,6 +240,36 @@ const WAVE13_EVENTS = new Map([
   ['anchor-burned', 'Anchor burned out'],
   ['tagged', 'Hero tagged'],
   ['tag-forgiven', 'Tag forgiven'],
+  ['torch-lit', 'Torch lit'],
+  ['torch-out', 'Torch out'],
+  ['pharaoh-struck', 'Pharaoh struck'],
+  ['pharaoh-staggered', 'The Pharaoh is staggered'],
+  ['pharaoh-recovered', 'The Pharaoh recovered'],
+  ['mech-online', 'The mech powers up'],
+  ['mech-fell', 'The mech is down'],
+  ['mech-recovered', 'The mech stands back up'],
+  ['watch-started', 'Watch started'],
+  ['word-removed', 'Core word pulled'],
+  ['core-removed', 'Core removed'],
+  ['core-sabotaged', 'Core hold sabotaged'],
+  ['anchor-sabotaged', 'Anchor hold sabotaged'],
+  ['traitor-exposed', 'The traitor is exposed'],
+  ['traitor-fled', 'The traitor fled'],
+  ['mech-defused', 'Mech defused'],
+  ['POSSESSED', 'A player is possessed'],
+  ['CURED', 'Possession cured'],
+  ['CURE_TAPPED', 'Cure touched'],
+  ['NOOSE_LOWERED', 'The rope is within reach'],
+  ['NOOSE_TAPPED', 'The noose is armed'],
+  ['NOOSE_DISARMED', 'The noose is disarmed'],
+  ['cut-started', 'Cut started'],
+  ['CUT_ABANDONED', 'Cut abandoned'],
+  ['NOOSE_SLIPS', 'The rope slips away'],
+  ['NOOSE_BREAKS', 'The attempt breaks'],
+  ['hanged-struck', 'The Hanged struck'],
+  ['hanged-suppressed', 'The Hanged is stunned'],
+  ['hanged-recovered', 'The Hanged recovered'],
+  ['HANGED_CUT_DOWN', 'She is cut down'],
 ]);
 
 function isWave13Status(s) {
@@ -254,6 +302,15 @@ function describeWave13(s) {
   if (type === 'darkness' && view.soloHard === true && typeof view.soloRule === 'string' && ['LOBBY', 'PREP'].includes(s.phase)) {
     lines.push('Solo rule: ' + view.soloRule);
   }
+  if (type === 'pharaoh' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Needs three or more players: solo and duo are impossible, three burners must hold together.');
+  }
+  if (type === 'mech' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Needs four or more players: solo is impossible. One player is secretly a traitor.');
+  }
+  if (type === 'hanged' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Solo is hard: one hand holds the light, the other the cut. In a party the ghost possesses a player, who cannot cut.');
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -267,6 +324,9 @@ function describeWave13(s) {
       leviathan: 'Gather at hall. Seal the coil open at the three anchors while the party clears crushed doors.',
       hunter: 'Gather at hall. One player holds the mirror at spine while another tags the hunter from mouth.',
       darkness: 'Gather at hall. Burn out the anchors. In a party, a second hero watches whoever burns.',
+      pharaoh: 'Gather at hall. Torches light at the brazier; three lit torches together burn the Pharaoh.',
+      mech: 'Gather at hall. Stun the mech together, watch each other, pull the core words, then hold the anchor.',
+      hanged: 'Gather at hall. Hold a steady light on the noose, cut it, and touch the possessed player in the same moment.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -285,7 +345,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' ? 'Shadows' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -441,9 +501,13 @@ function describeWave13(s) {
       };
       if (view.step === 'light') lines.push(progress('Light at ' + node(view.mirrorNodeId, 'spine'), view.creditMs, view.durationMs));
       else lines.push(rite[view.step] ?? rite.idle);
+      if (Number.isFinite(view.verse) && Number.isFinite(view.stages)) lines.push('Verse ' + count(view.verse) + ' / ' + count(view.stages));
+      if (count(view.surge) > 0) lines.push('Shadow surge: ' + count(view.surge) + ' standing. Put them down before the light.');
       lines.push('Recoveries: ' + count(ghost.recoveries) + ' / 3');
       if (ghost.suppressed === true) lines.push('La Llorona suppressed: ' + time(ghost.suppressedRemainingMs));
-      lines.push('Sanity drain: 20 per minute for each circle holder');
+      lines.push(view.soloHard === true
+        ? 'Sanity drain: 60 per minute through the whole verse'
+        : 'Sanity drain: 20 per minute for each circle holder');
     }
     if (view.whispers && count(view.whispers.beats) > 0) {
       lines.push('Whispers: ' + count(view.whispers.count) + ' over ' + count(view.whispers.beats) + ' beats');
@@ -550,6 +614,82 @@ function describeWave13(s) {
     if (typeof view.watcherHint === 'string' && view.watcherHint) lines.push('Watcher: ' + view.watcherHint);
     const tagged = (Array.isArray(s.players) ? s.players : []).filter((p) => count(p?.tags) > 0 && typeof p.id === 'string');
     if (tagged.length > 0) lines.push('Tags: ' + tagged.map((p) => p.id + ' ' + count(p.tags) + ' / ' + count(view.tagLimit ?? 3)).join(', '));
+  } else if (type === 'pharaoh') {
+    const boss = view.boss ?? {};
+    const burn = view.burn ?? {};
+    if (s.phase === 'R1') lines.push('Clear the mummies. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') {
+      lines.push('Clear both waves and light a torch at ' + node(view.brazierNode, 'hall') + '.');
+      lines.push('Torch lit this round: ' + (view.wave?.torchLit === true ? 'yes' : 'not yet'));
+    }
+    for (const row of Array.isArray(view.floorTorches) ? view.floorTorches : []) {
+      lines.push('Torches at ' + node(row?.nodeId, 'unknown') + ': ' + count(row?.count) + ' (' + count(row?.lit) + ' lit)');
+    }
+    const flames = (Array.isArray(s.players) ? s.players : []).filter((p) => p?.lit === true && typeof p.id === 'string');
+    if (flames.length > 0) lines.push('Carrying fire: ' + flames.map((p) => p.id).join(', '));
+    if (finale) {
+      lines.push('Recoveries: ' + count(boss.recoveries) + ' / ' + count(boss.maxRecoveries ?? 3));
+      if (boss.shrouded === true) {
+        lines.push('The Pharaoh is shrouded. Mummies down: ' + count(view.procession?.slain) + ' / ' + count(view.procession?.needed));
+      } else if (boss.staggered === true) {
+        lines.push('Pharaoh staggered. Burn window: ' + time(boss.suppressionRemainingMs));
+        lines.push(progress('Three burners at ' + node(view.pharaohNode, 'mouth') + ' (' +
+          (Array.isArray(burn.burners) ? burn.burners.length : 0) + ' / ' + count(burn.required ?? 3) + ')', burn.overlapMs, burn.durationMs));
+      } else {
+        lines.push('Strike the Pharaoh with fire to stagger him.');
+      }
+    }
+  } else if (type === 'hanged') {
+    const rite = view.ritual ?? {};
+    const noose = rite.noose ?? {};
+    const ghost = view.ghost ?? {};
+    const possessed = publicPlayer(rite.possessedId);
+    if (s.phase === 'R1') lines.push('Clear the shadows. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and cure whoever she takes.');
+    if (possessed) lines.push('Possessed: ' + possessed + '. Stand with them and touch them.');
+    if (finale) {
+      lines.push('Tier: ' + (rite.tierName ?? 'HANGING') + ' (' + count(rite.tier) + ' / ' + count(rite.tierMax ?? 2) + ')');
+      if (rite.door?.blocked === true) lines.push('The Hall door is blocked. Go the long way.');
+      if (noose.lowered !== true) lines.push('The rope comes within reach in ' + time(noose.descentRemainingMs));
+      else if (publicPlayer(rite.lightBy)) {
+        lines.push(progress('Light on the noose (' + rite.lightBy + ')', rite.lightCreditMs, rite.lightMs));
+        if (rite.cutLive === true) lines.push(progress('Cut (' + publicPlayer(rite.cutBy) + ')', rite.cutCreditMs, rite.cutMs));
+        else if (publicPlayer(rite.armedBy)) lines.push('Noose armed by ' + rite.armedBy);
+      } else lines.push('Hold a steady light on the noose at ' + node(noose.nodeId, 'hall-fork') + '.');
+      lines.push('Recoveries: ' + count(ghost.recoveries) + ' / 3');
+      if (ghost.suppressed === true) lines.push('The Hanged is stunned: ' + time(ghost.suppressedRemainingMs));
+    }
+  } else if (type === 'mech') {
+    const mech = view.mech ?? {};
+    const core = view.core ?? {};
+    if (s.phase === 'R1') lines.push('Clear the drones. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves. The mech cannot be hurt yet; stay out of its slam.');
+    if (view.traitor?.exposed === true) {
+      lines.push(view.traitor.fled === true ? 'The traitor fled.' : 'Traitor exposed: ' + (publicPlayer(view.traitor.exposedId) || 'a player'));
+    }
+    if (mech.present === true) {
+      lines.push('Mech at ' + node(mech.nodeId, 'the marked position') + ': ' + count(mech.hp) + ' / ' + count(mech.maxHp));
+      if (mech.tell?.code === 'MECH_SLAM') lines.push('Mech slam in ' + time(mech.tell.hitInMs));
+    }
+    for (const watch of Array.isArray(view.watches) ? view.watches : []) {
+      if (publicPlayer(watch?.watcherId) && publicPlayer(watch?.targetId)) lines.push(watch.watcherId + ' is watching ' + watch.targetId);
+    }
+    if (finale) {
+      lines.push('Core words: ' + count(mech.wordsRemoved) + ' / ' + count(mech.wordsTotal ?? 3));
+      lines.push('Recoveries: ' + count(mech.recoveries) + ' / ' + count(mech.maxRecoveries ?? 3));
+      if (core.removed === true) {
+        const holders = (Array.isArray(view.defuse?.holders) ? view.defuse.holders : []).filter((h) => publicPlayer(h?.id));
+        lines.push('Hold the anchor together at ' + node(view.defuse?.nodeId, 'spine') + ': ' + holders.length + ' holding');
+      } else if (mech.fallen === true) {
+        lines.push('Mech down. Window: ' + time(mech.suppressionRemainingMs));
+        if (publicPlayer(mech.strikerId)) lines.push('Striker: ' + mech.strikerId);
+        lines.push(core.active === true
+          ? progress('Core pull at ' + node(core.nodeId, 'mouth'), core.progressMs, core.durationMs)
+          : 'Watch first, then pull the core at ' + node(core.nodeId, 'mouth') + '.');
+      } else {
+        lines.push(mech.armored === true ? 'Plating closed. It vents in ' + time(mech.ventInMs) : 'Plating open: two players strike now (' + time(mech.ventRemainingMs) + ')');
+      }
+    }
   }
   return lines;
 }

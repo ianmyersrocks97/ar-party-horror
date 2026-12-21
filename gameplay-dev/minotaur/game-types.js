@@ -162,6 +162,12 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   hunter: 'scavenger_hunt',
   // Darkness: the spec's suggestion (H1-01 s4): solo-legal, and the dead walking toward the lit matches the fiction.
   darkness: 'zombie_lava',
+  // Pharaoh: the quiet mode. It adds no hazard, hidden role or damage beside the torches and tells.
+  pharaoh: 'scavenger_hunt',
+  // Mech: the quiet mode. mafia would deal a second hidden role on top of the mech's own traitor.
+  mech: 'scavenger_hunt',
+  // Hanged: the quiet mode. The light must be held still, and the possession is already this haunt's party role.
+  hanged: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

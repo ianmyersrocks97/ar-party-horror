@@ -4,19 +4,24 @@ import { openRoom, start } from './support/wave13-room.mjs';
 
 const legacy = ['minotaur', 'queen', 'dracula', 'talos', 'golem', 'clown', 'drowned', 'werewolf',
   'fairy', 'cerberus', 'troll', 'demon'];
-const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter', 'darkness'];
+const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged'];
 
 for (const type of [...legacy, ...current]) {
   test(type + ' | a new host can start after every reservation expires', async (t) => {
     const room = await openRoom(t, type, { tickMs: 3_600_000, matchNonce: undefined });
     const old = await room.join('Previous host');
     const guest = await room.join('Previous guest');
+    // Some haunts are impossible alone, so they need more seats before anyone can begin.
+    const [refusal, needed] = { hunter: ['SOLO_IMPOSSIBLE', 2], pharaoh: ['NOT_ENOUGH_PLAYERS', 3], mech: ['IMPOSSIBLE_SOLO', 4] }[type] ?? [null, 1];
+    const extra = [];
+    for (let seat = 3; seat <= needed; seat += 1) extra.push(await room.join('Previous ' + seat));
     const map = room.pkg;
     const initial = current.includes(type) ? await start(old) : await old.phase('begin', 'PREP');
     const nonce = room.engine.checkpoint().opts?.matchNonce;
     const previousOverlay = room.server.unified.gameTypeOverlay;
     await old.disconnect();
     await guest.disconnect();
+    for (const phone of extra) await phone.disconnect();
     room.now += current.includes(type) ? 60_000 : 600_001;
     await room.join('Retired', { previous: old, denied: true });
     const empty = await room.status();
@@ -35,13 +40,11 @@ for (const type of [...legacy, ...current]) {
     assert.equal(fresh.last.at, 0);
     assert.ok(fresh.last.hauntRevision > initial.hauntRevision || fresh.last.stopGeneration > initial.stopGeneration);
     await room.join('Retired', { previous: guest, denied: true });
-    // Solo is impossible for the Hunter: a lone host is refused and stays in the lobby until a second seat joins.
-    if (type === 'hunter') {
-      await fresh.expectReply('begin', {}, 'SOLO_IMPOSSIBLE');
-      await room.join('Second seat');
-    }
+    // A lone host is refused and stays in the lobby until enough seats join.
+    if (refusal) await fresh.expectReply('begin', {}, refusal);
+    for (let seat = 2; seat <= needed; seat += 1) await room.join('Seat ' + seat);
     const prepared = await fresh.phase('begin', 'PREP');
-    assert.equal(prepared.players.length, type === 'hunter' ? 2 : 1);
+    assert.equal(prepared.players.length, needed);
     assert.equal(prepared.players[0].id, fresh.id);
     assert.doesNotMatch(JSON.stringify(prepared), /Previous host|Previous guest/);
   });

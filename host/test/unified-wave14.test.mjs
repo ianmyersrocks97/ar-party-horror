@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { describe, test } from 'node:test';
 import {
   DARKNESS_SCENARIO_ID, HUNTER_SCENARIO_ID, LEVIATHAN_SCENARIO_ID, MIRROR_COLD_MS, SCENARIO_ID, advance, attempt, beginHold,
-  carryAndName, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
+  HANGED_SCENARIO_ID, toNoose, cutDown, MECH_SCENARIO_ID, winMech, PHARAOH_SCENARIO_ID, burnPharaoh, toPharaohStagger, carryAndName, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
 } from './support/wave14-room.mjs';
 
 const GAME_TYPE = 'scavenger_hunt';
@@ -50,10 +50,10 @@ describe('Wave 14 LAN / llorona', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'llorona', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 20);
-    assert.equal(initial.availableHaunts.at(-4), 'llorona');
-    assert.equal(initial.availableHaunts.at(-3), 'leviathan');
-    assert.equal(initial.availableHaunts.at(-2), 'hunter');
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-7), 'llorona');
+    assert.equal(initial.availableHaunts.at(-6), 'leviathan');
+    assert.equal(initial.availableHaunts.at(-5), 'hunter');
     assert.equal(initial.hauntType, 'llorona');
     assert.equal(initial.scenarioId, SCENARIO_ID);
     assert.equal(initial.llorona.scenarioId, SCENARIO_ID);
@@ -151,18 +151,33 @@ describe('Wave 14 LAN / llorona', () => {
       assert.equal(finale.haunt.ritual.circle.required, 0);
       assert.equal((await slayAll(room, hero)).haunt.enemies.length, 0);
 
-      const { attemptId } = await carryAndName(hero);
-      assert.equal(hero.last.haunt.ritual.step, 'named');
-      assert.deepEqual(roles(hero.last, hero), ['caller']);
-      // The light hold at the mirror is the solo circle. Credit accrues only while the lease is renewed.
-      const light = await beginHold(hero, 'beginLight', 'llorona-light', 'caller', { attemptId });
-      assert.equal(hero.last.haunt.ritual.step, 'light');
-      await hero.expectReply('finishLight', { attemptId, channelId: light.channelId }, 'RITUAL_BLOCKED'); // not 5 s yet
-      assert.equal(hero.last.you.hold.id, light.channelId, 'an early finish does not cancel the hold');
-      await sustain(room, 5_000, light);
-      assert.equal(hero.last.haunt.ritual.creditMs, 5_000);
-      const won = await hero.command('finishLight', { attemptId, channelId: light.channelId },
-        (f) => f.haunt.phase === 'COMPLETE');
+      assert.equal(finale.haunt.ritual.stages, 6); // solo: six verses of the same rite
+      let won;
+      for (let verse = 1; verse <= 6; verse += 1) {
+        const { attemptId } = await carryAndName(hero);
+        assert.equal(hero.last.haunt.ritual.step, 'named');
+        assert.equal(hero.last.haunt.ritual.verse, verse);
+        assert.deepEqual(roles(hero.last, hero), ['caller']);
+        // The light hold at the mirror is the solo circle. Credit accrues only while the lease is renewed.
+        const light = await beginHold(hero, 'beginLight', 'llorona-light', 'caller', { attemptId });
+        assert.equal(hero.last.haunt.ritual.step, 'light');
+        if (verse === 1) {
+          await hero.expectReply('finishLight', { attemptId, channelId: light.channelId }, 'RITUAL_BLOCKED'); // not 5 s yet
+          assert.equal(hero.last.you.hold.id, light.channelId, 'an early finish does not cancel the hold');
+        }
+        await sustain(room, 5_000, light);
+        assert.equal(hero.last.haunt.ritual.creditMs, 5_000);
+        won = await hero.command('finishLight', { attemptId, channelId: light.channelId },
+          (f) => f.haunt.phase === 'COMPLETE' || f.haunt.ritual.verse === verse + 1);
+        if (verse === 6) break;
+        assert.equal(won.haunt.enemies.filter((e) => e.surge).length, won.haunt.ritual.surge);
+        assert.ok(won.haunt.ritual.surge > 0, 'a shadow surge rose'); // the R3 beat may refill ordinary shadows too
+        const mid = await room.status();
+        assert.deepEqual([mid.llorona.verse, mid.llorona.stages, mid.llorona.surge], [verse + 1, 6, won.haunt.ritual.surge]);
+        const done = mid.recentEvents.filter((e) => e.type === 'VERSE_DONE').at(-1);
+        assert.deepEqual([done.verse, done.of, done.surge], [verse, 6, won.haunt.ritual.surge]);
+        await slayAll(room, hero);
+      }
       assert.equal(won.llorona.outcome, 'LLORONA_BANISHED');
       assert.equal(won.llorona.banished, true);
       assert.equal(won.you.hold, null);
@@ -189,7 +204,7 @@ describe('Wave 14 LAN / llorona', () => {
       assert.equal((await slayAll(room, hero)).haunt.enemies.length, 0);
       await holder.snapshot((f) => f.haunt.enemies.length === 0, 'holder sees the shadows down');
 
-      const { attemptId } = await carryAndName(hero);
+      let { attemptId } = await carryAndName(hero);
       // Only the carrier holds the keepsake. The partner's own view says so and nobody else's does.
       assert.deepEqual(hero.last.you.inventory, ['keepsake-1']);
       const peer = await holder.snapshot((f) => f.haunt.ritual.step === 'named', 'holder sees the name');
@@ -210,6 +225,7 @@ describe('Wave 14 LAN / llorona', () => {
       assert.equal(hold.you.hold.id, circle.channelId);
       await sustain(room, 5_000, circle, lit);
       assert.equal(hero.last.haunt.ritual.creditMs, 5_000);
+      const channels = [circle, lit];
 
       // The circle takes the Sanity (1 per 3 s). The caller is not in it. Neither meter reaches the other seat.
       assert.ok(holder.last.you.sanity < 100, 'the circle holder lost Sanity');
@@ -217,15 +233,32 @@ describe('Wave 14 LAN / llorona', () => {
       for (const frame of [...hero.frames, ...holder.frames].filter((f) => f.type === 'snapshot')) {
         assert.ok(!JSON.stringify(frame.players).match(/"(sanity|hp)"/));
       }
-      const won = await hero.command('finishLight', { attemptId, channelId: lit.channelId },
-        (f) => f.haunt.phase === 'COMPLETE');
+      let channelId = lit.channelId;
+      let won;
+      for (let verse = 1; verse <= 5; verse += 1) {
+        won = await hero.command('finishLight', { attemptId, channelId },
+          (f) => f.haunt.phase === 'COMPLETE' || f.haunt.ritual.verse === verse + 1);
+        if (verse === 5) break;
+        // The surge must die before the light can be raised again. An unrenewed circle lease lapses meanwhile.
+        await slayAll(room, hero);
+        ({ attemptId } = await carryAndName(hero));
+        await holder.snapshot((f) => f.at === hero.last.at && f.haunt.ritual.step === 'named', 'holder sees the next verse');
+        const again = holder.last.you.hold
+          ? { phone: holder, channelId: holder.last.you.hold.id }
+          : await beginHold(holder, 'beginCircle', 'llorona-circle', 'circle');
+        const light = await beginHold(hero, 'beginLight', 'llorona-light', 'caller', { attemptId });
+        await holder.snapshot((f) => f.haunt.ritual.step === 'light', 'circle sees the light');
+        channels.push(again, light);
+        await sustain(room, 5_000, again, light);
+        channelId = light.channelId;
+      }
       assert.equal(won.llorona.outcome, 'LLORONA_BANISHED');
       const end = await holder.snapshot((f) => f.haunt.phase === 'COMPLETE', 'party win');
       assert.equal(end.you.hold, null);
       assert.equal(end.llorona.outcome, 'LLORONA_BANISHED');
       for (const viewer of seats) {
         const received = JSON.stringify(viewer.frames);
-        for (const { phone, channelId } of [circle, lit]) {
+        for (const { phone, channelId } of channels) {
           if (phone !== viewer) assert.ok(!received.includes(JSON.stringify(channelId)), 'foreign channel id');
         }
       }
@@ -245,9 +278,8 @@ describe('Wave 14 LAN / llorona', () => {
         tv.push(await room.status(), room.engine.getSnapshot(null), room.engine.getLog());
       };
       await toFinale(room, hero);
-      await advance(room, hero, 30_000); // the first finale beat sends one lie per able seat quota
-      await hero.snapshot((f) => f.haunt.phase === 'R3' && f.at >= 30_000, 'beat');
-      await other.snapshot((f) => f.at >= 30_000, 'peer beat');
+      const beat = await advance(room, hero, 15_000); // the first finale beat sends one lie per able seat quota
+      await other.snapshot((f) => f.at >= beat.at, 'peer beat');
       await publicRead();
 
       const issued = room.engine.getDirectorSnapshot().director.privateLog.filter((e) => e.type === 'lie-issued');
@@ -294,7 +326,7 @@ describe('Wave 14 LAN / llorona', () => {
       const secret = 'MARIA-SECRET-NAME';
       await hero.expectReply('speakTrueName', { attemptId, name: secret, text: secret, trueName: secret }, 'BAD_COMMAND');
       const rite = room.engine.checkpoint().rite;
-      assert.deepEqual(Object.keys(rite).sort(), ['attempt', 'caller', 'creditMs', 'intensity', 'lastAt', 'stage', 'step']);
+      assert.deepEqual(Object.keys(rite).sort(), ['attempt', 'caller', 'creditMs', 'intensity', 'lastAt', 'stage', 'step', 'verse']);
       assert.ok(Object.values(rite).every((v) => v === null || typeof v === 'number' || ['named', 'stage-3'].includes(v) || v === hero.id));
       const wire = JSON.stringify([await room.status(), hero.frames, holder.frames, room.engine.getLog(), room.engine.checkpoint()]);
       assert.ok(!wire.includes(secret), 'a name string reached the host state');
@@ -370,8 +402,8 @@ describe('Wave 14 LAN / leviathan', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'leviathan', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 20);
-    assert.equal(initial.availableHaunts.at(-3), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-6), 'leviathan');
     assert.equal(initial.hauntType, 'leviathan');
     assert.equal(initial.scenarioId, LEVIATHAN_SCENARIO_ID);
     assert.equal(initial.leviathan.scenarioId, LEVIATHAN_SCENARIO_ID);
@@ -701,8 +733,8 @@ describe('Wave 14 LAN / hunter', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'hunter', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 20);
-    assert.equal(initial.availableHaunts.at(-2), 'hunter');
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-5), 'hunter');
     assert.equal(initial.hauntType, 'hunter');
     assert.equal(initial.scenarioId, HUNTER_SCENARIO_ID);
     assert.equal(initial.hunter.scenarioId, HUNTER_SCENARIO_ID);
@@ -1240,8 +1272,8 @@ describe('Wave 14 LAN / darkness', () => {
   test('direct startup, lobby switch, solo declared, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'darkness', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 20);
-    assert.equal(initial.availableHaunts.at(-1), 'darkness');
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-4), 'darkness');
     assert.equal(initial.hauntType, 'darkness');
     assert.equal(initial.scenarioId, DARKNESS_SCENARIO_ID);
     assert.equal(initial.darkness.scenarioId, DARKNESS_SCENARIO_ID);
@@ -1413,5 +1445,256 @@ describe('Wave 14 LAN / darkness', () => {
       assert.ok(runs[0].samples.length >= 12, `non-vacuous (${runs[0].samples.length})`);
       assert.deepEqual(runs[0].samples, runs[1].samples);
     });
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H8-02 Pharaoh ("Burn Together"). Three burners or nothing; the secrets are the swing clock, inventories and hold ids.
+const BAD_PHARAOH = [
+  ['beginLight'], ['beginLight', { itemId: ' ' }], ['beginLight', { itemId: 'torch-1', durationMs: 1 }],
+  ['finishLight'], ['beginBurn', { itemId: 'torch-1' }], ['beginBurn', { durationMs: 1 }], ['finishBurn'],
+  ['finishBurn', { channelId: 'c1', creditMs: 3_000 }], ['strike'], ['strike', { targetId: 'pharaoh', damage: 999 }],
+  ['strike', { targetId: 'pharaoh', fire: true }], ['useItem', { itemId: 'x', targetId: 'y' }], ['beginSeal'], ['burn'],
+];
+
+describe('Wave 14 LAN / pharaoh', () => {
+  test('direct startup, impossible solo and duo declared before start, strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'pharaoh', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-3), 'pharaoh');
+    assert.equal(initial.scenarioId, PHARAOH_SCENARIO_ID);
+    assert.equal(initial.pharaoh.scenarioId, PHARAOH_SCENARIO_ID);
+    assert.equal(initial.darkness, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.match(host.last.haunt.soloNotice, /solo: impossible/);
+    assert.equal(host.last.haunt.solo.impossible, true);
+    await host.expectReply('begin', {}, 'NOT_ENOUGH_PLAYERS');
+    await room.join('Second');
+    await host.expectReply('begin', {}, 'NOT_ENOUGH_PLAYERS');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_PHARAOH]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await room.post('switch-haunt', host, { hauntType: 'darkness' });
+    assert.equal((await room.status()).pharaoh, null);
+    const back = await room.post('switch-haunt', host, { hauntType: 'pharaoh' });
+    assert.equal(back.scenarioId, PHARAOH_SCENARIO_ID);
+    assert.equal(back.gameType, GAME_TYPE);
+  });
+
+  test('three phones win through real WebSockets; hold ids, inventories and HP stay with their own seat', {
+    timeout: 200_000,
+  }, async (t) => {
+    const room = await openRoom(t, 'pharaoh', { matchNonce: NONCE });
+    const phones = [await room.join('One'), await room.join('Two'), await room.join('Three')];
+    await toPharaohStagger(room, phones);
+    const mid = await room.status();
+    assert.equal(mid.pharaoh.boss.staggered, true);
+    assert.equal(mid.pharaoh.burnersRequired, 3);
+    assert.ok(mid.players.every((p) => p.lit === true), 'a flame is public');
+    const holds = await burnPharaoh(room, phones);
+    assert.equal(phones[0].last.haunt.boss.outcome, 'PHARAOH_BURNED');
+    const status = await room.status();
+    assert.equal(status.phase, 'COMPLETE');
+    assert.equal(status.pharaoh.outcome, 'PHARAOH_BURNED');
+    assert.doesNotMatch(JSON.stringify(status), /"(sanity|inventory|torches|hold|you|channelId|leaseExpiresAt|trackingState|nextSwingAt)"/);
+    for (const phone of phones) {
+      const shared = JSON.stringify(phone.frames.filter((f) => f.type === 'snapshot').map((f) => ({ ...f, you: undefined })));
+      assert.doesNotMatch(shared, /"(sanity|inventory|torches|channelId|leaseExpiresAt|matchNonce|privateLog|director|nextSwingAt)"/);
+      const received = JSON.stringify(phone.frames);
+      for (const other of holds.filter((h) => h.phone !== phone)) {
+        assert.ok(!received.includes(JSON.stringify(other.channelId)), 'foreign channel id');
+      }
+    }
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H10-03 Mech. One seat is secretly the traitor. Nothing outside that seat's own `you` may depend on who it is.
+const BAD_MECH = [
+  ['beginWatch'], ['beginWatch', { targetId: ' ' }], ['beginCore', { wordIndex: 1 }], ['finishCore'], ['finishDefuse'],
+  ['beginDefuse', { watchTargetId: ' ' }], ['sabotage'], ['sabotage', { kind: 'mech' }], ['sabotage', { kind: 'core', targetId: 'p1' }],
+  ['strike', { targetId: 'mech', damage: 999 }], ['pickupItem', { itemId: 'x' }], ['dropItem', { itemId: 'x' }],
+  ['beginLight', { itemId: 'x' }], ['accuse', { targetId: 'p1' }],
+];
+const MECH_NONCES = [11, 804760351];
+
+describe('Wave 14 LAN / mech', () => {
+  test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'mech', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-2), 'mech');
+    assert.equal(initial.scenarioId, MECH_SCENARIO_ID);
+    assert.equal(initial.mech.scenarioId, MECH_SCENARIO_ID);
+    assert.equal(initial.pharaoh, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.match(host.last.haunt.soloNotice, /impossible solo: needs 4\+/);
+    await host.expectReply('begin', {}, 'IMPOSSIBLE_SOLO');
+    await room.join('Second');
+    await host.expectReply('begin', {}, 'NOT_ENOUGH_PLAYERS');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_MECH]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await host.expectReply('sabotage', { kind: 'core' }, 'WRONG_PHASE');
+    await room.post('switch-haunt', host, { hauntType: 'pharaoh' });
+    assert.equal((await room.status()).mech, null);
+    assert.equal((await room.post('switch-haunt', host, { hauntType: 'mech' })).scenarioId, MECH_SCENARIO_ID);
+  });
+
+  test('four phones win; swapping the hidden traitor changes no byte outside the two seats concerned', {
+    timeout: 280_000,
+  }, async (t) => {
+    const runs = [];
+    for (const nonce of MECH_NONCES) {
+      const room = await openRoom(t, 'mech', { matchNonce: nonce });
+      const phones = [];
+      for (const name of ['One', 'Two', 'Three', 'Four']) phones.push(await room.join(name));
+      const samples = [];
+      let ticks = 0;
+      let probed = false;
+      await winMech(room, phones, async () => {
+        const traitor = phones.find((p) => p.last.you.traitor);
+        if (!probed && phones[0].last.haunt.phase === 'R3' && traitor) {
+          probed = true;
+          // Every honest seat gets the same words whoever the traitor is.
+          const replies = [];
+          for (const phone of phones.filter((p) => p !== traitor)) {
+            const mark = phone.frames.length;
+            await phone.expectReply('sabotage', { kind: 'anchor' }, 'SABOTAGE_UNAVAILABLE');
+            replies.push(phone.frames.slice(mark).find((f) => f.type === 'error').message);
+          }
+          assert.equal(new Set(replies).size, 1);
+        }
+        if (++ticks % 6 !== 0) return;
+        // A lease renewal refreshes only its holder: let every seat catch up with the clock before sampling.
+        const now = Math.max(...phones.map((p) => p.last.at));
+        await Promise.all(phones.map((p) => p.wait(`frame at ${now}`, () => p.last.at >= now)));
+        const { roomId, serverTimeMs, ...status } = await room.status();
+        samples.push({ status, pub: [room.engine.getSnapshot(null), room.engine.getLog()], frames: phones.map((p) => p.last) });
+      });
+      assert.ok(probed);
+      const traitors = phones.filter((p) => p.last.you.traitor);
+      assert.equal(traitors.length, 1, 'exactly one seat is told');
+      const status = await room.status();
+      assert.equal(status.phase, 'COMPLETE');
+      assert.equal(status.mech.outcome, 'MECH_DEFUSED');
+      assert.ok(!('debrief' in status.mech), 'the console never names the traitor');
+      for (const p of phones) assert.equal(p.last.haunt.debrief.traitorId, traitors[0].id, 'the end debrief reaches the phones');
+      // Before the debrief the role is nowhere public.
+      for (const phone of phones) {
+        for (const f of phone.frames.filter((x) => x.type === 'snapshot' && x.haunt.phase !== 'COMPLETE')) {
+          assert.equal(f.haunt.debrief, null);
+          assert.equal(f.haunt.traitor.exposedId, null);
+          if (phone !== traitors[0]) assert.equal(f.you.traitor, null);
+        }
+        const shared = JSON.stringify(phone.frames.map((f) => ({ ...f, you: undefined })).concat(phone.events));
+        assert.doesNotMatch(shared, /"(traitorId|sabotageLeft|matchNonce|privateLog|director)":(?!"p)/);
+      }
+      assert.doesNotMatch(JSON.stringify(status), /"(traitorId|sabotageLeft)"/);
+      for (const s of samples.filter((x) => x.status.phase !== 'COMPLETE')) {
+        assert.doesNotMatch(JSON.stringify([s.status, s.pub]), /"(traitorId|sabotageLeft|matchNonce|privateLog|director)"/);
+      }
+      runs.push({ traitor: traitors[0].id, samples });
+    }
+    const [one, two] = runs;
+    assert.notEqual(one.traitor, two.traitor, 'non-vacuous: the two nonces picked different seats');
+    const midGame = (run) => run.samples.filter((s) => s.status.phase !== 'COMPLETE');
+    assert.ok(midGame(one).length > 10);
+    assert.equal(midGame(one).length, midGame(two).length, 'same number of public frames');
+    const view = (run) => midGame(run).map((s) => {
+      const frames = s.frames.map((f) => {
+        const { at, haunt, players, you } = f;
+        const id = you.id;
+        return { at, haunt, players, you: id === one.traitor || id === two.traitor ? { ...you, traitor: undefined } : you };
+      });
+      // The quiet overlay draws its own public relics from the match nonce (not from the traitor): drop it, as for darkness.
+      return JSON.stringify([s.status, s.pub, frames], (key, v) => {
+        if (key === 'hauntRevision' || key.startsWith('gameType')) return undefined;
+        return key === 'recentEvents' && Array.isArray(v) ? darknessEvents(v) : v;
+      });
+    });
+    assert.deepEqual(view(one), view(two));
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H4-02 Hanged. Steadiness is host-derived from the pose stream; whispers belong to the possessed seat alone.
+const BAD_HANGED = [
+  ['tapNoose'], ['beginLight'], ['beginCut'], ['finishCut', { attemptId: 'a' }], ['finishCut', { channelId: 'c' }],
+  ['cure'], ['cure', { targetId: ' ' }], ['holdAck', { channelId: 'c', cutting: 'yes' }],
+  ['holdAck', { channelId: 'c', isStill: true }], ['beginLight', { attemptId: 'a', isStill: true }],
+  ['finishCut', { channelId: 'c', attemptId: 'a', creditMs: 9999 }], ['strike', { targetId: 'hanged', damage: 999 }],
+  ['pickupItem', { itemId: 'x' }],
+];
+
+describe('Wave 14 LAN / hanged', () => {
+  test('direct startup, solo rule declared before start, strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'hanged', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 23);
+    assert.equal(initial.availableHaunts.at(-1), 'hanged');
+    assert.equal(initial.scenarioId, HANGED_SCENARIO_ID);
+    assert.equal(initial.hanged.scenarioId, HANGED_SCENARIO_ID);
+    assert.equal(initial.mech, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.equal(host.last.haunt.soloNotice, 'solo: hard');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_HANGED]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await room.post('switch-haunt', host, { hauntType: 'mech' });
+    assert.equal((await room.status()).hanged, null);
+    assert.equal((await room.post('switch-haunt', host, { hauntType: 'hanged' })).scenarioId, HANGED_SCENARIO_ID);
+  });
+
+  test('solo wins with the second-hand cut; lifting the finger costs the rope', { timeout: 120_000 }, async (t) => {
+    const room = await openRoom(t, 'hanged', { matchNonce: NONCE });
+    const host = await room.join('Alone');
+    await toNoose(room, [host]);
+    const { attemptId } = host.last.haunt.ritual;
+    const light = await beginHold(host, 'beginLight', 'hanged-light', 'light', { attemptId });
+    await host.command('tapNoose', { attemptId }, (f) => f.haunt.ritual.armedBy === host.id);
+    await host.command('beginCut', { attemptId }, (f) => f.you.hold?.cutting === true);
+    await host.command('holdAck', { channelId: light.channelId, cutting: false }, (f) => f.haunt.ritual.attemptId !== attemptId);
+    assert.equal(host.last.haunt.ritual.noose.lowered, false, 'abandoning a committed cut raises the rope');
+    for (let guard = 0; !host.last.haunt.ritual.noose.lowered || host.last.you.lightCooldownRemainingMs > 0; guard += 1) {
+      assert.ok(guard < 40, 'the rope never came back');
+      await stepClock(room, [host], 500);
+    }
+    assert.equal((await cutDown(room, [host])).haunt.phase, 'COMPLETE');
+    assert.equal((await room.status()).hanged.outcome, 'HANGED_CUT_DOWN');
+  });
+
+  test('duo: a moving phone drops the light, whispers stay private, light + cut + cure wins', { timeout: 120_000 }, async (t) => {
+    const room = await openRoom(t, 'hanged', { matchNonce: NONCE });
+    const phones = [await room.join('One'), await room.join('Two')];
+    await toNoose(room, phones);
+    const holder = phones.find((p) => p.id === phones[0].last.haunt.ritual.possessedId);
+    const other = phones.find((p) => p !== holder);
+    assert.ok(holder, 'one seat is possessed in public');
+    await holder.expectReply('tapNoose', { attemptId: holder.last.haunt.ritual.attemptId }, 'POSSESSED');
+    const light = await beginHold(holder, 'beginLight', 'hanged-light', 'light', { attemptId: holder.last.haunt.ritual.attemptId });
+    await holder.pose('hall-fork');
+    assert.equal(holder.last.you.hold?.id, light.channelId);
+    const mark = holder.frames.length;
+    await holder.pose('hall-fork', { dx: 0.3 });
+    await holder.pose('hall-fork');
+    await holder.wait('light dropped by the host-forwarded motion', () =>
+      holder.frames.slice(mark).find((f) => f.type === 'snapshot' && f.you.hold === null));
+    await holder.expectReply('reportMotion', { isStill: true }, 'BAD_COMMAND');
+
+    const whispers = phones.flatMap((p) => p.frames.flatMap((f) => (f.type === 'snapshot' ? f.you.whispers : [])));
+    assert.ok(whispers.length > 0, 'non-vacuous: whispers were sent');
+    assert.ok(other.frames.every((f) => f.type !== 'snapshot' || f.you.whispers.every((w) => !holder.frames.some((g) =>
+      g.type === 'snapshot' && g.you.whispers.some((x) => x.id === w.id)))));
+    const open = JSON.stringify([await room.status(), room.engine.getSnapshot(null), room.engine.getLog(),
+      phones.map((p) => [p.events, p.frames.map((f) => ({ ...f, you: undefined }))])]);
+    assert.doesNotMatch(open, /claimNodeId|claimPlayerId|false-noose|fake-voice|false-name|privateLog|director|matchNonce/);
+
+    for (let guard = 0; holder.last.you.lightCooldownRemainingMs > 0; guard += 1) {
+      assert.ok(guard < 20);
+      await stepClock(room, phones, 500);
+    }
+    assert.equal((await cutDown(room, phones)).haunt.phase, 'COMPLETE');
+    const status = await room.status();
+    assert.equal(status.phase, 'COMPLETE');
+    assert.equal(status.hanged.outcome, 'HANGED_CUT_DOWN');
   });
 });

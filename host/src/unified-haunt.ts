@@ -64,6 +64,9 @@ const HAUNT_SCENARIOS = {
   leviathan: 'H7-01.three-seals',
   hunter: 'H3-02.no-more-hiding',
   darkness: 'H1-01.burn-the-darkness',
+  pharaoh: 'H8-02.pharaoh-burn',
+  mech: 'finale:H10-03',
+  hanged: 'H4-02.noose-cut',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -298,6 +301,45 @@ const WAVE13_COMMANDS = {
     action('beginBurn'), channel('finishBurn'), channel('holdAck'), channel('cancel'),
     action('castGameVote').extend({ targetId: entityId }),
   ]),
+  // Wave 14 (H8-02 Pharaoh). Torches are kit items. The engine reads no stillness, so there is no motion verb, and no
+  // verb takes a damage, a time or a swing target.
+  pharaoh: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginLight').extend({ itemId: entityId }), channel('finishLight'),
+    action('beginBurn'), channel('finishBurn'),
+  ]),
+  // Wave 14 (H10-03 Mech). No items and no motion report. sabotage is on every seat's wire so that the schema never
+  // depends on the hidden role: the engine alone answers who may use it.
+  mech: z.discriminatedUnion('type', [
+    action('begin'), action('start'), action('skipBreather'), action('allStop'), action('resume'),
+    action('move').extend({ toNodeId: entityId }),
+    action('trackingState').extend({ state: z.enum(['tracking', 'limited', 'lost']) }),
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('sidestep'), action('revive').extend({ targetId: entityId }), action('cancelRevive'),
+    action('beginWatch').extend({ targetId: entityId }),
+    action('beginCore'), channel('finishCore'),
+    action('beginDefuse').extend({ watchTargetId: entityId.optional() }), channel('finishDefuse'),
+    action('sabotage').extend({ kind: z.enum(['core', 'anchor']) }),
+    channel('holdAck'), channel('cancel'),
+    action('castGameVote').extend({ targetId: entityId }),
+  ]),
+  // Wave 14 (H4-02 Hanged). reportMotion is deliberately absent: the host derives the light's steadiness from the pose
+  // stream. cure takes attemptId in R3 only (the engine decides); cutting is the solo cut finger.
+  hanged: z.discriminatedUnion('type', [
+    action('begin'), action('start'), action('skipBreather'), action('allStop'), action('resume'),
+    action('move').extend({ toNodeId: entityId }),
+    action('trackingState').extend({ state: z.enum(['tracking', 'limited', 'lost']) }),
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('sidestep'), action('revive').extend({ targetId: entityId }), action('cancelRevive'),
+    action('tapNoose').extend({ attemptId: opaqueId }),
+    action('beginLight').extend({ attemptId: opaqueId }),
+    action('beginCut').extend({ attemptId: opaqueId }),
+    action('cure').extend({ targetId: entityId, attemptId: opaqueId.optional() }),
+    channel('finishCut').extend({ attemptId: opaqueId }),
+    channel('holdAck').extend({ cutting: z.boolean().optional() }), channel('cancel'),
+    action('castGameVote').extend({ targetId: entityId }),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -319,6 +361,8 @@ function publicSeat(p: any) {
     frozen: p.frozen,
     // Darkness: the per-hero tag count is public.
     tags: p.tags,
+    // Pharaoh: a flame and who holds at the brazier or the Pharaoh are public (item ids are not).
+    lit: p.lit, burning: p.burning, lighting: p.lighting,
   };
 }
 
@@ -328,7 +372,7 @@ function isBruteSwing(type: HauntType, attack: any): boolean {
 }
 
 function publicAttacks(type: HauntType, view: any): any[] {
-  const attacks = type === 'guardian' || type === 'leviathan' ? view?.tells : view?.attacks;
+  const attacks = ['guardian', 'leviathan', 'pharaoh', 'mech'].includes(type) ? view?.tells : view?.attacks;
   if (!Array.isArray(attacks)) return [];
   if (type !== 'brute') return attacks;
   // A stable attack id lets a phone play the windup just once, even across repeated snapshots.
@@ -363,6 +407,7 @@ function wave13Status(type: Wave13Type, snap: any) {
         ...common, stage: rite.stage, step: rite.step, attemptId: rite.attemptId, callerId: rite.callerId,
         creditMs: rite.creditMs, durationMs: rite.durationMs, intensity: rite.intensity, circle: rite.circle,
         keepsake: rite.keepsake, mirrorNodeId: rite.mirrorNodeId, shadowCount: h.shadowCount,
+        verse: rite.verse, stages: rite.stages, surge: rite.surge,
         llorona: snap.llorona, outcome: snap.llorona?.outcome,
       };
     }
@@ -389,6 +434,25 @@ function wave13Status(type: Wave13Type, snap: any) {
         watcherHint: h.watcherHint, anchorsRequired: h.anchorsRequired, burnedCount: h.burnedCount,
         rehearsalDone: h.rehearsalDone, anchors: h.anchors, darkness: h.darkness, attacks: h.attacks, revives: h.revives,
         outcome: h.outcome,
+      };
+    case 'pharaoh':
+      // Public view only: torches per node, the burn slots and the Pharaoh. Inventories, hold ids and the swing clock are not.
+      return {
+        ...common, solo: h.solo, burnersRequired: h.burnersRequired, pharaohNode: h.pharaohNode, brazierNode: h.brazierNode,
+        torchBurnMs: h.torchBurnMs, floorTorches: h.floorTorches, burn: h.burn, lighters: h.lighters, procession: h.procession,
+        boss: h.boss, tells: h.tells, revives: h.revives, outcome: h.boss?.outcome,
+      };
+    case 'mech':
+      // Public view only. The traitor appears solely once exposed or fled. The end debrief (traitorId) stays on the phones.
+      return {
+        ...common, impossibleSolo: h.impossibleSolo, traitorLayer: h.traitorLayer, traitor: h.traitor, mech: h.mech, core: h.core,
+        watches: h.watches, defuse: h.defuse, tells: h.tells, revives: h.revives, outcome: h.mech?.outcome,
+      };
+    case 'hanged':
+      // Public view only: the rite, the door, the lash and the ghost. Whispers live only in the possessed seat's `you`.
+      return {
+        ...common, ritual: h.ritual, ghost: snap.hanged, blockedEdges: h.blockedEdges, lash: h.lash,
+        shadowCount: h.shadowCount, attacks: h.attacks, revives: h.revives, outcome: snap.hanged?.outcome,
       };
   }
 }
@@ -630,6 +694,9 @@ export function registerUnifiedHaunt(
     leviathan: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'leviathan-haunt.js')).createLeviathanHaunt,
     hunter: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'hunter-haunt.js')).createHunterHaunt,
     darkness: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'darkness-haunt.js')).createDarknessHaunt,
+    pharaoh: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'pharaoh-haunt.js')).createPharaohHaunt,
+    mech: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'mech-haunt.js')).createMechHaunt,
+    hanged: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'hanged-haunt.js')).createHangedHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -908,7 +975,7 @@ export function registerUnifiedHaunt(
   function publicGameTypeState() {
     const pub = gameTypeOverlay.getPublicState();
     // Concealment mirrors stillness. Only the actor's own overlay may reveal it in a noise hunt.
-    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' ? { ...pub, concealedPlayerIds: [] } : pub;
+    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' ? { ...pub, concealedPlayerIds: [] } : pub;
   }
 
   function advanceOverlay(t: number = now()): any[] {
@@ -917,7 +984,7 @@ export function registerUnifiedHaunt(
     const active = phase === 'R1' || phase === 'R2' || phase === 'R3';
     const paused = Boolean(haunt.isHostPaused()) || phase === 'STOPPED';
     const pending = gameTypeOverlay.advanceTo(overlayTime(t), { active, paused });
-    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter'
+    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged'
       ? pending.filter((ev: any) => ev.type !== 'player-concealed' && ev.type !== 'concealment-broken')
       : pending;
     if (Array.isArray(events) && events.length > 0) {
@@ -1400,6 +1467,10 @@ export function registerUnifiedHaunt(
             entry.hitAt = ev.hitAt;
           }
           // A surge is public only at impact. No Watchman routing, targets or timers before that.
+          // La Llorona: verse progress is public (VERSE_DONE, STAGE_RESET).
+          if (hauntType === 'llorona') {
+            for (const key of ['verse', 'of', 'surge']) if (Number.isInteger(ev?.[key])) entry[key] = ev[key];
+          }
           if (hauntType === 'flood' && ev?.type === 'rise') {
             entry.flooded = ev.flooded;
             entry.surge = ev.surge;
@@ -1464,6 +1535,9 @@ export function registerUnifiedHaunt(
       leviathan: hauntType === 'leviathan' ? waveView : null,
       hunter: hauntType === 'hunter' ? waveView : null,
       darkness: hauntType === 'darkness' ? waveView : null,
+      pharaoh: hauntType === 'pharaoh' ? waveView : null,
+      mech: hauntType === 'mech' ? waveView : null,
+      hanged: hauntType === 'hanged' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2246,7 +2320,7 @@ export function registerUnifiedHaunt(
       if (isPlayPhase && !haunt.isHostPaused()) {
         if (hauntType === 'brute') {
           haunt.reportPose(entry.playerId, { still: isStill }, t);
-        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter') {
+        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter' || hauntType === 'hanged') {
           haunt.dispatch(entry.playerId, {
             type: 'reportMotion', commandId: internalCommandId('motion'),
             stopGeneration: getHauntStopGeneration(), isStill,

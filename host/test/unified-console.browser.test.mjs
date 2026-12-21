@@ -8,7 +8,7 @@ import { createUnifiedLanServer } from '../dist/unified-haunt.js';
 const require = createRequire(import.meta.url);
 const choices = [
   'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
-  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged',
 ];
 const scenarios = {
   guardian: ['H7-03.guardian-wakes', /web-cutting item/],
@@ -19,7 +19,12 @@ const scenarios = {
   leviathan: ['H7-01.three-seals', /Seal the coil open at the three anchors/],
   hunter: ['H3-02.no-more-hiding', /holds the mirror at spine/],
   darkness: ['H1-01.burn-the-darkness', /a second hero watches whoever burns/],
+  pharaoh: ['H8-02.pharaoh-burn', /three lit torches together burn the Pharaoh/],
+  mech: ['finale:H10-03', /pull the core words, then hold the anchor/],
+  hanged: ['H4-02.noose-cut', /Hold a steady light on the noose, cut it/],
 };
+// Pharaoh and Mech refuse to begin below their minimum party; every other haunt runs with two seats.
+const seatCounts = { pharaoh: 3, mech: 4 };
 const panelPath = fileURLToPath(new URL('../src/unified-panel.mjs', import.meta.url));
 const awaitOptions = { timeout: 5000 };
 
@@ -127,6 +132,12 @@ test('real Unified Haunt console on desktop and 390px Chromium', { timeout: 1500
           await openSeat(page, 'Regression Host');
           await openSeat(guest, 'Regression Guest');
           await waitText(page.locator('[data-unified-players]'), 'Regression Guest');
+          const seats = seatCounts[haunt] ?? 2;
+          for (let extra = 3; extra <= seats; extra += 1) {
+            const page3 = await context.newPage();
+            await page3.goto(base + '/seat-fixture', awaitOptions);
+            await openSeat(page3, 'Regression Extra ' + extra);
+          }
           await menu.selectOption(haunt);
           await hostClick(page, '[data-unified-switch-haunt]');
           await waitText(summary, 'Haunt: ' + haunt + ' (' + scenarioId + ')');
@@ -146,7 +157,7 @@ test('real Unified Haunt console on desktop and 390px Chromium', { timeout: 1500
             assert.equal(status.scenarioId, scenarioId);
             assert.equal(status.phase, phase);
             assert.equal(status.stopped, stopped);
-            assert.equal(status.players.length, 2);
+            assert.equal(status.players.length, seats);
             assert.ok(status[haunt] && typeof status[haunt] === 'object', 'scenario public status exists');
             assert.ok(!JSON.stringify(status).includes(server.unified.adminToken), 'status omits controller credential');
             return status.stopGeneration;
