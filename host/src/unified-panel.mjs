@@ -1847,6 +1847,16 @@ export function mountUnifiedPanel(
   startBtn.type = 'button';
   startBtn.disabled = true;
   startBtn.setAttribute('data-role', 'btn-start');
+  // Camazotz only: shown after a Start press finds a seat whose microphone is not ready. Start is never locked.
+  const startAnywayBtn = el('button', 'Start anyway');
+  startAnywayBtn.type = 'button';
+  startAnywayBtn.hidden = true;
+  startAnywayBtn.setAttribute('data-role', 'btn-start-anyway');
+  const micLabel = (word) => word === 'ok' ? 'mic ready' : word === 'blocked' || word === 'none' ? 'mic blocked' : 'mic not tested';
+  const micUnready = () => latest && latest.phase === 'PREP' && Array.isArray(latest.players)
+    ? latest.players.filter((p) => p && p.connected && typeof p.micStatus === 'string' && p.micStatus !== 'ok')
+      .map((p) => String(p.name || p.id) + ' (' + micLabel(p.micStatus) + ')')
+    : [];
   const skipBreatherBtn = el('button', 'Skip Breather');
   skipBreatherBtn.type = 'button';
   skipBreatherBtn.disabled = true;
@@ -1924,7 +1934,7 @@ export function mountUnifiedPanel(
     mapWrap,
     msg,
     row(stopBtn),
-    row(secret, resumeBtn, beginBtn, startBtn, skipBreatherBtn),
+    row(secret, resumeBtn, beginBtn, startBtn, startAnywayBtn, skipBreatherBtn),
     row(hauntLabel, hauntSelect, gameTypeLabel, gameTypeSelect, switchHauntBtn),
     el('h3', 'Recent Events'),
     eventsBox,
@@ -2044,6 +2054,8 @@ export function mountUnifiedPanel(
     resumeBtn.disabled = !(latest && latest.stopped === true);
     beginBtn.disabled = !(liveReady && latest.phase === 'LOBBY');
     startBtn.disabled = !(liveReady && latest.phase === 'PREP');
+    startAnywayBtn.disabled = startBtn.disabled;
+    if (!micUnready().length) startAnywayBtn.hidden = true;
     skipBreatherBtn.disabled = !(liveReady && (latest.phase === 'BREATHER_1' || latest.phase === 'BREATHER_2'));
     hauntSelect.disabled = !inLobby;
     gameTypeSelect.disabled = !inLobby;
@@ -4615,6 +4627,12 @@ export function mountUnifiedPanel(
           d.appendChild(badge('tracking ' + p.trackingState, p.trackingState === 'lost' ? 'bad' : 'warn'));
         }
         if (p.trackingImmune) d.appendChild(badge('immunity armed', 'warn'));
+        if (typeof p.micStatus === 'string') {
+          const label = micLabel(p.micStatus);
+          const mb = badge(label, label === 'mic ready' ? 'ok' : label === 'mic blocked' ? 'bad' : 'warn');
+          mb.setAttribute('data-role', 'mic-badge');
+          d.appendChild(mb);
+        }
         if (typeof p.professionId === 'string' && p.professionId.trim().length > 0) {
           d.appendChild(badge(p.professionId, 'meta'));
         }
@@ -4754,7 +4772,18 @@ export function mountUnifiedPanel(
   }
 
   beginBtn.onclick = () => runHostAction('begin', 'Begin Haunt');
-  startBtn.onclick = () => runHostAction('start', 'Start Round 1');
+  const startRound = () => {
+    startAnywayBtn.hidden = true;
+    return runHostAction('start', 'Start Round 1');
+  };
+  startBtn.onclick = () => {
+    const unready = micUnready();
+    if (!unready.length) return startRound();
+    startAnywayBtn.hidden = false;
+    startAnywayBtn.disabled = false;
+    say('Not ready: ' + unready.join(', ') + '. Ask them to tap Test microphone, or press Start anyway.', 'err', 'action');
+  };
+  startAnywayBtn.onclick = startRound;
   skipBreatherBtn.onclick = () => runHostAction('skipBreather', 'Skip Breather');
 
   switchHauntBtn.onclick = async () => {

@@ -200,6 +200,11 @@ test(title, { timeout: 150000 }, async (t) => {
           await checkPhase('PREP', false);
           await waitText(telemetry, prepText);
           await hostClick(page, '[data-role="btn-start"]');
+          if (haunt === 'camazotz') {
+            // No seat has tested its microphone: Start names them first and never locks.
+            await waitText(message, /Not ready: .*mic not tested/);
+            await hostClick(page, '[data-role="btn-start-anyway"]');
+          }
           const generation = await checkPhase('R1', false);
           await waitText(telemetry, /Round time left:/);
           await page.locator('[data-unified-all-stop]').click();

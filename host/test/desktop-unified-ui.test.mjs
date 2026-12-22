@@ -776,6 +776,36 @@ test('host-only live match controls, breather/revives/economy badges, and XSS-sa
   assert.match(msg.textContent, /stale or rejected; status refreshed/i);
   assert.ok(statusRefreshCount > refreshesBefore409);
 
+  // Camazotz microphone warning: the first press only names who is not ready; Start anyway still starts.
+  const savedPlayers = currentStatus.players;
+  currentStatus.players = [
+    { id: 'p1', name: 'Ana', connected: true, micStatus: 'ok' },
+    { id: 'p2', name: 'Ben', connected: true, micStatus: 'blocked' },
+    { id: 'p3', name: 'Cy', connected: false, micStatus: 'untested' },
+  ];
+  await panel.refresh();
+  const anywayBtn = container.findByAttr('data-role', 'btn-start-anyway');
+  assert.equal(anywayBtn.hidden, true);
+  assert.match(playersBox.allText(), /mic ready/);
+  assert.match(playersBox.allText(), /mic blocked/);
+  assert.match(playersBox.allText(), /mic not tested/);
+  secret.value = 'host-secret-1';
+  secret.oninput();
+  const sentBefore = actionRequests.length;
+  nextActionMode = 403;
+  await startBtn.onclick();
+  assert.equal(actionRequests.length, sentBefore, 'nothing is sent on the warning');
+  assert.match(msg.textContent, /Not ready: Ben \(mic blocked\)\./);
+  assert.equal(anywayBtn.hidden, false);
+  assert.equal(anywayBtn.disabled, false);
+  assert.equal(startBtn.disabled, false, 'never locked');
+  await anywayBtn.onclick();
+  assert.equal(actionRequests.length, sentBefore + 1);
+  assert.equal(actionRequests.at(-1).body.action, 'start');
+  assert.equal(anywayBtn.hidden, true);
+  currentStatus.players = savedPlayers;
+  await panel.refresh();
+
   // Start Round 1 (200) succeeds and transitions to R1.
   secret.value = 'host-secret-1';
   secret.oninput();

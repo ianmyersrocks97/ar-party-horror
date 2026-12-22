@@ -391,6 +391,13 @@ function isWave13(type: HauntType): type is Wave13Type {
   return Object.hasOwn(WAVE13_COMMANDS, type);
 }
 
+// H6-02 lobby microphone check. Host-only room state: a status word, never audio or a level, never given to the engine.
+const MicStatusSchema = z.object({
+  type: lit('micStatus'), ...kitEnvelope, status: z.enum(['untested', 'ok', 'blocked', 'silent', 'none']),
+}).strict();
+type MicStatus = z.infer<typeof MicStatusSchema>['status'];
+const MIC_STATUS_MIN_MS = 500;
+
 const WAVE13_REJOIN_TTL_MS = 60_000;
 const WAVE13_EVENT_KEYS = [
   'playerId', 'targetId', 'reviverId', 'previousHost', 'newHost', 'nodeId', 'sourceId',
@@ -713,6 +720,8 @@ interface SessionEntry {
   socket: Socket | null;
   goneAt: number;
   trackingState: 'tracking' | 'limited' | 'lost';
+  micStatus?: MicStatus;
+  micAt?: number;
 }
 
 interface SocketState {
@@ -1075,6 +1084,33 @@ export function registerUnifiedHaunt(
     return Array.isArray(events) ? events : [];
   }
 
+  // Camazotz LOBBY and PREP only; every other haunt and phase keeps its old player shape.
+  function micField(playerId: string): { micStatus?: MicStatus } {
+    if (hauntType !== 'camazotz' || (haunt.getPhase() !== 'LOBBY' && haunt.getPhase() !== 'PREP')) return {};
+    return { micStatus: sessions.get(playerId)?.micStatus ?? 'untested' };
+  }
+
+  function handleMicStatus(socket: Socket, st: SocketState, frame: any): void {
+    const id = typeof frame.commandId === 'string' && frame.commandId.length >= 1 && frame.commandId.length <= 128
+      ? frame.commandId : undefined;
+    const parsed = MicStatusSchema.safeParse(frame);
+    if (!parsed.success) return sendError(socket, 'BAD_COMMAND', 'command failed schema validation', id);
+    if (hauntType !== 'camazotz') return sendError(socket, 'WRONG_HAUNT', 'this haunt does not use a microphone', id);
+    const t = now();
+    pruneExpiredSessions(t);
+    if (haunt.getPhase() !== 'LOBBY' && haunt.getPhase() !== 'PREP') {
+      return sendError(socket, 'WRONG_PHASE', 'the microphone check is for the lobby and preparation', id);
+    }
+    const session = sessions.get(st.playerId);
+    if (!session || session.socket !== socket) return;
+    if (session.micAt !== undefined && t - session.micAt < MIC_STATUS_MIN_MS) {
+      return sendError(socket, 'RATE_LIMITED', 'microphone status sent too often', id);
+    }
+    session.micAt = t;
+    session.micStatus = parsed.data.status;
+    broadcastSnapshots(false);
+  }
+
   function buildSnapshotForPlayer(playerId: string): any {
     const rawSnap = haunt.getSnapshot(playerId);
     if (!rawSnap || typeof rawSnap !== 'object') return rawSnap;
@@ -1083,7 +1119,8 @@ export function registerUnifiedHaunt(
     return {
       ...rawSnap,
       hauntRevision,
-      ...(isWave13(hauntType) ? { players: rawSnap.players.map(publicSeat) } : {}),
+      ...(isWave13(hauntType)
+        ? { players: rawSnap.players.map((p: any) => ({ ...publicSeat(p), ...micField(p.id) })) } : {}),
       haunt: rawSnap.haunt
         ? {
             ...rawSnap.haunt,
@@ -1456,7 +1493,7 @@ export function registerUnifiedHaunt(
       });
     }
     const players = Array.isArray(refSnap?.players)
-      ? refSnap.players.map((p: any) => isWave13(hauntType) ? publicSeat(p) : ({
+      ? refSnap.players.map((p: any) => isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : ({
           id: p.id,
           name: p.name,
           connected: Boolean(p.connected),
@@ -1738,6 +1775,7 @@ export function registerUnifiedHaunt(
         }
       }
 
+      if (nextType !== hauntType) for (const session of sessions.values()) delete session.micStatus;
       hauntType = nextType;
       haunt = nextHaunt;
       hauntRevision++;
@@ -1981,6 +2019,7 @@ export function registerUnifiedHaunt(
           oldSocket.disconnect(true);
         }
         live.socket = socket;
+        delete live.micStatus; // the phone sends it again
         entry = {
           socket,
           playerId: rj.data.playerId,
@@ -2068,6 +2107,7 @@ export function registerUnifiedHaunt(
       }
 
       const st = entry;
+      if (parsed?.type === 'micStatus') return handleMicStatus(socket, st, parsed);
       const schema = isWave13(hauntType) ? WAVE13_COMMANDS[hauntType] : LegacyCommandSchema;
       const parsedCmd = schema.safeParse(parsed);
       if (!parsedCmd.success) {
@@ -2521,6 +2561,7 @@ export function registerUnifiedHaunt(
         if (session && session.socket === socket) {
           session.socket = null;
           session.goneAt = t;
+          delete session.micStatus;
         }
         haunt.setConnected(entry.playerId, false, t);
         syncOverlayPlayers(t);
