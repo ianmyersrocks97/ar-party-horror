@@ -529,7 +529,7 @@ function createQueenHaunt(options = {}) {
 
   function completeThaws() {
     for (const th of S.thaws.slice()) {
-      if (S.vt < th.completeAt) continue;
+      if (S.vt < th.completeAt || !S.thaws.includes(th)) continue; // clearWeb drops the slower helpers
       S.thaws.splice(S.thaws.indexOf(th), 1);
       const target = player(th.targetId);
       if (target && target.webbed) {
@@ -1301,7 +1301,6 @@ function createQueenHaunt(options = {}) {
         if (!target.connected || target.downed) return fail('TARGET_UNAVAILABLE', 'target cannot be thawed right now');
         if (!target.webbed) return fail('NOT_WEBBED', 'target is not webbed');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the webbed teammate first');
-        if (S.thaws.some((th) => th.targetId === target.id)) return fail('ALREADY_BEING_THAWED', 'target is already being rescued');
         const completeAt = S.vt + THAW_TOUCH_MS;
         S.thaws.push({
           helperId: pid,

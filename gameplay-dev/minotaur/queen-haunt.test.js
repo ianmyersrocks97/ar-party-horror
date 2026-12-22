@@ -1297,3 +1297,35 @@ test('NO SQUATTING: two revives finishing in the same instant get the target up 
   w.adv(3000);
   w.settled();
 });
+
+test('NO SQUATTING: several players can thaw one teammate; restarting forever blocks nobody', () => {
+  const a = require('node:assert/strict');
+  const w = squatWorld();
+  const cp = w.h.checkpoint();
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: false, hp: 100, webbed: true });
+  w.h.restore(cp);
+  w.ok('p1', 'thawTouch', { targetId: 'p3' });
+  w.ok('p2', 'thawTouch', { targetId: 'p3' });
+  w.adv(1900);
+  w.ok('p1', 'cancelThaw');
+  w.ok('p1', 'thawTouch', { targetId: 'p3' });
+  a.equal(w.seat().webbed, true);
+  w.adv(100);
+  a.equal(w.seat().webbed, false);
+  a.deepEqual(w.h.checkpoint().thaws, []);
+  a.equal(w.h.getLog().filter((e) => e.type === 'thaw-completed').length, 1);
+});
+
+test('two thaws finishing in the same instant free the teammate exactly once', () => {
+  const a = require('node:assert/strict');
+  const w = squatWorld();
+  const cp = w.h.checkpoint();
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: false, hp: 100, webbed: true });
+  w.h.restore(cp);
+  w.ok('p1', 'thawTouch', { targetId: 'p3' });
+  w.ok('p2', 'thawTouch', { targetId: 'p3' });
+  w.adv(2000);
+  a.equal(w.seat().webbed, false);
+  a.deepEqual(w.h.checkpoint().thaws, []);
+  a.equal(w.h.getLog().filter((e) => e.type === 'thaw-completed').length, 1);
+});
