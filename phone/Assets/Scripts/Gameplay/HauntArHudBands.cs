@@ -253,6 +253,9 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand CamazotzStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
         public static readonly HudBand CamazotzDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
         public static readonly HudBand CamazotzMicBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+        // Camazotz lobby microphone check (LOBBY and PREP, when the touch grid is empty; clear of Begin and Start Round).
+        public static readonly HudBand CamazotzMicTestBand = new HudBand(0.03f, 0.40f, 0.62f, 0.48f);
+        public static readonly HudBand CamazotzMicTextBand = new HudBand(0.05f, 0.49f, 0.95f, 0.60f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

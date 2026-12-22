@@ -65,6 +65,8 @@ namespace ARPartyHorror.Haunt
         private float lastPoll;
 
         public bool Running => clip != null;
+        /// <summary>Loudest 50 ms RMS of the last block, for this phone's own level bar. Never sent or saved.</summary>
+        public float Level { get; private set; }
 
         public static bool Allowed
         {
@@ -111,13 +113,15 @@ namespace ARPartyHorror.Haunt
             if (stale) return -1;
             var block = new float[fresh * clip.channels];
             clip.GetData(block, from);
-            int level = CamazotzArLogic.Loudness(block, clip.frequency / 20 * clip.channels);
+            int level = CamazotzArLogic.Loudness(block, clip.frequency / 20 * clip.channels, out float peak);
+            Level = peak;
             Array.Clear(block, 0, block.Length);
             return level;
         }
 
         public void Stop()
         {
+            Level = 0f;
             if (clip == null) return;
             Microphone.End(null);
             UnityEngine.Object.Destroy(clip);
@@ -203,8 +207,11 @@ namespace ARPartyHorror.Haunt
             "This phone listens for shouting, so the light can prove the team is silent. Nothing is recorded or saved: it only sends quiet or loud.";
 
         /// <summary>1 loud, 0 quiet, -1 for exact digital silence: a muted or blocked microphone is not proof.</summary>
-        public static int Loudness(float[] samples, int window)
+        public static int Loudness(float[] samples, int window) => Loudness(samples, window, out _);
+
+        public static int Loudness(float[] samples, int window, out float peak)
         {
+            peak = 0f;
             bool heard = false;
             window = Math.Max(1, window);
             for (int start = 0; samples != null && start < samples.Length; start += window)
@@ -214,15 +221,15 @@ namespace ARPartyHorror.Haunt
                 for (int i = start; i < end; i++) sum += (double)samples[i] * samples[i];
                 if (sum <= 0) continue;
                 heard = true;
-                if (Math.Sqrt(sum / window) >= LoudRms) return 1;
+                peak = Math.Max(peak, (float)Math.Sqrt(sum / window));
             }
-            return heard ? 0 : -1;
+            return peak >= LoudRms ? 1 : heard ? 0 : -1;
         }
 
-        /// <summary>The microphone runs only while the haunt runs for this seat and the app is in front. Downed seats keep it.</summary>
+        /// <summary>In LOBBY and PREP only <see cref="CamazotzMicCheck"/> opens it. Otherwise the microphone runs only while the haunt runs for this seat and the app is in front. Downed seats keep it.</summary>
         public static bool ShouldListen(CamazotzArView view, bool currentSeat, bool actionsPaused, bool background) =>
             view.IsCamazotz && currentSeat && !actionsPaused && !background && !view.stopped && !view.hostPaused &&
-            (view.Play || view.phase == "PREP" || view.phase == "BREATHER_1" || view.phase == "BREATHER_2");
+            (view.Play || view.phase == "BREATHER_1" || view.phase == "BREATHER_2");
 
         public static CamazotzArView Parse(JObject snapshot, string playerId, bool currentSession)
         {
@@ -445,8 +452,7 @@ namespace ARPartyHorror.Haunt
             if (view.phase == "LOBBY" || view.phase == "PREP")
                 return "LIGHT THE RITUAL\n" + (view.solo
                     ? "SOLO: hard. You hold the light 2s × 3 and fight alone. Stay silent."
-                    : "One holds the light at the mouth, one guards, everyone stays silent. Needs a holder and a guard.") +
-                    "\n" + (MicLine(mic) ?? "Microphone on: this phone only sends quiet or loud.");
+                    : "One holds the light at the mouth, one guards, everyone stays silent. Needs a holder and a guard.");
 
             string warning = MicLine(mic);
             string status = warning != null ? warning + "\n" : "";
@@ -790,6 +796,11 @@ namespace ARPartyHorror.Haunt
 
         private readonly CamazotzHoldPress hold = new CamazotzHoldPress();
         private readonly CamazotzMicrophone microphone = new CamazotzMicrophone();
+        private readonly CamazotzMicCheck micCheck = new CamazotzMicCheck();
+        private string micOwner;
+        private float nextMicSend;
+        private Text micText;
+        private Button testButton;
         private readonly Queue<string> soundCommandIds = new Queue<string>();
         private Canvas canvas;
         private Text banner;
@@ -817,6 +828,7 @@ namespace ARPartyHorror.Haunt
         public bool IsShowing => canvas != null && canvas.enabled;
         public bool IsHolding => hold.Active;
         public bool IsListening => microphone.Running;
+        public CamazotzMicCheck MicCheck => micCheck;
         public CamazotzArView CurrentView { get; private set; } = new CamazotzArView();
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, SpatialArHandsFreeController handsFree)
@@ -841,6 +853,7 @@ namespace ARPartyHorror.Haunt
             uiAllowed = visible;
             if (visible) return;
             Disarm();
+            micCheck.Interrupt();
             microphone.Stop();
             // Keep the pressed surface alive while frozen so pointer-up still reaches the original hold.
             if (canvas != null && !PausedPress) canvas.enabled = false;
@@ -881,6 +894,19 @@ namespace ARPartyHorror.Haunt
 
             micButton = Button("Allow microphone", font, HauntArHudBands.CamazotzMicBand);
             micButton.onClick.AddListener(CamazotzMicrophone.Request);
+
+            var panel = HauntArHudBands.CamazotzMicTextBand;
+            micText = B4Ui.MakeText(canvas.transform, "Camazotz Mic Check", "", 30, font, TextAnchor.MiddleCenter, Color.white);
+            B4Ui.Anchor(micText.rectTransform, panel.xMin, panel.yMin, panel.xMax, panel.yMax);
+            micText.raycastTarget = false;
+            micText.supportRichText = false;
+            micText.verticalOverflow = VerticalWrapMode.Truncate;
+            micText.resizeTextForBestFit = true;
+            micText.resizeTextMinSize = 16;
+            micText.resizeTextMaxSize = 30;
+            micText.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2, -2);
+            testButton = Button("Test microphone", font, HauntArHudBands.CamazotzMicTestBand);
+            testButton.onClick.AddListener(TapMicTest);
         }
 
         private Tap BindTap(string label, Font font, HudBand band, float cooldown, Func<CamazotzCommand> current)
@@ -935,7 +961,9 @@ namespace ARPartyHorror.Haunt
         private void OnApplicationPause(bool paused)
         {
             background = paused;
-            if (paused) microphone.Stop();
+            if (!paused) return;
+            micCheck.Interrupt();
+            microphone.Stop();
         }
 
         private void Wire()
@@ -984,7 +1012,12 @@ namespace ARPartyHorror.Haunt
         private void OnSnapshot(MinotaurView latest)
         {
             if (client == null) return;
-            var next = CamazotzArLogic.Parse(latest?.raw, client.PlayerId, client.IsCurrentSession(latest));
+            bool current = client.IsCurrentSession(latest);
+            var next = CamazotzArLogic.Parse(latest?.raw, client.PlayerId, current);
+            // Another haunt or another seat starts untested. A reconnect to the same seat keeps the result and sends it again.
+            if (current && (!next.IsCamazotz || (micOwner != null && micOwner != next.playerId))) micCheck.Forget();
+            if (current) micOwner = next.IsCamazotz ? next.playerId : null;
+            if (!CamazotzMicCheck.CanTest(next)) micCheck.Interrupt();
             joinGeneration = latest?.joinGeneration ?? -1;
             if (!next.IsCamazotz || next.phase != CurrentView.phase || next.generation != displayedGeneration ||
                 next.nodeId != CurrentView.nodeId || !next.able)
@@ -1010,7 +1043,8 @@ namespace ARPartyHorror.Haunt
             displayedGeneration = next.generation;
             CurrentView = next;
             awaitingBeginSnapshot = false;
-            if (!CamazotzArLogic.ShouldListen(next, CurrentSeat, client.ActionsPaused, background)) microphone.Stop();
+            if (!micCheck.Testing && !CamazotzArLogic.ShouldListen(next, CurrentSeat, client.ActionsPaused, background))
+                microphone.Stop();
             foreach (var tap in taps) tap.press.Revalidate(joinGeneration, next, tap.current());
             StepHold();
         }
@@ -1036,7 +1070,9 @@ namespace ARPartyHorror.Haunt
         {
             if (!paused) return;
             Disarm();
-            microphone.Stop();
+            // Losing tracking in the lobby does not cut a test short; ALL-STOP and host pause do, through the next frame.
+            if (client.Stopped || client.HostPaused) micCheck.Interrupt();
+            if (!micCheck.Testing) microphone.Stop();
             if (client.ActionsPausedForTracking) hold.Release();
             StepHold();
         }
@@ -1068,6 +1104,7 @@ namespace ARPartyHorror.Haunt
             Disarm();
             ReleaseHold();
             hold.Reset();
+            micCheck.Interrupt();
             microphone.Stop();
             soundCommandIds.Clear();
             beginCommandId = null;
@@ -1121,8 +1158,60 @@ namespace ARPartyHorror.Haunt
             });
         }
 
+        private void TapMicTest()
+        {
+            if (!CurrentSeat || background || !CamazotzMicCheck.CanTest(CurrentView)) return;
+            if (micCheck.Tap(Time.unscaledTime, CamazotzMicrophone.Allowed)) CamazotzMicrophone.Request();
+        }
+
+        /// <summary>The lobby test. True while it owns the microphone.</summary>
+        private bool PumpMicCheck()
+        {
+            bool open = uiAllowed && !background && CurrentSeat && !client.Stopped && !client.HostPaused &&
+                CamazotzMicCheck.CanTest(CurrentView);
+            if (!open)
+            {
+                if (micCheck.Testing) microphone.Stop();
+                if (!background) micCheck.Interrupt();
+                return false;
+            }
+            float now = Time.unscaledTime;
+            bool allowed = CamazotzMicrophone.Allowed;
+            bool was = micCheck.Testing;
+            bool on = micCheck.Step(now, allowed, !allowed || Microphone.devices.Length > 0);
+            if (on && now >= nextSound)
+            {
+                nextSound = now + 0.1f;
+                micCheck.Heard(microphone.Poll(now));
+                on = micCheck.Testing;
+            }
+            if (was && !on) microphone.Stop();
+            SendMicWord(now);
+            return on;
+        }
+
+        // Only the word. A host without the check publishes none, so nothing is sent to it.
+        private void SendMicWord(float now)
+        {
+            if (micCheck.Result == CamazotzMicResult.Untested || now < nextMicSend) return;
+            string known = CamazotzMicCheck.HostWord(client.View?.raw, client.PlayerId);
+            if (known == null || known == micCheck.Word) return;
+            nextMicSend = now + 1f;
+            client.TrySend("micStatus", out _, frame =>
+            {
+                frame["status"] = micCheck.Word;
+                soundCommandIds.Enqueue((string)frame["commandId"]); // a refusal needs no banner: it is sent again
+                while (soundCommandIds.Count > 16) soundCommandIds.Dequeue();
+            });
+        }
+
         private void PumpMicrophone()
         {
+            if (PumpMicCheck())
+            {
+                heardAt = Time.unscaledTime;
+                return;
+            }
             if (!CamazotzArLogic.ShouldListen(CurrentView, uiAllowed && CurrentSeat, client == null || client.ActionsPaused, background) ||
                 !CamazotzMicrophone.Allowed)
             {
@@ -1173,7 +1262,7 @@ namespace ARPartyHorror.Haunt
             if (banner.enabled)
             {
                 B4Ui.Anchor(banner.rectTransform, band.xMin, band.yMin, band.xMax, band.yMax);
-                string status = client.ActionsPaused ? client.PauseReason + " · microphone off" : CamazotzArLogic.Status(view, mic);
+                string status = client.ActionsPaused && !micCheck.Testing ? client.PauseReason + " · microphone off" : CamazotzArLogic.Status(view, mic);
                 if (view.Play && !safety && cue != null && Time.unscaledTime < cueUntil) status = cue + "\n" + status;
                 if (!safety && feedback != null && Time.unscaledTime < feedbackUntil) status += "\n" + feedback;
                 if (banner.text != status) banner.text = status;
@@ -1195,8 +1284,18 @@ namespace ARPartyHorror.Haunt
                     tap == strikeBoss ? "Strike him" : tap == strikeBat ? "Strike bat" : "Sidestep now";
                 SetButton(tap.button, label, true);
             }
-            // The lobby keeps its own panel in this space, so the button waits for PREP.
-            SetButton(micButton, mic == CamazotzMicState.Blocked && view.phase != "LOBBY" && view.phase != "COMPLETE" &&
+            bool check = uiAllowed && CamazotzMicCheck.CanTest(view);
+            micText.enabled = check;
+            if (check)
+            {
+                string team = CamazotzMicCheck.Team(client.View?.raw);
+                string line = micCheck.Line(microphone.Level) + (team.Length > 0 ? "\n" + team : "");
+                if (micText.text != line) micText.text = line;
+            }
+            SetButton(testButton, check ? micCheck.ButtonLabel : null, !micCheck.Testing);
+            // In the lobby and preparation the test button above owns the permission.
+            SetButton(micButton, mic == CamazotzMicState.Blocked && view.phase != "LOBBY" && view.phase != "PREP" &&
+                view.phase != "COMPLETE" &&
                 view.phase != "FAILED" ? "MIC BLOCKED · Allow microphone" : null, true);
         }
 

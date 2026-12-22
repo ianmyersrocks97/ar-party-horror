@@ -143,6 +143,8 @@ namespace ARPartyHorror.Haunt
         private string feedback;
         private float retryAt;
         private float responseDeadline;
+        private string micWarned;
+        private MinotaurView micScope;
 
         public void Bind(MinotaurClient client, RoomLocationTracker tracker)
         {
@@ -265,6 +267,10 @@ namespace ARPartyHorror.Haunt
             beginButton.gameObject.SetActive(active == beginButton);
             startButton.gameObject.SetActive(active == startButton);
 
+            var startLabel = startButton.GetComponentInChildren<Text>(true);
+            startLabel.text = micWarned != null && HostRoundControlLogic.SamePhaseScope(micScope, view) &&
+                CamazotzMicCheck.StartWarning(view.raw) != null ? "Start anyway" : "Start Round";
+
             bool localizing = LocalizationLost();
             active.interactable = HostRoundControlLogic.CanSubmit(action, action, localizing, commandId != null, now, retryAt);
             if (!active.interactable) press.Cancel();
@@ -292,6 +298,17 @@ namespace ARPartyHorror.Haunt
             feedback = null;
             // Use the same command envelopes as Begin()/StartRound() and capture the generated ID
             // before emit so unrelated server errors never appear on this control.
+            // Camazotz: the first Start only names who has no working microphone. The next one starts anyway.
+            string warning = displayedAction == HostRoundAction.StartRound ? CamazotzMicCheck.StartWarning(view?.raw) : null;
+            if (warning != null && (warning != micWarned || !HostRoundControlLogic.SamePhaseScope(micScope, view)))
+            {
+                micWarned = warning;
+                micScope = view;
+                commandScope = view;
+                feedback = warning + ". Tap Start anyway.";
+                Refresh();
+                return;
+            }
             string command = displayedAction == HostRoundAction.Begin ? "begin" : "start";
             if (!client.TrySend(command, out _, envelope => commandId = (string)envelope["commandId"]))
                 feedback = "The host action was blocked. Try again.";

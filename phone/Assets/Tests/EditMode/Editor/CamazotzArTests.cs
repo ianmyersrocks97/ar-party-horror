@@ -18,9 +18,11 @@ namespace ARPartyHorror.Tests
         {
             StringAssert.Contains("SOLO: hard", Status(CamazotzHostFrames.LobbySolo));
             StringAssert.Contains("Needs a holder and a guard", Status(CamazotzHostFrames.LobbyParty));
-            string blocked = CamazotzArLogic.Status(View(CamazotzHostFrames.LobbyParty), CamazotzMicState.Blocked);
+            string blocked = CamazotzArLogic.Status(View(Edit(CamazotzHostFrames.Holding, f => f["haunt"]["phase"] = "R1")),
+                CamazotzMicState.Blocked);
             StringAssert.Contains("cannot win a vigil until this phone allows it", blocked);
             StringAssert.Contains(CamazotzArLogic.MicReason, blocked);
+            Assert.AreEqual(CamazotzArLogic.MicReason, new CamazotzMicCheck().Line(0), "the lobby says why before asking");
             StringAssert.Contains("MICROPHONE GIVES NO SOUND",
                 CamazotzArLogic.Status(View(CamazotzHostFrames.Holding), CamazotzMicState.NoSound));
         }
@@ -47,6 +49,8 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(CamazotzArLogic.ShouldListen(holding, false, false, false), "not this seat");
             Assert.IsFalse(CamazotzArLogic.ShouldListen(View(CamazotzHostFrames.Stopped), true, false, false));
             Assert.IsFalse(CamazotzArLogic.ShouldListen(View(CamazotzHostFrames.LobbyParty), true, false, false));
+            Assert.IsFalse(CamazotzArLogic.ShouldListen(
+                View(Edit(CamazotzHostFrames.LobbyParty, f => f["haunt"]["phase"] = "PREP")), true, false, false), "only a test in PREP");
             foreach (string phase in new[] { "COMPLETE", "FAILED" })
                 Assert.IsFalse(CamazotzArLogic.ShouldListen(View(Edit(CamazotzHostFrames.Holding, f => f["haunt"]["phase"] = phase)),
                     true, false, false), phase);
@@ -147,6 +151,100 @@ namespace ARPartyHorror.Tests
                 f["you"]["hold"] = null;
             }));
             AssertWire(CamazotzArLogic.Rescue(view, false), "{'type':'revive','targetId':'p2'}");
+        }
+
+        [Test]
+        public void TheLobbyCheckReachesEveryStatusAndAlwaysEnds()
+        {
+            var check = new CamazotzMicCheck();
+            Assert.AreEqual("untested", check.Word);
+            Assert.IsFalse(check.Tap(0, true));
+            Assert.IsTrue(check.Step(1, true, true));
+            check.Heard(0);
+            check.Heard(-1);
+            Assert.IsTrue(check.Testing, "quiet is not a pass");
+            check.Heard(1);
+            Assert.IsFalse(check.Testing, "the microphone closes on the pass");
+            Assert.AreEqual("ok", check.Word);
+            Assert.AreEqual("Microphone works", check.Line(0));
+
+            check.Tap(10, true);
+            Assert.IsFalse(check.Step(10 + CamazotzMicCheck.TestSeconds, true, true));
+            Assert.AreEqual("silent", check.Word);
+            Assert.AreEqual("No sound heard, try again", check.Line(0));
+
+            check.Tap(20, true);
+            Assert.IsFalse(check.Step(20, true, false));
+            Assert.AreEqual("No microphone found", check.Line(0));
+
+            Assert.IsTrue(check.Tap(30, false), "asks");
+            Assert.IsFalse(check.Step(30.5f, false, true));
+            Assert.AreEqual("none", check.Word, "no verdict while the popup is new");
+            check.Step(32, false, true);
+            Assert.AreEqual("Blocked: open Settings", check.Line(0));
+            Assert.IsTrue(check.Step(33, true, true), "a later allow still starts the test");
+
+            Assert.IsFalse(check.Step(34, false, true), "permission taken away mid test");
+            Assert.AreEqual("blocked", check.Word);
+
+            check.Tap(40, true);
+            check.Interrupt();
+            Assert.IsFalse(check.Step(40, true, true), "background or hidden");
+            check.Tap(41, true);
+            check.Forget();
+            Assert.IsFalse(check.Step(41, true, true), "haunt change or leaving");
+            Assert.AreEqual("untested", check.Word);
+
+            check.Tap(50, false);
+            check.Interrupt();
+            Assert.IsTrue(check.Step(55, true, true), "the permission popup pauses the app and the answer still counts");
+            Assert.AreEqual("[#####-----]", CamazotzMicCheck.Bar(CamazotzArLogic.LoudRms / 2));
+            Assert.AreEqual("[##########]", CamazotzMicCheck.Bar(1));
+        }
+
+        [Test]
+        public void TheCheckIsForLobbyAndPrepAndOnlyWordsAreShared()
+        {
+            Assert.IsTrue(CamazotzMicCheck.CanTest(View(CamazotzHostFrames.LobbyParty)));
+            Assert.IsFalse(CamazotzMicCheck.CanTest(View(CamazotzHostFrames.Holding)));
+            Assert.IsFalse(CamazotzMicCheck.CanTest(new CamazotzArView()));
+
+            var old = JObject.Parse(CamazotzHostFrames.LobbyParty);
+            Assert.IsNull(CamazotzMicCheck.HostWord(old, "p1"), "an old host is sent nothing");
+            Assert.IsNull(CamazotzMicCheck.StartWarning(old));
+            Assert.AreEqual("", CamazotzMicCheck.Team(old));
+
+            var now = Edit(CamazotzHostFrames.LobbyParty, f =>
+            {
+                f["players"][0]["micStatus"] = "ok";
+                f["players"][1]["micStatus"] = "blocked";
+            });
+            Assert.AreEqual("blocked", CamazotzMicCheck.HostWord(now, "p2"));
+            Assert.AreEqual("Ash: mic ready · Bel: mic blocked", CamazotzMicCheck.Team(now));
+            Assert.AreEqual("Not ready: Bel (mic blocked)", CamazotzMicCheck.StartWarning(now));
+            now["players"][1]["connected"] = false;
+            Assert.IsNull(CamazotzMicCheck.StartWarning(now), "only connected seats");
+            Assert.AreEqual("mic not tested", CamazotzMicCheck.Label("silent"));
+        }
+
+        [Test]
+        public void TheLobbyCheckBandsOverlapNothing()
+        {
+            var text = HauntArHudBands.CamazotzMicTextBand;
+            var button = HauntArHudBands.CamazotzMicTestBand;
+            Assert.IsFalse(text.Intersects(button));
+            var screen = new UnityEngine.Rect(0, 0, 1080, 1920);
+            foreach (var band in new[] { text, button })
+            {
+                foreach (float top in new[] { 1f, 0.94f })
+                    foreach (var other in HauntArHudBands.OccupiedByOthers(0f, top, false))
+                        Assert.IsFalse(band.Intersects(other));
+                foreach (var action in new[] { HostRoundAction.Begin, HostRoundAction.StartRound })
+                {
+                    var host = HostRoundControlLogic.FitHud(action, screen, 1080, 1920);
+                    Assert.IsFalse(band.Intersects(new HudBand(host.xMin, host.yMin, host.xMax, host.yMax)), action.ToString());
+                }
+            }
         }
 
         private static JObject Edit(string json, Action<JObject> change)
