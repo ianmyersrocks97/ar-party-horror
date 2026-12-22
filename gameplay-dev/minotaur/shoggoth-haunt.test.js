@@ -170,7 +170,7 @@ function cureSetup(g, touchers) {
 
 function cureDone(g) {
   const s = cureSetup(g);
-  g.run(S.CURE_MS, s.all);
+  g.run(g.rit().cure.durationMs, s.all);
   const f = g.cmd(s.chosen, 'finishCure', { channelId: s.yh.id });
   assert.equal(f.ok, true, JSON.stringify(f));
   if (g.quietOn) g.mutate((cp) => { cp.rite.nextStepAt = cp.vt + FAR; }); // the cure pulls a lunge in; a quiet scenario stays quiet
@@ -263,7 +263,7 @@ function playTick(g, pid, o) {
     if (o.rnd() < o.jitterP) { g.cmd(pid, 'reportMotion', { isStill: false }); g.cmd(pid, 'reportMotion', { isStill: false }); return; }
     g.cmd(pid, 'reportMotion', { isStill: true });
     if (!g.cmd(pid, 'holdAck', { channelId: holding.id }).ok) return;
-    if (holding.kind === S.YIELD_KIND && rit.cure.creditMs >= S.CURE_MS) g.cmd(pid, 'finishCure', { channelId: holding.id });
+    if (holding.kind === S.YIELD_KIND && rit.cure.creditMs >= rit.cure.durationMs) g.cmd(pid, 'finishCure', { channelId: holding.id });
     else if (holding.kind === S.MIRROR_KIND && rit.creditMs >= S.MIRROR_MS) g.cmd(pid, 'finishMirror', { channelId: holding.id });
     else if (holding.kind === S.TOUCH_KIND && !rit.cure.calm &&
       !s.players.some((p) => p.id !== pid && p.id !== rit.chosenId && !p.downed && p.connected && !p.roles.length)) g.cmd(pid, 'cancel', { channelId: holding.id });
@@ -284,7 +284,7 @@ function playTick(g, pid, o) {
     if (tgt) g.cmd(pid, 'strike', { targetId: tgt });
   };
   if (ph !== 'R3' || rit.stage === 'through') { fight(); return; }
-  const ids = s.players.filter((p) => p.connected).map((p) => p.id).sort();
+  const ids = s.players.filter((p) => p.connected && p.id !== o.skip).map((p) => p.id).sort();
   if (rit.stage === 'possession') {
     const chosen = rit.chosenId;
     if (pid === chosen) {
@@ -360,13 +360,13 @@ test('setup: impossible solo is declared in the lobby and begin refuses one seat
 
 test('setup: quotas for 2/3/8 seats are frozen at begin; boss 200 party; the lobby shows the moot solo 100', () => {
   assert.equal(makeHarness({ players: ['p1'] }).snap('p1').shoggoth.maxHp, S.BOSS_HP_SOLO);
-  for (const [n, touchers, circle] of [[2, 1, 1], [3, 2, 2], [8, 2, 7]]) {
+  for (const [n, touchers, circle, kind] of [[2, 1, 1, 'all-but-caller'], [3, 2, 2, 'all-but-caller'], [4, 2, 2, 'all-but-caller-and-one'], [8, 2, 6, 'all-but-caller-and-one']]) {
     const ids = Array.from({ length: n }, (_, i) => `p${i + 1}`);
     const g = makeHarness({ players: ids });
     const b = g.cmd('p1', 'begin');
     assert.equal(b.ok, true);
     assert.equal(b.bossHpMax, 200);
-    assert.deepEqual(b.quotas, { seats: n, circle: 'all-but-caller', circleHolders: circle, touchers, minRetained: 2 });
+    assert.deepEqual(b.quotas, { seats: n, circle: kind, circleHolders: circle, touchers, minRetained: 2 });
     assert.equal(g.hz('p1').quotas.touchers, touchers);
   }
 });
@@ -562,13 +562,13 @@ test('WIN duo: possession, cure (Chosen + one toucher), name, mirror hold + one 
   assert.ok(g.snap('p1').shoggoth.hp > 0); // banished, never killed
 });
 
-test('WIN with 3, 6 and 8 seats: two touchers cure, every retained seat but the Caller holds the circle', () => {
+test('WIN with 3, 6 and 8 seats: two touchers cure, the circle needs all but the Caller (and one more from 4 seats)', () => {
   for (const n of [3, 6, 8]) {
     const ids = Array.from({ length: n }, (_, i) => `p${i + 1}`);
     const g = toPossession(makeHarness({ players: ids }));
     assert.equal(g.rit().cure.required, 2);
     cureDone(g);
-    assert.equal(g.rit().circle.required, n - 1);
+    assert.equal(g.rit().circle.required, n >= 4 ? n - 2 : n - 1);
     const caller = g.ids[n - 1];
     winRite(g, caller);
     assert.equal(g.h.getPhase(), 'COMPLETE', `n=${n}`);
@@ -668,13 +668,15 @@ test('LOSS INSUFFICIENT_ROSTER in R3: the retained seats drop below two', () => 
 
 // The Chosen is possessed and cannot strike, so one helper lands three 20-damage hits 1 s apart inside the 5 s window.
 function suppressOnce(g) {
-  const h = helpersOf(g)[0];
+  const [h, mate] = helpersOf(g);
+  const last = g.ids.length >= S.SPARE_MIN_PLAYERS ? mate : h; // 4+ seats: one seat alone never stuns
   g.walk(h, S.MIRROR_NODE);
+  g.walk(last, S.MIRROR_NODE);
   assert.equal(g.cmd(h, 'strike', { targetId: 'shoggoth' }).ok, true);
   g.advance(1000);
   assert.equal(g.cmd(h, 'strike', { targetId: 'shoggoth' }).ok, true);
   g.advance(1000);
-  const r = g.cmd(h, 'strike', { targetId: 'shoggoth' });
+  const r = g.cmd(last, 'strike', { targetId: 'shoggoth' });
   assert.equal(r.ok, true, JSON.stringify(r));
   return r;
 }
@@ -1843,6 +1845,8 @@ test('exports: constants match the spec', () => {
   assert.equal(S.MIRROR_MS, 5000);
   assert.equal(S.CURE_MS, 26000);
   assert.equal(S.CURE_SLIP_MS, 7000);
+  assert.deepEqual([S.SPARE_MIN_PLAYERS, S.CURE_SPARE_MS, S.CURE_SPARE_SLIP_MS, S.CHOSEN_PASS_MS, S.MIRROR_CAP_MS], [4, 40000, 9000, 45000, 20000]);
+  assert.equal(S.MIN_DISTINCT_STRIKERS, 2);
   assert.equal(S.THROUGH_MS, 45000);
   assert.equal(S.RITE_IDLE_MS, 15000);
   assert.equal(S.INTENSITY_CAP, 2);
@@ -1871,7 +1875,7 @@ test('exports: constants match the spec', () => {
   assert.equal(S.REVIVE_MS, 3000);
   assert.deepEqual(S.PLAYABLE_NODES, ['hall', 'hall-fork', 'tribute-door', 'spine', 'corner-a', 'corner-b', 'mouth']);
   assert.deepEqual(S.quotasFor(1), { seats: 1, circle: 'impossible-solo', circleHolders: 0, touchers: 0, minRetained: 2 });
-  assert.deepEqual(S.quotasFor(4), { seats: 4, circle: 'all-but-caller', circleHolders: 3, touchers: 2, minRetained: 2 });
+  assert.deepEqual(S.quotasFor(4), { seats: 4, circle: 'all-but-caller-and-one', circleHolders: 2, touchers: 2, minRetained: 2 });
 });
 
 test('playable nodes only: no cellar-mouth, stairwell, yard or sealed is ever a shadow spawn, a move target or a lie claim', () => {
@@ -2339,4 +2343,316 @@ test('NO SQUATTING: two revives finishing in the same instant get the target up 
   w.settled();
   w.adv(3000);
   w.settled();
+});
+
+// ----------------------------------------------------------------------------------------------- one seat to spare (4+ seats)
+const FOUR = ['p1', 'p2', 'p3', 'p4'];
+
+// Ordinary play in which p4 is a passenger: nobody gives it a job, and it only sits, blinks or flips its tracking.
+function griefRun(kind, players, seed) {
+  const bad = players[players.length - 1];
+  const g = makeHarness({ players, seed, matchNonce: seed * 31 + 7 });
+  const o = { rnd: mulberry(seed * 7919 + 17), idleP: 0.05, dodgeP: 0.9, jitterP: 0.001, seen: new Map(), skip: bad };
+  g.cmd(players[0], 'begin');
+  g.cmd(players[0], 'start');
+  let on = true;
+  for (let t = 500; t < 1200000 && !['COMPLETE', 'FAILED'].includes(g.h.getPhase()); t += 500) {
+    for (const pid of players) if (pid !== bad) playTick(g, pid, o);
+    if (t % 4000 === 0) {
+      on = !on;
+      if (kind === 'blink') g.h.setConnected(bad, on, g.getNow());
+      if (kind === 'tracking') g.cmd(bad, 'trackingState', { state: on ? 'tracking' : 'lost' });
+    }
+    g.advance(500);
+  }
+  return pub(g).shoggoth.outcome;
+}
+for (const kind of ['silent', 'blink', 'tracking']) {
+  test(`one seat to spare: a ${kind} seat cannot make a party of 4 or 6 lose`, () => {
+    for (const n of [4, 6]) {
+      const players = Array.from({ length: n }, (_, i) => `p${i + 1}`);
+      // ordinary play can still wipe now and then (about 1 in 20 at 4 seats), so a rate, not every seed; the all-seats circle wins none
+      let won = 0;
+      for (let seed = 1; seed <= 20; seed += 1) won += griefRun(kind, players, seed) === 'SHOGGOTH_BANISHED' ? 1 : 0;
+      assert.ok(won >= 17, `${n} seats: ${won}/20`);
+    }
+  });
+}
+
+test('one seat to spare: a silent seat that is TAKEN is let go after 45 s without a yield, then the party wins', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const silent = chosenOf(g);
+  g.advance(S.CHOSEN_PASS_MS - 1000);
+  assert.equal(chosenOf(g), silent);
+  g.advance(1000);
+  assert.notEqual(chosenOf(g), silent);
+  assert.equal(lastLog(g, 'POSSESSED').reason, 'yield-idle');
+  const rest = g.ids.filter((i) => i !== silent);
+  const s = cureSetup(g, rest.filter((i) => i !== chosenOf(g)));
+  g.run(S.CURE_SPARE_MS, s.all);
+  assert.equal(g.cmd(s.chosen, 'finishCure', { channelId: s.yh.id }).ok, true);
+  winRite(g, rest[0], rest.slice(1));
+  assert.equal(pub(g).shoggoth.banished, true);
+});
+
+test('one seat to spare: a yielding Chosen and parties of 2 or 3 are never passed on; a passed taking keeps the credit', () => {
+  for (const players of [['p1', 'p2'], ['p1', 'p2', 'p3']]) {
+    const g = toPossession(makeHarness({ players }));
+    const c = chosenOf(g);
+    g.advance(120000);
+    assert.equal(chosenOf(g), c);
+  }
+  const y = toPossession(makeHarness({ players: FOUR }));
+  const c = chosenOf(y);
+  y.walk(c, 'hall');
+  const r = y.cmd(c, 'beginYield');
+  y.run(S.CHOSEN_PASS_MS * 2, [{ pid: c, id: r.channelId }]); // yielding with no toucher yet
+  assert.equal(chosenOf(y), c);
+  const e = toPossession(makeHarness({ players: FOUR }));
+  const s = cureSetup(e);
+  e.run(20000, s.all);
+  e.cmd(s.chosen, 'cancel', { channelId: s.yh.id }); // a slip keeps 20000 - 9000
+  e.advance(S.CHOSEN_PASS_MS);
+  assert.notEqual(chosenOf(e), s.chosen);
+  assert.equal(e.rit().cure.creditMs, 20000 - S.CURE_SPARE_SLIP_MS);
+});
+
+test('one seat to spare: a possessed seat AND a missing seat: the other two cure, the cured Chosen plus one make the circle', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const chosen = chosenOf(g);
+  const missing = helpersOf(g)[2];
+  const [a, b] = helpersOf(g);
+  cureDone(g);
+  winRite(g, a, [b, chosen]);
+  assert.equal(pub(g).shoggoth.banished, true);
+  assert.equal(g.snap(missing).you.hold, null);
+});
+
+test('one seat to spare: two seats missing still fail, and a trio still needs every seat', () => {
+  for (const [players, holders] of [[FOUR, ['p2']], [['p1', 'p2', 'p3', 'p4', 'p5'], ['p2', 'p3']], [['p1', 'p2', 'p3'], ['p2']]]) {
+    const g = toPossession(makeHarness({ players }));
+    cureDone(g);
+    g.walk('p1', 'spine');
+    g.cmd('p1', 'speakTrueName');
+    for (const pid of holders) { g.walk(pid, 'hall'); assert.equal(g.cmd(pid, 'beginCircle').ok, true); }
+    assert.equal(g.rit().circle.complete, false, String(players.length));
+    assert.equal(errCode(g.cmd('p1', 'beginMirror')), 'RITUAL_BLOCKED');
+  }
+});
+
+test('one seat to spare: the outsider cannot stun it alone, sit on the mirror, or grab the name straight back', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  cureDone(g);
+  g.walk('p4', 'spine');
+  assert.equal(g.cmd('p4', 'speakTrueName').ok, true);
+  g.walk('p2', 'spine'); // in reach of the vent
+  assert.ok(g.snap('p2').haunt.strikeTargets.includes('shoggoth'));
+  for (let i = 0; i < 3; i += 1) { assert.equal(g.cmd('p2', 'strike', { targetId: 'shoggoth' }).suppressedNow, false); g.advance(1000); }
+  const held = ['p2', 'p3'].map((pid) => { g.walk(pid, 'hall'); return { pid, id: g.cmd(pid, 'beginCircle').channelId }; });
+  const m = g.cmd('p4', 'beginMirror');
+  g.run(1000, [...held, { pid: 'p4', id: m.channelId }]);
+  g.cmd('p4', 'cancel', { channelId: m.channelId }); // lets the mirror go: a break
+  assert.equal(lastLog(g, 'STAGE_RESET').reason, 'mirror-lost');
+  g.quiet();
+  cureDone(g);
+  g.walk('p4', 'spine');
+  assert.equal(errCode(g.cmd('p4', 'speakTrueName')), 'RITUAL_BLOCKED'); // the others get first go
+  g.advance(S.RITE_IDLE_MS);
+  assert.equal(g.cmd('p4', 'speakTrueName').ok, true);
+  g.advance(S.RITE_IDLE_MS); // and idles: barred again, someone else names and wins
+  assert.equal(errCode(g.cmd('p4', 'speakTrueName')), 'RITUAL_BLOCKED');
+  winRite(g, 'p1', ['p2', 'p3']);
+  assert.equal(pub(g).shoggoth.banished, true);
+});
+
+test('one seat to spare: a fully credited mirror nobody finishes banishes at the cap', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  cureDone(g);
+  const s = mirrorSetup(g, 'p4', ['p1', 'p2']);
+  g.run(S.MIRROR_CAP_MS - 500, s.all);
+  assert.equal(pub(g).shoggoth.banished, false);
+  g.advance(500); // nobody sends finishMirror
+  assert.equal(pub(g).shoggoth.banished, true);
+  assert.equal(g.h.getPhase(), 'COMPLETE');
+});
+
+test('one seat to spare: the pass-on is chunk-independent', () => {
+  const run = (step) => {
+    const g = toPossession(makeHarness({ players: FOUR }));
+    for (let t = 0; t < 70000; t += step) g.advance(step);
+    return [chosenOf(g), logs(g, 'POSSESSED').length];
+  };
+  assert.deepEqual(run(500), run(70000));
+});
+
+const seats = (n) => Array.from({ length: n }, (_, i) => `p${i + 1}`);
+const credit = (g) => g.rit().cure.creditMs;
+
+test('one seat to spare: a Chosen who starts the cure and stops is passed on, and the credit goes with it', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const s = cureSetup(g);
+  g.run(20000, s.all);
+  g.cmd(s.chosen, 'cancel', { channelId: s.yh.id });
+  const kept = credit(g);
+  g.advance(S.CHOSEN_PASS_MS);
+  assert.notEqual(chosenOf(g), s.chosen);
+  assert.equal(credit(g), kept);
+  const s2 = cureSetup(g, g.ids.filter((i) => i !== s.chosen && i !== chosenOf(g)));
+  g.run(S.CURE_SPARE_MS - kept, s2.all);
+  assert.equal(g.cmd(s2.chosen, 'finishCure', { channelId: s2.yh.id }).ok, true);
+});
+
+test('one seat to spare: a toucher can finish a fully credited cure; not in a trio', () => {
+  for (const [players, ok] of [[FOUR, true], [seats(3), false]]) {
+    const g = toPossession(makeHarness({ players }));
+    const s = cureSetup(g);
+    g.run(g.rit().cure.durationMs, s.all);
+    const r = g.cmd(s.held[0].pid, 'finishCure', { channelId: s.held[0].id });
+    assert.equal(r.ok, ok, JSON.stringify(r));
+    assert.equal(logs(g, 'CHOSEN_CURED').length, ok ? 1 : 0);
+  }
+});
+
+test('one seat to spare: the old 26 s of credit does not finish the cure at 4+ seats', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const s = cureSetup(g);
+  g.run(S.CURE_MS, s.all);
+  assert.equal(errCode(g.cmd(s.chosen, 'finishCure', { channelId: s.yh.id })), 'RITUAL_BLOCKED');
+  assert.equal(errCode(g.cmd(s.held[0].pid, 'finishCure', { channelId: s.held[0].id })), 'RITUAL_BLOCKED');
+  g.run(S.CURE_SPARE_MS - S.CURE_MS, s.all);
+  assert.equal(g.cmd(s.chosen, 'finishCure', { channelId: s.yh.id }).ok, true);
+});
+
+test('one seat to spare: the pass never takes the last hero who can still help', () => {
+  for (const gone of [true, false]) {
+    const g = toPossession(makeHarness({ players: FOUR }));
+    g.mutate((cp) => { cp.rite.chosen = 'p4'; for (const p of cp.players) if (p.id === 'p2' || p.id === 'p3') { p.downed = true; p.hp = 0; } });
+    if (gone) g.h.setConnected('p4', false, g.getNow());
+    g.advance(S.CHOSEN_PASS_MS - 1000);
+    g.walk('p1', 'hall');
+    assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).ok, true);
+    g.advance(3000);
+    assert.equal(logs(g, 'revive-cancelled').length, 0, String(gone));
+    assert.equal(pub(g).players.find((p) => p.id === 'p2').downed, false, String(gone));
+  }
+});
+
+test('one seat to spare: one seat alone never stuns, two do; 2 and 3 seats keep the one-striker stun', () => {
+  for (const n of [2, 3, 4, 8]) {
+    const g = toR3(makeHarness({ players: seats(n) }));
+    g.quiet();
+    g.walk('p2', 'spine');
+    g.walk('p1', 'spine');
+    for (let i = 0; i < 12 && !pub(g).shoggoth.suppressed; i += 1) { assert.equal(g.cmd('p2', 'strike', { targetId: 'shoggoth' }).ok, true); g.advance(1000); }
+    assert.equal(pub(g).shoggoth.suppressed, n < 4, String(n));
+    if (n >= 4) assert.equal(g.cmd('p1', 'strike', { targetId: 'shoggoth' }).suppressedNow, true, String(n));
+  }
+});
+
+test('one seat to spare: the quotas follow the retained seats, not the starting ones', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const gone = helpersOf(g)[2];
+  g.h.setConnected(gone, false, g.getNow());
+  g.advance(S.DISCONNECT_GRACE_MS + 1000);
+  assert.equal(g.h.expireSeats([gone], g.getNow()).expired, true);
+  const s = cureSetup(g);
+  assert.equal(g.rit().cure.durationMs, S.CURE_MS);
+  g.run(S.CURE_MS, s.all);
+  assert.equal(g.cmd(s.chosen, 'finishCure', { channelId: s.yh.id }).ok, true);
+  const [a, b] = [s.chosen, ...s.touchers];
+  g.walk(a, 'spine');
+  assert.equal(g.cmd(a, 'speakTrueName').ok, true);
+  g.walk(b, 'hall');
+  g.cmd(b, 'beginCircle');
+  assert.equal(g.rit().circle.complete, false);
+  // 5 seats down to 4: two holders are enough again
+  const f = toPossession(makeHarness({ players: seats(5) }));
+  const out = helpersOf(f)[3];
+  f.h.setConnected(out, false, f.getNow());
+  f.advance(S.DISCONNECT_GRACE_MS + 1000);
+  f.h.expireSeats([out], f.getNow());
+  cureDone(f);
+  const [caller, x, y] = f.ids.filter((i) => i !== out);
+  f.walk(caller, 'spine');
+  assert.equal(f.cmd(caller, 'speakTrueName').ok, true);
+  for (const pid of [x, y]) { f.walk(pid, 'hall'); f.cmd(pid, 'beginCircle'); }
+  assert.equal(f.rit().circle.complete, true);
+});
+
+test('one seat to spare: the pass waits for an unsettled seat, keeps its remaining time, and moves off the old Chosen', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const c = chosenOf(g);
+  g.walk(c, 'spine'); // nearest the mirror: the public rule would pick it again
+  const other = helpersOf(g)[0];
+  g.h.setConnected(other, false, g.getNow());
+  g.mutate((cp) => { cp.rite.passAt = cp.vt + S.DISCONNECT_GRACE_MS + 2000; }); // due 2 s after the seat goes unsettled
+  g.advance(S.DISCONNECT_GRACE_MS + 10000);
+  assert.equal(chosenOf(g), c);
+  g.h.setConnected(other, true, g.getNow());
+  g.advance(1000);
+  assert.equal(chosenOf(g), c); // the unsettled time did not run the clock
+  g.advance(1500);
+  assert.notEqual(chosenOf(g), c);
+});
+
+test('one seat to spare: a restored checkpoint without the pass clock does not swap the Chosen at once', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  const c = chosenOf(g);
+  g.advance(S.CHOSEN_PASS_MS + 1000 - 2000);
+  g.mutate((cp) => { delete cp.rite.passAt; });
+  g.advance(1000);
+  assert.equal(chosenOf(g), c);
+  g.advance(S.CHOSEN_PASS_MS);
+  assert.notEqual(chosenOf(g), c);
+});
+
+test('one seat to spare: the mirror cap has its own clock edge, needs full credit, and leaves 2 and 3 seats alone', () => {
+  const start = () => {
+    const g = toPossession(makeHarness({ players: FOUR }));
+    cureDone(g);
+    return [g, mirrorSetup(g, 'p4', ['p1', 'p2'])];
+  };
+  const [g, s] = start();
+  g.mutate((cp) => { for (const h of cp.holds) if (h.kind === S.MIRROR_KIND) h.startedAt -= 137; });
+  const startedAt = g.h.checkpoint().holds.find((h) => h.kind === S.MIRROR_KIND).startedAt;
+  g.run(S.MIRROR_CAP_MS - 200, s.all);
+  g.advance(600);
+  assert.equal(g.h.checkpoint().boss.completedAt, startedAt + S.MIRROR_CAP_MS);
+  const [h, t] = start();
+  h.run(S.MIRROR_CAP_MS - 500, t.all);
+  h.mutate((cp) => { cp.rite.creditMs = 0; });
+  h.advance(500);
+  assert.equal(pub(h).shoggoth.banished, false);
+  for (const n of [2, 3]) {
+    const d = toPossession(makeHarness({ players: seats(n) }));
+    cureDone(d);
+    const m = mirrorSetup(d, 'p1');
+    d.run(S.MIRROR_CAP_MS + 1000, m.all);
+    assert.equal(pub(d).shoggoth.banished, false, String(n));
+    assert.equal(d.rit().step, 'mirror', String(n));
+  }
+});
+
+test('one seat to spare: the mirror cap waits for an unsettled seat', () => {
+  const g = toPossession(makeHarness({ players: seats(5) }));
+  cureDone(g);
+  g.h.setConnected('p5', false, g.getNow());
+  g.advance(S.DISCONNECT_GRACE_MS - 2000); // it goes unsettled 2 s into the mirror
+  const s = mirrorSetup(g, 'p4', ['p1', 'p2', 'p3']);
+  g.run(S.MIRROR_CAP_MS + 500, s.all);
+  assert.equal(pub(g).shoggoth.banished, false);
+  assert.equal(g.rit().step, 'mirror');
+});
+
+test('one seat to spare: a broken circle does not bar the Caller', () => {
+  const g = toPossession(makeHarness({ players: FOUR }));
+  cureDone(g);
+  const s = mirrorSetup(g, 'p4', ['p1', 'p2']);
+  g.cmd('p1', 'cancel', { channelId: s.held[0].id });
+  assert.equal(lastLog(g, 'STAGE_RESET').reason, 'circle-broken');
+  g.quiet();
+  g.advance(S.HOLD_COOLDOWN_MS);
+  cureDone(g);
+  g.walk('p4', 'spine');
+  assert.equal(g.cmd('p4', 'speakTrueName').ok, true);
 });

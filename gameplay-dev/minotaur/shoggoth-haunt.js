@@ -12,14 +12,14 @@
  * for THROUGH_MS. POSSESSION: it takes ONE hero (the Chosen, picked by a public rule): the Chosen is never killable, cannot
  * strike or lead, and must be CURED by a simultaneous gentle touch (>= 1-2 touchers + the Chosen's own yield, hands in view,
  * the room calm of husks). BANISH: once cured, one Caller taps the true name at the mirror (spine, no string stored) and holds
- * the mirror 5000 credited ms while EVERY other retained seat holds the circle at hall. A break (the mirror hold or the circle
+ * the mirror 5000 credited ms while every other retained seat holds the circle at hall (from 4 seats: all but ONE of them). A break (the mirror hold or the circle
  * is lost) re-possesses a hero, intensity +1: an intensified return to the R2 ritual state. Movement speed NEVER changes.
  *
  * Flow: LOBBY -> begin -> PREP -> start -> R1 (3 shadows, tutorial hallucination) -> BREATHER_1 -> R2 (2 waves x 2 shadows, a
  * real hallucination beat, circle practice) -> BREATHER_2 -> R3 (through -> possession -> banish) -> COMPLETE | FAILED.
  *
  * Seats: 2-8 only (IMPOSSIBLE SOLO, declared before start; the No-Traitor walk is an owner question, not built). No solo
- * carry: every win needs the Chosen + a toucher, then the Caller + every other seat, simultaneously.
+ * carry: every win needs the Chosen + a toucher, then the Caller + the circle quota, simultaneously.
  */
 
 const { buildGraph } = require('./engine.js');
@@ -57,6 +57,14 @@ const RITUAL_KINDS = [CIRCLE_KIND, MIRROR_KIND, TOUCH_KIND, YIELD_KIND];
 
 const MIN_PLAYERS = 2; // SOURCE (L02:298 + slice minPlayers 2): impossible solo
 const MIRROR_MS = 5000; // SOURCE: slice durationMs 5000
+// DESIGN DRAFT, departs from the source "all players in the circle": from this many retained seats the circle may miss ONE, and no
+// single seat may hold the finale up. 4, not 3: a trio's cure already needs all three seats (the Chosen + two touchers).
+const SPARE_MIN_PLAYERS = 4;
+const CHOSEN_PASS_MS = 45000; // DESIGN DRAFT (4+ seats): a Chosen who is not yielding this long after the taking is let go; it takes another, cure credit handed on
+const MIRROR_CAP_MS = 20000; // DESIGN DRAFT (4+ seats): an unfinished mirror hold ends: banished if fully credited, else cut
+// DESIGN DRAFT pacing (4+ seats): with a seat to spare the cure and banish got too easy, so the cure is longer and a slip dearer.
+const CURE_SPARE_MS = 40000;
+const CURE_SPARE_SLIP_MS = 9000;
 const CURE_MS = 26000; // DESIGN DRAFT: credited gentle-touch time (calm room, all holders live)
 const CURE_SLIP_MS = 7000; // DESIGN DRAFT (r2 P2-4): losing a required cure hold pauses the cure and costs this much credit, once per loss
 const CURE_TOUCHERS_CAP = 2; // DESIGN DRAFT: simultaneous touchers = min(2, retained seats - 1)
@@ -98,6 +106,7 @@ const STRIKE_DAMAGE = 20; // LOCKED base hit
 const PUNCH_DAMAGE = 10; // LOCKED (LOCKS section R)
 const STRIKE_COOLDOWN_MS = 1000;
 const STRIKE_RANGE_HOPS = 1;
+const MIN_DISTINCT_STRIKERS = 2; // 4+ seats: one seat alone can never stun (the 3rd recovery loses)
 const SUPPRESS_DAMAGE = 50; // LOCKED threshold: 50 damage ...
 const SUPPRESS_WINDOW_MS = 5000; // ... in 5 s ...
 const SUPPRESSED_DURATION_MS = 12000; // ... DESIGN DRAFT R3 suppression 12 s (includes the 2 s stun)
@@ -127,9 +136,12 @@ const STAGES = ['through', 'possession', 'banish'];
 
 const cmpStr = (a, b) => (a < b ? -1 : a > b ? 1 : 0);
 
+// Circle holders needed (the Caller is never one of them).
+const circleNeed = (n) => Math.max(0, n >= SPARE_MIN_PLAYERS ? n - 2 : n - 1);
+
 function quotasFor(n) {
   if (n < MIN_PLAYERS) return { seats: n, circle: 'impossible-solo', circleHolders: 0, touchers: 0, minRetained: MIN_PLAYERS };
-  return { seats: n, circle: 'all-but-caller', circleHolders: n - 1, touchers: Math.min(CURE_TOUCHERS_CAP, n - 1), minRetained: MIN_PLAYERS };
+  return { seats: n, circle: n >= SPARE_MIN_PLAYERS ? 'all-but-caller-and-one' : 'all-but-caller', circleHolders: circleNeed(n), touchers: Math.min(CURE_TOUCHERS_CAP, n - 1), minRetained: MIN_PLAYERS };
 }
 
 function createShoggothHaunt(options = {}) {
@@ -178,7 +190,7 @@ function createShoggothHaunt(options = {}) {
   const freshRound = () => ({ tutorialStarted: false, wave: 0, lieSent: false, beat: 0 });
   const freshRite = () => ({
     stage: 'through', step: 'idle', attempt: 1, caller: null, lastAt: null, creditMs: 0, intensity: 0,
-    chosen: null, lastChosen: null, cured: false, cureCreditMs: 0, cureSlipped: false, possessions: 0, steps: 0, throughAt: null, nextStepAt: null,
+    chosen: null, lastChosen: null, passAt: null, failedCaller: null, barUntil: null, cured: false, cureCreditMs: 0, cureSlipped: false, possessions: 0, steps: 0, throughAt: null, nextStepAt: null,
   });
 
   function build(opts) {
@@ -300,11 +312,13 @@ function createShoggothHaunt(options = {}) {
   const hops = (a, b) => { const v = distMap(a).get(b); return v === undefined ? Infinity : v; };
 
   // ------------------------------------------------------------ the circle (banish stage)
-  // Every retained seat except the caller must hold the circle, live and able.
+  // Enough retained seats other than the caller hold the circle, live and able (circleNeed: all of them, or all but one from 4 seats).
+  const spare = () => S.players.size >= SPARE_MIN_PLAYERS;
+  const cureMs = () => (spare() ? CURE_SPARE_MS : CURE_MS);
+  const slipMs = () => (spare() ? CURE_SPARE_SLIP_MS : CURE_SLIP_MS);
   function circleComplete(at = S.vt, caller = S.rite.caller) {
-    const need = playersSorted().filter((p) => p.id !== caller);
-    if (!need.length) return false;
-    return need.every((p) => isAble(p) && circleHoldOf(p.id, at));
+    const need = circleNeed(S.players.size);
+    return need > 0 && playersSorted().filter((p) => p.id !== caller && isAble(p) && circleHoldOf(p.id, at)).length >= need;
   }
 
   // ------------------------------------------------------------ possession and the cure
@@ -344,6 +358,7 @@ function createShoggothHaunt(options = {}) {
 
   // The taken hero stops being a valid victim and a reviver at once, inside the command that took them (no next-tick cleanup).
   function takeHero(chosen) {
+    S.rite.passAt = S.vt + CHOSEN_PASS_MS;
     dropAttacksAimedAt(chosen, 'target-possessed');
     cancelRevivesBy(chosen, 'possessed');
   }
@@ -365,16 +380,27 @@ function createShoggothHaunt(options = {}) {
 
   // The Chosen is gone (seat expired): pick again by the public rule, no penalty. The counter moves only on a REAL pick (r1 P1-1):
   // an empty pool for N kit steps must not make the next tie-break depend on how the clock was chunked.
-  function repossess(reason) {
+  function repossess(reason, previous = S.rite.lastChosen) {
     for (const ch of holdsOrdered()) if (ch.kind === TOUCH_KIND || ch.kind === YIELD_KIND) cancelHold(ch.playerId, 'rechosen');
-    S.rite.cureCreditMs = 0;
-    const chosen = pickChosen(S.rite.lastChosen);
+    if (reason !== 'yield-idle') S.rite.cureCreditMs = 0; // a passed taking hands its credit on
+    const chosen = pickChosen(previous);
     S.rite.chosen = chosen;
     if (chosen) {
       S.rite.possessions += 1;
       takeHero(chosen);
       log('POSSESSED', { playerId: chosen, attemptId: riteId(), reason });
     }
+  }
+
+  // 4+ seats: a Chosen who is silent, blinking or losing tracking cannot hold the cure hostage. Only with no live yield; the cure credit
+  // is handed on, so nothing earned is ever lost. Never while the able seats are only enough to touch: nobody who could still help is taken.
+  function passTaking() {
+    const r = S.rite;
+    if (!spare() || S.vt < r.passAt || yieldHoldOf(r.chosen) || !kit.rosterStatus().settled) return;
+    if (kit.rosterStatus().able <= touchersRequired()) return; // the next Chosen must leave enough helpers standing
+    r.passAt = S.vt + CHOSEN_PASS_MS;
+    const next = pickChosen(r.chosen);
+    if (next && next !== r.chosen) repossess('yield-idle', r.chosen);
   }
 
   // The room steadies when the cure lands: every hero still standing recovers CURE_HEAL (never on a break: a break is not a reward).
@@ -391,6 +417,7 @@ function createShoggothHaunt(options = {}) {
     r.chosen = null;
     r.lastChosen = chosen;
     r.cureCreditMs = 0;
+    if (r.failedCaller) r.barUntil = S.vt + RITE_IDLE_MS; // after a break the others get the same head start at the new mirror
     r.nextStepAt = Math.min(r.nextStepAt, S.vt + BANISH_STEP_MS); // the Mirror Step follows into the banish (r1 P1-2); its open tells stay
     steadyParty();
     log('CHOSEN_CURED', { playerId: chosen, by, attemptId: riteId() });
@@ -406,11 +433,19 @@ function createShoggothHaunt(options = {}) {
     r.creditMs = 0;
   }
 
+  // 4+ seats: the Caller who let an attempt down waits RITE_IDLE_MS before naming again, so an outsider cannot keep the finishing step.
+  function barCaller(id) {
+    if (!spare()) return;
+    S.rite.failedCaller = id;
+    S.rite.barUntil = S.vt + RITE_IDLE_MS;
+  }
+
   // No penalty: the attempt never reached the mirror hold.
   function abandonRite(reason) {
     const r = S.rite;
     if (r.step !== 'named') return false;
     cancelHold(r.caller, 'rite-abandoned');
+    barCaller(r.caller);
     newAttempt();
     log('RITE_ABANDONED', { attempt: r.attempt, reason });
     return true;
@@ -424,6 +459,7 @@ function createShoggothHaunt(options = {}) {
     const caller = r.caller;
     r.step = 'named'; // guards re-entry through onHoldCancelled
     if (caller) cancelHold(caller, 'rite-broken');
+    if (reason === 'mirror-lost') barCaller(caller); // a broken circle is not the Caller's fault
     newAttempt();
     r.stage = 'possession';
     r.cured = false;
@@ -469,7 +505,7 @@ function createShoggothHaunt(options = {}) {
     // r1 P2-2: no cure or mirror credit accrues while the Shoggoth is stunned (holds stay leased, the clock does not bank).
     if (damageWindow.suppressed(S.boss, from) || unsettledBefore(dt)) return;
     if (r.stage === 'possession' && r.cured === false && cureActive(from) && calm()) {
-      r.cureCreditMs = Math.min(CURE_MS, r.cureCreditMs + dt);
+      r.cureCreditMs = Math.min(cureMs(), r.cureCreditMs + dt);
       r.cureSlipped = false;
     } else if (r.stage === 'banish' && r.step === 'mirror' && mirrorHoldOf(r.caller, from) && circleComplete(from)) {
       r.creditMs = Math.min(MIRROR_MS, r.creditMs + dt);
@@ -484,7 +520,7 @@ function createShoggothHaunt(options = {}) {
     if (p && RITUAL_KINDS.includes(ch.kind) && HOLD_COOLDOWN_REASONS.includes(reason)) p.holdCdUntil = S.vt + HOLD_COOLDOWN_MS;
     if (ch.kind === MIRROR_KIND) S.rite.creditMs = 0;
     else if ((ch.kind === TOUCH_KIND || ch.kind === YIELD_KIND) && !S.rite.cureSlipped && !cureActive()) {
-      S.rite.cureCreditMs = Math.max(0, S.rite.cureCreditMs - CURE_SLIP_MS);
+      S.rite.cureCreditMs = Math.max(0, S.rite.cureCreditMs - slipMs());
       S.rite.cureSlipped = true;
     }
   }
@@ -817,6 +853,11 @@ function createShoggothHaunt(options = {}) {
       // r1 P1-2: a holder at 0 Sanity loses the hold (public reason sanity-broken); they may re-hold once Sanity > 0.
       if (ph === 'R3' && p.sanity <= 0) cancelHold(ch.playerId, SANITY_BROKEN_REASON);
       else if (ch.kind === CIRCLE_KIND && rite.step !== 'mirror' && S.vt - ch.startedAt >= CIRCLE_CAP_MS) cancelHold(ch.playerId, 'hold-cap');
+      else if (ch.kind === MIRROR_KIND && spare() && S.vt - ch.startedAt >= MIRROR_CAP_MS && kit.rosterStatus().settled) {
+        // full credit and a standing circle: the rite is done whether or not the Caller says so (nobody can sit on the win)
+        if (rite.creditMs >= MIRROR_MS && circleComplete()) completeBanish(ch.playerId);
+        else cancelHold(ch.playerId, 'hold-cap');
+      }
     }
     riteCheck();
     S.revives = S.revives.filter((r) => {
@@ -824,6 +865,20 @@ function createShoggothHaunt(options = {}) {
       if (!good) log('revive-cancelled', { reviverId: r.reviverId, targetId: r.targetId, reason: 'invalidated' });
       return good;
     });
+  }
+
+  function completeBanish(pid) {
+    S.holds.delete(pid);
+    S.rite.creditMs = 0;
+    S.boss.damageTaken += STRIKE_DAMAGE; // the rite contributes base 20 through the same ledger, once, then wins
+    S.boss.hp = Math.max(0, S.boss.hp - STRIKE_DAMAGE);
+    S.boss.banished = true;
+    S.boss.banishedBy = pid;
+    S.boss.banishedAt = S.vt;
+    damageWindow.clear(S.boss);
+    S.boss.outcome = BANISHED_OUTCOME;
+    S.boss.completedAt = S.vt;
+    log('SHOGGOTH_BANISHED', { playerId: pid, nodeId: MIRROR_NODE, outcome: BANISHED_OUTCOME });
   }
 
   // Sage-style: an explicit channel id is required, including for the non-timed circle release.
@@ -897,7 +952,7 @@ function createShoggothHaunt(options = {}) {
       S.rite.nextStepAt = S.vt + STEP_FIRST_MS;
       S.nextBeatAt = S.vt + BEAT_MS;
       S.nextDrainAt = S.vt + DRAIN_EVERY_MS;
-      log('shoggoth-finale-ready', { circleNode: CIRCLE_NODE, cureNode: CURE_NODE, mirrorNode: MIRROR_NODE, ventNode: GHOST_NODE, mirrorMs: MIRROR_MS, cureMs: CURE_MS });
+      log('shoggoth-finale-ready', { circleNode: CIRCLE_NODE, cureNode: CURE_NODE, mirrorNode: MIRROR_NODE, ventNode: GHOST_NODE, mirrorMs: MIRROR_MS, cureMs: cureMs() });
     }
   }
 
@@ -955,8 +1010,9 @@ function createShoggothHaunt(options = {}) {
           for (let i = 0; i < S.N; i += 1) spawnShadow();
           S.nextBeatAt = S.vt + BEAT_MS;
         }
-      } else if (S.rite.stage === 'possession' && !S.rite.chosen) {
-        repossess('no-chosen');
+      } else if (S.rite.stage === 'possession') {
+        if (!S.rite.chosen) repossess('no-chosen');
+        else passTaking();
       }
     }
     // The kit calls progress after the last seat change and its loss verdict.
@@ -1022,6 +1078,7 @@ function createShoggothHaunt(options = {}) {
     if (dt <= 0 || phase() !== 'R3' || !unsettledBefore(dt)) return;
     if (r.lastAt !== null) r.lastAt += dt;
     if (r.throughAt !== null && r.stage === 'through') r.throughAt += dt;
+    if (r.passAt !== null && r.stage === 'possession') r.passAt += dt;
   }
 
   function timers({ edge, future }) {
@@ -1036,11 +1093,13 @@ function createShoggothHaunt(options = {}) {
     for (const rv of S.revives) edge(rv.completeAt);
     for (const a of S.attacks) edge(a.hitAt);
     for (const ch of S.holds.values()) if (ch.kind === CIRCLE_KIND && ch.startedAt + CIRCLE_CAP_MS > S.vt) edge(ch.startedAt + CIRCLE_CAP_MS);
+    for (const ch of S.holds.values()) if (ch.kind === MIRROR_KIND && spare() && ch.startedAt + MIRROR_CAP_MS > S.vt) edge(ch.startedAt + MIRROR_CAP_MS);
     for (const e of S.shadows) { action(e.nextMoveAt); action(e.nextAtkAt); }
     const r3Live = phase() === 'R3' && !isBossDone();
     if (r3Live && S.nextBeatAt !== null) action(S.nextBeatAt);
     if (r3Live && S.nextDrainAt !== null) edge(S.nextDrainAt);
     if (r3Live && r.stage === 'through' && r.throughAt !== null) action(r.throughAt);
+    if (r3Live && r.stage === 'possession' && r.passAt !== null && r.passAt > S.vt && spare()) action(r.passAt);
     if (r3Live && r.nextStepAt !== null) action(r.nextStepAt);
   }
 
@@ -1100,9 +1159,15 @@ function createShoggothHaunt(options = {}) {
     if (isSuppressed()) return fail('SHOGGOTH_SUPPRESSED', 'it is suppressed; damage is rejected');
     S.boss.damageTaken += dmg; // vestigial HP: tracked, never lethal, never the win
     S.boss.hp = Math.max(0, S.boss.hp - dmg);
-    const { crossed: suppressedNow } = damageWindow.record(S.boss, S.vt, pid, dmg, {
-      threshold: SUPPRESS_DAMAGE, windowMs: SUPPRESS_WINDOW_MS, durationMs: SUPPRESSED_DURATION_MS,
+    let { crossed: suppressedNow } = damageWindow.record(S.boss, S.vt, pid, dmg, {
+      threshold: spare() ? Infinity : SUPPRESS_DAMAGE, windowMs: SUPPRESS_WINDOW_MS, durationMs: SUPPRESSED_DURATION_MS,
     });
+    // 4+ seats: the same 50 in 5 s must come from at least two seats (Deep One's two-striker rule).
+    if (spare() && damageWindow.total(S.boss, S.vt, SUPPRESS_WINDOW_MS) >= SUPPRESS_DAMAGE &&
+        new Set(S.boss.hits.map((x) => x.by)).size >= MIN_DISTINCT_STRIKERS) {
+      Object.assign(S.boss, { suppressedUntil: S.vt + SUPPRESSED_DURATION_MS, striker: pid, hits: [] });
+      suppressedNow = true;
+    }
     if (suppressedNow) suppressGhost(pid);
     p.strikeAt = S.vt;
     log('shoggoth-struck', { playerId: pid, suppressed: isSuppressed() });
@@ -1267,11 +1332,11 @@ function createShoggothHaunt(options = {}) {
         const c = r.chosen ? player(r.chosen) : null;
         if (r.stage !== 'possession' || !c || c.nodeId !== CURE_NODE) return blocked();
         const rf = holdRefusal(p); if (rf) return rf;
-        const h = startHold(pid, TOUCH_KIND, CURE_NODE, CURE_MS);
+        const h = startHold(pid, TOUCH_KIND, CURE_NODE, cureMs());
         if (h.err) return h.err;
         p.movingSample = false;
         log('touch-started', { playerId: pid, attemptId: riteId() });
-        return ok(holdResult(h.ch, { attemptId: riteId(), creditMs: r.cureCreditMs, durationMs: CURE_MS }));
+        return ok(holdResult(h.ch, { attemptId: riteId(), creditMs: r.cureCreditMs, durationMs: cureMs() }));
       }
       case 'beginYield': {
         const d = needAct(); if (d) return d;
@@ -1280,20 +1345,20 @@ function createShoggothHaunt(options = {}) {
         if (p.nodeId !== CURE_NODE) return fail('WRONG_NODE', `yield at ${CURE_NODE}`);
         if (r.stage !== 'possession' || r.chosen !== pid) return blocked();
         const rf = holdRefusal(p); if (rf) return rf;
-        const h = startHold(pid, YIELD_KIND, CURE_NODE, CURE_MS);
+        const h = startHold(pid, YIELD_KIND, CURE_NODE, cureMs());
         if (h.err) return h.err;
         p.movingSample = false;
         log('yield-started', { playerId: pid, attemptId: riteId() });
-        return ok(holdResult(h.ch, { attemptId: riteId(), creditMs: r.cureCreditMs, durationMs: CURE_MS }));
+        return ok(holdResult(h.ch, { attemptId: riteId(), creditMs: r.cureCreditMs, durationMs: cureMs() }));
       }
       case 'finishCure': {
         const d = needAct(); if (d) return d;
         const e = ritePrecheck(cmd); if (e) return e;
-        const h = requireOwnHold(pid, YIELD_KIND, cmd);
+        const h = requireOwnHold(pid, spare() && r.chosen !== pid ? TOUCH_KIND : YIELD_KIND, cmd); // 4+ seats: a toucher may finish it too
         if (h.err) return h.err;
-        // Credit never completes by wall time: >= CURE_MS credited ms AND every cure hold live AT RECEIPT AND the room calm.
+        // Credit never completes by wall time: >= cureMs() credited ms AND every cure hold live AT RECEIPT AND the room calm.
         if (!kit.rosterStatus().settled) return fail('ROSTER_UNSETTLED', 'wait for disconnected seats to be reconciled');
-        if (r.stage !== 'possession' || r.chosen !== pid || !cureActive() || !calm() || r.cureCreditMs < CURE_MS) {
+        if (r.stage !== 'possession' || (r.chosen !== pid && !spare()) || !cureActive() || !calm() || r.cureCreditMs < cureMs()) {
           plog('cure-blocked', { playerId: pid, creditMs: r.cureCreditMs });
           return blocked();
         }
@@ -1306,6 +1371,7 @@ function createShoggothHaunt(options = {}) {
         if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
         if (p.nodeId !== MIRROR_NODE) return fail('WRONG_NODE', `speak the name at ${MIRROR_NODE}`);
         if (r.stage !== 'banish' || r.step !== 'idle') return blocked();
+        if (spare() && r.failedCaller === pid && S.vt < r.barUntil) return blocked();
         r.step = 'named'; // a tap only: the name string is never stored or sent
         r.caller = pid;
         r.lastAt = S.vt;
@@ -1341,17 +1407,7 @@ function createShoggothHaunt(options = {}) {
           plog('mirror-blocked', { playerId: pid, creditMs: r.creditMs });
           return blocked();
         }
-        S.holds.delete(pid);
-        r.creditMs = 0;
-        S.boss.damageTaken += STRIKE_DAMAGE; // the rite contributes base 20 through the same ledger, once, then wins
-        S.boss.hp = Math.max(0, S.boss.hp - STRIKE_DAMAGE);
-        S.boss.banished = true;
-        S.boss.banishedBy = pid;
-        S.boss.banishedAt = S.vt;
-        damageWindow.clear(S.boss);
-        S.boss.outcome = BANISHED_OUTCOME;
-        S.boss.completedAt = S.vt;
-        log('SHOGGOTH_BANISHED', { playerId: pid, nodeId: MIRROR_NODE, outcome: BANISHED_OUTCOME });
+        completeBanish(pid);
         return ok({ completed: true, banished: true, outcome: BANISHED_OUTCOME, nodeId: MIRROR_NODE });
       }
       case 'holdAck': {
@@ -1442,13 +1498,13 @@ function createShoggothHaunt(options = {}) {
         toucherIds: playersSorted().filter((p) => touchHoldOf(p.id)).map((p) => p.id),
         yielding: Boolean(r.chosen && yieldHoldOf(r.chosen)),
         creditMs: r.stage === 'possession' ? r.cureCreditMs : 0,
-        durationMs: CURE_MS,
+        durationMs: cureMs(),
         calm: calm(),
         done: r.cured,
       },
       circle: {
         nodeId: CIRCLE_NODE,
-        required: Math.max(0, S.players.size - 1),
+        required: circleNeed(S.players.size),
         holderIds: holders,
         complete: S.camp && r.stage === 'banish' ? circleComplete() : false,
       },
@@ -1466,7 +1522,7 @@ function createShoggothHaunt(options = {}) {
       hold.remainingMs = Math.max(0, MIRROR_MS - S.rite.creditMs); // self view counts down credited progress
       hold.completeAt = S.vt + hold.remainingMs;
     } else if (hold && (hold.kind === TOUCH_KIND || hold.kind === YIELD_KIND)) {
-      hold.remainingMs = Math.max(0, CURE_MS - S.rite.cureCreditMs);
+      hold.remainingMs = Math.max(0, cureMs() - S.rite.cureCreditMs);
       hold.completeAt = S.vt + hold.remainingMs;
     }
     const d = me ? distMap(me.nodeId) : null;
@@ -1599,6 +1655,8 @@ function createShoggothHaunt(options = {}) {
     S.N = c.N || 0;
     S.quotas = c.quotas || null;
     S.rite = Object.assign(freshRite(), c.rite || {});
+    // a checkpoint without the pass clock starts it now, so a restored Chosen is not swapped at once
+    if (S.rite.stage === 'possession' && S.rite.passAt === null) S.rite.passAt = S.vt + CHOSEN_PASS_MS;
     S.lies = c.lies || [];
     S.shadows = c.shadows || [];
     S.shadowSerial = c.shadowSerial || 0;
@@ -1677,7 +1735,13 @@ module.exports = {
   MIN_PLAYERS,
   MAX_PLAYERS,
   MIRROR_MS,
+  SPARE_MIN_PLAYERS,
+  CHOSEN_PASS_MS,
+  MIRROR_CAP_MS,
+  MIN_DISTINCT_STRIKERS,
   CURE_MS,
+  CURE_SPARE_MS,
+  CURE_SPARE_SLIP_MS,
   CURE_TOUCHERS_CAP,
   CURE_SLIP_MS,
   THROUGH_MS,
