@@ -77,6 +77,7 @@ const HAUNT_SCENARIOS = {
   mimic: 'H10-02.third-call',
   spitter: 'H1-03.own-mess',
   'crimson-jack': 'H0-02.lay-him-right',
+  scarecrow: 'H0-04.dont-look-away',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -456,6 +457,13 @@ const WAVE13_COMMANDS = {
     action('beginRite').extend({ attemptId: opaqueId, facing: z.enum(['hearth', 'door', 'window', 'stair']) }),
     channel('finishRite').extend({ attemptId: opaqueId }),
   ]),
+  // Wave 15 (H0-04 Scarecrow). No gaze or motion verb: the engine derives the watch from the host's poseUpdate stream.
+  scarecrow: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginCut').extend({ attemptId: opaqueId }), channel('finishCut').extend({ attemptId: opaqueId }),
+    action('beginPull').extend({ attemptId: opaqueId }), channel('finishPull').extend({ attemptId: opaqueId }),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -647,6 +655,12 @@ function wave13Status(type: Wave13Type, snap: any) {
         ...common, soloHard: h.soloNotice === 'solo: hard', heirId: h.heirId, heirPassInMs: h.heirPassInMs, jack: snap.jack,
         rite: h.rite, door: h.door, gifts: h.gifts, stones: h.stones, attacks: h.attacks, revives: h.revives,
         outcome: snap.jack?.outcome,
+      };
+    case 'scarecrow':
+      // Public view only. Eye flags stay in their own seat's `you`; no pose or camera direction is in any view.
+      return {
+        ...common, soloHard: h.soloNotice === 'solo: hard', scarecrow: h.scarecrow, gazeReadyIds: h.gazeReadyIds,
+        gazeNeeded: h.gazeNeeded, attacks: h.attacks, holds: h.holds, revives: h.revives, outcome: h.scarecrow?.outcome,
       };
   }
 }
@@ -903,6 +917,7 @@ export function registerUnifiedHaunt(
     mimic: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'mimic-haunt.js')).createMimicHaunt,
     spitter: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'spitter-haunt.js')).createSpitterHaunt,
     'crimson-jack': require(join(repoRoot, 'gameplay-dev', 'minotaur', 'crimson-jack-haunt.js')).createCrimsonJackHaunt,
+    scarecrow: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'scarecrow-haunt.js')).createScarecrowHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1786,6 +1801,7 @@ export function registerUnifiedHaunt(
       mimic: hauntType === 'mimic' ? waveView : null,
       spitter: hauntType === 'spitter' ? waveView : null,
       'crimson-jack': hauntType === 'crimson-jack' ? waveView : null,
+      scarecrow: hauntType === 'scarecrow' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2555,6 +2571,11 @@ export function registerUnifiedHaunt(
             }
           }
         }
+      }
+
+      // Scarecrow gaze: the pose goes to the engine as sent (already the room frame), in PREP too, for gaze-ready.
+      if (hauntType === 'scarecrow' && moving && !haunt.isHostPaused()) {
+        haunt.reportPose(entry.playerId, { position: sample.position, rotation: sample.rotation, trackingState: sample.trackingState }, t);
       }
 
       const isStill = speedMps <= 0.15 && !nodeChanged;

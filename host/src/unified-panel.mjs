@@ -40,6 +40,7 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'mimic',
   'spitter',
   'crimson-jack',
+  'scarecrow',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -75,6 +76,7 @@ const HAUNT_LABELS = {
   mimic: 'Android Mimic',
   spitter: 'The Spitter',
   'crimson-jack': 'Crimson Jack',
+  scarecrow: 'Scarecrow',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -179,6 +181,7 @@ const WAVE13_SCENARIOS = new Map([
   ['mimic', 'H10-02.third-call'],
   ['spitter', 'H1-03.own-mess'],
   ['crimson-jack', 'H0-02.lay-him-right'],
+  ['scarecrow', 'H0-04.dont-look-away'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -234,6 +237,8 @@ const WAVE13_OUTCOMES = new Map([
   ['HOUSE_CUT', 'The puddles cut the house in two'],
   ['JACK_LAID_TO_REST', 'Crimson Jack is laid to rest'],
   ['JACK_RISEN_X3', 'Jack walked home three times'],
+  ['SCARECROW_UNSTUFFED', 'The scarecrow is unstuffed'],
+  ['SCARECROW_AT_GATE_X3', 'The scarecrow reached the field gate three times'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -467,6 +472,17 @@ const WAVE13_EVENTS = new Map([
   ['heir-changed', 'The Heir role passed'],
   ['heir-changed:idle', 'The Heir role passed: the Heir sat idle'],
   ['heir-changed:left', 'The Heir role passed: the Heir left'],
+  // Scarecrow
+  ['watch-taken', 'A new pair of eyes takes the watch'],
+  ['creak', 'The scarecrow creaks: look at it'],
+  ['lash', 'Too many eyes: it lashes out'],
+  ['scarecrow-hopped', 'The scarecrow hops'],
+  ['scarecrow-at-gate', 'The scarecrow reaches the field gate'],
+  ['crow-spawned', 'A crow appears'],
+  ['scarecrow:cut-started', 'A knot is being cut'],
+  ['scarecrow:pull-started', 'The straw heart is being pulled'],
+  ['knot-cut', 'A knot is cut'],
+  ['shriek', 'It shrieks: every eye shuts'],
 ]);
 
 function isWave13Status(s) {
@@ -558,6 +574,14 @@ function describeWave13(s) {
       ? 'Solo is hard: read the three mourning stones, bar the door, then hold the rite alone.'
       : 'Every phone holds burial clues. One Heir carries a gift to a grave and holds the rite while a friend holds the door.');
   }
+  if (type === 'scarecrow' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: watch it for 4s, then dash and cut while it stays rooted.'
+      : 'One phone watches it so it cannot move; others cut the knots. Eyes give out, so pass the watch on.');
+    const ready = (Array.isArray(view.gazeReadyIds) ? view.gazeReadyIds : []).filter((id) => publicPlayer(id));
+    lines.push('Phones ready to watch: ' + ready.length + ' (needed: ' + count(view.gazeNeeded) + ')' +
+      (ready.length ? ': ' + ready.join(', ') : ''));
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -584,6 +608,7 @@ function describeWave13(s) {
       mimic: 'Gather at hall. It walks to what it hears. Pull it across the vent and cut the breaker.',
       spitter: 'Gather at hall. Make it step in its own mess.',
       'crimson-jack': 'Gather at hall. He has been buried badly before. Lay him right.',
+      scarecrow: 'Gather at hall. It only moves when nobody is looking. Aim each phone at the room with tracking on.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -602,7 +627,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : type === 'deep-one' ? 'Husks' : type === 'mimic' ? 'Sparks' : type === 'spitter' ? 'Zombies' : type === 'crimson-jack' ? 'Husks' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : type === 'deep-one' ? 'Husks' : type === 'mimic' ? 'Sparks' : type === 'spitter' ? 'Zombies' : type === 'crimson-jack' ? 'Husks' : type === 'scarecrow' ? 'Crows' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -1148,6 +1173,37 @@ function describeWave13(s) {
       const carried = (Array.isArray(view.gifts) ? view.gifts : []).filter((g) => publicPlayer(g?.carriedBy));
       for (const gift of carried) lines.push(gift.carriedBy + ' carries the ' + gift.name);
       lines.push('Wrong rests: ' + count(rite.wrongRests) + ' / 3');
+    }
+  } else if (type === 'scarecrow') {
+    const straw = view.scarecrow ?? {};
+    if (s.phase === 'R1') lines.push('Clear the crows. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves of crows and cut the practice knot.');
+    for (const attack of Array.isArray(view.attacks) ? view.attacks : []) {
+      const rooms = Array.isArray(attack?.nodeIds) ? attack.nodeIds : [];
+      if (attack?.kind === 'scythe') lines.push('CREAK: it moves to ' + node(rooms[1], 'the next room') + ' in ' + time(attack.hitInMs) + ' unless watched');
+      if (attack?.kind === 'lash') lines.push('LASH in ' + time(attack.hitInMs) + ' at ' + rooms.join(', ') + ': sidestep');
+      if (attack?.kind === 'dive' && publicPlayer(attack.targetId)) lines.push('A crow dives at ' + attack.targetId + ' in ' + time(attack.hitInMs));
+    }
+    if (straw.present === true) {
+      lines.push('Scarecrow at ' + node(straw.nodeId, 'mouth'));
+      lines.push(publicPlayer(straw.watcherId)
+        ? 'Watched by ' + straw.watcherId + ': eyes give out in ' + time(straw.eyeLeftMs)
+        : 'NOBODY IS WATCHING');
+      if (count(straw.rootedMs) > 0) lines.push('Rooted for ' + time(straw.rootedMs));
+      if (count(straw.shriekMs) > 0) lines.push('It shrieks: eyes shut for ' + time(straw.shriekMs));
+      if (straw.crowded === true) lines.push('TOO MANY EYES: spares look away, or it lashes in ' + time(straw.lashInMs));
+      lines.push('Knots cut: ' + count(straw.knots) + ' / ' + count(straw.knotsNeeded));
+      if (count(straw.knotLockMs) > 0) {
+        lines.push((count(straw.knots) >= count(straw.knotsNeeded) ? 'Straw heart' : 'Next knot') + ' locked for ' + time(straw.knotLockMs));
+      }
+      for (const held of Array.isArray(view.holds) ? view.holds : []) {
+        if (!publicPlayer(held?.playerId)) continue;
+        lines.push(progress(held.playerId + (held.kind === 'scarecrow-pull' ? ' is pulling the heart' : ' is cutting'), held.creditMs, held.durationMs));
+      }
+      if (finale) {
+        lines.push('Gate reached: ' + count(straw.gates) + ' / ' + count(straw.gateLimit));
+        lines.push('Straw health: ' + count(straw.hp) + ' / ' + count(straw.maxHp) + ' (only the knots and heart lower it)');
+      }
     }
   } else if (type === 'camazotz') {
     const rite = view.ritual ?? {};

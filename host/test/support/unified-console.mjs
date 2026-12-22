@@ -10,7 +10,7 @@ import { createUnifiedLanServer } from '../../dist/unified-haunt.js';
 const require = createRequire(import.meta.url);
 const choices = [
   'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
-  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter', 'crimson-jack',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter', 'crimson-jack', 'scarecrow',
 ];
 const scenarios = {
   guardian: ['H7-03.guardian-wakes', /web-cutting item/],
@@ -34,6 +34,7 @@ const scenarios = {
   mimic: ['H10-02.third-call', /Pull it across the vent/],
   spitter: ['H1-03.own-mess', /step in its own mess/],
   'crimson-jack': ['H0-02.lay-him-right', /Lay him right/],
+  scarecrow: ['H0-04.dont-look-away', /only moves when nobody is looking/],
 };
 // Pharaoh, Mech and Kraken refuse to begin below their minimum party; every other haunt runs with two seats.
 const seatCounts = { pharaoh: 3, mech: 4, kraken: 3 };
@@ -70,6 +71,7 @@ async function openSeat(page, name) {
           const frame = JSON.parse(payload);
           if (frame.type === 'joined') {
             window.seatSecret = frame.secret;
+            window.seatSocket = socket;
             finish();
           }
           if (frame.type === 'snapshot') window.seatSnapshot = frame;
@@ -205,6 +207,16 @@ test(title, { timeout: 150000 }, async (t) => {
           await hostClick(page, '[data-role="btn-begin"]');
           await checkPhase('PREP', false);
           await waitText(telemetry, prepText);
+          if (haunt === 'scarecrow') {
+            // Start needs a camera direction from two phones.
+            const { frameId } = server.unified.getRoomPackage();
+            for (const seat of [page, guest]) {
+              await seat.evaluate((frame) => window.seatSocket.send('42' + JSON.stringify(['poseUpdate', {
+                frameId: frame, position: [2, 1.4, 2], rotation: [0, 0, 0, 1], trackingState: 'tracking', timestampMs: 0,
+              }])), frameId);
+            }
+            await waitText(telemetry, /Phones ready to watch: 2/);
+          }
           await hostClick(page, '[data-role="btn-start"]');
           if (haunt === 'camazotz') {
             // No seat has tested its microphone: Start names them first and never locks.

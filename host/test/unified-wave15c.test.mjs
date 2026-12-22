@@ -39,8 +39,8 @@ const PRIVATE = /"(answer|clues|order|not|director|privateLog)"|"facing":"/;
 test('crimson-jack: direct startup, solo declared before start, strict command allowlist', async (t) => {
   const { room, phones: [host] } = await party(t, 'crimson-jack', 11, ['Host']);
   const initial = await room.status();
-  assert.equal(initial.availableHaunts.length, 33);
-  assert.equal(initial.availableHaunts.at(-1), 'crimson-jack');
+  assert.equal(initial.availableHaunts.length, 34);
+  assert.equal(initial.availableHaunts.at(-2), 'crimson-jack');
   assert.equal(initial.scenarioId, JACK_SCENARIO_ID);
   assert.equal(initial['crimson-jack'].scenarioId, JACK_SCENARIO_ID);
   assert.equal(initial.spitter, null);

@@ -188,6 +188,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   spitter: 'scavenger_hunt',
   // Crimson Jack: the quiet mode. The Heir is already the one seat that stands out.
   'crimson-jack': 'scavenger_hunt',
+  // Scarecrow: the quiet mode. Phones are already aimed and held still for the watch.
+  scarecrow: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

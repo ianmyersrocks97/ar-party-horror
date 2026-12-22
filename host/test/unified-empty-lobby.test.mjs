@@ -1,10 +1,11 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openRoom, start } from './support/wave13-room.mjs';
+import { aim } from './support/wave15d-room.mjs';
 
 const legacy = ['minotaur', 'queen', 'dracula', 'talos', 'golem', 'clown', 'drowned', 'werewolf',
   'fairy', 'cerberus', 'troll', 'demon'];
-const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter', 'crimson-jack'];
+const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter', 'crimson-jack', 'scarecrow'];
 
 for (const type of [...legacy, ...current]) {
   test(type + ' | a new host can start after every reservation expires', async (t) => {
@@ -16,7 +17,14 @@ for (const type of [...legacy, ...current]) {
     const extra = [];
     for (let seat = 3; seat <= needed; seat += 1) extra.push(await room.join('Previous ' + seat));
     const map = room.pkg;
-    const initial = current.includes(type) ? await start(old) : await old.phase('begin', 'PREP');
+    // The Scarecrow refuses to start until two phones have reported where their cameras point.
+    const startGazing = async () => {
+      await old.phase('begin', 'PREP');
+      for (const phone of [old, guest]) await aim(room, phone);
+      return old.phase('start', 'R1');
+    };
+    const initial = type === 'scarecrow' ? await startGazing()
+      : current.includes(type) ? await start(old) : await old.phase('begin', 'PREP');
     const nonce = room.engine.checkpoint().opts?.matchNonce;
     const previousOverlay = room.server.unified.gameTypeOverlay;
     await old.disconnect();
