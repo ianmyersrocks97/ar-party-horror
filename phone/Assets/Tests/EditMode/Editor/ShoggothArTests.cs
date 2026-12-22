@@ -59,6 +59,22 @@ namespace ARPartyHorror.Tests
             var ready = View(ShoggothHostFrames.CureReady);
             AssertWire(ShoggothArLogic.Finish(ready),
                 "{'type':'finishCure','channelId':'" + ready.holdId + "','attemptId':'rite-a1'}");
+
+            // From four seats a toucher finishes with their own touch hold, so an idle Chosen cannot stall a full cure.
+            Action<JObject> full = f =>
+            {
+                var c = f["haunt"]["ritual"]["cure"];
+                c["creditMs"] = c["durationMs"];
+                c["yielding"] = c["calm"] = true;
+                c["toucherIds"] = new JArray("p2", "p3");
+            };
+            Action<JObject> three = f => { full(f); ((JArray)f["players"]).RemoveAt(3); };
+            Assert.IsNull(ShoggothArLogic.Finish(View(Edit(ShoggothHostFrames.CureToucher, three))).ToWire());
+            var toucher = View(Edit(ShoggothHostFrames.CureToucher, full));
+            AssertWire(ShoggothArLogic.Finish(toucher),
+                "{'type':'finishCure','channelId':'" + toucher.holdId + "','attemptId':'rite-a1'}");
+            toucher.yielding = false;
+            Assert.IsNull(ShoggothArLogic.Finish(toucher).ToWire());
         }
 
         [Test]

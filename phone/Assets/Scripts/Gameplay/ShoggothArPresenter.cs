@@ -127,6 +127,8 @@ namespace ARPartyHorror.Haunt
         internal readonly SortedSet<string> downedIds = new SortedSet<string>(StringComparer.Ordinal);
 
         public bool Play => phase == "R1" || phase == "R2" || phase == "R3";
+        /// <summary>From four seats a toucher may finish the cure and a stun needs two different strikers.</summary>
+        public bool BigParty => names.Count >= 4;
         public bool Chosen => chosenId != null && chosenId == playerId;
         public bool Rite(string name) => phase == "R3" && stage == name;
         public string NameOf(string id) => id != null && names.TryGetValue(id, out string name) && !string.IsNullOrWhiteSpace(name) ? name : id;
@@ -356,12 +358,12 @@ namespace ARPartyHorror.Haunt
             begin == ShoggothAction.BeginTouch ? TouchKind : begin == ShoggothAction.BeginYield ? YieldKind :
             begin == ShoggothAction.BeginMirror ? MirrorKind : null;
 
-        /// <summary>Only the Chosen finishes the cure and only the caller finishes the mirror; touch and circle have no finish.</summary>
+        /// <summary>The Chosen finishes the cure (from four seats a toucher may too); only the caller finishes the mirror; a circle has no finish.</summary>
         public static ShoggothCommand Finish(ShoggothArView view)
         {
             if (!CanAct(view, false) || string.IsNullOrEmpty(view.holdId) || string.IsNullOrEmpty(view.attemptId)) return default;
-            if (view.holdKind == YieldKind)
-                return view.Rite("possession") && view.Chosen && view.calm && view.touchers.Count >= view.cureRequired &&
+            if (view.holdKind == YieldKind || (view.holdKind == TouchKind && view.BigParty))
+                return view.Rite("possession") && view.Chosen == (view.holdKind == YieldKind) && view.yielding && view.calm && view.touchers.Count >= view.cureRequired &&
                     view.cureCreditMs >= view.cureDurationMs
                     ? new ShoggothCommand(ShoggothAction.FinishCure, view.holdId, view.attemptId) : default;
             return view.holdKind == MirrorKind && view.Rite("banish") && view.step == "mirror" && view.callerId == view.playerId &&
@@ -437,6 +439,8 @@ namespace ARPartyHorror.Haunt
                     ? $"\nStunned {Seconds(view.suppressedMs)}s: nothing counts, and its lunge only waits until it wakes"
                     : $"\nStunned {Seconds(view.suppressedMs)}s: cure and mirror do not count";
             else if (view.phase == "R3" && view.recoveries > 0) status += $"\nIt has recovered {view.recoveries}/3";
+            if (view.BigParty && !view.suppressed && !view.Chosen && view.strikeTargets.Contains(BossId))
+                status += "\nTwo of you must strike it to stun it";
             if (view.lungeNode != null) status += "\nIT LUNGES AT " + NodeLabel(view.lungeNode).ToUpperInvariant();
             if (view.incomingMs >= 0)
                 status += (view.incomingLunge ? "\nLUNGE AT YOU" : "\nHUSK ATTACK") + (!string.IsNullOrEmpty(view.holdId)
@@ -469,7 +473,8 @@ namespace ARPartyHorror.Haunt
             if (view.step == "named") return $"{caller} spoke the name · {circle} · then the mirror hold" + intensity;
             if (view.step == "mirror")
                 return $"Mirror {Percent(view.creditMs, view.durationMs)}% · {circle} · a break takes someone again" + intensity;
-            return $"One speaks the name at {NodeLabel(view.mirrorNode)}, everyone else holds the {circle}" + intensity;
+            string others = view.circleRequired == 1 ? "1 other holds" : $"{view.circleRequired} others hold";
+            return $"One speaks the name at {NodeLabel(view.mirrorNode)}, {others} the {circle}" + intensity;
         }
 
         private static int Percent(int part, int whole) => part * 100 / Math.Max(1, whole);
@@ -483,7 +488,7 @@ namespace ARPartyHorror.Haunt
                 case "INVALID_LAYOUT": return "This room layout cannot run the haunt.";
                 case "SEATS_NOT_CONNECTED": return "Wait for every player to reconnect.";
                 case "POSSESSED": return "You are the Chosen: you cannot do that until you are cured.";
-                case "RITUAL_BLOCKED": return "Not yet: the rite is not ready for that.";
+                case "RITUAL_BLOCKED": return "Not yet. If your mirror hold just failed, let someone else speak the name.";
                 case "STALE_ATTEMPT": return "That attempt has ended. Try again.";
                 case "HOLD_COOLDOWN": return "You just let go. Wait a few seconds before holding again.";
                 case "SANITY_BROKEN": return "Your mind is too shaken to hold. Wait out of the circle.";
