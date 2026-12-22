@@ -134,10 +134,11 @@ namespace ARPartyHorror.Haunt
         public bool IsDeepOneHaunt => string.Equals(scenarioId, "H2-01.deep-one-name", StringComparison.OrdinalIgnoreCase);
         public bool IsMimicHaunt => string.Equals(scenarioId, "H10-02.third-call", StringComparison.OrdinalIgnoreCase);
         public bool IsSpitterHaunt => string.Equals(scenarioId, "H1-03.own-mess", StringComparison.OrdinalIgnoreCase);
+        public bool IsCrimsonJackHaunt => string.Equals(scenarioId, "H0-02.lay-him-right", StringComparison.OrdinalIgnoreCase);
         public bool IsMoultHaunt => string.Equals(scenarioId, "H3-03.the-moult", StringComparison.OrdinalIgnoreCase) || string.Equals(scenarioId, "H3-03.the-moult.solo-no-traitor", StringComparison.OrdinalIgnoreCase);
         public bool IsCamazotzHaunt => string.Equals(scenarioId, "H6-02.light-ritual", StringComparison.OrdinalIgnoreCase);
         /// <summary>The per-scenario wire family: Wave 13 plus La Llorona, Leviathan, Hunter and Darkness (Wave 14). The host owns revive and sidestep.</summary>
-        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt || IsShoggothHaunt || IsMoultHaunt || IsCamazotzHaunt || IsStarSpawnHaunt || IsLampHaunt || IsDeepOneHaunt || IsMimicHaunt || IsSpitterHaunt;
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt || IsShoggothHaunt || IsMoultHaunt || IsCamazotzHaunt || IsStarSpawnHaunt || IsLampHaunt || IsDeepOneHaunt || IsMimicHaunt || IsSpitterHaunt || IsCrimsonJackHaunt;
         public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
             IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
             IsWave13Haunt;

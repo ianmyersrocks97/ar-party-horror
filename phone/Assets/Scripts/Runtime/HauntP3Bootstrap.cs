@@ -18,7 +18,7 @@ namespace ARPartyHorror
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
     /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
     /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, LeviathanArPresenter,
-    /// HunterArPresenter, DarknessArPresenter, PharaohArPresenter, MechArPresenter, HangedArPresenter, KrakenArPresenter, ShoggothArPresenter, MoultArPresenter, CamazotzArPresenter, StarSpawnArPresenter, LampArPresenter, DeepOneArPresenter, MimicArPresenter, SpitterArPresenter, OfferingInteractionController and BreatherShopController.
+    /// HunterArPresenter, DarknessArPresenter, PharaohArPresenter, MechArPresenter, HangedArPresenter, KrakenArPresenter, ShoggothArPresenter, MoultArPresenter, CamazotzArPresenter, StarSpawnArPresenter, LampArPresenter, DeepOneArPresenter, MimicArPresenter, SpitterArPresenter, CrimsonJackArPresenter, OfferingInteractionController and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -88,6 +88,7 @@ namespace ARPartyHorror
         [SerializeField] private DeepOneArPresenter deepOnePresenter;
         [SerializeField] private MimicArPresenter mimicPresenter;
         [SerializeField] private SpitterArPresenter spitterPresenter;
+        [SerializeField] private CrimsonJackArPresenter crimsonJackPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -137,6 +138,7 @@ namespace ARPartyHorror
         public DeepOneArPresenter DeepOnePresenter => deepOnePresenter;
         public MimicArPresenter MimicPresenter => mimicPresenter;
         public SpitterArPresenter SpitterPresenter => spitterPresenter;
+        public CrimsonJackArPresenter CrimsonJackPresenter => crimsonJackPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -442,6 +444,7 @@ namespace ARPartyHorror
             if (deepOnePresenter == null) deepOnePresenter = GetOrAddChildComponent<DeepOneArPresenter>(nameof(DeepOneArPresenter));
             if (mimicPresenter == null) mimicPresenter = GetOrAddChildComponent<MimicArPresenter>(nameof(MimicArPresenter));
             if (spitterPresenter == null) spitterPresenter = GetOrAddChildComponent<SpitterArPresenter>(nameof(SpitterArPresenter));
+            if (crimsonJackPresenter == null) crimsonJackPresenter = GetOrAddChildComponent<CrimsonJackArPresenter>(nameof(CrimsonJackArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -557,6 +560,7 @@ namespace ARPartyHorror
                 if (deepOnePresenter != null) deepOnePresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (mimicPresenter != null) mimicPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (spitterPresenter != null) spitterPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (crimsonJackPresenter != null) crimsonJackPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -815,6 +819,7 @@ namespace ARPartyHorror
             if (deepOnePresenter != null) deepOnePresenter.SetUiVisible(hasView && view.IsDeepOneHaunt);
             if (mimicPresenter != null) mimicPresenter.SetUiVisible(hasView && view.IsMimicHaunt);
             if (spitterPresenter != null) spitterPresenter.SetUiVisible(hasView && view.IsSpitterHaunt);
+            if (crimsonJackPresenter != null) crimsonJackPresenter.SetUiVisible(hasView && view.IsCrimsonJackHaunt);
             if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.
