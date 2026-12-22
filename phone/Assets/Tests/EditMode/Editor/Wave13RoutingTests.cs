@@ -14,6 +14,9 @@ namespace ARPartyHorror.Tests
         const string Llorona = "H4-01.seance-banish";
         const string Leviathan = "H7-01.three-seals";
         const string Hunter = "H3-02.no-more-hiding";
+        const string Camazotz = "H6-02.light-ritual";
+        const string Moult = "H3-03.the-moult";
+        const string MoultSolo = "H3-03.the-moult.solo-no-traitor";
         const string Shoggoth = "H2-02.shoggoth-banish";
         const string Kraken = "H7-02.kraken-head";
         const string Hanged = "H4-02.noose-cut";
@@ -50,6 +53,9 @@ namespace ARPartyHorror.Tests
         [TestCase(Hanged)]
         [TestCase(Kraken)]
         [TestCase(Shoggoth)]
+        [TestCase(Moult)]
+        [TestCase(MoultSolo)]
+        [TestCase(Camazotz)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -76,6 +82,8 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Hanged, view.IsHangedHaunt);
             Assert.AreEqual(scenario == Kraken, view.IsKrakenHaunt);
             Assert.AreEqual(scenario == Shoggoth, view.IsShoggothHaunt);
+            Assert.AreEqual(scenario == Moult || scenario == MoultSolo, view.IsMoultHaunt);
+            Assert.AreEqual(scenario == Camazotz, view.IsCamazotzHaunt);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
             Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
             Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
@@ -89,6 +97,8 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(view.IsHangedHaunt, HangedArLogic.Parse(frame, "p1", true).IsHanged);
             Assert.AreEqual(view.IsKrakenHaunt, KrakenArLogic.Parse(frame, "p1", true).IsKraken);
             Assert.AreEqual(view.IsShoggothHaunt, ShoggothArLogic.Parse(frame, "p1", true).IsShoggoth);
+            Assert.AreEqual(view.IsMoultHaunt, MoultArLogic.Parse(frame, "p1", true).IsMoult);
+            Assert.AreEqual(view.IsCamazotzHaunt, CamazotzArLogic.Parse(frame, "p1", true).IsCamazotz);
         }
 
         [TestCase("minotaur", false)]

@@ -413,9 +413,9 @@ PlayerSettings:
   enableInternalProfiler: 0
   logObjCUncaughtExceptions: 1
   enableCrashReportAPI: 0
-  cameraUsageDescription: 
+  cameraUsageDescription: Shows the haunt in your room. Used only while you play.
   locationUsageDescription: 
-  microphoneUsageDescription: 
+  microphoneUsageDescription: Listens for shouting during the silence haunt. Nothing is recorded; only quiet or loud is sent.
   bluetoothUsageDescription: 
   macOSTargetOSVersion: 10.13.0
   switchNMETAOverride: 

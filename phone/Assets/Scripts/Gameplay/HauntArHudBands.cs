@@ -115,6 +115,26 @@ namespace ARPartyHorror.Haunt
     ///   Strike                             0.485 .. 0.55   x 0.51..0.97
     ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
     ///   Speak                              0.442 .. 0.482   x 0.51..0.97
+    ///
+    /// MOULT HUD (474), the same touch grid; the role panel replaces the upper rows while open.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Thaw                               0.442 .. 0.482   x 0.51..0.73
+    ///   Role                               0.442 .. 0.482   x 0.75..0.97
+    ///   Vote                               0.40 .. 0.44   x 0.51..0.81
+    ///   Next                               0.40 .. 0.44   x 0.83..0.97
+    ///   RoleText                           0.485 .. 0.63   x 0.05..0.95
+    ///
+    /// CAMAZOTZ HUD (475), the same touch grid.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Mic                                0.40 .. 0.482   x 0.51..0.97
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -213,6 +233,26 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand ShoggothStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
         public static readonly HudBand ShoggothDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
         public static readonly HudBand ShoggothSpeakBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+
+        // Moult touch row (Wave 14).
+        public static readonly HudBand MoultHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand MoultBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand MoultRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.44f);
+        public static readonly HudBand MoultStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand MoultDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand MoultThawBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
+        public static readonly HudBand MoultRoleBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand MoultVoteBand = new HudBand(0.03f, 0.442f, 0.35f, 0.482f);
+        public static readonly HudBand MoultNextBand = new HudBand(0.37f, 0.442f, 0.49f, 0.482f);
+        public static readonly HudBand MoultRoleTextBand = new HudBand(0.05f, 0.485f, 0.95f, 0.63f);
+
+        // Camazotz touch row (Wave 14).
+        public static readonly HudBand CamazotzHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand CamazotzBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand CamazotzRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand CamazotzStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand CamazotzDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand CamazotzMicBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

@@ -853,7 +853,7 @@ namespace ARPartyHorror.Haunt
             holdTouch.PointerPressed += _ => PressHold();
             holdTouch.Released += ReleaseHold;
 
-            rescue = BindTap("Revive", font, HauntArHudBands.MechRescueBand, 0f,
+            rescue = BindTap("Revive", font, HauntArHudBands.MechRescueBand, 0.5f,
                 () => MechArLogic.Rescue(CurrentView, TapGated));
             strikeBoss = BindTap("Strike mech", font, HauntArHudBands.MechBossBand, 1f,
                 () => MechArLogic.Strike(CurrentView, TapGated, true));

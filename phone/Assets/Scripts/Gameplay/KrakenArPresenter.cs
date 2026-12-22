@@ -888,7 +888,7 @@ namespace ARPartyHorror.Haunt
             holdTouch.PointerPressed += _ => PressHold();
             holdTouch.Released += ReleaseHold;
 
-            rescue = BindTap("Revive", font, HauntArHudBands.KrakenRescueBand, 0f,
+            rescue = BindTap("Revive", font, HauntArHudBands.KrakenRescueBand, 0.5f,
                 () => KrakenArLogic.Rescue(CurrentView, TapGated));
             strikeBoss = BindTap("Strike head", font, HauntArHudBands.KrakenBossBand, 1f,
                 () => KrakenArLogic.Strike(CurrentView, TapGated, true));

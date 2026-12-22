@@ -18,7 +18,7 @@ namespace ARPartyHorror
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
     /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
     /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, LeviathanArPresenter,
-    /// HunterArPresenter, DarknessArPresenter, PharaohArPresenter, MechArPresenter, HangedArPresenter, KrakenArPresenter, ShoggothArPresenter, OfferingInteractionController and BreatherShopController.
+    /// HunterArPresenter, DarknessArPresenter, PharaohArPresenter, MechArPresenter, HangedArPresenter, KrakenArPresenter, ShoggothArPresenter, MoultArPresenter, CamazotzArPresenter, OfferingInteractionController and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -81,6 +81,8 @@ namespace ARPartyHorror
         [SerializeField] private HangedArPresenter hangedPresenter;
         [SerializeField] private KrakenArPresenter krakenPresenter;
         [SerializeField] private ShoggothArPresenter shoggothPresenter;
+        [SerializeField] private MoultArPresenter moultPresenter;
+        [SerializeField] private CamazotzArPresenter camazotzPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -123,6 +125,8 @@ namespace ARPartyHorror
         public HangedArPresenter HangedPresenter => hangedPresenter;
         public KrakenArPresenter KrakenPresenter => krakenPresenter;
         public ShoggothArPresenter ShoggothPresenter => shoggothPresenter;
+        public MoultArPresenter MoultPresenter => moultPresenter;
+        public CamazotzArPresenter CamazotzPresenter => camazotzPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -421,6 +425,8 @@ namespace ARPartyHorror
             if (hangedPresenter == null) hangedPresenter = GetOrAddChildComponent<HangedArPresenter>(nameof(HangedArPresenter));
             if (krakenPresenter == null) krakenPresenter = GetOrAddChildComponent<KrakenArPresenter>(nameof(KrakenArPresenter));
             if (shoggothPresenter == null) shoggothPresenter = GetOrAddChildComponent<ShoggothArPresenter>(nameof(ShoggothArPresenter));
+            if (moultPresenter == null) moultPresenter = GetOrAddChildComponent<MoultArPresenter>(nameof(MoultArPresenter));
+            if (camazotzPresenter == null) camazotzPresenter = GetOrAddChildComponent<CamazotzArPresenter>(nameof(CamazotzArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -529,6 +535,8 @@ namespace ARPartyHorror
                 if (hangedPresenter != null) hangedPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (krakenPresenter != null) krakenPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (shoggothPresenter != null) shoggothPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (moultPresenter != null) moultPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (camazotzPresenter != null) camazotzPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -780,6 +788,8 @@ namespace ARPartyHorror
             if (hangedPresenter != null) hangedPresenter.SetUiVisible(hasView && view.IsHangedHaunt);
             if (krakenPresenter != null) krakenPresenter.SetUiVisible(hasView && view.IsKrakenHaunt);
             if (shoggothPresenter != null) shoggothPresenter.SetUiVisible(hasView && view.IsShoggothHaunt);
+            if (moultPresenter != null) moultPresenter.SetUiVisible(hasView && view.IsMoultHaunt);
+            if (camazotzPresenter != null) camazotzPresenter.SetUiVisible(hasView && view.IsCamazotzHaunt);
             if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.
