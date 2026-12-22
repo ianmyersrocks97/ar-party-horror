@@ -11,7 +11,7 @@ const START_MS = 1_500_000;
 const snapshotFile = process.env.HAUNT_TEST_SNAPSHOT_FILE;
 const scenarios = new Set([
   'H7-03.guardian-wakes', 'H8-03.high-water', 'H9-01.name-and-wards', 'H1-02.lay-them-to-rest',
-  'H4-01.seance-banish', 'H7-01.three-seals', 'H3-02.no-more-hiding', 'H1-01.burn-the-darkness', 'H8-02.pharaoh-burn', 'finale:H10-03', 'H4-02.noose-cut', 'H7-02.kraken-head', 'H2-02.shoggoth-banish', // Wave 14: wave14-room.mjs reuses this fixture
+  'H4-01.seance-banish', 'H7-01.three-seals', 'H3-02.no-more-hiding', 'H1-01.burn-the-darkness', 'H8-02.pharaoh-burn', 'finale:H10-03', 'H4-02.noose-cut', 'H7-02.kraken-head', 'H2-02.shoggoth-banish', 'H6-02.light-ritual', 'H3-03.the-moult', 'H3-03.the-moult.solo-no-traitor', // Wave 14: wave14-room.mjs reuses this fixture
 ]);
 
 function readFrame(body) {

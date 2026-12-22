@@ -69,6 +69,8 @@ const HAUNT_SCENARIOS = {
   hanged: 'H4-02.noose-cut',
   kraken: 'H7-02.kraken-head',
   shoggoth: 'H2-02.shoggoth-banish',
+  camazotz: 'H6-02.light-ritual',
+  moult: 'H3-03.the-moult',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -365,6 +367,24 @@ const WAVE13_COMMANDS = {
     action('beginMirror').extend({ attemptId: opaqueId }),
     channel('finishMirror').extend({ attemptId: opaqueId }),
   ]),
+  // Wave 14 (H6-02 Camazotz). The phone applies the loudness threshold itself and sends only the verdict (level 0 =
+  // quiet, 1 = loud), so no raw level and no audio can cross the wire: any other value or field is refused.
+  camazotz: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginLight').extend({ attemptId: opaqueId }),
+    channel('finishLight').extend({ attemptId: opaqueId }),
+    action('reportSound').extend({ level: z.union([z.literal(0), z.literal(1)]), sampledAtMs: z.number().int().min(0).max(Number.MAX_SAFE_INTEGER) }),
+  ]),
+  // Wave 14 (H3-03 Moult). No motion report. voteTaken is on every seat's wire, so the schema never depends on who was
+  // Taken, and no verb takes a damage, a time or a name.
+  moult: z.discriminatedUnion('type', [
+    ...commonKitCommands,
+    action('beginEvidence'), channel('finishEvidence'),
+    action('voteTaken').extend({ targetId: entityId, attemptId: opaqueId }),
+    action('beginThaw').extend({ targetId: entityId }), channel('finishThaw'),
+    action('beginTrueName'), channel('finishTrueName'),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -491,6 +511,20 @@ function wave13Status(type: Wave13Type, snap: any) {
       return {
         ...common, impossibleSolo: h.impossibleSolo, quotas: h.quotas, ritual: h.ritual, shoggoth: snap.shoggoth,
         shadowCount: h.shadowCount, attacks: h.attacks, revives: h.revives, outcome: snap.shoggoth?.outcome,
+      };
+    case 'camazotz':
+      // Public view only. Silence is a count of seats, never which; microphone proof lives only in its own seat's `you`.
+      return {
+        ...common, quotas: h.quotas, ritual: h.ritual, camazotz: snap.camazotz, batCount: h.batCount,
+        attacks: h.attacks, revives: h.revives, outcome: snap.camazotz?.outcome,
+      };
+    case 'moult':
+      // Public view only (the snapshot has no viewer). The Taken is named here only once the party, or a lost seat, has
+      // made it public; clues and the draw live in their own seat's `you` or the server.
+      return {
+        ...common, soloAdaptation: h.soloAdaptation, minRetained: h.minRetained, evidence: h.evidence, vote: h.vote,
+        beam: h.beam, finale: h.finale, frozen: h.frozen, beast: snap.beast, attacks: h.attacks, revives: h.revives,
+        outcome: snap.beast?.outcome,
       };
   }
 }
@@ -737,6 +771,8 @@ export function registerUnifiedHaunt(
     hanged: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'hanged-haunt.js')).createHangedHaunt,
     kraken: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'kraken-haunt.js')).createKrakenHaunt,
     shoggoth: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'shoggoth-haunt.js')).createShoggothHaunt,
+    camazotz: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'camazotz-haunt.js')).createCamazotzHaunt,
+    moult: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'moult-haunt.js')).createMoultHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1580,6 +1616,8 @@ export function registerUnifiedHaunt(
       hanged: hauntType === 'hanged' ? waveView : null,
       kraken: hauntType === 'kraken' ? waveView : null,
       shoggoth: hauntType === 'shoggoth' ? waveView : null,
+      camazotz: hauntType === 'camazotz' ? waveView : null,
+      moult: hauntType === 'moult' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2178,9 +2216,9 @@ export function registerUnifiedHaunt(
           options.onResume?.(event);
         } else {
           advanceOverlay(t);
-          // A lease renewal is private. The next normal tick publishes any
-          // elapsed game time without revealing the actor's heartbeat cadence.
-          if (isWave13(hauntType) && parsedCmd.data.type === 'holdAck') return sendSnapshot(st, true);
+          // A lease renewal or a microphone sample is private. The next normal tick publishes any
+          // elapsed game time without revealing the actor's heartbeat or sample cadence.
+          if (isWave13(hauntType) && (parsedCmd.data.type === 'holdAck' || parsedCmd.data.type === 'reportSound')) return sendSnapshot(st, true);
         }
       }
       broadcastSnapshots(!isWave13(hauntType));

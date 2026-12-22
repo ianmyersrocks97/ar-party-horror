@@ -955,3 +955,163 @@ export async function winShoggoth(room, phones, onTick) {
   }
   return phones[0].last;
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H6-02 Camazotz. Every living phone proves silence before each clock step; seat 0 holds the light under the
+// vent and the others keep the bats off it. `sampledAtMs` is a marker the tests search outbound bytes for.
+export const CAMAZOTZ_SCENARIO_ID = 'H6-02.light-ritual';
+export const SOUND_STAMP = 987654321;
+
+export const sound = (phone, level) => attempt(phone, 'reportSound', { level, sampledAtMs: SOUND_STAMP },
+  // A loud sample is never proof, so it leaves no sample age behind.
+  (f) => f.you.mic.lastSampleAgeMs === (level === 0 ? 0 : null));
+
+export async function camazotzTick(room, phones, onTick) {
+  for (const phone of phones) assert.ok((await sound(phone, 0)).ok);
+  await stepClock(room, phones);
+  if (onTick) await onTick();
+  const phase = phones[0].last.haunt.phase;
+  for (const [seat, phone] of phones.entries()) {
+    const { you, haunt } = phone.last;
+    if (haunt.phase !== phase || !['R1', 'R2', 'R3'].includes(phase) || you.downed) continue;
+    const { ritual } = haunt;
+    const aimed = haunt.attacks.filter((a) => a.targetId === phone.id && a.hitInMs <= 500);
+    if (aimed.length) {
+      await attempt(phone, 'sidestep', {}, (f) => !f.haunt.attacks.some((a) => aimed.some((x) => x.id === a.id)));
+    }
+    if (you.hold) {
+      const channelId = you.hold.id;
+      if (you.hold.remainingMs === 0) {
+        const done = await attempt(phone, 'finishLight', { attemptId: ritual.attemptId, channelId },
+          (f) => f.haunt.ritual.banked > ritual.banked || f.haunt.phase !== phase);
+        if (done.ok) continue;
+      }
+      const lease = phone.last.at + 1_500;
+      await attempt(phone, 'holdAck', { channelId }, (f) => f.you.hold?.leaseExpiresAt === lease);
+      continue;
+    }
+    const down = phone.last.players.find((p) => p.downed && p.connected && (p.nodeId === you.nodeId || neighbours(phone, you.nodeId).has(p.nodeId)));
+    if (down && !haunt.revives.some((r) => r.targetId === down.id)) {
+      await attempt(phone, 'revive', { targetId: down.id }, (f) => f.haunt.revives.some((r) => r.reviverId === phone.id));
+    }
+    if (phone.last.haunt.revives.some((r) => r.reviverId === phone.id)) continue;
+    const target = phone.last.haunt.strikeTargets.find((id) => id !== 'camazotz');
+    const holder = seat === 0 && phase !== 'R1';
+    if (holder) {
+      if (you.nodeId !== 'mouth') await walkRoute(phone, new Set(['mouth']), new Set());
+      else if (ritual.ventOpen && you.lightReadyInMs === 0 && ritual.banked < ritual.needed) {
+        await attempt(phone, 'beginLight', { attemptId: ritual.attemptId }, (f) => f.you.hold !== null);
+      } else if (target) await attempt(phone, 'strike', { targetId: target }, (f) => !f.haunt.enemies.some((e) => e.id === target));
+    } else if (target) {
+      await attempt(phone, 'strike', { targetId: target }, (f) => !f.haunt.enemies.some((e) => e.id === target));
+    } else if (you.nodeId !== 'spine') await walkRoute(phone, new Set(['spine']), new Set());
+  }
+}
+
+// Play rounds until `stop(frame)`; skips the breathers.
+export async function playCamazotz(room, phones, stop, onTick) {
+  for (let guard = 0; !stop(phones[0].last); guard += 1) {
+    const { phase } = phones[0].last.haunt;
+    assert.ok(guard < 900 && phase !== 'FAILED', `camazotz stalled or failed in ${phase}`);
+    if (phase.startsWith('BREATHER')) await phones[0].phase('skipBreather', phase === 'BREATHER_1' ? 'R2' : 'R3');
+    else await camazotzTick(room, phones, onTick);
+  }
+  return phones[0].last;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H3-03 Moult. Ordinary seats: thaw, sidestep, revive, collect the proof, vote, hold the beast off and speak the
+// name. Only the ballot reads `you.taken` (the test plays a party that guesses right), so everything before the first
+// ballot is played identically whoever was Taken. Every hold length comes from the engine's reply (`completeAt`).
+export const MOULT_SCENARIO_ID = 'H3-03.the-moult';
+const MOULT_FINISH = { 'moult-evidence': 'finishEvidence', 'moult-thaw': 'finishThaw', 'moult-name': 'finishTrueName' };
+
+export async function moultTick(room, phones, onTick) {
+  await stepClock(room, phones);
+  if (onTick) await onTick();
+  const phase = phones[0].last.haunt.phase;
+  for (const [seat, phone] of phones.entries()) {
+    if (phone.last.haunt.phase !== phase || !['R1', 'R2', 'R3'].includes(phase) || phone.last.you.downed) continue;
+    const { vote } = phone.last.haunt;
+    const taken = phones.find((p) => p.last.you.taken);
+    if (phase === 'R3' && vote.open && !vote.namedTakenId && taken !== phone && !vote.ballots.some((b) => b.voterId === phone.id)) {
+      await attempt(phone, 'voteTaken', { targetId: taken.id, attemptId: vote.attemptId },
+        (f) => f.haunt.vote.namedTakenId !== null || f.haunt.vote.ballots.some((b) => b.voterId === phone.id));
+    }
+    const { you, haunt } = phone.last;
+    if (you.frozen) continue;
+    const near = (node) => node === you.nodeId || neighbours(phone, you.nodeId).has(node);
+    const goTo = (node) => walkRoute(phone, new Set([node]), new Set());
+
+    if (you.hold) {
+      const channelId = you.hold.id;
+      if (phone.last.at >= you.hold.completeAt) {
+        const done = await attempt(phone, MOULT_FINISH[you.hold.kind], { channelId }, (f) => f.you.hold === null || f.haunt.phase !== phase);
+        if (done.ok) continue;
+      }
+      const lease = phone.last.at + 1_500;
+      await attempt(phone, 'holdAck', { channelId }, (f) => f.you.hold?.leaseExpiresAt === lease);
+      continue;
+    }
+    if (haunt.revives.some((r) => r.reviverId === phone.id)) continue;
+    const aimed = haunt.attacks.filter((a) => a.targetId === phone.id && a.hitInMs <= 500);
+    const beamed = haunt.beam?.targetIds.includes(phone.id) && haunt.beam.resolveInMs <= 500;
+    if (aimed.length || beamed) {
+      await attempt(phone, 'sidestep', {}, (f) => !f.haunt.attacks.some((a) => aimed.some((x) => x.id === a.id)) &&
+        !(beamed && f.haunt.beam?.targetIds.includes(phone.id)));
+    }
+    // The last free seat is the runner: it revives, thaws and hunts while the others work.
+    const helper = phones.findLast((p) => !p.last.you.downed && !p.last.you.frozen && !p.last.you.hold);
+    const down = phone.last.players.find((p) => p.downed && p.connected);
+    if (down && !haunt.revives.some((r) => r.targetId === down.id) && (near(down.nodeId) || helper === phone)) {
+      if (near(down.nodeId) || await goTo(down.nodeId)) {
+        await attempt(phone, 'revive', { targetId: down.id }, (f) => f.haunt.revives.some((r) => r.reviverId === phone.id));
+      }
+      continue;
+    }
+    // Cut down whatever is in reach before picking up any task.
+    const prey = phone.last.haunt.strikeTargets.find((t) => t !== 'beast');
+    if (prey && (await attempt(phone, 'strike', { targetId: prey }, (f) => !f.haunt.enemies.some((e) => e.id === prey))).ok) continue;
+    const frozen = phone.last.players.find((p) => p.frozen && p.connected);
+    if (frozen && helper === phone && !phones.some((p) => p.last.you.hold?.kind === 'moult-thaw')) {
+      if (await goTo(frozen.nodeId)) await attempt(phone, 'beginThaw', { targetId: frozen.id }, (f) => f.you.hold !== null);
+      continue;
+    }
+    const staged = haunt.evidence.pieces.filter((p) => p.state === 'STAGED');
+    const banish = phase === 'R3' && haunt.vote.namedTakenId !== null;
+    if (phase === 'R3' && seat < 3 && staged.length) {
+      const { nodeId } = staged[seat % staged.length];
+      if (await goTo(nodeId)) await attempt(phone, 'beginEvidence', {}, (f) => f.you.hold !== null);
+      continue;
+    }
+    if (banish) {
+      if (you.nodeId !== 'spine') await goTo('spine');
+      const { beast } = phone.last;
+      const gathered = phone.last.players.every((p) => p.downed || !p.connected || (p.nodeId === 'spine' && !p.frozen));
+      if (gathered && seat !== 0 && !beast.suppressed && phone.last.haunt.strikeTargets.includes('beast')) {
+        await attempt(phone, 'strike', { targetId: 'beast' }, (f) => f.haunt.phase !== phase || f.beast.hp < beast.hp || f.beast.suppressed);
+        continue;
+      }
+      if (gathered && seat === 0 && beast.suppressed && phone.last.haunt.finale.holderIds.length === 0) {
+        await attempt(phone, 'beginTrueName', {}, (f) => f.you.hold !== null);
+        continue;
+      }
+    }
+    if (!banish) {
+      const [enemy] = phone.last.haunt.enemies;
+      await walkRoute(phone, new Set(enemy ? [enemy.nodeId, ...neighbours(phone, enemy.nodeId)] : ['hall']), new Set());
+    }
+  }
+}
+
+export async function winMoult(room, phones, onTick) {
+  await phones[0].phase('begin', 'PREP');
+  await phones[0].phase('start', 'R1');
+  for (let guard = 0; phones[0].last.haunt.phase !== 'COMPLETE'; guard += 1) {
+    const { phase } = phones[0].last.haunt;
+    assert.ok(guard < 900 && phase !== 'FAILED', `moult stalled or failed in ${phase}: ${phones[0].last.beast.outcome}`);
+    if (phase.startsWith('BREATHER')) await phones[0].phase('skipBreather', phase === 'BREATHER_1' ? 'R2' : 'R3');
+    else await moultTick(room, phones, onTick);
+  }
+  return phones[0].last;
+}

@@ -32,6 +32,8 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'hanged',
   'kraken',
   'shoggoth',
+  'camazotz',
+  'moult',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -59,6 +61,8 @@ const HAUNT_LABELS = {
   hanged: 'The Hanged',
   kraken: 'Kraken',
   shoggoth: 'Shoggoth',
+  camazotz: 'Camazotz',
+  moult: 'The Moult',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -155,6 +159,8 @@ const WAVE13_SCENARIOS = new Map([
   ['hanged', 'H4-02.noose-cut'],
   ['kraken', 'H7-02.kraken-head'],
   ['shoggoth', 'H2-02.shoggoth-banish'],
+  ['camazotz', 'H6-02.light-ritual'],
+  ['moult', 'H3-03.the-moult'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -188,6 +194,12 @@ const WAVE13_OUTCOMES = new Map([
   ['KRAKEN_RECOVERED_X3', 'The Kraken recovered three times'],
   ['SHOGGOTH_BANISHED', 'The Shoggoth is banished'],
   ['SHOGGOTH_RECOVERED_X3', 'The Shoggoth recovered three times'],
+  ['CAMAZOTZ_DRIVEN_OFF', 'Camazotz is driven off'],
+  ['CAMAZOTZ_RECOVERED_X3', 'Camazotz recovered three times'],
+  ['MOULT_NAMED', 'The true name is spoken'],
+  ['MOULT_COMPLETE', 'The moult completed'],
+  ['MOULT_RECOVERED_X3', 'The beast recovered three times'],
+  ['MOULT_ALL_FROZEN', 'The whole party is frozen'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -300,6 +312,29 @@ const WAVE13_EVENTS = new Map([
   ['shoggoth-struck', 'The Shoggoth is struck'],
   ['shoggoth-suppressed', 'The Shoggoth is stunned'],
   ['shoggoth-recovered', 'The Shoggoth recovered'],
+  ['SCREAM_HEARD', 'A scream was heard'],
+  ['CAMAZOTZ_SCREECH', 'Camazotz screeches'],
+  ['LIGHT_KINDLED', 'A light is kindled'],
+  ['VENT_OPEN', 'The vent is open'],
+  ['VENT_RECLOSED', 'The vent closes'],
+  ['camazotz-finale-ready', 'Camazotz arrives'],
+  ['camazotz-suppressed', 'Camazotz is stunned'],
+  ['camazotz-recovered', 'Camazotz recovered'],
+  ['MOULT_BEAM', 'A freeze beam charges'],
+  ['player-frozen', 'Hero frozen'],
+  ['player-thawed', 'Hero thawed'],
+  ['EVIDENCE_COLLECTED', 'Proof collected'],
+  ['evidence-appeared', 'Another proof appears'],
+  ['VOTE_CAST', 'A ballot is cast'],
+  ['VOTE_SPLIT', 'The vote split'],
+  ['VOTE_CALLED', 'A new vote is called'],
+  ['TAKEN_NAMED', 'The Taken is named'],
+  ['NAME_WRONG', 'Wrong name'],
+  ['TAKEN_LOST', 'The beast took the Taken'],
+  ['beast-suppressed', 'The beast is held off'],
+  ['beast-recovered', 'The beast recovered'],
+  ['MOULT_NAMED', 'The true name is spoken'],
+  ['CAMAZOTZ_DRIVEN_OFF', 'Camazotz is driven off'],
   ['SHOGGOTH_BANISHED', 'The Shoggoth is banished'],
   ['HANGED_CUT_DOWN', 'She is cut down'],
 ]);
@@ -312,8 +347,10 @@ function wave13View(s) {
   const type = resolveHauntType(s);
   const grouped = s[type];
   const scenario = WAVE13_SCENARIOS.get(type);
-  if (s.haunt?.scenarioId === scenario) return { ...s, ...s.haunt };
-  return grouped && typeof grouped === 'object' && (!grouped.scenarioId || grouped.scenarioId === scenario)
+  // A lone Moult runs under its own scenario id.
+  const same = (id) => id === scenario || id === scenario + '.solo-no-traitor';
+  if (same(s.haunt?.scenarioId)) return { ...s, ...s.haunt };
+  return grouped && typeof grouped === 'object' && (!grouped.scenarioId || same(grouped.scenarioId))
     ? { ...s, ...grouped }
     : s;
 }
@@ -349,6 +386,14 @@ function describeWave13(s) {
   if (type === 'shoggoth' && ['LOBBY', 'PREP'].includes(s.phase)) {
     lines.push('Needs two or more players: solo is impossible, one holds the circle while another speaks at the mirror.');
   }
+  if (type === 'camazotz' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Every phone needs its microphone: any scream or silent phone breaks the light. In a party one holds it and another keeps the bats off.');
+  }
+  if (type === 'moult' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: nobody is taken and there is no vote. Gather the proof, then hold the beast off and speak the name.'
+      : 'One player is secretly taken. Gather the proof, name them, then hold the beast off while one speaks the name.');
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -367,6 +412,8 @@ function describeWave13(s) {
       hanged: 'Gather at hall. Hold a steady light on the noose, cut it, and touch the possessed player in the same moment.',
       kraken: 'Gather at hall. Pick up blessed water; two hold lights at the window while a third throws it.',
       shoggoth: 'Gather at hall. Cure the Chosen with a gentle touch, then speak the name at the mirror while the rest hold the circle.',
+      camazotz: 'Gather at hall. Stay quiet, hold the light under the vent and keep the bats off it.',
+      moult: 'Gather at hall. Thaw anyone the beam freezes by holding on their spot.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -385,7 +432,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -723,6 +770,53 @@ function describeWave13(s) {
       lines.push('Intensity: ' + count(rite.intensity) + ' / 2');
       lines.push('Recoveries: ' + count(ghost.recoveries) + ' / 3');
       if (ghost.suppressed === true) lines.push('The Shoggoth is stunned: ' + time(ghost.suppressedRemainingMs));
+    }
+  } else if (type === 'moult') {
+    const proof = view.evidence ?? {};
+    const vote = view.vote ?? {};
+    const beast = view.beast ?? {};
+    const names = (ids) => (Array.isArray(ids) ? ids : []).filter((id) => publicPlayer(id)).join(', ');
+    if (s.phase === 'R1') lines.push('Clear the greylings. Watch for the first freeze beam.');
+    if (s.phase === 'R2') lines.push('Clear both waves and thaw whoever the beam freezes.');
+    if (view.beam && names(view.beam.targetIds)) lines.push('Freeze beam on ' + names(view.beam.targetIds) + ' in ' + time(view.beam.resolveInMs));
+    if (names(view.frozen)) lines.push('Frozen: ' + names(view.frozen) + '. Stand with them and hold to thaw.');
+    if (finale) {
+      lines.push('Proof: ' + count(proof.collected) + ' / ' + count(proof.required));
+      for (const piece of Array.isArray(proof.pieces) ? proof.pieces : []) {
+        if (piece?.state === 'STAGED') lines.push('Proof waits at ' + node(piece.nodeId, 'the marked spot'));
+      }
+      if (publicPlayer(vote.namedTakenId)) lines.push('The Taken was ' + vote.namedTakenId + '. They are free.');
+      else if (vote.takenLost === true) lines.push('The beast took the Taken. No vote.');
+      else if (vote.open === true) {
+        const ballots = Array.isArray(vote.ballots) ? vote.ballots : [];
+        lines.push('Name the Taken: ' + ballots.length + ' ballots, ' + time(vote.resolvesInMs) + ' left');
+        for (const b of ballots) if (publicPlayer(b?.voterId) && publicPlayer(b?.targetId)) lines.push(b.voterId + ' names ' + b.targetId);
+      }
+      if (names(vote.cleared)) lines.push('Cleared: ' + names(vote.cleared));
+      if (count(vote.tier) > 0) lines.push('Wrong names: ' + count(vote.tier) + ' / ' + count(vote.tierCap));
+      lines.push('Recoveries: ' + count(beast.recoveries) + ' / 3');
+      if (beast.suppressed === true) lines.push('The beast is held off: ' + time(beast.suppressedRemainingMs));
+      const callers = names(view.finale?.holderIds);
+      if (callers) lines.push('Speaking the true name: ' + callers);
+    }
+  } else if (type === 'camazotz') {
+    const rite = view.ritual ?? {};
+    const boss = view.camazotz ?? {};
+    if (s.phase === 'R1') lines.push('Clear the bats. Strike and sidestep on the tells.');
+    if (s.phase !== 'R1') {
+      if (s.phase === 'R2') lines.push('Clear both waves and practise one quiet vigil.');
+      lines.push('Lights kindled: ' + count(rite.banked) + ' / ' + count(rite.needed));
+      if (rite.ventOpen !== true && count(rite.ventOpensInMs) > 0) lines.push('The vent opens in ' + time(rite.ventOpensInMs));
+      else if (publicPlayer(rite.holderId)) {
+        lines.push(progress('Light (' + rite.holderId + ')', rite.creditMs, rite.durationMs));
+        const silence = rite.silence ?? {};
+        if (silence.ok === false) lines.push('Silence not proven: ' + count(silence.missing) + ' of ' + count(silence.required) + ' phones');
+        if (rite.wardenPresent === false) lines.push('No warden near the vent: the light is paused.');
+      } else lines.push('Hold the light at ' + node(rite.ventNodeId, 'mouth') + '.');
+    }
+    if (finale) {
+      lines.push('Recoveries: ' + count(boss.recoveries) + ' / 3');
+      if (boss.suppressed === true) lines.push('Camazotz is stunned: ' + time(boss.suppressedRemainingMs));
     }
   } else if (type === 'kraken') {
     const boss = view.boss ?? {};

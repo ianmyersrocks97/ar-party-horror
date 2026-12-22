@@ -172,6 +172,10 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   kraken: 'scavenger_hunt',
   // Shoggoth: the quiet mode. Possession is already this haunt's party role and the circle must be held still.
   shoggoth: 'scavenger_hunt',
+  // Camazotz: the quiet mode. Any mode that asks for noise would break the silence ritual.
+  camazotz: 'scavenger_hunt',
+  // Moult: the quiet mode. mafia would deal a second hidden role on top of the Taken.
+  moult: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { describe, test } from 'node:test';
 import {
   DARKNESS_SCENARIO_ID, HUNTER_SCENARIO_ID, LEVIATHAN_SCENARIO_ID, MIRROR_COLD_MS, SCENARIO_ID, advance, attempt, beginHold,
-  HANGED_SCENARIO_ID, toNoose, cutDown, MECH_SCENARIO_ID, winMech, PHARAOH_SCENARIO_ID, burnPharaoh, toPharaohStagger, carryAndName, KRAKEN_SCENARIO_ID, SHOGGOTH_SCENARIO_ID, winShoggoth, krakenTick, toKrakenFinale, winKraken, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
+  HANGED_SCENARIO_ID, toNoose, cutDown, MECH_SCENARIO_ID, winMech, PHARAOH_SCENARIO_ID, burnPharaoh, toPharaohStagger, carryAndName, KRAKEN_SCENARIO_ID, SHOGGOTH_SCENARIO_ID, winShoggoth, CAMAZOTZ_SCENARIO_ID, SOUND_STAMP, sound, camazotzTick, playCamazotz, MOULT_SCENARIO_ID, winMoult, krakenTick, toKrakenFinale, winKraken, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
 } from './support/wave14-room.mjs';
 
 const GAME_TYPE = 'scavenger_hunt';
@@ -50,10 +50,10 @@ describe('Wave 14 LAN / llorona', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'llorona', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-9), 'llorona');
-    assert.equal(initial.availableHaunts.at(-8), 'leviathan');
-    assert.equal(initial.availableHaunts.at(-7), 'hunter');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-11), 'llorona');
+    assert.equal(initial.availableHaunts.at(-10), 'leviathan');
+    assert.equal(initial.availableHaunts.at(-9), 'hunter');
     assert.equal(initial.hauntType, 'llorona');
     assert.equal(initial.scenarioId, SCENARIO_ID);
     assert.equal(initial.llorona.scenarioId, SCENARIO_ID);
@@ -402,8 +402,8 @@ describe('Wave 14 LAN / leviathan', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'leviathan', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-8), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-10), 'leviathan');
     assert.equal(initial.hauntType, 'leviathan');
     assert.equal(initial.scenarioId, LEVIATHAN_SCENARIO_ID);
     assert.equal(initial.leviathan.scenarioId, LEVIATHAN_SCENARIO_ID);
@@ -733,8 +733,8 @@ describe('Wave 14 LAN / hunter', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'hunter', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-7), 'hunter');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-9), 'hunter');
     assert.equal(initial.hauntType, 'hunter');
     assert.equal(initial.scenarioId, HUNTER_SCENARIO_ID);
     assert.equal(initial.hunter.scenarioId, HUNTER_SCENARIO_ID);
@@ -1272,8 +1272,8 @@ describe('Wave 14 LAN / darkness', () => {
   test('direct startup, lobby switch, solo declared, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'darkness', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-6), 'darkness');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-8), 'darkness');
     assert.equal(initial.hauntType, 'darkness');
     assert.equal(initial.scenarioId, DARKNESS_SCENARIO_ID);
     assert.equal(initial.darkness.scenarioId, DARKNESS_SCENARIO_ID);
@@ -1461,8 +1461,8 @@ describe('Wave 14 LAN / pharaoh', () => {
   test('direct startup, impossible solo and duo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'pharaoh', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-5), 'pharaoh');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-7), 'pharaoh');
     assert.equal(initial.scenarioId, PHARAOH_SCENARIO_ID);
     assert.equal(initial.pharaoh.scenarioId, PHARAOH_SCENARIO_ID);
     assert.equal(initial.darkness, null);
@@ -1522,8 +1522,8 @@ describe('Wave 14 LAN / mech', () => {
   test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'mech', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-4), 'mech');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-6), 'mech');
     assert.equal(initial.scenarioId, MECH_SCENARIO_ID);
     assert.equal(initial.mech.scenarioId, MECH_SCENARIO_ID);
     assert.equal(initial.pharaoh, null);
@@ -1630,8 +1630,8 @@ describe('Wave 14 LAN / hanged', () => {
   test('direct startup, solo rule declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'hanged', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-3), 'hanged');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-5), 'hanged');
     assert.equal(initial.scenarioId, HANGED_SCENARIO_ID);
     assert.equal(initial.hanged.scenarioId, HANGED_SCENARIO_ID);
     assert.equal(initial.mech, null);
@@ -1713,8 +1713,8 @@ describe('Wave 14 LAN / kraken', () => {
   test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'kraken', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-2), 'kraken');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-4), 'kraken');
     assert.equal(initial.scenarioId, KRAKEN_SCENARIO_ID);
     assert.equal(initial.kraken.scenarioId, KRAKEN_SCENARIO_ID);
     assert.equal(initial.hanged, null);
@@ -1844,8 +1844,8 @@ describe('Wave 14 LAN / shoggoth', () => {
   test('a lone host is told it is impossible and refused before start; strict command allowlist', async (t) => {
     const room = await openRoom(t, 'shoggoth', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 25);
-    assert.equal(initial.availableHaunts.at(-1), 'shoggoth');
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-3), 'shoggoth');
     assert.equal(initial.scenarioId, SHOGGOTH_SCENARIO_ID);
     assert.equal(initial.shoggoth.scenarioId, SHOGGOTH_SCENARIO_ID);
     assert.equal(initial.kraken, null);
@@ -1961,5 +1961,187 @@ describe('Wave 14 LAN / shoggoth', () => {
     }
     await hero.wait('hold dropped by the host-forwarded motion', () =>
       hero.frames.slice(mark).find((f) => f.type === 'snapshot' && f.you.hold === null));
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H6-02 Camazotz. A phone sends only a quiet (0) or loud (1) verdict; nothing about a microphone leaves its seat.
+const BAD_CAMAZOTZ = [
+  ['reportSound', { level: 0.73, sampledAtMs: 1 }], ['reportSound', { level: true, sampledAtMs: 1 }],
+  ['reportSound', { level: '1', sampledAtMs: 1 }], ['reportSound', { level: 0 }], ['reportSound', { sampledAtMs: 1 }],
+  ['reportSound', { level: 0, sampledAtMs: -1 }], ['reportSound', { level: 0, sampledAtMs: 1.5 }],
+  ['reportSound', { level: 0, sampledAtMs: 1, audio: 'AAAA' }], ['reportSound', { level: 0, sampledAtMs: 1, rms: 0.2 }],
+  ['reportSound', { level: 0, sampledAtMs: 1, samples: [0.1] }], ['beginLight'], ['finishLight', { channelId: 'c' }],
+  ['finishLight', { attemptId: 'a' }], ['beginLight', { attemptId: 'a', durationMs: 1 }], ['scream'],
+  ['strike', { targetId: 'camazotz', damage: 999 }],
+];
+const SOUND_BYTES = /987654321|sampledAtMs|"level"|"rms"|"audio"|soundAt/;
+// Everything a seat received apart from its own private view.
+const notOwn = (phones) => JSON.stringify(phones.map((p) => [p.events, p.frames.map((f) => ({ ...f, you: undefined }))]));
+
+describe('Wave 14 LAN / camazotz', () => {
+  test('direct startup, solo declared before start, the wire accepts no level, audio or recording', async (t) => {
+    const written = [];
+    for (const name of ['log', 'info', 'warn', 'error', 'debug']) t.mock.method(console, name, (...args) => written.push(args.join(' ')));
+    const room = await openRoom(t, 'camazotz', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-2), 'camazotz');
+    assert.equal(initial.scenarioId, CAMAZOTZ_SCENARIO_ID);
+    assert.equal(initial.camazotz.scenarioId, CAMAZOTZ_SCENARIO_ID);
+    assert.equal(initial.shoggoth, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.equal(host.last.haunt.soloNotice, 'solo: hard');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_CAMAZOTZ]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await host.phase('begin', 'PREP');
+    await host.phase('start', 'R1');
+    for (const level of [0, 1]) assert.ok((await sound(host, level)).ok);
+    assert.doesNotMatch(JSON.stringify([host.frames, await room.status(), room.engine.getLog(), written]), SOUND_BYTES);
+    assert.doesNotMatch(written.join(), /0\.73|AAAA/);
+    await room.post('switch-haunt', host, { hauntType: 'shoggoth' }).catch(() => {});
+  });
+
+  test('two phones kindle three lights; a shout resets the light without naming anyone', { timeout: 200_000 }, async (t) => {
+    const written = [];
+    for (const name of ['log', 'info', 'warn', 'error', 'debug']) t.mock.method(console, name, (...args) => written.push(args.join(' ')));
+    const room = await openRoom(t, 'camazotz', { matchNonce: NONCE });
+    const phones = [await room.join('One'), await room.join('Two')];
+    const [holder, warden] = phones;
+    await holder.phase('begin', 'PREP');
+    await holder.phase('start', 'R1');
+    await playCamazotz(room, phones, (f) => f.haunt.phase === 'R3' && f.haunt.ritual.creditMs >= 1_000);
+    const { ritual } = holder.last.haunt;
+    assert.equal(ritual.holderId, holder.id);
+    assert.equal(holder.last.you.hold.completeAt - holder.last.at, ritual.durationMs - ritual.creditMs);
+    assert.ok((await sound(warden, 1)).ok);
+    await holder.wait('credit reset', () => holder.last.haunt.ritual.creditMs === 0);
+    const shouted = (await room.status()).recentEvents.filter((e) => e.type === 'SCREAM_HEARD');
+    assert.ok(shouted.length > 0);
+    assert.ok(shouted.every((e) => e.playerId === undefined));
+    assert.equal(holder.last.haunt.ritual.silence.missing, 1);
+    await holder.expectReply('finishLight', { attemptId: ritual.attemptId, channelId: holder.last.you.hold.id }, 'RITUAL_BLOCKED');
+    const samples = [];
+    await playCamazotz(room, phones, (f) => f.haunt.phase === 'COMPLETE', async () => {
+      const { roomId, serverTimeMs, ...status } = await room.status();
+      samples.push(status);
+    });
+    const status = await room.status();
+    assert.equal(status.camazotz.outcome, 'CAMAZOTZ_DRIVEN_OFF');
+    assert.equal(status.camazotz.ritual.banked, 3);
+    assert.doesNotMatch(JSON.stringify([samples, status, room.engine.getSnapshot(null), room.engine.getLog(), written]), SOUND_BYTES);
+    assert.doesNotMatch(JSON.stringify([status, samples.map((s) => [s.camazotz, s.players])]), /"mic"|lastSampleAgeMs/);
+    assert.doesNotMatch(JSON.stringify(phones.map((p) => p.frames)), SOUND_BYTES);
+    assert.doesNotMatch(notOwn(phones), /"mic"|lastSampleAgeMs|reportSound/);
+  });
+
+  test('a downed phone keeps sending its samples and is not refused', { timeout: 100_000 }, async (t) => {
+    const room = await openRoom(t, 'camazotz', { matchNonce: NONCE });
+    const phones = [await room.join('One'), await room.join('Two')];
+    await phones[0].phase('begin', 'PREP');
+    await phones[0].phase('start', 'R1');
+    for (let guard = 0; !phones.some((p) => p.last.you.downed); guard += 1) {
+      assert.ok(guard < 200 && phones[0].last.haunt.phase === 'R1', 'nobody was downed');
+      await stepClock(room, phones);
+    }
+    const fallen = phones.find((p) => p.last.you.downed);
+    for (const level of [1, 0]) assert.ok((await sound(fallen, level)).ok);
+    assert.ok(!(await room.status()).recentEvents.some((e) => e.type === 'SCREAM_HEARD'));
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H3-03 Moult. One seat is secretly Taken: nothing outside that seat may differ until the party names them.
+const BAD_MOULT = [
+  ['finishEvidence'], ['beginEvidence', { pieceId: 'evidence-1' }], ['voteTaken', { targetId: 'p1' }],
+  ['voteTaken', { attemptId: 'vote-a1' }], ['voteTaken', { targetId: 'p1', attemptId: 'vote-a1', taken: true }],
+  ['beginThaw'], ['finishThaw'], ['finishTrueName'], ['beginTrueName', { name: 'x' }],
+  ['strike', { targetId: 'beast', damage: 999 }], ['sabotage', { targetId: 'p1' }],
+];
+const MOULT_NONCES = [11, 804760351];
+const MOULT_HIDDEN = /"(takenId|taken|clues|matchNonce|privateLog|director|channelId|leaseExpiresAt|sanity)"/;
+
+describe('Wave 14 LAN / moult', () => {
+  test('direct startup, solo declared before start under its own scenario id, strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'moult', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 27);
+    assert.equal(initial.availableHaunts.at(-1), 'moult');
+    assert.equal(initial.scenarioId, MOULT_SCENARIO_ID);
+    assert.equal(initial.camazotz, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.equal(host.last.haunt.soloNotice, 'solo: hard');
+    assert.equal(host.last.haunt.soloAdaptation, 'no-traitor');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_MOULT]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await host.phase('begin', 'PREP');
+    const status = await room.status();
+    assert.equal(status.scenarioId, MOULT_SCENARIO_ID + '.solo-no-traitor');
+    assert.equal(status.moult.scenarioId, status.scenarioId);
+    assert.equal(host.last.you.taken, false);
+  });
+
+  test('four phones name the Taken and banish it; swapping the Taken changes no byte anyone else receives', {
+    timeout: 280_000,
+  }, async (t) => {
+    const written = [];
+    for (const name of ['log', 'info', 'warn', 'error', 'debug']) t.mock.method(console, name, (...args) => written.push(args.join(' ')));
+    const runs = [];
+    for (const nonce of MOULT_NONCES) {
+      const room = await openRoom(t, 'moult', { matchNonce: nonce });
+      const phones = [];
+      for (const name of ['One', 'Two', 'Three', 'Four']) phones.push(await room.join(name));
+      const samples = [];
+      const errors = [];
+      let ticks = 0;
+      let voting = false;
+      await winMoult(room, phones, async () => {
+        voting ||= phones[0].last.haunt.vote.open;
+        if (voting || ++ticks % 4 !== 0) return;
+        // Every seat, the Taken included, gets the same words for a refused verb.
+        const replies = [];
+        for (const phone of phones.filter((p) => !p.last.you.downed && !p.last.you.frozen && !p.last.you.hold)) {
+          for (const [type, fields] of [['finishThaw', { channelId: 'nothing' }], ['voteTaken', { targetId: phone.id, attemptId: 'vote-a9' }]]) {
+            const mark = phone.frames.length;
+            phone.send(type, fields);
+            const reply = await phone.wait('refusal', () => phone.frames.slice(mark).find((f) => f.type === 'error'));
+            replies.push([reply.code, reply.message]);
+          }
+        }
+        errors.push(replies);
+        const now = Math.max(...phones.map((p) => p.last.at));
+        await Promise.all(phones.map((p) => p.wait(`frame at ${now}`, () => p.last.at >= now)));
+        const { roomId, serverTimeMs, ...status } = await room.status();
+        // Every seat's whole view, less the two private fields that are about the Taken.
+        const frames = phones.map(({ last }) => ({ ...last, you: { ...last.you, taken: undefined, clues: undefined } }));
+        samples.push({ status, pub: [room.engine.getSnapshot(null), room.engine.getLog()], frames });
+      });
+      const status = await room.status();
+      assert.equal(status.phase, 'COMPLETE');
+      assert.equal(status.moult.outcome, 'MOULT_NAMED');
+      const taken = phones.filter((p) => p.last.you.taken);
+      assert.equal(taken.length, 1, 'exactly one seat is told');
+      assert.equal(status.moult.vote.namedTakenId, taken[0].id, 'public only after the party named them');
+      assert.doesNotMatch(JSON.stringify([status, room.engine.getSnapshot(null), room.engine.getLog()]), MOULT_HIDDEN);
+      for (const phone of phones) {
+        const frames = phone.frames.filter((f) => f.type === 'snapshot');
+        if (phone !== taken[0]) assert.ok(frames.every((f) => f.you.taken === false));
+        const shared = JSON.stringify([phone.events, phone.frames.map((f) => ({ ...f, you: undefined }))]);
+        assert.doesNotMatch(shared, /"(takenId|taken|clues|matchNonce|privateLog|director)"/);
+      }
+      for (const s of samples) assert.doesNotMatch(JSON.stringify([s.status, s.pub]), MOULT_HIDDEN);
+      assert.ok(phones.some((p) => p.last.you.clues.length > 0), 'non-vacuous: clues were dealt');
+      runs.push({ taken: taken[0].id, samples, errors });
+    }
+    assert.doesNotMatch(written.join(), /takenId|taken-assigned/);
+    const [one, two] = runs;
+    assert.notEqual(one.taken, two.taken, 'non-vacuous: the two nonces took different seats');
+    assert.ok(one.samples.length > 10);
+    assert.deepEqual(one.errors, two.errors);
+    const view = (run) => run.samples.map((s) => JSON.stringify([s.status, s.pub, s.frames], (key, v) => {
+      if (key === 'hauntRevision' || key.startsWith('gameType')) return undefined;
+      return key === 'recentEvents' && Array.isArray(v) ? darknessEvents(v) : v;
+    }));
+    assert.deepEqual(view(one), view(two));
   });
 });

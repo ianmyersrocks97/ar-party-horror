@@ -1199,3 +1199,73 @@ test('shoggoth | one seat is refused and told why; stillness is a boolean sample
   copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
   assert.deepEqual(projection(copy), projection(h));
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// H6-02 Camazotz. The same public API the host uses.
+const CZ = require('./camazotz-haunt.js');
+
+function camazotz(ids = seats, extra = {}) {
+  const h = CZ.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('camazotz | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(CZ.createHaunt, CZ.createCamazotzHaunt);
+  assert.equal(CZ.SCENARIO_ID, 'H6-02.light-ritual');
+  assert.equal(CZ.MIN_PLAYERS, 1);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof camazotz()[name], 'function', name);
+  }
+});
+
+test('camazotz | the two values the host lets through are quiet and loud; a sample reaches no log', () => {
+  assert.ok(CZ.LOUD_LEVEL > 0 && CZ.LOUD_LEVEL <= 1, 'level 0 is quiet and level 1 is loud');
+  const h = camazotz();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const before = JSON.stringify(h.getLog());
+  assert.equal(send(h, 'p1', T, 'reportSound', { level: 0, sampledAtMs: 987654321 }).loud, false);
+  assert.equal(send(h, 'p2', T, 'reportSound', { level: 1, sampledAtMs: 987654321 }).loud, true);
+  assert.equal(JSON.stringify(h.getLog()), before);
+  assert.doesNotMatch(JSON.stringify([h.getSnapshot(null), h.getSnapshot('p1'), h.getRecentLog(12)]), /987654321|sampledAtMs|"level"/);
+  const copy = CZ.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy), projection(h));
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H3-03 Moult. The same public API the host uses.
+const MT = require('./moult-haunt.js');
+
+function moult(ids = seats, extra = {}) {
+  const h = MT.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('moult | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(MT.createHaunt, MT.createMoultHaunt);
+  assert.equal(MT.SCENARIO_ID, 'H3-03.the-moult');
+  assert.equal(MT.SOLO_SCENARIO_ID, MT.SCENARIO_ID + '.solo-no-traitor');
+  assert.equal(MT.MIN_PLAYERS, 1);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof moult()[name], 'function', name);
+  }
+});
+
+test('moult | the Taken is in one private view, in no public one, and survives restore', () => {
+  const ids = ['p1', 'p2', 'p3', 'p4'];
+  const h = moult(ids);
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const { takenId } = h.getDirectorSnapshot().director;
+  assert.deepEqual(ids.filter((id) => h.getSnapshot(id).you.taken), [takenId]);
+  assert.doesNotMatch(JSON.stringify([h.getSnapshot(null), h.getLog(), h.getRecentLog(12)]), /takenId|"taken"|matchNonce|privateLog|director|clues/);
+  const copy = MT.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy, ids), projection(h, ids));
+  assert.equal(copy.getDirectorSnapshot().director.takenId, takenId);
+});
