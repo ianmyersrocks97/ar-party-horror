@@ -291,13 +291,16 @@ for (const entry of replayScenarios.filter(({ engine }) => engine !== minotaur))
 }
 
 for (const engine of new Set(scenarios.map((s) => s.engine))) {
-  test((engine.SCENARIO_ID || 'Minotaur') + ' permits two simultaneous revives only for different actors and targets', () => {
+  test((engine.SCENARIO_ID || 'Minotaur') + ' lets several actors revive one target, but one actor only one target', () => {
     const g = fixture(scenarios.find((s) => s.engine === engine), { anotherDown: true });
     accepted(g.revive());
     blocked(g, () => g.revive('p1', 'p4'));
-    blocked(g, () => g.revive('p3', 'p2'));
-    accepted(g.revive('p3', 'p4'));
+    accepted(g.revive('p3', 'p2'));
     g.advance(3000);
-    for (const id of ['p2', 'p4']) assert.equal(g.h.getSnapshot(id).you.downed, false);
+    assert.equal(g.h.getSnapshot('p2').you.downed, false);
+    assert.equal(g.h.getSnapshot('p4').you.downed, true);
+    accepted(g.revive('p3', 'p4')); // the finished rescue left p3 free
+    g.advance(3000);
+    assert.equal(g.h.getSnapshot('p4').you.downed, false);
   });
 }
