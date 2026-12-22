@@ -66,6 +66,8 @@ namespace ARPartyHorror.Editor
             int qualityLevelsUpdated = AssignUrpToAllQualityLevels(urpAsset);
             EnsureAlwaysIncludedShader(OcclusionShaderAssetPath, OcclusionShaderName);
             EnsureAlwaysIncludedShader(UrpUnlitShaderAssetPath, UrpUnlitShaderName);
+            EnsureAlwaysIncludedShader("Assets/Shaders/HauntRoomSurface.shader", ARPartyHorror.Haunt.RoomHauntEffects.SurfaceShader);
+            EnsureAlwaysIncludedShader("Assets/Shaders/HauntSpirit.shader", ARPartyHorror.Haunt.RoomHauntEffects.SpiritShader);
 
             EditorUtility.SetDirty(urpAsset);
             AssetDatabase.SaveAssets();

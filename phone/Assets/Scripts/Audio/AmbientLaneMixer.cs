@@ -251,6 +251,12 @@ namespace ARPartyHorror.Haunt
         /// <summary>"silence" lane: drop every other bed out (the hush before a reveal). KID: slow fade.</summary>
         public void SetSilence(bool on) { _silenceTarget = on ? 1f : 0f; }
 
+        /// <summary>Gives a lane a sound when no recording was assigned to it.</summary>
+        public void FillEmptyLane(string laneId, AudioClip clip)
+        {
+            if (_byId.TryGetValue(laneId, out var lane) && (lane.clips == null || lane.clips.Length == 0)) lane.clips = new[] { clip };
+        }
+
         /// <summary>One-shot at a world position on a spatial lane with wall-occlusion low-pass filtering.</summary>
         public void PlayAt(string laneId, Vector3 worldPos, float volume = 1f)
         {

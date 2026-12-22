@@ -90,6 +90,7 @@ namespace ARPartyHorror
         [SerializeField] private SpitterArPresenter spitterPresenter;
         [SerializeField] private CrimsonJackArPresenter crimsonJackPresenter;
         [SerializeField] private ScarecrowArPresenter scarecrowPresenter;
+        [SerializeField] private RoomHauntEffects roomEffects;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -448,6 +449,7 @@ namespace ARPartyHorror
             if (spitterPresenter == null) spitterPresenter = GetOrAddChildComponent<SpitterArPresenter>(nameof(SpitterArPresenter));
             if (crimsonJackPresenter == null) crimsonJackPresenter = GetOrAddChildComponent<CrimsonJackArPresenter>(nameof(CrimsonJackArPresenter));
             if (scarecrowPresenter == null) scarecrowPresenter = GetOrAddChildComponent<ScarecrowArPresenter>(nameof(ScarecrowArPresenter));
+            if (roomEffects == null) roomEffects = GetOrAddChildComponent<RoomHauntEffects>(nameof(RoomHauntEffects));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -566,6 +568,7 @@ namespace ARPartyHorror
                 if (crimsonJackPresenter != null) crimsonJackPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (scarecrowPresenter != null) scarecrowPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
+            if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
             if (occlusionMeshLoader != null && locationTracker != null)
             {
                 occlusionMeshLoader.Bind(locationTracker);
