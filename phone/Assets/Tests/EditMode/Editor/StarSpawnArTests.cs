@@ -15,6 +15,44 @@ namespace ARPartyHorror.Tests
     public sealed class StarSpawnArTests
     {
         [Test]
+        public void MarkersFollowThePhase()
+        {
+            foreach (var json in new[] { JObject.Parse(StarSpawnHostFrames.Lobby), JObject.Parse(StarSpawnHostFrames.LobbySolo),
+                JObject.Parse(StarSpawnHostFrames.R1),
+                Edit(StarSpawnHostFrames.AtCircle, f => f["haunt"]["phase"] = "COMPLETE"),
+                Edit(StarSpawnHostFrames.AtCircle, f => f["haunt"]["phase"] = "FAILED") })
+                Assert.IsEmpty(Labels(json));
+
+            var r2 = Labels(JObject.Parse(StarSpawnHostFrames.R2AtStar));
+            Assert.AreEqual(3, r2.Count);
+            foreach (string label in r2) StringAssert.StartsWith("Lamp", label);
+            Assert.AreEqual("Lamp out", Labels(Edit(StarSpawnHostFrames.R2AtStar, f =>
+            {
+                f["haunt"]["lamps"][0]["lit"] = false;
+                f["haunt"]["lamps"][0]["litOnce"] = true;
+            }))[0]);
+            Assert.AreEqual("Lamp 12s", Labels(Edit(StarSpawnHostFrames.R2AtStar, f =>
+            {
+                f["haunt"]["lamps"][0]["lit"] = true;
+                f["haunt"]["lamps"][0]["burnRemainingMs"] = 12000;
+            }))[0]);
+
+            var r3 = Labels(JObject.Parse(StarSpawnHostFrames.MirrorReadyToBegin));
+            CollectionAssert.IsSubsetOf(new[] { "THE STAR-SPAWN", "Circle 2/2", "Mirror" }, r3);
+            CollectionAssert.Contains(Labels(Edit(StarSpawnHostFrames.AtCircle,
+                f => f["starSpawn"]["suppressed"] = true)), "Stunned");
+            var solo = Labels(Edit(StarSpawnHostFrames.AtCircle, f => f["haunt"]["soloNotice"] = "solo: hard"));
+            Assert.IsFalse(solo.Exists(l => l.StartsWith("Circle")));
+        }
+
+        private static List<string> Labels(JObject frame)
+        {
+            var markers = new List<RiteMarker>();
+            StarSpawnArLogic.Markers(View(frame), markers);
+            return markers.ConvertAll(m => m.label);
+        }
+
+        [Test]
         public void ParsesLobbySoloAndTheStages()
         {
             StringAssert.Contains("Solo: hard", Status(StarSpawnHostFrames.LobbySolo));

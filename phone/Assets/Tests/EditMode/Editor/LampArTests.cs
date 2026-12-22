@@ -18,6 +18,48 @@ namespace ARPartyHorror.Tests
     public sealed class LampArTests
     {
         [Test]
+        public void MarkersFollowThePhaseAndNeverCarryAPrivateWord()
+        {
+            foreach (string json in new[] { LampHostFrames.Lobby, LampHostFrames.LobbySolo, LampHostFrames.Sealed })
+                Assert.IsEmpty(Labels(View(json)));
+            CollectionAssert.AreEqual(new[] { "THE SMOKE" }, Labels(View(LampHostFrames.R1)));
+            CollectionAssert.AreEqual(new[] { "THE SMOKE", "Lamp", "Read here" }, Labels(View(LampHostFrames.R3Start)));
+            CollectionAssert.Contains(Labels(View(Edit(LampHostFrames.R3Start,
+                f => f["haunt"]["wish"]["lampOpen"] = true))), "Lamp open");
+            CollectionAssert.Contains(Labels(View(Edit(LampHostFrames.R3Start,
+                f => f["haunt"]["attacks"] = new JArray(new JObject { ["nodeIds"] = new JArray("hall") })))), "Lunge!");
+
+            Action<JObject> pages = f => f["haunt"]["wish"]["pages"] = new JArray(
+                new JObject { ["nodeId"] = "hall", ["surfacesInMs"] = 0, ["read"] = false },
+                new JObject { ["nodeId"] = "mouth", ["surfacesInMs"] = 5000, ["read"] = false },
+                new JObject { ["nodeId"] = "spine", ["surfacesInMs"] = 0, ["read"] = true });
+            Assert.AreEqual(0, Labels(View(Edit(LampHostFrames.R3Start, pages))).FindAll(l => l == "Page").Count);
+            Assert.AreEqual(1, Labels(View(Edit(LampHostFrames.R3Start, f =>
+            {
+                pages(f);
+                f["haunt"]["soloNotice"] = "solo: hard";
+            }))).FindAll(l => l == "Page").Count);
+
+            // Alone nobody holds the lamp, so nothing points to it.
+            CollectionAssert.DoesNotContain(Labels(View(Edit(LampHostFrames.R3Start,
+                f => f["haunt"]["soloNotice"] = "solo: hard"))), "Lamp");
+
+            var allowed = new[] { "THE SMOKE", "Lunge!", "Lamp", "Lamp open", "Read here", "Page" };
+            foreach (string json in new[] { LampHostFrames.R1, LampHostFrames.PracticeDesk, LampHostFrames.PracticeLampNode,
+                LampHostFrames.PracticeLampHeld, LampHostFrames.PracticeReady, LampHostFrames.R3Start, LampHostFrames.R3Lamp,
+                LampHostFrames.R3Other, LampHostFrames.Reading, LampHostFrames.ReadingSeenByOther,
+                LampHostFrames.TwistedVoiceSpent, LampHostFrames.Offered, LampHostFrames.OfferOther, LampHostFrames.TookSweet })
+                CollectionAssert.IsSubsetOf(Labels(View(json)), allowed);
+        }
+
+        private static List<string> Labels(LampArView view)
+        {
+            var markers = new List<RiteMarker>();
+            LampArLogic.Markers(view, markers);
+            return markers.ConvertAll(m => m.label);
+        }
+
+        [Test]
         public void ParsesLobbyStagesAndTheWordLists()
         {
             StringAssert.Contains("Solo: hard", Status(LampHostFrames.LobbySolo));

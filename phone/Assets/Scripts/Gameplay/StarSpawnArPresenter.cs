@@ -1,12 +1,15 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
 
 namespace ARPartyHorror.Haunt
 {
     public sealed class StarSpawnArView : RiteView
     {
         public string sky;
+        /// <summary>Where the Star-spawn stands (public).</summary>
+        public string bossNode;
         public int darkMs;
         public int countdownMs = -1;
         /// <summary>The three star-points: node, burn left (0 = out), lit at least once.</summary>
@@ -98,6 +101,7 @@ namespace ARPartyHorror.Haunt
             RiteAr.AddStrings(view.circleHolders, circle?["holderIds"]);
             view.mirrorNode = RiteAr.Str(rite, "mirrorNodeId") ?? view.mirrorNode;
             RiteAr.AddStrings(view.sitOut, rite?["sitOutIds"]);
+            view.bossNode = RiteAr.Str(boss, "nodeId");
             view.suppressed = RiteAr.Bool(boss, "suppressed");
             view.suppressedMs = RiteAr.Int(boss, "suppressedRemainingMs");
             view.strikers = RiteAr.Int(boss, "suppressionStrikers", 1);
@@ -187,6 +191,21 @@ namespace ARPartyHorror.Haunt
             return view.holdKind == MirrorKind && view.step == "mirror" && view.callerId == view.playerId &&
                 view.creditMs >= view.durationMs && view.CircleReady(view.playerId)
                 ? new RiteCommand("finishMirror", key: "channelId", value: view.holdId, attempt: view.attemptId) : default;
+        }
+
+        public static void Markers(StarSpawnArView view, List<RiteMarker> into)
+        {
+            if (!view.active || (view.phase != "R2" && view.phase != "R3")) return;
+            foreach (var lamp in view.lamps)
+                into.Add(new RiteMarker(lamp.node, lamp.burnMs > 0 ? $"Lamp {RiteAr.Seconds(lamp.burnMs)}s" :
+                    lamp.litOnce ? "Lamp out" : "Lamp", 1.2f, new Color(1f, 0.85f, 0.4f)));
+            if (view.phase != "R3") return;
+            var rite = new Color(0.8f, 0.6f, 1f);
+            into.Add(new RiteMarker(view.bossNode, view.suppressed ? "Stunned" : "THE STAR-SPAWN", 1.8f,
+                new Color(0.6f, 1f, 0.5f)));
+            if (!view.solo)
+                into.Add(new RiteMarker(view.circleNode, $"Circle {view.circleHolders.Count}/{view.circleRequired}", 1.2f, rite));
+            into.Add(new RiteMarker(view.mirrorNode, "Mirror", 1.2f, rite));
         }
 
         public static string FailureText(string outcome)
@@ -338,6 +357,9 @@ namespace ARPartyHorror.Haunt
                 _ => StarSpawnArLogic.Card(CurrentView, chosen) == null ? "Choose a name" :
                     "Name: " + CurrentView.CardName(chosen) + " · change");
         }
+
+        protected override void Markers(RiteView view, List<RiteMarker> into) =>
+            StarSpawnArLogic.Markers((StarSpawnArView)view, into);
 
         protected override void OnLocal(string type) => chosen = StarSpawnArLogic.NextCard(CurrentView, chosen);
 

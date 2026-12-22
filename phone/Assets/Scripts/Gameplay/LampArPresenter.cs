@@ -1,6 +1,7 @@
 using System;
 using System.Collections.Generic;
 using Newtonsoft.Json.Linq;
+using UnityEngine;
 
 namespace ARPartyHorror.Haunt
 {
@@ -10,6 +11,8 @@ namespace ARPartyHorror.Haunt
         public readonly List<(string id, string text)> endings = new List<(string, string)>();
         public string lampNode = "hall";
         public string deskNode = "spine";
+        /// <summary>Where the Smoke is (public).</summary>
+        public string bossNode;
         public bool lampOpen;
         public int progressMs;
         public int durationMs = 5000;
@@ -100,6 +103,7 @@ namespace ARPartyHorror.Haunt
             var wish = haunt?["wish"] as JObject;
             var self = snapshot["you"] as JObject;
             view.outcome = RiteAr.Str(snapshot["smoke"] as JObject, "outcome");
+            view.bossNode = RiteAr.Str(snapshot["smoke"] as JObject, "nodeId");
             view.attemptId = RiteAr.Str(wish, "attemptId");
             if (wish?["slots"] is JArray slots)
                 foreach (var slot in slots)
@@ -208,6 +212,22 @@ namespace ARPartyHorror.Haunt
                 ? new RiteCommand("takeOffer", key: "offerId", value: view.offerId) : default;
 
         public static string OfferLabel(LampArView view) => $"PRIVATE: {view.offerText} · {RiteAr.Seconds(view.offerMs)}s";
+
+        /// <summary>Fixed labels on public rooms: never a notebook word, offer, draft or answer.</summary>
+        public static void Markers(LampArView view, List<RiteMarker> into)
+        {
+            if (!view.active || !view.Play) return;
+            into.Add(new RiteMarker(view.bossNode, "THE SMOKE", 1.8f, new Color(0.75f, 0.75f, 0.85f)));
+            foreach (string node in view.lungeNodes)
+                into.Add(new RiteMarker(node, "Lunge!", 2.2f, new Color(1f, 0.35f, 0.3f)));
+            if (view.phase == "R1") return;
+            var rite = new Color(1f, 0.85f, 0.4f);
+            if (!view.solo) into.Add(new RiteMarker(view.lampNode, view.lampOpen ? "Lamp open" : "Lamp", 1.2f, rite));
+            into.Add(new RiteMarker(view.deskNode, "Read here", 1.2f, rite));
+            if (view.phase != "R3" || !view.solo) return;
+            foreach (var page in view.pages)
+                if (!page.read && page.inMs <= 0) into.Add(new RiteMarker(page.node, "Page", 0.9f, Color.white));
+        }
 
         public static string FailureText(string outcome)
         {
@@ -393,6 +413,9 @@ namespace ARPartyHorror.Haunt
             AddTap("Ending", HauntArHudBands.LampEndingBand, 0f, () => Local("ending", Composing && CurrentView.endings.Count > 0),
                 _ => "End: " + (choices.ending ?? "choose"));
         }
+
+        protected override void Markers(RiteView view, List<RiteMarker> into) =>
+            LampArLogic.Markers((LampArView)view, into);
 
         protected override void OnLocal(string type)
         {

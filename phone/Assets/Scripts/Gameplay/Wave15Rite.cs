@@ -82,6 +82,23 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>One in-room label. Public facts only: anyone looking at the screen may read it.</summary>
+    public readonly struct RiteMarker
+    {
+        public readonly string node;
+        public readonly string label;
+        public readonly float height;
+        public readonly Color colour;
+
+        public RiteMarker(string node, string label, float height, Color colour)
+        {
+            this.node = node;
+            this.label = label;
+            this.height = height;
+            this.colour = colour;
+        }
+    }
+
     public static class RiteAr
     {
         public const float AckSeconds = 0.5f;
@@ -498,6 +515,8 @@ namespace ARPartyHorror.Haunt
         private readonly List<Tap> taps = new List<Tap>();
         private readonly HashSet<string> announcedAttacks = new HashSet<string>(StringComparer.Ordinal);
         private readonly List<string> cueScratch = new List<string>();
+        private readonly List<RiteMarker> wanted = new List<RiteMarker>();
+        private readonly List<TextMesh> markers = new List<TextMesh>();
         private RiteHoldPress hold;
         private Canvas canvas;
         private Text banner;
@@ -536,6 +555,8 @@ namespace ARPartyHorror.Haunt
         protected virtual void OnLocal(string type) { }
         /// <summary>Anything private the seat opened on screen is closed again.</summary>
         protected virtual void ClosePrivate() { }
+        /// <summary>The in-room labels for this view. Placed only while the room is tracked.</summary>
+        protected virtual void Markers(RiteView view, List<RiteMarker> into) { }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p = null,
             SpatialArHandsFreeController handsFree = null)
@@ -769,6 +790,7 @@ namespace ARPartyHorror.Haunt
             announcedAttacks.Clear();
             foreach (var tap in taps) tap.readyAt = 0;
             if (canvas != null) canvas.enabled = false;
+            HideMarkers();
         }
 
         private void PressHold()
@@ -847,6 +869,71 @@ namespace ARPartyHorror.Haunt
                 tap.shown = tap.current();
                 SetButton(tap.button, tap.shown.IsNone ? null : tap.label(tap.shown), true);
             }
+        }
+
+        private void LateUpdate()
+        {
+            RiteView view = View;
+            var room = tracker != null ? tracker.GameLocation : null;
+            var package = poseSource != null ? poseSource.ActivePackage : null;
+            Camera camera = tracker != null && tracker.TrackedCamera != null ? tracker.TrackedCamera : Camera.main;
+            if (!IsShowing || InputGated || !view.Play || room == null || !room.IsRoomLocationValid ||
+                tracker == null || !tracker.HasAlignment || package?.nodeBindings == null ||
+                package.frameId != room.RoomFrameId || camera == null)
+            {
+                HideMarkers();
+                return;
+            }
+
+            wanted.Clear();
+            Markers(view, wanted);
+            for (int i = 0; i < wanted.Count; i++) SetMarker(i, wanted[i], camera);
+            for (int i = wanted.Count; i < markers.Count; i++) markers[i].gameObject.SetActive(false);
+        }
+
+        private void SetMarker(int index, RiteMarker wantedMarker, Camera camera)
+        {
+            while (markers.Count <= index)
+            {
+                var marker = new GameObject(Title + " Marker " + markers.Count).AddComponent<TextMesh>();
+                marker.transform.SetParent(transform, false);
+                marker.anchor = TextAnchor.MiddleCenter;
+                marker.alignment = TextAlignment.Center;
+                marker.fontSize = 52;
+                marker.characterSize = 0.019f;
+                marker.gameObject.SetActive(false);
+                markers.Add(marker);
+            }
+
+            var text = markers[index];
+            if (wantedMarker.node == null || !TryLocate(wantedMarker.node, out Vector3 position))
+            {
+                text.gameObject.SetActive(false);
+                return;
+            }
+            text.gameObject.SetActive(true);
+            if (text.text != wantedMarker.label) text.text = wantedMarker.label;
+            text.color = wantedMarker.colour;
+            text.transform.SetPositionAndRotation(position + Vector3.up * wantedMarker.height, camera.transform.rotation);
+        }
+
+        private bool TryLocate(string id, out Vector3 position)
+        {
+            var package = poseSource.ActivePackage;
+            var room = tracker.GameLocation;
+            foreach (var node in package.nodeBindings)
+            {
+                if (node == null || node.nodeId != id) continue;
+                return room.TryRoomToWorldPosition(node.GetUnityRoomPosition(package, tracker.LastFrameConvention), out position);
+            }
+            position = default;
+            return false;
+        }
+
+        private void HideMarkers()
+        {
+            foreach (var marker in markers)
+                if (marker != null) marker.gameObject.SetActive(false);
         }
 
         private static void SetButton(Button button, string label, bool enabled)
