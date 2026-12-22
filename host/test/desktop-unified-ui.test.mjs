@@ -1352,7 +1352,7 @@ test('3-haunt LOBBY switcher to Queen H3-01, Queen telemetry progression, 2D SVG
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Queen telemetry & seals hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter']);
   assert.equal(container.findByAttr('data-role', 'queen-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'seal-marker').length, 0);
   assert.equal(playersBox.findAllByAttr('data-role', 'webbed-badge').length, 0);
@@ -1641,7 +1641,7 @@ test('4-haunt LOBBY switcher to Talos H10-01, Talos telemetry progression, 2D SV
   assert.ok(hauntSelect && switchBtn && svg && legend);
 
   // Fallback availableHaunts includes all 10 haunts; Talos telemetry & markers hidden in Minotaur mode.
-  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp']);
+  assert.deepEqual(hauntSelect.children.map((o) => o.value), ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter']);
   assert.equal(container.findByAttr('data-role', 'talos-telemetry'), null);
   assert.equal(svg.findAllByAttr('data-role', 'defuse-marker').length, 0);
   assert.equal(svg.findAllByAttr('data-role', 'ankle-marker').length, 0);
@@ -2520,11 +2520,11 @@ test('8-haunt LOBBY switcher to Humming Clown H0-03, Clown telemetry, "C" glyph,
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness', 'Pharaoh', 'Mech', 'The Hanged', 'Kraken', 'Shoggoth', 'Camazotz', 'The Moult', 'Star-spawn', 'Smoke in the Lamp'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness', 'Pharaoh', 'Mech', 'The Hanged', 'Kraken', 'Shoggoth', 'Camazotz', 'The Moult', 'Star-spawn', 'Smoke in the Lamp', 'Deep One', 'Android Mimic', 'The Spitter'],
   );
   assert.equal(container.findByAttr('data-role', 'clown-telemetry'), null);
 
@@ -3050,11 +3050,11 @@ test('10-haunt LOBBY switcher to Cerberus H5-03, Cerberus telemetry, "H" glyph, 
   // Verify default 10-haunt fallback options and labels
   assert.deepEqual(
     hauntSelect.children.map((o) => o.value),
-    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp'],
+    ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter'],
   );
   assert.deepEqual(
     hauntSelect.children.map((o) => o.textContent),
-    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness', 'Pharaoh', 'Mech', 'The Hanged', 'Kraken', 'Shoggoth', 'Camazotz', 'The Moult', 'Star-spawn', 'Smoke in the Lamp'],
+    ['Minotaur', 'Dracula', 'Queen', 'Talos', 'Golem', 'Drowned', 'Clown', 'Werewolf', 'Cerberus', 'Fairy Queen', 'Demon Lord', 'Jotunn Troll', 'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness', 'Pharaoh', 'Mech', 'The Hanged', 'Kraken', 'Shoggoth', 'Camazotz', 'The Moult', 'Star-spawn', 'Smoke in the Lamp', 'Deep One', 'Android Mimic', 'The Spitter'],
   );
   assert.equal(container.findByAttr('data-role', 'cerberus-telemetry'), null);
 
@@ -3532,7 +3532,7 @@ const W12_PKG = {
     { nodeId: 'tribute-door', position: [3.2, 0, -1.8], enterRadiusMeters: 0.75, forbidden: false },
   ],
 };
-const CONSOLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp'];
+const CONSOLE_HAUNTS = ['minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf', 'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter'];
 const W12_NUMERIC_ATTRS = new Set(['x', 'y', 'cx', 'cy', 'r', 'x1', 'y1', 'x2', 'y2', 'width', 'height']);
 
 function w12Players() {
@@ -4093,8 +4093,8 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
   const summary = container.findByDataset('unifiedSummary');
   const telemetry = (type) => container.findByAttr('data-role', type + '-telemetry');
   assert.deepEqual(select.children.map((option) => option.value), CONSOLE_HAUNTS);
-  assert.deepEqual(select.children.slice(-17).map((option) => option.textContent), [
-    'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness', 'Pharaoh', 'Mech', 'The Hanged', 'Kraken', 'Shoggoth', 'Camazotz', 'The Moult', 'Star-spawn', 'Smoke in the Lamp',
+  assert.deepEqual(select.children.slice(-20).map((option) => option.textContent), [
+    'Guardian Wakes', 'The Flood', 'Hulking Brute', 'Speak the Name', 'La Llorona', 'Leviathan', 'Reptilian Hunter', 'The Darkness', 'Pharaoh', 'Mech', 'The Hanged', 'Kraken', 'Shoggoth', 'Camazotz', 'The Moult', 'Star-spawn', 'Smoke in the Lamp', 'Deep One', 'Android Mimic', 'The Spitter',
   ]);
 
   async function phase(phaseName) {
@@ -4114,7 +4114,7 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
     assert.equal(secret.value, '');
     assert.equal(select.value, type);
     assert.ok(summary.allText().includes('Haunt: ' + type + (scenarioId ? ' (' + scenarioId + ')' : '')));
-    for (const inactive of ['guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp'].filter((id) => id !== type)) {
+    for (const inactive of ['guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter'].filter((id) => id !== type)) {
       assert.equal(telemetry(inactive), null);
     }
   }
@@ -4399,4 +4399,51 @@ test('Console: Star-spawn shows the real circle need, the Smoke shows no HP, ans
   assert.match(smoke, /Words 1: sit down \| stand up/);
   assert.match(smoke, /Twisted wishes: 1 \/ 3/);
   assert.doesNotMatch(smoke, /\bHP\b|77|99|ANSWER-WORD|TRAP-WORD|djinn|jinn|genie|demon/i);
+});
+
+test('Console: Deep One cues the speaker, the mimic counts holders, the Spitter says why nothing scored', async (t) => {
+  const deep = {
+    scenarioId: 'H2-01.deep-one-name',
+    ritual: { step: 'mirror', speakerId: 'p1', spokenCardId: 'card-2', creditMs: 5000, durationMs: 5000, surfaced: true,
+      poolNodeId: 'mouth', readings: 3, readingsNeeded: 3, readerId: 'p2', readByIds: ['p2'], wrongNames: 0, tier: 0,
+      cards: [{ id: 'card-2', glyphs: ['hook', 'eye', 'tooth'], struck: false }], circle: { nodeId: 'hall', required: 1, holderIds: [] } },
+    deepOne: { recoveries: 0 }, tide: {},
+  };
+  const mimic = {
+    scenarioId: 'H10-02.third-call', android: { state: 'CORE_OUT', nodeId: 'spine' }, calls: { ventNodeId: 'spine', next: 3 },
+    breaker: { heldBy: null }, down: { coreOut: true }, shutdown: { holders: 1, required: 2, creditMs: 0, durationMs: 5000 },
+  };
+  const spitter = {
+    scenarioId: 'H1-03.own-mess', spitter: { present: true, nodeId: 'mouth' }, puddles: [], score: 1, scoreNeeded: 3,
+    cutWarning: true, recentEvents: [{ type: 'no-score', reason: 'hardened' }],
+  };
+  const views = { 'deep-one': deep, mimic, spitter };
+  const { panel, container, currentStatus } = w12Harness(Object.fromEntries(
+    Object.entries(views).map(([type, view]) => [type, { scenarioId: view.scenarioId, [type]: view }])));
+  t.after(() => panel.dispose());
+  await panel.refresh();
+  const select = container.findByAttr('data-role', 'haunt-select');
+  const secret = container.findByDataset('unifiedHostSecret');
+  async function show(type) {
+    currentStatus.phase = 'LOBBY';
+    await panel.refresh();
+    select.value = type;
+    secret.value = 'private-host-switch-key';
+    await container.findByAttr('data-role', 'btn-switch-haunt').onclick();
+    currentStatus.phase = 'R3';
+    await panel.refresh();
+    return container.findByAttr('data-role', type + '-telemetry').allText();
+  }
+  const elder = await show('deep-one');
+  assert.match(elder, /p1: finish now!/);
+  assert.match(elder, /Saying: card-2 \(hook, eye, tooth\)/);
+  assert.match(elder, /Circle holders at hall: 0 \/ 1 needed/);
+  assert.match(elder, /Has read this name: p2/);
+  assert.doesNotMatch(elder, /cannot speak|everyone/i);
+  const android = await show('mimic');
+  assert.match(android, /1 holding, 2 holders needed/);
+  assert.doesNotMatch(android, /everyone/i);
+  const spit = await show('spitter');
+  assert.match(spit, /cuts the house/);
+  assert.match(container.allText(), /No score: its hide is still hard/);
 });

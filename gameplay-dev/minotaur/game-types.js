@@ -180,6 +180,12 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   'star-spawn': 'scavenger_hunt',
   // Lamp: the quiet mode. The team must hear each other pool the trap words.
   lamp: 'scavenger_hunt',
+  // Deep One: the quiet mode. The light and the circle must be held still.
+  'deep-one': 'scavenger_hunt',
+  // Mimic: the quiet mode. A second hidden role would blur who may capture.
+  mimic: 'scavenger_hunt',
+  // Spitter: the quiet mode. The bell and the bait already are the team game.
+  spitter: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

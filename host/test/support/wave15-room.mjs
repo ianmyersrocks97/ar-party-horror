@@ -13,7 +13,8 @@ export async function tick(room, phones, onTick, ms = 500) {
   if (onTick) await onTick();
   for (const phone of phones) {
     const { you, haunt } = phone.last;
-    const aimed = haunt.attacks.filter((a) => a.targetId === phone.id && a.hitInMs <= 500);
+    // A Deep One Undertow stays listed after a sidestep (the seat is only excluded from the hit), so bots just take it.
+    const aimed = haunt.attacks.filter((a) => a.targetId === phone.id && a.hitInMs <= 500 && a.creatureId !== 'deep-one');
     if (!you.downed && !you.hold && aimed.length) {
       await attempt(phone, 'sidestep', {}, (f) => !f.haunt.attacks.some((a) => a.targetId === phone.id && aimed.some((x) => x.id === a.id)));
     }

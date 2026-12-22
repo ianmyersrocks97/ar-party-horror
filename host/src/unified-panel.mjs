@@ -36,6 +36,9 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'moult',
   'star-spawn',
   'lamp',
+  'deep-one',
+  'mimic',
+  'spitter',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -67,6 +70,9 @@ const HAUNT_LABELS = {
   moult: 'The Moult',
   'star-spawn': 'Star-spawn',
   lamp: 'Smoke in the Lamp',
+  'deep-one': 'Deep One',
+  mimic: 'Android Mimic',
+  spitter: 'The Spitter',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -167,6 +173,9 @@ const WAVE13_SCENARIOS = new Map([
   ['moult', 'H3-03.the-moult'],
   ['star-spawn', 'H2-03.star-spawn-clock'],
   ['lamp', 'H5-02.lamp-wish'],
+  ['deep-one', 'H2-01.deep-one-name'],
+  ['mimic', 'H10-02.third-call'],
+  ['spitter', 'H1-03.own-mess'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -212,6 +221,14 @@ const WAVE13_OUTCOMES = new Map([
   ['LAMP_SEALED', 'The Smoke rests sealed'],
   ['LAMP_FREED', 'The Smoke goes free, owing nothing'],
   ['LAMP_WISH_TWISTED_X3', 'Three wishes were twisted'],
+  ['DEEP_ONE_BANISHED', 'The Deep One is banished'],
+  ['DEEP_ONE_NAME_SPENT', 'Two wrong names were spoken'],
+  ['DEEP_ONE_RECOVERED_X3', 'The Deep One recovered three times'],
+  ['MIMIC_SHUT_DOWN', 'The android is shut down'],
+  ['THIRD_CALL_FAILED_X3', 'The third call failed three times'],
+  ['ANDROID_RECOVERED_X3', 'The android recovered three times'],
+  ['SPITTER_DISSOLVED', 'The Spitter dissolves in its own mess'],
+  ['HOUSE_CUT', 'The puddles cut the house in two'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -372,6 +389,61 @@ const WAVE13_EVENTS = new Map([
   ['sweet-word-taken', 'A sweet word was taken'],
   ['LAMP_SEALED', 'The Smoke rests sealed'],
   ['LAMP_FREED', 'The Smoke goes free'],
+  // Deep One
+  ['DEEP_ONE_SURFACED', 'The elder surfaces'],
+  ['DEEP_ONE_DIVED', 'The elder dives'],
+  ['shadow-spawned', 'A husk appears'],
+  ['READER', 'A Reader takes the glyphs'],
+  ['READER_LEFT', 'The Reader role is free'],
+  ['practice-read', 'The practice glyph is read'],
+  ['READING', 'A glyph is read'],
+  ['RITE_GRACE', 'The rite wavers'],
+  ['deep-one:STAGE_RESET', 'The rite breaks and the name changes'],
+  ['WRONG_NAME', 'That name was false'],
+  ['DEEP_ONE_BANISHED', 'The Deep One is banished'],
+  ['deep-one-struck', 'The elder is struck'],
+  ['deep-one-suppressed', 'The elder is stunned'],
+  ['deep-one-recovered', 'The elder recovered'],
+  ['TIDE_WARNING', 'The tide is rising'],
+  ['TIDE_FLOOD', 'A room floods'],
+  ['deep-one-finale-ready', 'Something old surfaces'],
+  // Android mimic
+  ['spark-spawned', 'A spark crawls out'],
+  ['practice-call', 'The practice call is heard'],
+  ['call-made', 'A call is made'],
+  ['call-voided', 'The third call is taken back'],
+  ['third-call-failed', 'The third call failed'],
+  ['android-walking', 'The android starts walking'],
+  ['android-moved', 'The android moves'],
+  ['android-searching', 'The android searches the room'],
+  ['android-returned', 'The android climbs out of the vents'],
+  ['android-down', 'The breaker drops the android'],
+  ['android-struck', 'The android is struck'],
+  ['android-suppressed', 'The android is stunned'],
+  ['android-recovered', 'The android recovered'],
+  ['mimic:hold-started', 'A hold started'],
+  ['captured', 'The android is captured on screen'],
+  ['core-pulled', 'The core is out'],
+  ['shut-down', 'The android is shut down'],
+  ['mimic-finale-ready', 'It is listening'],
+  // Spitter
+  ['spitter-arrived', 'The Spitter arrives'],
+  ['spitter-moved', 'The Spitter moves'],
+  ['spitter:enemy-spawned', 'A zombie appears'],
+  ['bait', 'A hero takes the bait'],
+  ['marked', 'A hero is marked'],
+  ['puddle', 'A puddle lands'],
+  ['puddle-renewed', 'A puddle is renewed'],
+  ['puddle-dried', 'A puddle dries'],
+  ['house-cut', 'The puddles cut the house'],
+  ['bell', 'The bell rings'],
+  ['bell-armed', 'A timed bell is armed'],
+  ['stepped', 'The Spitter steps in its own mess'],
+  ['practice-step', 'Practice step landed'],
+  ['no-score', 'A fresh puddle did not count'],
+  ['no-score:hardened', 'No score: its hide is still hard'],
+  ['no-score:same-seat', 'No score: another hero must ring it in'],
+  ['spitter:damage', 'A hero is burned'],
 ]);
 
 function isWave13Status(s) {
@@ -441,6 +513,23 @@ function describeWave13(s) {
       ? 'Solo is hard: find your trap words on three pages, then read the wish alone.'
       : 'Every phone holds words that would go wrong. Pool them out loud; one holds the lamp while another reads the wish.');
   }
+  if (type === 'deep-one' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    const holders = count(view.ritual?.circle?.required);
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: read three glyphs by light, then one 5s hold at the mirror speaks the name.'
+      : 'One reads the glyphs by light and calls them out; a different player says the name at the mirror.' +
+        (holders > 0 ? ' Circle holders needed: ' + holders + '.' : ''));
+  }
+  if (type === 'mimic' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: your third call sounds 12s after you make it, so you can reach the breaker.'
+      : 'Two calls pull it close; the third must drag it across the vent. Whoever makes that call cannot cut the breaker.');
+  }
+  if (type === 'spitter' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: ' + (typeof view.soloRule === 'string' ? view.soloRule : 'drop a timed bell, then bait.')
+      : 'One hero baits the spit; a different hero rings it in. Three fresh puddles dissolve it.');
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -463,6 +552,9 @@ function describeWave13(s) {
       moult: 'Gather at hall. Thaw anyone the beam freezes by holding on their spot.',
       'star-spawn': 'Gather at hall. Light the star-lamps, then speak the true name at the mirror.',
       lamp: 'Gather at hall. The Smoke cannot be fought, only out-worded.',
+      'deep-one': 'Gather at hall. Read the elder by light, then say its name at the mirror.',
+      mimic: 'Gather at hall. It walks to what it hears. Pull it across the vent and cut the breaker.',
+      spitter: 'Gather at hall. Make it step in its own mess.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -481,7 +573,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : type === 'deep-one' ? 'Husks' : type === 'mimic' ? 'Sparks' : type === 'spitter' ? 'Zombies' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -907,6 +999,103 @@ function describeWave13(s) {
       for (const twist of Array.isArray(wish.twists) ? wish.twists : []) lines.push('"' + twist?.word + '": ' + twist?.line);
       lines.push('Intensity: ' + count(wish.tier) + ' / 2');
     }
+  } else if (type === 'deep-one') {
+    const rite = view.ritual ?? {};
+    const boss = view.deepOne ?? {};
+    const circle = rite.circle ?? {};
+    const tide = view.tide ?? {};
+    const names = (ids) => (Array.isArray(ids) ? ids : []).filter((id) => publicPlayer(id)).join(', ');
+    const cards = Array.isArray(rite.cards) ? rite.cards : [];
+    const card = (id) => {
+      const found = cards.find((c) => c?.id === id);
+      return found ? id + ' (' + (found.glyphs ?? []).join(', ') + ')' : '';
+    };
+    if (s.phase === 'R1') lines.push('Clear the husks. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and make one practice reading' + (rite.practiceDone === true ? ' (done).' : '.'));
+    if (s.phase !== 'R1') {
+      lines.push(rite.surfaced === true ? 'The elder is up at ' + node(rite.poolNodeId, 'unknown')
+        : count(rite.surfaceInMs) > 0 ? 'The elder surfaces in ' + time(rite.surfaceInMs) : 'The elder is under.');
+      if (count(circle.required) > 0) {
+        lines.push('Circle holders at ' + node(circle.nodeId, 'hall') + ': ' +
+          (Array.isArray(circle.holderIds) ? circle.holderIds.length : 0) + ' / ' + count(circle.required) + ' needed');
+      }
+    }
+    if (finale) {
+      lines.push('Glyphs read: ' + count(rite.readings) + ' / ' + count(rite.readingsNeeded ?? 3) +
+        (publicPlayer(rite.readerId) ? ' (Reader: ' + rite.readerId + ')' : ''));
+      if (cards.length > 0) {
+        lines.push('Names left: ' + cards.filter((c) => c?.struck !== true).map((c) => card(c?.id)).join(' | '));
+      }
+      if (rite.step === 'mirror') {
+        lines.push(progress('Name spoken at ' + node(rite.mirrorNodeId, 'spine') + ' by ' + publicPlayer(rite.speakerId), rite.creditMs, rite.durationMs));
+        if (card(rite.spokenCardId)) lines.push('Saying: ' + card(rite.spokenCardId));
+        if (count(rite.creditMs) >= count(rite.durationMs)) lines.push(publicPlayer(rite.speakerId) + ': finish now!');
+        if (rite.graceRemainingMs !== null && rite.graceRemainingMs !== undefined) lines.push('The rite wavers: ' + time(rite.graceRemainingMs));
+      }
+      if (names(rite.readByIds)) lines.push('Has read this name: ' + names(rite.readByIds));
+      if (publicPlayer(rite.spentSpeakerId)) lines.push('Said a wrong name: ' + rite.spentSpeakerId);
+      if (publicPlayer(rite.brokeSpeakerId)) lines.push('Last broke the rite: ' + rite.brokeSpeakerId);
+      lines.push('Wrong names: ' + count(rite.wrongNames) + ' / 2');
+      if (tide.floodedNodeId) lines.push('Flooded: ' + tide.floodedNodeId + ' (' + time(tide.floodRemainingMs) + ')');
+      else if (tide.warningNodeId) lines.push('Tide at ' + tide.warningNodeId + ' in ' + time(tide.warningRemainingMs));
+      else if (tide.nextNodeId) lines.push('Next tide warning: ' + tide.nextNodeId + ' in ' + time(tide.nextWarningInMs));
+      lines.push('Intensity: ' + count(rite.tier) + ' / 2');
+      lines.push('Recoveries: ' + count(boss.recoveries) + ' / 3');
+      if (boss.suppressed === true) lines.push('The elder is stunned: ' + time(boss.suppressedRemainingMs));
+    }
+  } else if (type === 'mimic') {
+    const android = view.android ?? {};
+    const calls = view.calls ?? {};
+    const breaker = view.breaker ?? {};
+    const down = view.down;
+    const shutdown = view.shutdown;
+    const vent = node(calls.ventNodeId, 'spine');
+    if (s.phase === 'R1') lines.push('Clear the sparks. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and make one practice call.');
+    if (Array.isArray(calls.practice?.path)) lines.push('Practice path: ' + calls.practice.path.join(' > '));
+    if (s.phase !== 'R1') {
+      lines.push('Breaker at ' + vent + ': ' + (breaker.jammed === true ? 'jammed by a spark' :
+        publicPlayer(breaker.heldBy) ? 'held by ' + breaker.heldBy : 'free'));
+    }
+    if (finale) {
+      lines.push('Android ' + String(android.state ?? '').toLowerCase().replace('_', ' ') +
+        (android.nodeId ? ' at ' + android.nodeId : ''));
+      if (Array.isArray(android.path)) lines.push('Walking: ' + android.path.join(' > '));
+      if (count(calls.soundsInMs) > 0) lines.push('The call sounds in ' + time(calls.soundsInMs));
+      lines.push('Next call: ' + count(calls.next) + (count(calls.try) > 0 ? ' (try ' + count(calls.try) + ' / 3)' : ''));
+      if (Array.isArray(calls.usedRooms) && calls.usedRooms.length > 0) lines.push('Rooms used: ' + calls.usedRooms.join(', '));
+      lines.push('Failed third calls: ' + count(calls.failed) + ' / 3');
+      lines.push('Recoveries: ' + count(android.recoveries) + ' / 3');
+      if (count(android.suppressedRemainingMs) > 0) lines.push('The android is stunned: ' + time(android.suppressedRemainingMs));
+      if (down && down.coreOut !== true) {
+        lines.push('Down at ' + vent + '. Window: ' + time(down.windowRemainingMs));
+        lines.push(down.captured === true ? 'Captured by ' + publicPlayer(down.captorId) + '. Pull the core.' : 'Capture it: hold still for 1.5s.');
+      }
+      if (shutdown) {
+        lines.push('Shutdown hold at ' + vent + ': ' + count(shutdown.holders) + ' holding, ' + count(shutdown.required) + ' holders needed');
+        lines.push(progress('Shutdown', shutdown.creditMs, shutdown.durationMs));
+      }
+    }
+    if (Array.isArray(view.echo) && view.echo.length > 0) lines.push('Echo: ' + view.echo.join(' > '));
+  } else if (type === 'spitter') {
+    const spitter = view.spitter ?? {};
+    if (s.phase === 'R1') lines.push('Clear the zombies. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and land one practice step' + (view.practiced === true ? ' (done).' : '.'));
+    if (spitter.present === true) {
+      lines.push('Spitter at ' + node(spitter.nodeId, 'mouth') +
+        (spitter.nextHopNodeId ? ', moving to ' + spitter.nextHopNodeId + ' in ' + time(spitter.nextHopInMs) : ''));
+      if (count(spitter.hardenedInMs) > 0) lines.push('Its hide is hard for ' + time(spitter.hardenedInMs));
+      if (publicPlayer(view.mark?.playerId)) lines.push('Marked: ' + view.mark.playerId + ', spits in ' + time(view.mark.tellInMs));
+      if (view.spit) lines.push('Spit coming' + (view.spit.roomId ? ' at ' + view.spit.roomId : '') + ' in ' + time(view.spit.impactInMs));
+      if (view.cutWarning === true) lines.push('WARNING: the coming puddle cuts the house. Move!');
+      if (view.bell) lines.push('Bell armed at ' + node(view.bell.nodeId, 'unknown') + ': rings in ' + time(view.bell.ringsInMs));
+      else if (view.noise) lines.push('Bell heard from ' + node(view.noise.nodeId, 'unknown'));
+      for (const puddle of Array.isArray(view.puddles) ? view.puddles : []) {
+        lines.push('Puddle at ' + node(puddle?.nodeId, 'unknown') + ': ' + String(puddle?.state ?? '') + ', ' + time(puddle?.goneInMs));
+      }
+      lines.push('Fouled rooms: ' + count(view.fouledCount) + ' / ' + count(view.fouledLimit));
+    }
+    if (finale) lines.push('Steps in its own mess: ' + count(view.score) + ' / ' + count(view.scoreNeeded ?? 3));
   } else if (type === 'camazotz') {
     const rite = view.ritual ?? {};
     const boss = view.camazotz ?? {};
@@ -4059,7 +4248,8 @@ export function mountUnifiedPanel(
     const wave13 = isWave13Status(s);
     const source = wave13 ? wave13View(s).recentEvents ?? s.recentEvents : s?.recentEvents;
     const raw = Array.isArray(source) ? source : [];
-    const events = wave13 ? raw.map((event) => WAVE13_EVENTS.get(event?.type)).filter(Boolean) : raw;
+    const events = wave13 ? raw.map((event) => WAVE13_EVENTS.get(resolveHauntType(s) + ':' + event?.type)
+      ?? WAVE13_EVENTS.get(event?.type + ':' + event?.reason) ?? WAVE13_EVENTS.get(event?.type)).filter(Boolean) : raw;
     if (events.length === 0) {
       eventsBox.replaceChildren(el('div', 'No recent events.', 'ub-event-empty'));
       return;

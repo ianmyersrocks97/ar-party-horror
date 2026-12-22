@@ -44,8 +44,8 @@ describe('Wave 15 LAN / star-spawn', () => {
   test('direct startup, solo declared before start, strict command allowlist, circle size is public', async (t) => {
     const room = await openRoom(t, 'star-spawn', { matchNonce: 11 });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 29);
-    assert.equal(initial.availableHaunts.at(-2), 'star-spawn');
+    assert.equal(initial.availableHaunts.length, 32);
+    assert.equal(initial.availableHaunts.at(-5), 'star-spawn');
     assert.equal(initial.scenarioId, STAR_SPAWN_SCENARIO_ID);
     assert.equal(initial['star-spawn'].scenarioId, STAR_SPAWN_SCENARIO_ID);
     assert.equal(initial.lamp, null);
@@ -151,8 +151,8 @@ describe('Wave 15 LAN / lamp', () => {
   test('direct startup, solo declared before start, strict command allowlist, the Smoke cannot be struck', async (t) => {
     const room = await openRoom(t, 'lamp', { matchNonce: 11 });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 29);
-    assert.equal(initial.availableHaunts.at(-1), 'lamp');
+    assert.equal(initial.availableHaunts.length, 32);
+    assert.equal(initial.availableHaunts.at(-4), 'lamp');
     assert.equal(initial.scenarioId, LAMP_SCENARIO_ID);
     assert.equal(initial.lamp.scenarioId, LAMP_SCENARIO_ID);
     assert.deepEqual(Object.keys(initial.lamp.smoke), ['nodeId', 'outcome']);

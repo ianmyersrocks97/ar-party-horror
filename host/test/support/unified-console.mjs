@@ -10,7 +10,7 @@ import { createUnifiedLanServer } from '../../dist/unified-haunt.js';
 const require = createRequire(import.meta.url);
 const choices = [
   'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
-  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter',
 ];
 const scenarios = {
   guardian: ['H7-03.guardian-wakes', /web-cutting item/],
@@ -30,6 +30,9 @@ const scenarios = {
   moult: ['H3-03.the-moult', /Thaw anyone the beam freezes/],
   'star-spawn': ['H2-03.star-spawn-clock', /speak the true name at the mirror/],
   lamp: ['H5-02.lamp-wish', /cannot be fought, only out-worded/],
+  'deep-one': ['H2-01.deep-one-name', /Read the elder by light/],
+  mimic: ['H10-02.third-call', /Pull it across the vent/],
+  spitter: ['H1-03.own-mess', /step in its own mess/],
 };
 // Pharaoh, Mech and Kraken refuse to begin below their minimum party; every other haunt runs with two seats.
 const seatCounts = { pharaoh: 3, mech: 4, kraken: 3 };

@@ -73,6 +73,9 @@ const HAUNT_SCENARIOS = {
   moult: 'H3-03.the-moult',
   'star-spawn': 'H2-03.star-spawn-clock',
   lamp: 'H5-02.lamp-wish',
+  'deep-one': 'H2-01.deep-one-name',
+  mimic: 'H10-02.third-call',
+  spitter: 'H1-03.own-mess',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -243,6 +246,7 @@ const kitCommandsExceptStrike = [
   action('castGameVote').extend({ targetId: entityId }),
 ] as const;
 const commonKitCommands = [...kitCommandsExceptStrike, action('strike').extend({ targetId: entityId })] as const;
+const callAttempt = z.number().int().min(1);
 const fragment = { fragmentIndex: z.number().int().min(1).max(3), attemptId: opaqueId };
 const WAVE13_COMMANDS = {
   guardian: z.discriminatedUnion('type', [
@@ -409,6 +413,38 @@ const WAVE13_COMMANDS = {
     channel('finishWish').extend({ attemptId: opaqueId }),
     action('takeOffer').extend({ offerId: opaqueId }),
   ]),
+  // Wave 15 (H2-01 Deep One). reportMotion is deliberately absent: the host derives hands-in-view from the pose stream.
+  // beginCircle is a lease with no finish. A card id is a public tap; no verb takes a glyph or a name.
+  'deep-one': z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginCircle'),
+    action('beginLight').extend({ attemptId: opaqueId }),
+    channel('finishLight').extend({ attemptId: opaqueId }),
+    action('beginMirror').extend({
+      attemptId: opaqueId, cardId: z.enum(['card-1', 'card-2', 'card-3', 'card-4', 'card-5', 'card-6', 'card-7', 'card-8']),
+    }),
+    channel('finishMirror').extend({ attemptId: opaqueId }),
+  ]),
+  // Wave 15 (H10-02 Android mimic). reportMotion is deliberately absent: only the host reports stillness, from the pose
+  // stream. attemptId is the public call counter (an integer). No verb takes a room: a call sounds from the caller's node.
+  mimic: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginCall').extend({ attemptId: callAttempt }), channel('finishCall').extend({ attemptId: callAttempt }),
+    action('beginCut'), channel('finishCut'),
+    action('beginCapture').extend({ attemptId: callAttempt }), channel('finishCapture').extend({ attemptId: callAttempt }),
+    action('beginCore').extend({ attemptId: callAttempt }), channel('finishCore').extend({ attemptId: callAttempt }),
+    action('beginDefuse'), channel('finishDefuse'),
+  ]),
+  // Wave 15 (H1-03 Spitter). No holds and no motion verb. Solo drops a timed bell, a party rings one.
+  spitter: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('takeBait'),
+    action('ringBell').extend({ nodeId: entityId }),
+    action('dropBell').extend({ nodeId: entityId }),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -574,6 +610,26 @@ function wave13Status(type: Wave13Type, snap: any) {
         outcome: snap.smoke?.outcome,
       };
     }
+    case 'deep-one':
+      // Public view only. The true card and the Reader's glyphs exist only in the Reader's `you` and the Director.
+      return {
+        ...common, soloHard: h.soloNotice === 'solo: hard', quotas: h.quotas, ritual: h.ritual, tide: h.tide,
+        deepOne: snap.deepOne, shadowCount: h.shadowCount, attacks: h.attacks, revives: h.revives, outcome: snap.deepOne?.outcome,
+      };
+    case 'mimic':
+      // Public view only. Stillness and cooldowns are self-only and this snapshot has no viewer.
+      return {
+        ...common, soloHard: h.soloNotice === 'solo: hard', android: h.android, calls: h.calls, breaker: h.breaker, down: h.down,
+        shutdown: h.shutdown, echo: h.echo, attacks: h.attacks, revives: h.revives, outcome: h.outcome,
+      };
+    case 'spitter':
+      // The Spitter hides nothing but HP, wouldCut and a seat's own bell wait, which live in `you`.
+      return {
+        ...common, soloRule: h.soloRule, spitter: h.spitter, score: h.score, scoreNeeded: h.scoreNeeded, practiced: h.practiced,
+        noise: h.noise, bell: h.bell, bellReadyInMs: h.bellReadyInMs, spit: h.spit, spitReadyInMs: h.spitReadyInMs, mark: h.mark,
+        puddles: h.puddles, cutWarning: h.cutWarning, fouledCount: h.fouledCount, fouledLimit: h.fouledLimit,
+        nextWaveInMs: h.nextWaveInMs, attacks: h.attacks, revives: h.revives, outcome: h.outcome,
+      };
   }
 }
 
@@ -825,6 +881,9 @@ export function registerUnifiedHaunt(
     moult: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'moult-haunt.js')).createMoultHaunt,
     'star-spawn': require(join(repoRoot, 'gameplay-dev', 'minotaur', 'star-spawn-haunt.js')).createStarSpawnHaunt,
     lamp: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'lamp-haunt.js')).createLampHaunt,
+    'deep-one': require(join(repoRoot, 'gameplay-dev', 'minotaur', 'deep-one-haunt.js')).createDeepOneHaunt,
+    mimic: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'mimic-haunt.js')).createMimicHaunt,
+    spitter: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'spitter-haunt.js')).createSpitterHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1103,7 +1162,7 @@ export function registerUnifiedHaunt(
   function publicGameTypeState() {
     const pub = gameTypeOverlay.getPublicState();
     // Concealment mirrors stillness. Only the actor's own overlay may reveal it in a noise hunt.
-    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn' ? { ...pub, concealedPlayerIds: [] } : pub;
+    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn' || hauntType === 'deep-one' || hauntType === 'mimic' ? { ...pub, concealedPlayerIds: [] } : pub;
   }
 
   function advanceOverlay(t: number = now()): any[] {
@@ -1112,7 +1171,7 @@ export function registerUnifiedHaunt(
     const active = phase === 'R1' || phase === 'R2' || phase === 'R3';
     const paused = Boolean(haunt.isHostPaused()) || phase === 'STOPPED';
     const pending = gameTypeOverlay.advanceTo(overlayTime(t), { active, paused });
-    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn'
+    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn' || hauntType === 'deep-one' || hauntType === 'mimic'
       ? pending.filter((ev: any) => ev.type !== 'player-concealed' && ev.type !== 'concealment-broken')
       : pending;
     if (Array.isArray(events) && events.length > 0) {
@@ -1638,6 +1697,8 @@ export function registerUnifiedHaunt(
               entry[key] = val;
             }
           }
+          // Why a fresh puddle did not count is public: the party has to know what to do differently.
+          if (hauntType === 'spitter' && ev?.type === 'no-score') entry.reason = ev.reason;
           if (Array.isArray(ev?.floodedNodes) && entry.floodedCount === undefined) {
             entry.floodedCount = ev.floodedNodes.length;
           }
@@ -1700,6 +1761,9 @@ export function registerUnifiedHaunt(
       moult: hauntType === 'moult' ? waveView : null,
       'star-spawn': hauntType === 'star-spawn' ? waveView : null,
       lamp: hauntType === 'lamp' ? waveView : null,
+      'deep-one': hauntType === 'deep-one' ? waveView : null,
+      mimic: hauntType === 'mimic' ? waveView : null,
+      spitter: hauntType === 'spitter' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2485,7 +2549,7 @@ export function registerUnifiedHaunt(
       if (isPlayPhase && !haunt.isHostPaused()) {
         if (hauntType === 'brute') {
           haunt.reportPose(entry.playerId, { still: isStill }, t);
-        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn') {
+        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn' || hauntType === 'deep-one' || hauntType === 'mimic') {
           haunt.dispatch(entry.playerId, {
             type: 'reportMotion', commandId: internalCommandId('motion'),
             stopGeneration: getHauntStopGeneration(), isStill,
