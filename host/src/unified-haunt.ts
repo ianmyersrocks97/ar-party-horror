@@ -76,6 +76,7 @@ const HAUNT_SCENARIOS = {
   'deep-one': 'H2-01.deep-one-name',
   mimic: 'H10-02.third-call',
   spitter: 'H1-03.own-mess',
+  'crimson-jack': 'H0-02.lay-him-right',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -445,6 +446,16 @@ const WAVE13_COMMANDS = {
     action('ringBell').extend({ nodeId: entityId }),
     action('dropBell').extend({ nodeId: entityId }),
   ]),
+  // Wave 15 (H0-02 Crimson Jack). No motion verb. Facing is a tapped choice; the gift and the grave are never sent:
+  // the engine reads them from what the Heir carries and where the Heir stands.
+  'crimson-jack': z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('readStone'),
+    action('beginDoor'), channel('finishDoor'),
+    action('beginRite').extend({ attemptId: opaqueId, facing: z.enum(['hearth', 'door', 'window', 'stair']) }),
+    channel('finishRite').extend({ attemptId: opaqueId }),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -629,6 +640,13 @@ function wave13Status(type: Wave13Type, snap: any) {
         noise: h.noise, bell: h.bell, bellReadyInMs: h.bellReadyInMs, spit: h.spit, spitReadyInMs: h.spitReadyInMs, mark: h.mark,
         puddles: h.puddles, cutWarning: h.cutWarning, fouledCount: h.fouledCount, fouledLimit: h.fouledLimit,
         nextWaveInMs: h.nextWaveInMs, attacks: h.attacks, revives: h.revives, outcome: h.outcome,
+      };
+    case 'crimson-jack':
+      // Public view only. The answer stays in the engine, clues in their own seat's `you`, and the chosen facing nowhere.
+      return {
+        ...common, soloHard: h.soloNotice === 'solo: hard', heirId: h.heirId, heirPassInMs: h.heirPassInMs, jack: snap.jack,
+        rite: h.rite, door: h.door, gifts: h.gifts, stones: h.stones, attacks: h.attacks, revives: h.revives,
+        outcome: snap.jack?.outcome,
       };
   }
 }
@@ -884,6 +902,7 @@ export function registerUnifiedHaunt(
     'deep-one': require(join(repoRoot, 'gameplay-dev', 'minotaur', 'deep-one-haunt.js')).createDeepOneHaunt,
     mimic: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'mimic-haunt.js')).createMimicHaunt,
     spitter: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'spitter-haunt.js')).createSpitterHaunt,
+    'crimson-jack': require(join(repoRoot, 'gameplay-dev', 'minotaur', 'crimson-jack-haunt.js')).createCrimsonJackHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1699,6 +1718,8 @@ export function registerUnifiedHaunt(
           }
           // Why a fresh puddle did not count is public: the party has to know what to do differently.
           if (hauntType === 'spitter' && ev?.type === 'no-score') entry.reason = ev.reason;
+          // Why the role passed ('idle' or 'left') is public.
+          if (hauntType === 'crimson-jack' && ev?.type === 'heir-changed') entry.reason = ev.reason;
           if (Array.isArray(ev?.floodedNodes) && entry.floodedCount === undefined) {
             entry.floodedCount = ev.floodedNodes.length;
           }
@@ -1764,6 +1785,7 @@ export function registerUnifiedHaunt(
       'deep-one': hauntType === 'deep-one' ? waveView : null,
       mimic: hauntType === 'mimic' ? waveView : null,
       spitter: hauntType === 'spitter' ? waveView : null,
+      'crimson-jack': hauntType === 'crimson-jack' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,

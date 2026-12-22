@@ -186,6 +186,8 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   mimic: 'scavenger_hunt',
   // Spitter: the quiet mode. The bell and the bait already are the team game.
   spitter: 'scavenger_hunt',
+  // Crimson Jack: the quiet mode. The Heir is already the one seat that stands out.
+  'crimson-jack': 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled

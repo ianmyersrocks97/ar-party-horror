@@ -44,11 +44,11 @@ function restores(room, phones) {
   assert.deepEqual(ids.map((id) => room.engine.getSnapshot(id)), before);
 }
 
-for (const [type, scenarioId, place] of [['deep-one', DEEP_ONE_SCENARIO_ID, -3], ['mimic', MIMIC_SCENARIO_ID, -2], ['spitter', SPITTER_SCENARIO_ID, -1]]) {
+for (const [type, scenarioId, place] of [['deep-one', DEEP_ONE_SCENARIO_ID, -4], ['mimic', MIMIC_SCENARIO_ID, -3], ['spitter', SPITTER_SCENARIO_ID, -2]]) {
   test(`${type}: direct startup, solo declared before start, strict command allowlist`, async (t) => {
     const room = await openRoom(t, type, { matchNonce: 11 });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
+    assert.equal(initial.availableHaunts.length, 33);
     assert.equal(initial.availableHaunts.at(place), type);
     assert.equal(initial.scenarioId, scenarioId);
     assert.equal(initial[type].scenarioId, scenarioId);

@@ -39,6 +39,7 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'deep-one',
   'mimic',
   'spitter',
+  'crimson-jack',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -73,6 +74,7 @@ const HAUNT_LABELS = {
   'deep-one': 'Deep One',
   mimic: 'Android Mimic',
   spitter: 'The Spitter',
+  'crimson-jack': 'Crimson Jack',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -176,6 +178,7 @@ const WAVE13_SCENARIOS = new Map([
   ['deep-one', 'H2-01.deep-one-name'],
   ['mimic', 'H10-02.third-call'],
   ['spitter', 'H1-03.own-mess'],
+  ['crimson-jack', 'H0-02.lay-him-right'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -229,6 +232,8 @@ const WAVE13_OUTCOMES = new Map([
   ['ANDROID_RECOVERED_X3', 'The android recovered three times'],
   ['SPITTER_DISSOLVED', 'The Spitter dissolves in its own mess'],
   ['HOUSE_CUT', 'The puddles cut the house in two'],
+  ['JACK_LAID_TO_REST', 'Crimson Jack is laid to rest'],
+  ['JACK_RISEN_X3', 'Jack walked home three times'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -444,6 +449,24 @@ const WAVE13_EVENTS = new Map([
   ['no-score:hardened', 'No score: its hide is still hard'],
   ['no-score:same-seat', 'No score: another hero must ring it in'],
   ['spitter:damage', 'A hero is burned'],
+  // Crimson Jack
+  ['crimson-jack-finale-ready', 'The burial begins'],
+  ['husk-spawned', 'A husk appears'],
+  ['jack-rose', 'Crimson Jack rises'],
+  ['jack-moved', 'Jack moves'],
+  ['jack-struck', 'Jack is struck'],
+  ['jack-down', 'Jack is down'],
+  ['jack-up', 'Jack is up again'],
+  ['gift-taken', 'The Heir picks up a gift'],
+  ['gift-dropped', 'A gift is set down'],
+  ['stone-read', 'A mourning stone is read'],
+  ['door-hold-started', 'The door is held'],
+  ['door-barred', 'The door is barred'],
+  ['rite-started', 'The rite begins'],
+  ['wrong-rest', 'That was not the way to lay him. He is worse'],
+  ['heir-changed', 'The Heir role passed'],
+  ['heir-changed:idle', 'The Heir role passed: the Heir sat idle'],
+  ['heir-changed:left', 'The Heir role passed: the Heir left'],
 ]);
 
 function isWave13Status(s) {
@@ -491,7 +514,7 @@ function describeWave13(s) {
     lines.push('Needs three or more players: two hold lights and a third throws the water. With four or more, one is secretly a traitor.');
   }
   if (type === 'shoggoth' && ['LOBBY', 'PREP'].includes(s.phase)) {
-    lines.push('Needs two or more players: solo is impossible, one holds the circle while another speaks at the mirror.');
+    lines.push('Needs two or more players: solo is impossible, one speaks at the mirror while the rest hold the circle. With four or more, one player may stay free.');
   }
   if (type === 'camazotz' && ['LOBBY', 'PREP'].includes(s.phase)) {
     lines.push('Every phone needs its microphone: any scream or silent phone breaks the light. In a party one holds it and another keeps the bats off.');
@@ -530,6 +553,11 @@ function describeWave13(s) {
       ? 'Solo is hard: ' + (typeof view.soloRule === 'string' ? view.soloRule : 'drop a timed bell, then bait.')
       : 'One hero baits the spit; a different hero rings it in. Three fresh puddles dissolve it.');
   }
+  if (type === 'crimson-jack' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: read the three mourning stones, bar the door, then hold the rite alone.'
+      : 'Every phone holds burial clues. One Heir carries a gift to a grave and holds the rite while a friend holds the door.');
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -547,7 +575,7 @@ function describeWave13(s) {
       mech: 'Gather at hall. Stun the mech together, watch each other, pull the core words, then hold the anchor.',
       hanged: 'Gather at hall. Hold a steady light on the noose, cut it, and touch the possessed player in the same moment.',
       kraken: 'Gather at hall. Pick up blessed water; two hold lights at the window while a third throws it.',
-      shoggoth: 'Gather at hall. Cure the Chosen with a gentle touch, then speak the name at the mirror while the rest hold the circle.',
+      shoggoth: 'Gather at hall. Cure the Chosen with a gentle touch, then one speaks the name at the mirror while the others hold the circle.',
       camazotz: 'Gather at hall. Stay quiet, hold the light under the vent and keep the bats off it.',
       moult: 'Gather at hall. Thaw anyone the beam freezes by holding on their spot.',
       'star-spawn': 'Gather at hall. Light the star-lamps, then speak the true name at the mirror.',
@@ -555,6 +583,7 @@ function describeWave13(s) {
       'deep-one': 'Gather at hall. Read the elder by light, then say its name at the mirror.',
       mimic: 'Gather at hall. It walks to what it hears. Pull it across the vent and cut the breaker.',
       spitter: 'Gather at hall. Make it step in its own mess.',
+      'crimson-jack': 'Gather at hall. He has been buried badly before. Lay him right.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -573,7 +602,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : type === 'deep-one' ? 'Husks' : type === 'mimic' ? 'Sparks' : type === 'spitter' ? 'Zombies' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : type === 'deep-one' ? 'Husks' : type === 'mimic' ? 'Sparks' : type === 'spitter' ? 'Zombies' : type === 'crimson-jack' ? 'Husks' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -1096,6 +1125,30 @@ function describeWave13(s) {
       lines.push('Fouled rooms: ' + count(view.fouledCount) + ' / ' + count(view.fouledLimit));
     }
     if (finale) lines.push('Steps in its own mess: ' + count(view.score) + ' / ' + count(view.scoreNeeded ?? 3));
+  } else if (type === 'crimson-jack') {
+    const jack = view.jack ?? {};
+    const rite = view.rite ?? {};
+    const door = view.door ?? {};
+    if (s.phase === 'R1') lines.push('Clear the husks. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves of husks.');
+    if (publicPlayer(view.heirId)) lines.push('Heir: ' + view.heirId);
+    if (Number.isFinite(view.heirPassInMs)) lines.push('Role passes in ' + time(view.heirPassInMs));
+    if (finale) {
+      if (jack.risen !== true) lines.push('Jack rises in ' + time(jack.riseInMs));
+      else {
+        lines.push(jack.down === true
+          ? 'Jack is down at ' + node(jack.nodeId, 'mouth') + ': ' + time(jack.downRemainingMs)
+          : 'Jack is up at ' + node(jack.nodeId, 'mouth') + (jack.braced === true ? ' (HE IS BRACED)' : ''));
+      }
+      lines.push('Jack health: ' + count(jack.hp) + ' / ' + count(jack.maxHp) + ' (he cannot be killed)');
+      const holders = (Array.isArray(door.holderIds) ? door.holderIds : []).filter((id) => publicPlayer(id));
+      lines.push('Door at ' + node(door.nodeId, 'hall-fork') + ': ' + (door.barred === true ? 'barred for ' + time(door.barRemainingMs)
+        : holders.length ? 'held by ' + holders.join(', ') : 'open'));
+      if (publicPlayer(rite.playerId)) lines.push(progress('Rite held by ' + rite.playerId, rite.creditMs, rite.durationMs));
+      const carried = (Array.isArray(view.gifts) ? view.gifts : []).filter((g) => publicPlayer(g?.carriedBy));
+      for (const gift of carried) lines.push(gift.carriedBy + ' carries the ' + gift.name);
+      lines.push('Wrong rests: ' + count(rite.wrongRests) + ' / 3');
+    }
   } else if (type === 'camazotz') {
     const rite = view.ritual ?? {};
     const boss = view.camazotz ?? {};

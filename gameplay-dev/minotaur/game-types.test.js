@@ -80,6 +80,7 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
     'deep-one': 'scavenger_hunt',
     mimic: 'scavenger_hunt',
     spitter: 'scavenger_hunt',
+    'crimson-jack': 'scavenger_hunt',
   });
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.clown, 'tag');
   assert.equal(DEFAULT_HAUNT_GAME_TYPE.werewolf, 'sardines');
@@ -90,7 +91,7 @@ test('exports all 11 locked GAME_TYPES and DEFAULT_HAUNT_GAME_TYPE', () => {
 });
 
 test('Wave 13 and 14 defaults work for solo and full parties without fallback or auto-walk', () => {
-  for (const hauntType of ['guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter']) {
+  for (const hauntType of ['guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp', 'deep-one', 'mimic', 'spitter', 'crimson-jack']) {
     for (const playerCount of [1, 2, 8]) {
       const resolved = resolveGameType({ hauntType, playerCount, allowSoloFallback: false });
       assert.equal(resolved.gameTypeId, DEFAULT_HAUNT_GAME_TYPE[hauntType]);

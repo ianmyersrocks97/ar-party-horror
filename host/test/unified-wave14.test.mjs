@@ -50,10 +50,10 @@ describe('Wave 14 LAN / llorona', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'llorona', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-16), 'llorona');
-    assert.equal(initial.availableHaunts.at(-15), 'leviathan');
-    assert.equal(initial.availableHaunts.at(-14), 'hunter');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-17), 'llorona');
+    assert.equal(initial.availableHaunts.at(-16), 'leviathan');
+    assert.equal(initial.availableHaunts.at(-15), 'hunter');
     assert.equal(initial.hauntType, 'llorona');
     assert.equal(initial.scenarioId, SCENARIO_ID);
     assert.equal(initial.llorona.scenarioId, SCENARIO_ID);
@@ -402,8 +402,8 @@ describe('Wave 14 LAN / leviathan', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'leviathan', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-15), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-16), 'leviathan');
     assert.equal(initial.hauntType, 'leviathan');
     assert.equal(initial.scenarioId, LEVIATHAN_SCENARIO_ID);
     assert.equal(initial.leviathan.scenarioId, LEVIATHAN_SCENARIO_ID);
@@ -733,8 +733,8 @@ describe('Wave 14 LAN / hunter', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'hunter', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-14), 'hunter');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-15), 'hunter');
     assert.equal(initial.hauntType, 'hunter');
     assert.equal(initial.scenarioId, HUNTER_SCENARIO_ID);
     assert.equal(initial.hunter.scenarioId, HUNTER_SCENARIO_ID);
@@ -1272,8 +1272,8 @@ describe('Wave 14 LAN / darkness', () => {
   test('direct startup, lobby switch, solo declared, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'darkness', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-13), 'darkness');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-14), 'darkness');
     assert.equal(initial.hauntType, 'darkness');
     assert.equal(initial.scenarioId, DARKNESS_SCENARIO_ID);
     assert.equal(initial.darkness.scenarioId, DARKNESS_SCENARIO_ID);
@@ -1461,8 +1461,8 @@ describe('Wave 14 LAN / pharaoh', () => {
   test('direct startup, impossible solo and duo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'pharaoh', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-12), 'pharaoh');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-13), 'pharaoh');
     assert.equal(initial.scenarioId, PHARAOH_SCENARIO_ID);
     assert.equal(initial.pharaoh.scenarioId, PHARAOH_SCENARIO_ID);
     assert.equal(initial.darkness, null);
@@ -1522,8 +1522,8 @@ describe('Wave 14 LAN / mech', () => {
   test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'mech', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-11), 'mech');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-12), 'mech');
     assert.equal(initial.scenarioId, MECH_SCENARIO_ID);
     assert.equal(initial.mech.scenarioId, MECH_SCENARIO_ID);
     assert.equal(initial.pharaoh, null);
@@ -1630,8 +1630,8 @@ describe('Wave 14 LAN / hanged', () => {
   test('direct startup, solo rule declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'hanged', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-10), 'hanged');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-11), 'hanged');
     assert.equal(initial.scenarioId, HANGED_SCENARIO_ID);
     assert.equal(initial.hanged.scenarioId, HANGED_SCENARIO_ID);
     assert.equal(initial.mech, null);
@@ -1713,8 +1713,8 @@ describe('Wave 14 LAN / kraken', () => {
   test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'kraken', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-9), 'kraken');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-10), 'kraken');
     assert.equal(initial.scenarioId, KRAKEN_SCENARIO_ID);
     assert.equal(initial.kraken.scenarioId, KRAKEN_SCENARIO_ID);
     assert.equal(initial.hanged, null);
@@ -1844,8 +1844,8 @@ describe('Wave 14 LAN / shoggoth', () => {
   test('a lone host is told it is impossible and refused before start; strict command allowlist', async (t) => {
     const room = await openRoom(t, 'shoggoth', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-8), 'shoggoth');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-9), 'shoggoth');
     assert.equal(initial.scenarioId, SHOGGOTH_SCENARIO_ID);
     assert.equal(initial.shoggoth.scenarioId, SHOGGOTH_SCENARIO_ID);
     assert.equal(initial.kraken, null);
@@ -1985,8 +1985,8 @@ describe('Wave 14 LAN / camazotz', () => {
     for (const name of ['log', 'info', 'warn', 'error', 'debug']) t.mock.method(console, name, (...args) => written.push(args.join(' ')));
     const room = await openRoom(t, 'camazotz', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-7), 'camazotz');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-8), 'camazotz');
     assert.equal(initial.scenarioId, CAMAZOTZ_SCENARIO_ID);
     assert.equal(initial.camazotz.scenarioId, CAMAZOTZ_SCENARIO_ID);
     assert.equal(initial.shoggoth, null);
@@ -2065,8 +2065,8 @@ describe('Wave 14 LAN / moult', () => {
   test('direct startup, solo declared before start under its own scenario id, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'moult', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 32);
-    assert.equal(initial.availableHaunts.at(-6), 'moult');
+    assert.equal(initial.availableHaunts.length, 33);
+    assert.equal(initial.availableHaunts.at(-7), 'moult');
     assert.equal(initial.scenarioId, MOULT_SCENARIO_ID);
     assert.equal(initial.camazotz, null);
     assert.equal(initial.gameType, GAME_TYPE);
