@@ -14,6 +14,7 @@ namespace ARPartyHorror.Tests
         const string Llorona = "H4-01.seance-banish";
         const string Leviathan = "H7-01.three-seals";
         const string Hunter = "H3-02.no-more-hiding";
+        const string Shoggoth = "H2-02.shoggoth-banish";
         const string Kraken = "H7-02.kraken-head";
         const string Hanged = "H4-02.noose-cut";
         const string Mech = "finale:H10-03";
@@ -48,6 +49,7 @@ namespace ARPartyHorror.Tests
         [TestCase(Mech)]
         [TestCase(Hanged)]
         [TestCase(Kraken)]
+        [TestCase(Shoggoth)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -73,6 +75,7 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Mech, view.IsMechHaunt);
             Assert.AreEqual(scenario == Hanged, view.IsHangedHaunt);
             Assert.AreEqual(scenario == Kraken, view.IsKrakenHaunt);
+            Assert.AreEqual(scenario == Shoggoth, view.IsShoggothHaunt);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
             Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
             Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
@@ -85,6 +88,7 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(view.IsMechHaunt, MechArLogic.Parse(frame, "p1", true).IsMech);
             Assert.AreEqual(view.IsHangedHaunt, HangedArLogic.Parse(frame, "p1", true).IsHanged);
             Assert.AreEqual(view.IsKrakenHaunt, KrakenArLogic.Parse(frame, "p1", true).IsKraken);
+            Assert.AreEqual(view.IsShoggothHaunt, ShoggothArLogic.Parse(frame, "p1", true).IsShoggoth);
         }
 
         [TestCase("minotaur", false)]
@@ -111,6 +115,7 @@ namespace ARPartyHorror.Tests
         [TestCase(Sage)]
         [TestCase(Llorona)]
         [TestCase(Hunter)]
+        [TestCase(Shoggoth)]
         public void StationarySamplesStayWithinTheHalfSecondContinuityWindow(string scenario)
         {
             var view = new MinotaurView { scenarioId = scenario };

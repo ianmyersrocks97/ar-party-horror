@@ -18,7 +18,7 @@ namespace ARPartyHorror
     /// ClownStrikeArPresenter, WerewolfRestraintArPresenter, CerberusGateArPresenter,
     /// FairyVoteArPresenter, DemonBanishArPresenter, TrollTollArPresenter, GuardianWakesArPresenter,
     /// FloodArPresenter, BruteArPresenter, SageArPresenter, LloronaArPresenter, LeviathanArPresenter,
-    /// HunterArPresenter, DarknessArPresenter, PharaohArPresenter, MechArPresenter, HangedArPresenter, KrakenArPresenter, OfferingInteractionController and BreatherShopController.
+    /// HunterArPresenter, DarknessArPresenter, PharaohArPresenter, MechArPresenter, HangedArPresenter, KrakenArPresenter, ShoggothArPresenter, OfferingInteractionController and BreatherShopController.
     /// </summary>
     public sealed class HauntP3Bootstrap : MonoBehaviour
     {
@@ -80,6 +80,7 @@ namespace ARPartyHorror
         [SerializeField] private MechArPresenter mechPresenter;
         [SerializeField] private HangedArPresenter hangedPresenter;
         [SerializeField] private KrakenArPresenter krakenPresenter;
+        [SerializeField] private ShoggothArPresenter shoggothPresenter;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -121,6 +122,7 @@ namespace ARPartyHorror
         public MechArPresenter MechPresenter => mechPresenter;
         public HangedArPresenter HangedPresenter => hangedPresenter;
         public KrakenArPresenter KrakenPresenter => krakenPresenter;
+        public ShoggothArPresenter ShoggothPresenter => shoggothPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
@@ -418,6 +420,7 @@ namespace ARPartyHorror
             if (mechPresenter == null) mechPresenter = GetOrAddChildComponent<MechArPresenter>(nameof(MechArPresenter));
             if (hangedPresenter == null) hangedPresenter = GetOrAddChildComponent<HangedArPresenter>(nameof(HangedArPresenter));
             if (krakenPresenter == null) krakenPresenter = GetOrAddChildComponent<KrakenArPresenter>(nameof(KrakenArPresenter));
+            if (shoggothPresenter == null) shoggothPresenter = GetOrAddChildComponent<ShoggothArPresenter>(nameof(ShoggothArPresenter));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
@@ -525,6 +528,7 @@ namespace ARPartyHorror
                 if (mechPresenter != null) mechPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (hangedPresenter != null) hangedPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (krakenPresenter != null) krakenPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
+                if (shoggothPresenter != null) shoggothPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
             if (occlusionMeshLoader != null && locationTracker != null)
             {
@@ -775,6 +779,7 @@ namespace ARPartyHorror
             if (mechPresenter != null) mechPresenter.SetUiVisible(hasView && view.IsMechHaunt);
             if (hangedPresenter != null) hangedPresenter.SetUiVisible(hasView && view.IsHangedHaunt);
             if (krakenPresenter != null) krakenPresenter.SetUiVisible(hasView && view.IsKrakenHaunt);
+            if (shoggothPresenter != null) shoggothPresenter.SetUiVisible(hasView && view.IsShoggothHaunt);
             if (hostRoundControls != null) hostRoundControls.SetUiVisible(hasView);
 
             // Hands-free spatial input and the game-type overlay stay active across all haunts.

@@ -128,8 +128,9 @@ namespace ARPartyHorror.Haunt
         public bool IsMechHaunt => string.Equals(scenarioId, "finale:H10-03", StringComparison.OrdinalIgnoreCase);
         public bool IsHangedHaunt => string.Equals(scenarioId, "H4-02.noose-cut", StringComparison.OrdinalIgnoreCase);
         public bool IsKrakenHaunt => string.Equals(scenarioId, "H7-02.kraken-head", StringComparison.OrdinalIgnoreCase);
+        public bool IsShoggothHaunt => string.Equals(scenarioId, "H2-02.shoggoth-banish", StringComparison.OrdinalIgnoreCase);
         /// <summary>The per-scenario wire family: Wave 13 plus La Llorona, Leviathan, Hunter and Darkness (Wave 14). The host owns revive and sidestep.</summary>
-        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt;
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt || IsShoggothHaunt;
         public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
             IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
             IsWave13Haunt;
@@ -1549,7 +1550,7 @@ namespace ARPartyHorror.Haunt
         // Stillness needs continuous, host-timed samples. Leave the other engines' idle cadence unchanged.
         public static float PoseHeartbeat(MinotaurView view, float configured)
         {
-            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt || view.IsHunterHaunt) ? Math.Min(0.25f, configured) : configured;
+            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt || view.IsHunterHaunt || view.IsShoggothHaunt) ? Math.Min(0.25f, configured) : configured;
         }
 
         void PumpPose()

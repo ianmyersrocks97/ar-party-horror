@@ -107,6 +107,14 @@ namespace ARPartyHorror.Haunt
     ///   Water                              0.442 .. 0.482   x 0.51..0.73
     ///   Pickup                             0.442 .. 0.482   x 0.75..0.97
     ///   Role                               0.40 .. 0.48   x 0.32..0.49
+    ///
+    /// SHOGGOTH HUD (473), the same touch grid.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Speak                              0.442 .. 0.482   x 0.51..0.97
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -197,6 +205,14 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand KrakenWaterBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
         public static readonly HudBand KrakenPickupBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
         public static readonly HudBand KrakenRoleBand = new HudBand(0.32f, 0.40f, 0.49f, 0.48f);
+
+        // Shoggoth touch row (Wave 14).
+        public static readonly HudBand ShoggothHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand ShoggothBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand ShoggothRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand ShoggothStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand ShoggothDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand ShoggothSpeakBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)
