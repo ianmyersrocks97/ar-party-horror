@@ -559,6 +559,7 @@ namespace ARPartyHorror.Haunt
         protected abstract void Cues(RiteView previous, RiteView next, List<string> cues);
         protected virtual void OnView(RiteView previous, RiteView next) { }
         protected virtual void OnLocal(string type) { }
+        protected virtual string IncomingCue(RiteView view) => "Something lashes at you";
         /// <summary>A one-shot verb left the phone.</summary>
         protected virtual void OnSent(RiteCommand command) { }
         /// <summary>Anything private the seat opened on screen is closed again.</summary>
@@ -736,7 +737,7 @@ namespace ARPartyHorror.Haunt
             Cues(previous, next, cueScratch);
             bool fresh = false;
             foreach (string id in next.incomingIds) fresh |= announcedAttacks.Add(id);
-            if (fresh) cueScratch.Add("Something lashes at you");
+            if (fresh) cueScratch.Add(IncomingCue(next));
             if (cueScratch.Count > 0)
             {
                 cue = cueScratch[cueScratch.Count - 1];

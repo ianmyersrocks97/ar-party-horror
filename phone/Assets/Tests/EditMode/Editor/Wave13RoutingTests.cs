@@ -29,6 +29,7 @@ namespace ARPartyHorror.Tests
         const string Mimic = "H10-02.third-call";
         const string Spitter = "H1-03.own-mess";
         const string CrimsonJack = "H0-02.lay-him-right";
+        const string Scarecrow = "H0-04.dont-look-away";
 
         static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
         {
@@ -68,6 +69,7 @@ namespace ARPartyHorror.Tests
         [TestCase(Mimic)]
         [TestCase(Spitter)]
         [TestCase(CrimsonJack)]
+        [TestCase(Scarecrow)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -102,10 +104,12 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Mimic, view.IsMimicHaunt);
             Assert.AreEqual(scenario == Spitter, view.IsSpitterHaunt);
             Assert.AreEqual(scenario == CrimsonJack, view.IsCrimsonJackHaunt);
+            Assert.AreEqual(scenario == Scarecrow, view.IsScarecrowHaunt);
             Assert.AreEqual(view.IsDeepOneHaunt, DeepOneArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsMimicHaunt, MimicArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsSpitterHaunt, SpitterArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsCrimsonJackHaunt, CrimsonJackArLogic.Parse(frame, "p1", true).active);
+            Assert.AreEqual(view.IsScarecrowHaunt, ScarecrowArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsStarSpawnHaunt, StarSpawnArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsLampHaunt, LampArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
