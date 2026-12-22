@@ -4155,8 +4155,12 @@ test('Console v11 switches among the Wave 13 haunts and La Llorona and shows the
   assert.match(telemetry('llorona').allText(), /carries the keepsake to the mirror/);
   await phase('R2');
   assert.match(telemetry('llorona').allText(), /free practice.*Circle at hall: 1 \/ 2.*Whispers: 3 over 2 beats/s);
+  assert.doesNotMatch(telemetry('llorona').allText(), /circle forming/);
   await phase('R3');
   assert.match(telemetry('llorona').allText(), /Intensity: 0 \/ 2.*Keepsake at corner-a.*Bring the keepsake to spine.*Verse 1 \/ 5.*Recoveries: 0 \/ 3.*Sanity drain: 20 per minute/s);
+  currentStatus.llorona.circle = { nodeId: 'hall', required: 1, holderIds: ['p2'], complete: false, readyInMs: 2500 };
+  await panel.refresh();
+  assert.match(telemetry('llorona').allText(), /Circle at hall: 1 \/ 1, circle forming, 3s/);
   Object.assign(currentStatus.llorona, {
     step: 'light', callerId: 'p1', creditMs: 2000, intensity: 1,
     circle: { nodeId: 'hall', required: 2, holderIds: ['p2', 'p3'], complete: true },

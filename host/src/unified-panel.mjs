@@ -574,7 +574,7 @@ function describeWave13(s) {
     if (s.phase !== 'R1') {
       lines.push(required === 0 && view.soloHard === true
         ? 'Circle: the mirror hold stands as the circle'
-        : 'Circle at ' + node(circle.nodeId, 'hall') + ': ' + holders + ' / ' + required + (circle.complete === true ? ' (complete)' : ''));
+        : 'Circle at ' + node(circle.nodeId, 'hall') + ': ' + holders + ' / ' + required + (circle.complete === true ? ' (complete)' : '') + (count(circle.readyInMs) > 0 ? ', circle forming, ' + time(circle.readyInMs) : ''));
     }
     if (finale) {
       lines.push('Intensity: ' + count(view.intensity) + ' / 2');
