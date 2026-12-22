@@ -91,7 +91,7 @@ Host-level `HAUNT_STOPPED` / `HOST_LOST` are never emitted by the engine. Loss o
 | `tagHunter` | `revealId` required | `WRONG_PHASE`, `ALREADY_CHANNELLING`, `NOT_ABLE`, `NOT_AT_TAG_NODE`, `HUNTER_ABSENT`, `HUNTER_HIDDEN`, `STALE_REVEAL`, `OUT_OF_RANGE`, `COOLDOWN`, `PRACTICE_DONE` (R2), `HUNTER_NOT_PINNED`, `STRIKER_LOST`, `ROSTER_UNSETTLED` (R3) |
 | `beginThaw` | `targetId`, `freezeId` required | `WRONG_PHASE`, `ALREADY_CHANNELLING`, `NOT_ABLE`, `NOT_FROZEN`, `STALE_FREEZE`, `WRONG_NODE`, `THAW_IN_PROGRESS` |
 | `finishThaw` | `channelId` required | `WRONG_PHASE`, `INVALID_COMMAND`, `NO_ACTIVE_HOLD`, `STALE_CHANNEL`, `HOLD_TOO_SHORT`, `HOLD_INTERRUPTED` |
-| `revive` / `cancelRevive` | `targetId` | `WRONG_PHASE`, `NOT_DOWNED`, `NOT_CONNECTED`, `NOT_ABLE`, `WRONG_NODE`, `ALREADY_CHANNELLING`, `ALREADY_REVIVING`, `NO_ACTIVE_REVIVE` |
+| `revive` / `cancelRevive` | `targetId` | `WRONG_PHASE`, `NOT_DOWNED`, `NOT_CONNECTED`, `NOT_ABLE`, `WRONG_NODE`, `ALREADY_CHANNELLING`, `NO_ACTIVE_REVIVE` Revives of one target are concurrent: first to finish wins, the others are dropped. |
 | `reportMotion` | `isStill` boolean (a `steadyMs` is ignored) | `INVALID_COMMAND` |
 
 Prompt/answer attempt ids (sage lesson): the only delayed-answer verbs are `tagHunter` (carries the public `revealId`) and `beginThaw` (carries the public `freezeId`, `freeze-N`). A stale id is refused with no effect and no penalty. Resolved outcomes are final: a replay or delayed duplicate never undoes a tag, thaw or recovery. Item errors never reveal who holds what.

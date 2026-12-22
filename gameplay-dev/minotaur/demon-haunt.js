@@ -1925,7 +1925,6 @@ function createDemonHaunt(options = {}) {
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
         if (!target.connected) return fail('NOT_CONNECTED', 'target player is not connected');
         if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
-        if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         const reviveMs = p.professionId === 'locksmith' ? Math.round(REVIVE_MS * 0.9) : REVIVE_MS;
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + reviveMs });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + reviveMs });

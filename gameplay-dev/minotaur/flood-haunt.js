@@ -817,7 +817,6 @@ function createFloodHaunt(options = {}) {
     if (!target.connected) return fail('NOT_CONNECTED', 'target player is not connected');
     if (hops(p.nodeId, target.nodeId) > 1) return fail('OUT_OF_RANGE', 'reach the downed player first');
     if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
-    if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
     S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS, gen: S.stopGeneration });
     log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
     return ok({ completeAt: S.vt + REVIVE_MS, targetId: target.id });

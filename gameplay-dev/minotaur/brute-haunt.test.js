@@ -2310,7 +2310,7 @@ test('a roster change made while stopped is judged on resume, once', () => {
   assert.equal(m.h.getLog().filter((e) => e.type === 'failed').length, 1);
 });
 
-test('revive: 3000 ms beside a downed hero gives 50 HP and sanity 0; ALREADY_REVIVING; cancelRevive; the reviver being hit cancels', () => {
+test('revive: 3000 ms beside a downed hero gives 50 HP and sanity 0; concurrent revivers; cancelRevive; the reviver being hit cancels', () => {
   const setup = () => {
     const m = mk({ players: ['p1', 'p2', 'p3'] });
     m.r3Calm();
@@ -2320,7 +2320,8 @@ test('revive: 3000 ms beside a downed hero gives 50 HP and sanity 0; ALREADY_REV
   const m = setup();
   assert.equal(code(m.cmd('p1', 'revive', { targetId: 'p2' })), 'NOT_DOWNED');
   assert.equal(m.cmd('p1', 'revive', { targetId: 'p3' }).ok, true);
-  assert.equal(code(m.cmd('p2', 'revive', { targetId: 'p3' })), 'ALREADY_REVIVING');
+  assert.equal(m.cmd('p2', 'revive', { targetId: 'p3' }).ok, true); // revives are concurrent: a second reviver may join
+  assert.equal(m.cmd('p2', 'cancelRevive').ok, true);
   m.adv(2999);
   assert.equal(m.me('p3').downed, true);
   m.adv(1);
@@ -2624,4 +2625,58 @@ test('class 17: refusals contain only the error, sender command ID and optional 
     assert.equal(typeof r.error.message, 'string');
     assert.deepEqual(Object.keys(r).sort().filter((k) => !['ok', 'error', 'commandId', 'replayed'].includes(k)), [], JSON.stringify(r));
   }
+});
+
+// ----- NO SQUATTING: revives of one target run side by side; the first to finish wins -----
+function squatWorld() {
+  const w = (() => {
+  const m = mk({ players: ['p1', 'p2', 'p3'] });
+  m.r3Calm();
+  return { h: m.h, cmd: m.cmd, adv: m.adv };
+  })();
+  const cp = w.h.checkpoint();
+  const node = cp.players.find((p) => p.id === 'p1').nodeId;
+  for (const p of cp.players) p.nodeId = node;
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: true, hp: 0 });
+  w.h.restore(cp);
+  w.seat = () => w.h.checkpoint().players.find((p) => p.id === 'p3');
+  w.ok = (pid, type, fields) => {
+    const r = w.cmd(pid, type, fields);
+    require('node:assert/strict').equal(r.ok, true, pid + ' ' + type + ' ' + JSON.stringify(r.error));
+  };
+  w.settled = () => {
+    const a = require('node:assert/strict');
+    a.equal(w.seat().downed, false);
+    a.equal(w.seat().hp, 50);
+    a.equal(w.h.checkpoint().revives.length, 0, 'no revive left over');
+    a.equal(w.h.getLog().filter((e) => e.type === 'revived').length, 1);
+    for (const pid of ['p1', 'p2']) a.equal(w.cmd(pid, 'cancelRevive').error.code, 'NO_ACTIVE_REVIVE');
+  };
+  return w;
+}
+
+test('NO SQUATTING: a revive cancelled at 2.9 s and restarted forever cannot block another reviver', () => {
+  const w = squatWorld();
+  const restart = () => { w.adv(2900); w.ok('p1', 'cancelRevive'); w.ok('p1', 'revive', { targetId: 'p3' }); };
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  restart();
+  restart();
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(2900);
+  w.ok('p1', 'cancelRevive');
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.adv(99);
+  require('node:assert/strict').equal(w.seat().downed, true);
+  w.adv(1);
+  w.settled();
+});
+
+test('NO SQUATTING: two revives finishing in the same instant get the target up exactly once', () => {
+  const w = squatWorld();
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(3000);
+  w.settled();
+  w.adv(3000);
+  w.settled();
 });

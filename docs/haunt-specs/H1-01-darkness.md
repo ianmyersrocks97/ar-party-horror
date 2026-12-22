@@ -152,7 +152,7 @@ Every command carries `commandId` and `stopGeneration` (kit envelope). Errors be
 | `sidestep` | none | `PLAYER_DOWNED`, `ALREADY_CHANNELLING`, `NO_CHARGE`, `SIDESTEP_TOO_EARLY` | evades every tell aimed at you landing within 500 ms |
 | `holdAck` | `channelId` | `PLAYER_DOWNED`, `INVALID_COMMAND`, `NO_ACTIVE_HOLD`, `STALE_CHANNEL`, `STALE_GENERATION` | the only thing that renews the 1500 ms lease |
 | `cancel` | `channelId` | `INVALID_COMMAND`, `STALE_CHANNEL` | drops the hold |
-| `revive` / `cancelRevive` | `targetId` / none | `PLAYER_DOWNED`, `WRONG_PHASE`, `NOT_DOWNED`, `NOT_CONNECTED`, `NOT_ABLE`, `WRONG_NODE`, `ALREADY_CHANNELLING`, `ALREADY_REVIVING`, `NO_ACTIVE_REVIVE` | 3000 ms, +50 HP, 0 Sanity, tags reset; range 1 hop |
+| `revive` / `cancelRevive` | `targetId` / none | `PLAYER_DOWNED`, `WRONG_PHASE`, `NOT_DOWNED`, `NOT_CONNECTED`, `NOT_ABLE`, `WRONG_NODE`, `ALREADY_CHANNELLING`, `NO_ACTIVE_REVIVE` | 3000 ms, +50 HP, 0 Sanity, tags reset; range 1 hop Revives of one target are concurrent: first to finish wins, the others are dropped. |
 | `skipBreather`, `begin`, `resume`, `allStop`, `trackingState` | | kit codes | kit |
 
 There are no prompt or answer commands in this haunt, so no attempt/offer ids exist to replay (the sage lesson is vacuously satisfied; `beginBurn` returns the hold id and every confirmation must match it). There are no items: `pickupItem`, `dropItem`, `useItem`, `hitDarkness{amount}` and every other verb answer `UNKNOWN_COMMAND`. Host and phone wiring needs two new verbs (`beginBurn`, `finishBurn`); the shared schema has neither.

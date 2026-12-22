@@ -1171,7 +1171,6 @@ function createSageHaunt(options = {}) {
         if (!t || t.id === pid || !t.downed) return fail('NOT_DOWNED', 'target is not down');
         if (!t.connected) return fail('NOT_CONNECTED', 'target player is not connected');
         if (hops(p.nodeId, t.nodeId) > 1) return fail('WRONG_NODE', 'reach the downed player first');
-        if (S.revives.some((r) => r.targetId === t.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: t.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         noteNoise(p); // a revive start is a noise event
         log('revive-started', { reviverId: pid, targetId: t.id });

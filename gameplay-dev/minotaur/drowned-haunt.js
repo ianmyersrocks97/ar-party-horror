@@ -728,8 +728,8 @@ function createDrownedHaunt(options = {}) {
 
   function completeRevives() {
     for (const r of S.revives.slice()) {
-      if (S.vt < r.completeAt) continue;
-      S.revives.splice(S.revives.indexOf(r), 1);
+      if (S.vt < r.completeAt || !S.revives.includes(r)) continue;
+      S.revives = S.revives.filter((x) => x.targetId !== r.targetId); // first to finish wins
       revive(player(r.targetId), `revive:${r.reviverId}`);
     }
   }
@@ -1781,7 +1781,6 @@ function createDrownedHaunt(options = {}) {
         if (S.holds.has(pid) || S.revives.some((r) => r.reviverId === pid)) {
           return fail('CHANNEL_BUSY', 'already performing a hold or revive');
         }
-        if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
         return ok({ completeAt: S.vt + REVIVE_MS });

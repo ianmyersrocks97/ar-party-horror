@@ -115,7 +115,7 @@ Envelope (kit): commandId, stopGeneration, UNKNOWN_PLAYER, NOT_CONNECTED, STALE_
 - `finishDefuse{channelId}`: WRONG_PHASE, NO_ACTIVE_HOLD, STALE_CHANNEL, STALE_GENERATION, HOLD_TOO_SHORT, HOLD_INTERRUPTED, ROSTER_UNSETTLED, DEFUSE_NEEDS_PARTY (< 2 living connected seats), DEFUSE_INCOMPLETE (< max(2, living-1) aged holders; no ids in the message; independent of the traitor).
 - `sabotage{kind}`: WRONG_PHASE (not R3, same for everyone), INVALID_COMMAND (kind), SABOTAGE_UNAVAILABLE (everyone who is not the live traitor); traitor only: ALREADY_CHANNELLING, NOTHING_TO_SABOTAGE, NOT_NEAR_SITE.
 - `holdAck{channelId}`, `cancel{channelId}`: channelId required while holding; NO_ACTIVE_HOLD, STALE_CHANNEL, STALE_GENERATION.
-- `revive{targetId}` / `cancelRevive`: NOT_DOWNED, NOT_CONNECTED, ALREADY_CHANNELLING, WRONG_NODE, ALREADY_REVIVING, NO_ACTIVE_REVIVE.
+- `revive{targetId}` / `cancelRevive`: NOT_DOWNED, NOT_CONNECTED, ALREADY_CHANNELLING, WRONG_NODE, NO_ACTIVE_REVIVE. Revives of one target are concurrent: first to finish wins, the others are dropped.
 - **No prompt/answer commands exist** (no offers, votes or names): there is nothing to attach an attempt id to; every channel confirmation is bound to its public-per-seat `channelId` (self view only). **No items exist in this haunt**: no `pickupItem`/`dropItem` (UNKNOWN_COMMAND), so no item error can reveal who holds what; the slice's optional D261 shortcut is not built (OQ-4).
 
 ## 9. Public view and privacy

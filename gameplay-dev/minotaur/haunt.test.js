@@ -288,6 +288,27 @@ test('one rescuer cannot revive two players, including across a legacy save', ()
   assert.equal(send(g, 'p1', 'revive', { targetId: 'p3' }).ok, true);
 });
 
+test('two players can revive one target side by side, so nobody can block a rescue', () => {
+  const g = makeGame(ROOMS[0], 11);
+  runUntil(g, () => g.h.getPhase() === 'R1', 60000);
+  const cp = g.h.checkpoint();
+  for (const p of cp.engine.players) p.nodeId = 'hall';
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { hp: 0, downed: true });
+  g.h.restore(cp);
+  const target = () => g.h.checkpoint().players.find((p) => p.id === 'p3');
+  assert.equal(send(g, 'p1', 'revive', { targetId: 'p3' }).ok, true);
+  assert.equal(send(g, 'p2', 'revive', { targetId: 'p3' }).ok, true);
+  g.h.restore(g.h.checkpoint());
+  assert.equal(g.h.checkpoint().revives.length, 2, 'both revives survive a save');
+  tick(g, 2900);
+  assert.equal(send(g, 'p1', 'cancelRevive').ok, true);
+  assert.equal(send(g, 'p1', 'revive', { targetId: 'p3' }).ok, true);
+  assert.equal(target().downed, true);
+  tick(g, 100);
+  assert.equal(target().downed, false, 'p2 finishes on time although p1 keeps restarting');
+  assert.deepEqual(g.h.checkpoint().revives, [], 'the slower revive is dropped');
+});
+
 test('a restored delivery owns its seat only while its lease is valid', () => {
   const g = makeGame(ROOMS[0], 11);
   runUntil(g, () => g.h.getPhase() === 'R1', 60000);

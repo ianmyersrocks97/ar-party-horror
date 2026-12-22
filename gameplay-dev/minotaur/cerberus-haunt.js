@@ -721,8 +721,8 @@ function createCerberusHaunt(options = {}) {
 
   function completeRevives() {
     for (const r of S.revives.slice()) {
-      if (S.vt < r.completeAt) continue;
-      S.revives.splice(S.revives.indexOf(r), 1);
+      if (S.vt < r.completeAt || !S.revives.includes(r)) continue;
+      S.revives = S.revives.filter((x) => x.targetId !== r.targetId); // first to finish wins
       revive(player(r.targetId), `revive:${r.reviverId}`);
     }
   }
@@ -1907,7 +1907,6 @@ function createCerberusHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (p.nodeId !== target.nodeId) return fail('WRONG_NODE', 'reach the downed player first');
-        if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         const conflict = checkChannelStart(pid); if (conflict) return conflict;
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
         log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });

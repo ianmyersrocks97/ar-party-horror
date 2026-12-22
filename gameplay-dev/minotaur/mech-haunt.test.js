@@ -449,7 +449,8 @@ test('damage: 0 HP downs a hero, a downed hero cannot act, revive restores 50 HP
   assert.equal(g.cmd('p1', 'revive', { targetId: 'p3' }).error.code, 'NOT_DOWNED');
   const r = g.cmd('p1', 'revive', { targetId: 'p2' });
   assert.equal(r.ok, true);
-  assert.equal(g.cmd('p3', 'revive', { targetId: 'p2' }).error.code, 'ALREADY_REVIVING');
+  assert.equal(g.cmd('p3', 'revive', { targetId: 'p2' }).ok, true); // revives are concurrent: a second reviver may join
+  assert.equal(g.cmd('p3', 'cancelRevive').ok, true);
   assert.equal(g.cmd('p1', 'revive', { targetId: 'p2' }).error.code, 'ALREADY_CHANNELLING');
   g.advance(2999);
   assert.equal(g.snap('p2').you.downed, true);
@@ -2375,4 +2376,59 @@ test('r2 P2-7: the anchor requirement counts living CONNECTED seats: a seat disc
   assert.equal(fin.ok, true, JSON.stringify(fin));
   assert.equal(g.h.getPhase(), 'COMPLETE');
   assert.ok(c);
+});
+
+// ----- NO SQUATTING: revives of one target run side by side; the first to finish wins -----
+function squatWorld() {
+  const w = (() => {
+  const g = makeHarness();
+  startR1(g);
+  quiet(g);
+  return { h: g.h, cmd: g.cmd, adv: g.advance };
+  })();
+  const cp = w.h.checkpoint();
+  const node = cp.players.find((p) => p.id === 'p1').nodeId;
+  for (const p of cp.players) p.nodeId = node;
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: true, hp: 0 });
+  w.h.restore(cp);
+  w.seat = () => w.h.checkpoint().players.find((p) => p.id === 'p3');
+  w.ok = (pid, type, fields) => {
+    const r = w.cmd(pid, type, fields);
+    require('node:assert/strict').equal(r.ok, true, pid + ' ' + type + ' ' + JSON.stringify(r.error));
+  };
+  w.settled = () => {
+    const a = require('node:assert/strict');
+    a.equal(w.seat().downed, false);
+    a.equal(w.seat().hp, 50);
+    a.equal(w.h.checkpoint().revives.length, 0, 'no revive left over');
+    a.equal(w.h.getLog().filter((e) => e.type === 'revived').length, 1);
+    for (const pid of ['p1', 'p2']) a.equal(w.cmd(pid, 'cancelRevive').error.code, 'NO_ACTIVE_REVIVE');
+  };
+  return w;
+}
+
+test('NO SQUATTING: a revive cancelled at 2.9 s and restarted forever cannot block another reviver', () => {
+  const w = squatWorld();
+  const restart = () => { w.adv(2900); w.ok('p1', 'cancelRevive'); w.ok('p1', 'revive', { targetId: 'p3' }); };
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  restart();
+  restart();
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(2900);
+  w.ok('p1', 'cancelRevive');
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.adv(99);
+  require('node:assert/strict').equal(w.seat().downed, true);
+  w.adv(1);
+  w.settled();
+});
+
+test('NO SQUATTING: two revives finishing in the same instant get the target up exactly once', () => {
+  const w = squatWorld();
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(3000);
+  w.settled();
+  w.adv(3000);
+  w.settled();
 });

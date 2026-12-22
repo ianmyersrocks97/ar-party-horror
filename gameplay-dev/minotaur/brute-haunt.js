@@ -1212,7 +1212,6 @@ function createBruteHaunt(options = {}) {
     if (hops(p.nodeId, target.nodeId) > 1) return fail('WRONG_NODE', 'reach the downed player first');
     if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     if (strikerLocked(pid)) return fail('STRIKER_COMMITTED', 'the Striker keeps the fall during the wipe');
-    if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
     S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
     registerNoise(pid);
     log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });

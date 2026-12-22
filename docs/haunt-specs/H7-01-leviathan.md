@@ -112,7 +112,7 @@ Envelope errors (kit, before anything runs): INVALID_COMMAND (not an object, com
 | `finishClear` | `channelId` | `{completed, nodeId}` | as `finishSeal` except PARTNERS_NOT_READY / ROSTER_UNSETTLED |
 | `holdAck` | `channelId` (required while holding) | `{acked, leaseExpiresAt}` | INVALID_COMMAND, NO_ACTIVE_HOLD, STALE_CHANNEL, STALE_GENERATION |
 | `cancel` | `channelId` (required while holding) | `{cancelled}` | INVALID_COMMAND, STALE_CHANNEL |
-| `revive` | `targetId` | `{completeAt}` (3000 ms, 50 HP, 0 Sanity, kit-busy, outside the hold map) | PLAYER_DOWNED, WRONG_PHASE, NOT_DOWNED, NOT_CONNECTED, ALREADY_CHANNELLING, WRONG_NODE (> 1 hop), ALREADY_REVIVING |
+| `revive` | `targetId` | `{completeAt}` (3000 ms, 50 HP, 0 Sanity, kit-busy, outside the hold map) | PLAYER_DOWNED, WRONG_PHASE, NOT_DOWNED, NOT_CONNECTED, ALREADY_CHANNELLING, WRONG_NODE (> 1 hop) Revives of one target are concurrent: first to finish wins, the others are dropped. |
 | `cancelRevive` | none | `{cancelled, targetId}` | NO_ACTIVE_REVIVE |
 
 Prompt/answer commands: none exist in this haunt, so no attempt id is needed. The equivalent protections are the required `channelId` on holdAck/cancel/finish, and the kit's tuple replay key. A delayed `finishSeal` or `finishClear` for an older hold returns STALE_CHANNEL and never applies to a replacement.

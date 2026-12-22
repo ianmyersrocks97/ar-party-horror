@@ -1033,7 +1033,6 @@ function createGuardianHaunt(options = {}) {
     if (strikerCommitted(pid)) return fail('STRIKER_COMMITTED', 'the Striker keeps the fall; no other channel during the wipe');
     if (webAt(p.nodeId)) return fail('NODE_WEBBED', 'cut the web first (or retreat)');
     if (hops(p.nodeId, target.nodeId) > HIT_RANGE_HOPS) return fail('WRONG_NODE', 'reach the downed player first');
-    if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
     S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS, gen: S.stopGeneration });
     log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
     return ok({ completeAt: S.vt + REVIVE_MS });

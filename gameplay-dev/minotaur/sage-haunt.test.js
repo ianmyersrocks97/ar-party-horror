@@ -1865,12 +1865,13 @@ test('A resolved fragment remains consumed for the attempt after general replay 
   assert.equal(g.hz().name.namerId, null);
 });
 
-test('A host downed during R1 keeps their exclusive revive through a repeated host drop and a long pause', () => {
+test('A host downed during R1 keeps their revive through a repeated host drop and a long pause', () => {
   const g = startR1(makeHarness());
   g.park();
   g.mutate((cp) => Object.assign(cp.players[0], { downed: true, hp: 0, sanity: 12 }));
   assert.equal(g.cmd('p2', 'revive', { targetId: 'p1' }).ok, true);
-  assert.equal(errCode(g.cmd('p3', 'revive', { targetId: 'p1' })), 'ALREADY_REVIVING');
+  assert.equal(g.cmd('p3', 'revive', { targetId: 'p1' }).ok, true); // revives are concurrent: a second reviver may join
+  assert.equal(g.cmd('p3', 'cancelRevive').ok, true);
   g.advance(1000);
   g.h.leave('p1');
   g.h.leave('p1');
@@ -1884,7 +1885,7 @@ test('A host downed during R1 keeps their exclusive revive through a repeated ho
   assert.deepEqual([revived.downed, revived.hp, revived.sanity], [false, 50, 0]);
   assert.equal(g.hz().revives.length, 0);
   assert.equal(g.h.getLog().filter((e) => e.type === 'revived').length, 1);
-  assert.equal(g.h.getLog().some((e) => e.type === 'revive-cancelled'), false);
+  assert.equal(g.h.getLog().some((e) => e.type === 'revive-cancelled' && e.reviverId === 'p2'), false);
 });
 
 test('Sidestep evades all imminent imp hits in the final 500 ms and does not grant persistent immunity', () => {
@@ -2368,4 +2369,59 @@ test('A breather roster loss is judged exactly at the timed entry, before any ca
   assert.equal(g.h.phase(), 'FAILED');
   assert.equal(g.h.getNow(), vt);
   assert.equal(g.snap('p1').sage.outcome, 'INSUFFICIENT_ROSTER');
+});
+
+// ----- NO SQUATTING: revives of one target run side by side; the first to finish wins -----
+function squatWorld() {
+  const w = (() => {
+  const g = makeHarness({ players: ['p1', 'p2', 'p3'] });
+  startR1(g);
+  g.park();
+  return { h: g.h, cmd: g.cmd, adv: g.advance };
+  })();
+  const cp = w.h.checkpoint();
+  const node = cp.players.find((p) => p.id === 'p1').nodeId;
+  for (const p of cp.players) p.nodeId = node;
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: true, hp: 0 });
+  w.h.restore(cp);
+  w.seat = () => w.h.checkpoint().players.find((p) => p.id === 'p3');
+  w.ok = (pid, type, fields) => {
+    const r = w.cmd(pid, type, fields);
+    require('node:assert/strict').equal(r.ok, true, pid + ' ' + type + ' ' + JSON.stringify(r.error));
+  };
+  w.settled = () => {
+    const a = require('node:assert/strict');
+    a.equal(w.seat().downed, false);
+    a.equal(w.seat().hp, 50);
+    a.equal(w.h.checkpoint().revives.length, 0, 'no revive left over');
+    a.equal(w.h.getLog().filter((e) => e.type === 'revived').length, 1);
+    for (const pid of ['p1', 'p2']) a.equal(w.cmd(pid, 'cancelRevive').error.code, 'NO_ACTIVE_REVIVE');
+  };
+  return w;
+}
+
+test('NO SQUATTING: a revive cancelled at 2.9 s and restarted forever cannot block another reviver', () => {
+  const w = squatWorld();
+  const restart = () => { w.adv(2900); w.ok('p1', 'cancelRevive'); w.ok('p1', 'revive', { targetId: 'p3' }); };
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  restart();
+  restart();
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(2900);
+  w.ok('p1', 'cancelRevive');
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.adv(99);
+  require('node:assert/strict').equal(w.seat().downed, true);
+  w.adv(1);
+  w.settled();
+});
+
+test('NO SQUATTING: two revives finishing in the same instant get the target up exactly once', () => {
+  const w = squatWorld();
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(3000);
+  w.settled();
+  w.adv(3000);
+  w.settled();
 });

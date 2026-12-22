@@ -390,8 +390,8 @@ function createHaunt(options = {}) {
       log('thread-laid', { playerId: t.playerId });
     }
     for (const r of S.revives.slice()) {
-      if (S.vt < r.completeAt) continue;
-      S.revives.splice(S.revives.indexOf(r), 1);
+      if (S.vt < r.completeAt || !S.revives.includes(r)) continue;
+      S.revives = S.revives.filter((x) => x.targetId !== r.targetId); // first to finish wins
       revive(player(r.targetId), `revive:${r.reviverId}`);
     }
   }
@@ -784,7 +784,6 @@ function createHaunt(options = {}) {
         if (!PLAY.includes(ph)) return fail('WRONG_PHASE', 'no revives outside a round');
         if (!target || !target.downed) return fail('NOT_DOWNED', 'target is not down');
         if (nodeOf(pid) !== nodeOf(target.id)) return fail('WRONG_NODE', 'reach the downed player first');
-        if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
         if (isChannelling(pid)) return busy();
         const reviveMs = p.professionId === 'locksmith' ? Math.round(REVIVE_MS * 0.9) : REVIVE_MS;
         S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + reviveMs });
@@ -1193,11 +1192,9 @@ function createHaunt(options = {}) {
     validateChannels();
     const busySeats = new Set(st.channels.keys());
     if (S.thread.channel) busySeats.add(S.thread.channel.playerId);
-    const targets = new Set();
     S.revives = S.revives.filter((r) => {
-      if (busySeats.has(r.reviverId) || targets.has(r.targetId)) return false;
+      if (busySeats.has(r.reviverId)) return false;
       busySeats.add(r.reviverId);
-      targets.add(r.targetId);
       return true;
     });
     S.engSeq = S.eng.getEvents().reduce((m, ev) => Math.max(m, ev.seq), 0);

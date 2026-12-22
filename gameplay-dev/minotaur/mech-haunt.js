@@ -1054,7 +1054,6 @@ function createMechHaunt(options = {}) {
     if (!target.connected) return fail('NOT_CONNECTED', 'target player is not connected');
     if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
     if (hops(p.nodeId, target.nodeId) > HIT_RANGE_HOPS) return fail('WRONG_NODE', 'reach the downed player first');
-    if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
     S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS, gen: S.stopGeneration });
     log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
     return ok({ completeAt: S.vt + REVIVE_MS });

@@ -1095,7 +1095,6 @@ function createHunterHaunt(options = {}) {
     if (!able(p)) return fail('NOT_ABLE', 'you cannot act right now');
     if (hops(p.nodeId, target.nodeId) > 1) return fail('WRONG_NODE', 'reach the downed player first');
     if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
-    if (S.revives.some((r) => r.targetId === target.id)) return fail('ALREADY_REVIVING', 'already being revived');
     S.revives.push({ reviverId: pid, targetId: target.id, startedAt: S.vt, completeAt: S.vt + REVIVE_MS });
     registerNoise(pid);
     log('revive-started', { reviverId: pid, targetId: target.id, completeAt: S.vt + REVIVE_MS });
