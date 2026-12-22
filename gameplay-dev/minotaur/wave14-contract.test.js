@@ -1128,3 +1128,74 @@ test('hanged | stillness is a boolean sample and a checkpoint restores the same 
   copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
   assert.deepEqual(projection(copy), projection(h));
 });
+
+// ---------------------------------------------------------------------------------------------------------------
+// H7-02 Kraken. The same public API the host uses.
+const KR = require('./kraken-haunt.js');
+
+function kraken(extra = {}, ids = ['p1', 'p2', 'p3', 'p4']) {
+  const h = KR.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('kraken | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(KR.createHaunt, KR.createKrakenHaunt);
+  assert.equal(KR.SCENARIO_ID, 'H7-02.kraken-head');
+  assert.equal(KR.MIN_PLAYERS, 3);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof kraken()[name], 'function', name);
+  }
+});
+
+test('kraken | a duo cannot begin; the traitor is in no public view and survives restore', () => {
+  const duo = kraken({}, ['p1', 'p2']);
+  assert.match(duo.getSnapshot('p1').haunt.soloNotice, /impossible solo/);
+  denied(duo.dispatch('p1', packet(duo, 'begin'), T), 'NOT_ENOUGH_PLAYERS');
+  const h = kraken();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  const { traitorId } = h.getDirectorSnapshot().director;
+  assert.deepEqual(['p1', 'p2', 'p3', 'p4'].filter((id) => h.getSnapshot(id).you.role === 'traitor'), [traitorId]);
+  const open = JSON.stringify([h.getSnapshot(null), h.getLog(), h.getRecentLog(12)]);
+  assert.doesNotMatch(open, /traitorId|matchNonce|privateLog|director|"traitor"/);
+  const copy = KR.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy, ['p1', 'p2', 'p3', 'p4']), projection(h, ['p1', 'p2', 'p3', 'p4']));
+  assert.equal(copy.getDirectorSnapshot().director.traitorId, traitorId);
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H2-02 Shoggoth. The same public API the host uses.
+const SG = require('./shoggoth-haunt.js');
+
+function shoggoth(ids = seats, extra = {}) {
+  const h = SG.createHaunt({ ...options, ...extra });
+  for (const id of ids) accepted(h.addPlayer({ id, name: 'Seat ' + id }));
+  return h;
+}
+
+test('shoggoth | the factory aliases and the minimum are the wired contract', () => {
+  assert.equal(SG.createHaunt, SG.createShoggothHaunt);
+  assert.equal(SG.SCENARIO_ID, 'H2-02.shoggoth-banish');
+  assert.equal(SG.MIN_PLAYERS, 2);
+  for (const name of ['dispatch', 'getSnapshot', 'getRecentLog', 'getLog', 'checkpoint', 'restore', 'setConnected', 'expireSeats',
+    'setTrackingState', 'advanceTo', 'getNow', 'getHost', 'getStopGeneration', 'getPhase', 'isHostPaused', 'getGraph']) {
+    assert.equal(typeof shoggoth()[name], 'function', name);
+  }
+});
+
+test('shoggoth | one seat is refused and told why; stillness is a boolean sample and a checkpoint restores the same views', () => {
+  const lone = shoggoth(['p1']);
+  assert.equal(lone.getSnapshot('p1').haunt.soloNotice, 'impossible solo');
+  denied(lone.dispatch('p1', packet(lone, 'begin'), T), 'IMPOSSIBLE_SOLO');
+  const h = shoggoth();
+  send(h, 'p1', T, 'begin');
+  send(h, 'p1', T, 'start');
+  send(h, 'p1', T, 'reportMotion', { isStill: false });
+  denied(h.dispatch('p1', packet(h, 'reportMotion', { isStill: 'no' }), T), 'INVALID_COMMAND');
+  const copy = SG.createHaunt(options);
+  copy.restore(JSON.parse(JSON.stringify(h.checkpoint())), 5_000_000);
+  assert.deepEqual(projection(copy), projection(h));
+});

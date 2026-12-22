@@ -762,3 +762,196 @@ export async function cutDown(room, phones) {
   if (!solo) await cutter.command('cure', { targetId: possessedId, attemptId }, (f) => f.haunt.ritual.cureTappedAgoMs !== null);
   return cutter.command('finishCut', { channelId: holds.at(-1).channelId, attemptId }, (f) => f.haunt.phase === 'COMPLETE');
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H7-02 Kraken. Same rules: decisions come from each seat's own frames and every action is a public phone
+// command. Seats 0 and 1 hold the lights; the others strike, clear crushed doors and take turns throwing the water.
+export const KRAKEN_SCENARIO_ID = 'H7-02.kraken-head';
+const WINDOW_NODE = 'mouth';
+const STOCK = 'hall';
+
+const carried = (phone) => phone.last.you.inventory.length;
+const clearAt = (phone, denied) => new Set([...neighbours(phone, denied)]);
+
+export async function krakenTick(room, phones, { onTick, idle } = {}) {
+  await stepClock(room, phones);
+  if (onTick) await onTick();
+  const phase = phones[0].last.haunt.phase;
+  for (const [seat, phone] of phones.entries()) {
+    const { you, haunt } = phone.last;
+    if (haunt.phase !== phase || you.downed) continue;
+    const denied = haunt.deniedNode;
+    const blocked = new Set([denied].filter(Boolean));
+    if (you.hold) {
+      const { hold } = you;
+      if (hold.kind === 'kraken-clear' && phone.last.at - hold.startedAt >= CLEAR_MS) {
+        await attempt(phone, 'finishClear', { channelId: hold.id }, (f) => f.you.hold === null);
+        continue;
+      }
+      if (hold.kind === 'kraken-light' && haunt.window.overlapMs >= haunt.window.needMs && haunt.window.hits >= haunt.window.hitsNeeded) {
+        const { burns } = haunt.boss;
+        const done = await attempt(phone, 'finishLight', { channelId: hold.id },
+          (f) => f.haunt.boss.burns > burns || f.haunt.phase !== phase);
+        if (done.ok) continue;
+      }
+      const lease = phone.last.at + 1_500;
+      await attempt(phone, 'holdAck', { channelId: hold.id }, (f) => f.you.hold?.leaseExpiresAt === lease);
+      continue;
+    }
+    if (idle?.(phone, seat)) continue;
+    const aimed = haunt.tells.filter((t) => t.targetId === phone.id && t.hitInMs <= 500);
+    if (aimed.length) {
+      await attempt(phone, 'sidestep', {}, (f) => !f.haunt.tells.some((t) => aimed.some((x) => x.id === t.id)));
+    }
+    const down = phone.last.players.find((p) => p.downed && p.connected && (p.nodeId === you.nodeId || neighbours(phone, you.nodeId).has(p.nodeId)));
+    if (down && !haunt.revives.some((r) => r.reviverId === phone.id)) {
+      await attempt(phone, 'revive', { targetId: down.id }, (f) => f.haunt.revives.some((r) => r.reviverId === phone.id));
+    }
+    if (phone.last.haunt.revives.some((r) => r.reviverId === phone.id)) continue;
+
+    if (denied && !phones.some((p) => p.last.you.hold?.kind === 'kraken-clear') && (seat >= 2 || phase !== 'R3')) {
+      if (await walkRoute(phone, clearAt(phone, denied), blocked)) {
+        await attempt(phone, 'beginClear', { nodeId: denied }, (f) => f.you.hold?.kind === 'kraken-clear');
+        continue;
+      }
+    }
+    if (phase === 'R3' && seat < 2) {
+      if (await walkRoute(phone, new Set([WINDOW_NODE]), blocked)) {
+        await attempt(phone, 'beginLight', {}, (f) => f.you.hold?.kind === 'kraken-light');
+      }
+      continue;
+    }
+
+    const enemy = haunt.enemies.find((e) => e.stunnedMs === 0);
+    if (enemy && await walkRoute(phone, new Set([enemy.nodeId, ...neighbours(phone, enemy.nodeId)]), blocked)) {
+      await attempt(phone, 'strike', { targetId: enemy.id }, (f) => !f.haunt.enemies.some((e) => e.id === enemy.id && e.stunnedMs === 0));
+    }
+    if (phase !== 'R3') continue;
+
+    const view = phone.last.haunt;
+    const myTurn = !view.water.resting.includes(phone.id) && phones.filter((p, i) => i >= 2 && !p.last.you.downed &&
+      !view.water.resting.includes(p.id))[0] === phone;
+    if (carried(phone) === 0) {
+      if (await walkRoute(phone, new Set([STOCK]), blocked)) {
+        for (const itemId of phone.last.you.nearbyItems.slice(0, 3)) {
+          await attempt(phone, 'pickupItem', { itemId }, (f) => f.you.inventory.includes(itemId));
+        }
+      }
+    } else if (myTurn && view.window.lit && view.water.hits < view.water.needed && view.boss.state === 'UP' && !view.deniedNode) {
+      if (await walkRoute(phone, new Set([WINDOW_NODE]), blocked)) {
+        const { hits } = view.water;
+        await attempt(phone, 'throwWater', {}, (f) => f.haunt.water.hits > hits);
+      }
+    }
+  }
+}
+
+export async function toKrakenFinale(room, phones) {
+  await phones[0].phase('begin', 'PREP');
+  await phones[0].phase('start', 'R1');
+  for (const [round, breather, next] of [['R1', 'BREATHER_1', 'R2'], ['R2', 'BREATHER_2', 'R3']]) {
+    for (let guard = 0; phones[0].last.haunt.phase === round; guard += 1) {
+      assert.ok(guard < 500, `${round} did not finish`);
+      await krakenTick(room, phones);
+    }
+    assert.equal(phones[0].last.haunt.phase, breather);
+    await phones[0].phase('skipBreather', next);
+  }
+}
+
+export async function winKraken(room, phones, onTick) {
+  await toKrakenFinale(room, phones);
+  for (let guard = 0; phones[0].last.haunt.phase === 'R3'; guard += 1) {
+    assert.ok(guard < 600, 'R3 did not finish');
+    await krakenTick(room, phones, { onTick });
+  }
+  return phones[0].last;
+}
+
+// ---------------------------------------------------------------------------------------------------------------
+// Wave 14 / H2-02 Shoggoth. Free seats cut down shadows and revive; the Chosen yields while two others touch; then one
+// seat speaks the name and holds the mirror while every other seat holds the circle.
+export const SHOGGOTH_SCENARIO_ID = 'H2-02.shoggoth-banish';
+const HOLD_KINDS = { touch: 'shoggoth-touch', yield: 'shoggoth-yield', circle: 'shoggoth-circle', mirror: 'shoggoth-mirror' };
+
+async function shoggothTick(room, phones, onTick) {
+  await stepClock(room, phones);
+  if (onTick) await onTick();
+  const phase = phones[0].last.haunt.phase;
+  for (const phone of phones) {
+    const { you, haunt } = phone.last;
+    if (haunt.phase !== phase || you.downed) continue;
+    const { ritual } = haunt;
+    const { attemptId } = ritual;
+    if (you.hold) {
+      const channelId = you.hold.id;
+      if (you.hold.kind === HOLD_KINDS.yield && ritual.cure.creditMs >= ritual.cure.durationMs) {
+        const done = await attempt(phone, 'finishCure', { attemptId, channelId }, (f) => f.haunt.ritual.stage === 'banish');
+        if (done.ok) continue;
+      }
+      if (you.hold.kind === HOLD_KINDS.mirror && ritual.creditMs >= ritual.durationMs) {
+        const done = await attempt(phone, 'finishMirror', { attemptId, channelId }, (f) => f.haunt.phase === 'COMPLETE');
+        if (done.ok) continue;
+      }
+      const lease = phone.last.at + 1_500;
+      await attempt(phone, 'holdAck', { channelId }, (f) => f.you.hold?.leaseExpiresAt === lease);
+      continue;
+    }
+    const aimed = haunt.attacks.filter((a) => a.targetId === phone.id && a.hitInMs <= 500);
+    if (aimed.length) {
+      await attempt(phone, 'sidestep', {}, (f) => !f.haunt.attacks.some((a) => aimed.some((x) => x.id === a.id)));
+    }
+    const chosen = ritual.chosenId === phone.id;
+    const down = phone.last.players.find((p) => p.downed && p.connected && (p.nodeId === you.nodeId || neighbours(phone, you.nodeId).has(p.nodeId)));
+    if (!chosen && down && !haunt.revives.some((r) => r.targetId === down.id)) {
+      await attempt(phone, 'revive', { targetId: down.id }, (f) => f.haunt.revives.some((r) => r.reviverId === phone.id));
+    }
+    if (phone.last.haunt.revives.some((r) => r.reviverId === phone.id)) continue;
+
+    if (phase === 'R3' && ritual.stage === 'possession' && ritual.chosenId) {
+      const helpers = phones.filter((p) => p.id !== ritual.chosenId && !p.last.you.downed);
+      if (chosen || helpers.indexOf(phone) < ritual.cure.required) {
+        if (await walkRoute(phone, new Set([ritual.cure.nodeId]), new Set())) {
+          await attempt(phone, chosen ? 'beginYield' : 'beginTouch', { attemptId }, (f) => f.you.hold !== null);
+        }
+        continue;
+      }
+    }
+    if (phase === 'R3' && ritual.stage === 'banish') {
+      const caller = ritual.callerId ? phones.find((p) => p.id === ritual.callerId) : phones[0];
+      if (phone === caller) {
+        if (await walkRoute(phone, new Set([ritual.mirrorNodeId]), new Set())) {
+          if (ritual.step === 'idle') await attempt(phone, 'speakTrueName', { attemptId }, (f) => f.haunt.ritual.step === 'named');
+          else if (ritual.circle.complete) await attempt(phone, 'beginMirror', { attemptId }, (f) => f.you.hold !== null);
+        }
+      } else if (await walkRoute(phone, new Set([ritual.circle.nodeId]), new Set())) {
+        await attempt(phone, 'beginCircle', {}, (f) => f.you.hold !== null);
+      }
+      continue;
+    }
+
+    // Free seat: stand at hall (every spawn node's route ends there) and cut down whatever is in reach.
+    if (!chosen) {
+      const [targetId] = phone.last.haunt.strikeTargets;
+      if (targetId) await attempt(phone, 'strike', { targetId }, (f) => targetId === 'shoggoth' || !f.haunt.enemies.some((e) => e.id === targetId));
+      else {
+        const [enemy] = phone.last.haunt.enemies;
+        await walkRoute(phone, new Set(enemy ? [enemy.nodeId, ...neighbours(phone, enemy.nodeId)] : ['hall']), new Set());
+      }
+    }
+  }
+}
+
+export async function winShoggoth(room, phones, onTick) {
+  await phones[0].phase('begin', 'PREP');
+  await phones[0].phase('start', 'R1');
+  for (const [round, breather, next] of [['R1', 'BREATHER_1', 'R2'], ['R2', 'BREATHER_2', 'R3'], ['R3', 'COMPLETE']]) {
+    for (let guard = 0; phones[0].last.haunt.phase === round; guard += 1) {
+      assert.ok(guard < 600, `${round} did not finish`);
+      await shoggothTick(room, phones, onTick);
+    }
+    assert.equal(phones[0].last.haunt.phase, breather);
+    if (next) await phones[0].phase('skipBreather', next);
+  }
+  return phones[0].last;
+}

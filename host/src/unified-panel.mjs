@@ -30,6 +30,8 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'pharaoh',
   'mech',
   'hanged',
+  'kraken',
+  'shoggoth',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -55,6 +57,8 @@ const HAUNT_LABELS = {
   pharaoh: 'Pharaoh',
   mech: 'Mech',
   hanged: 'The Hanged',
+  kraken: 'Kraken',
+  shoggoth: 'Shoggoth',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -149,6 +153,8 @@ const WAVE13_SCENARIOS = new Map([
   ['pharaoh', 'H8-02.pharaoh-burn'],
   ['mech', 'finale:H10-03'],
   ['hanged', 'H4-02.noose-cut'],
+  ['kraken', 'H7-02.kraken-head'],
+  ['shoggoth', 'H2-02.shoggoth-banish'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -177,6 +183,11 @@ const WAVE13_OUTCOMES = new Map([
   ['HANGED_CUT_DOWN', 'She is cut down'],
   ['HANGED_RECOVERED_X3', 'The Hanged recovered three times'],
   ['HANGED_RETURNED', 'The rope rose too high'],
+  ['KRAKEN_BANISHED', 'The Kraken is banished'],
+  ['KRAKEN_TIME_UP', 'The Kraken deadline expired'],
+  ['KRAKEN_RECOVERED_X3', 'The Kraken recovered three times'],
+  ['SHOGGOTH_BANISHED', 'The Shoggoth is banished'],
+  ['SHOGGOTH_RECOVERED_X3', 'The Shoggoth recovered three times'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -269,6 +280,27 @@ const WAVE13_EVENTS = new Map([
   ['hanged-struck', 'The Hanged struck'],
   ['hanged-suppressed', 'The Hanged is stunned'],
   ['hanged-recovered', 'The Hanged recovered'],
+  ['roar', 'A roar shakes the house'],
+  ['node-crushed', 'A door is crushed shut'],
+  ['water-thrown', 'Blessed water lands'],
+  ['water-restocked', 'Another flask at hall'],
+  ['light-guttered', 'A light gutters'],
+  ['light-rekindled', 'The light returns'],
+  ['kraken-struck', 'The head is struck'],
+  ['kraken-withdrew', 'The head sinks'],
+  ['kraken-recovered', 'The head recovers'],
+  ['kraken-burned', 'The head burns back'],
+  ['kraken-rose', 'The head rises again'],
+  ['STATIC_MIND', 'Static Mind whispers'],
+  ['CHOSEN_CURED', 'The Chosen is cured'],
+  ['touch-started', 'Gentle touch started'],
+  ['yield-started', 'The Chosen is letting go'],
+  ['circle-hold-started', 'Circle hold started'],
+  ['mirror-started', 'Mirror hold started'],
+  ['shoggoth-struck', 'The Shoggoth is struck'],
+  ['shoggoth-suppressed', 'The Shoggoth is stunned'],
+  ['shoggoth-recovered', 'The Shoggoth recovered'],
+  ['SHOGGOTH_BANISHED', 'The Shoggoth is banished'],
   ['HANGED_CUT_DOWN', 'She is cut down'],
 ]);
 
@@ -311,6 +343,12 @@ function describeWave13(s) {
   if (type === 'hanged' && ['LOBBY', 'PREP'].includes(s.phase)) {
     lines.push('Solo is hard: one hand holds the light, the other the cut. In a party the ghost possesses a player, who cannot cut.');
   }
+  if (type === 'kraken' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Needs three or more players: two hold lights and a third throws the water. With four or more, one is secretly a traitor.');
+  }
+  if (type === 'shoggoth' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push('Needs two or more players: solo is impossible, one holds the circle while another speaks at the mirror.');
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -327,6 +365,8 @@ function describeWave13(s) {
       pharaoh: 'Gather at hall. Torches light at the brazier; three lit torches together burn the Pharaoh.',
       mech: 'Gather at hall. Stun the mech together, watch each other, pull the core words, then hold the anchor.',
       hanged: 'Gather at hall. Hold a steady light on the noose, cut it, and touch the possessed player in the same moment.',
+      kraken: 'Gather at hall. Pick up blessed water; two hold lights at the window while a third throws it.',
+      shoggoth: 'Gather at hall. Cure the Chosen with a gentle touch, then speak the name at the mirror while the rest hold the circle.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -345,7 +385,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' ? 'Shadows' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -659,6 +699,52 @@ function describeWave13(s) {
       lines.push('Recoveries: ' + count(ghost.recoveries) + ' / 3');
       if (ghost.suppressed === true) lines.push('The Hanged is stunned: ' + time(ghost.suppressedRemainingMs));
     }
+  } else if (type === 'shoggoth') {
+    const rite = view.ritual ?? {};
+    const ghost = view.shoggoth ?? {};
+    const circle = rite.circle ?? {};
+    const holding = Array.isArray(circle.holderIds) ? circle.holderIds.length : 0;
+    if (s.phase === 'R1') lines.push('Clear the shadows. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and practise the circle at ' + node(circle.nodeId, 'hall') + '.');
+    if (finale) {
+      const chosen = publicPlayer(rite.chosenId);
+      if (rite.stage === 'through') lines.push('It comes through: ' + time(rite.throughRemainingMs) + '. Put the shadows down.');
+      else if (rite.stage === 'possession') {
+        const cure = rite.cure ?? {};
+        lines.push(chosen ? 'The Chosen: ' + chosen + '. Cure them at ' + node(cure.nodeId, 'hall') + '.' : 'Nobody is taken yet. Revive the fallen.');
+        lines.push(progress('Cure (' + (Array.isArray(cure.toucherIds) ? cure.toucherIds.length : 0) + ' / ' + count(cure.required) + ' touching)', cure.creditMs, cure.durationMs));
+        if (cure.calm === false) lines.push('A shadow is at ' + node(cure.nodeId, 'hall') + ': the cure is paused.');
+      } else if (rite.stage === 'banish') {
+        lines.push('Circle at ' + node(circle.nodeId, 'hall') + ': ' + holding + ' / ' + count(circle.required));
+        if (rite.step === 'mirror') lines.push(progress('Mirror at ' + node(rite.mirrorNodeId, 'spine'), rite.creditMs, rite.durationMs));
+        else if (rite.step === 'named') lines.push('Name spoken by ' + publicPlayer(rite.callerId) + '. Complete the circle, then hold the mirror.');
+        else lines.push('One player says the name at ' + node(rite.mirrorNodeId, 'spine') + '.');
+      }
+      lines.push('Intensity: ' + count(rite.intensity) + ' / 2');
+      lines.push('Recoveries: ' + count(ghost.recoveries) + ' / 3');
+      if (ghost.suppressed === true) lines.push('The Shoggoth is stunned: ' + time(ghost.suppressedRemainingMs));
+    }
+  } else if (type === 'kraken') {
+    const boss = view.boss ?? {};
+    const win = view.window ?? {};
+    if (s.phase === 'R1') lines.push('Clear the tentacle tips. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and reopen any crushed door.');
+    if (view.crush?.state === 'tell') lines.push('Crush at ' + node(view.crush.nodeId, 'hall-fork') + ' in ' + time(view.crush.landsInMs));
+    if (view.deniedNode) lines.push('Crushed shut: ' + view.deniedNode + '. Clear it from next door.');
+    if (finale) {
+      lines.push('Burns: ' + count(boss.burns) + ' / ' + count(boss.burnsRequired ?? 5));
+      lines.push('Recoveries: ' + count(boss.recoveries) + ' / ' + count(boss.maxRecoveries ?? 3));
+      if (boss.withdrawn === true) lines.push('The head has sunk: ' + time(boss.suppressionRemainingMs));
+      else if (count(boss.burnRemainingMs) > 0) lines.push('The head is burned back: ' + time(boss.burnRemainingMs));
+      else {
+        lines.push(progress('Lights at ' + node(win.nodeId, 'mouth') + ' (' +
+          (Array.isArray(win.lights) ? win.lights.filter((l) => l?.counted === true).length : 0) + ' / ' + count(win.lightsRequired ?? 2) + ')', win.overlapMs, win.needMs));
+        lines.push('Water landed: ' + count(view.water?.hits) + ' / ' + count(view.water?.needed ?? 3));
+      }
+      const resting = (Array.isArray(view.water?.resting) ? view.water.resting : []).filter((id) => publicPlayer(id));
+      if (resting.length > 0) lines.push('Resting this burn (someone else throws): ' + resting.join(', '));
+    }
+    if (typeof view.hint?.text === 'string') lines.push('Hint: ' + view.hint.text);
   } else if (type === 'mech') {
     const mech = view.mech ?? {};
     const core = view.core ?? {};

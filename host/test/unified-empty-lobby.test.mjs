@@ -4,7 +4,7 @@ import { openRoom, start } from './support/wave13-room.mjs';
 
 const legacy = ['minotaur', 'queen', 'dracula', 'talos', 'golem', 'clown', 'drowned', 'werewolf',
   'fairy', 'cerberus', 'troll', 'demon'];
-const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged'];
+const current = ['guardian', 'brute', 'sage', 'flood', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth'];
 
 for (const type of [...legacy, ...current]) {
   test(type + ' | a new host can start after every reservation expires', async (t) => {
@@ -12,7 +12,7 @@ for (const type of [...legacy, ...current]) {
     const old = await room.join('Previous host');
     const guest = await room.join('Previous guest');
     // Some haunts are impossible alone, so they need more seats before anyone can begin.
-    const [refusal, needed] = { hunter: ['SOLO_IMPOSSIBLE', 2], pharaoh: ['NOT_ENOUGH_PLAYERS', 3], mech: ['IMPOSSIBLE_SOLO', 4] }[type] ?? [null, 1];
+    const [refusal, needed] = { hunter: ['SOLO_IMPOSSIBLE', 2], pharaoh: ['NOT_ENOUGH_PLAYERS', 3], mech: ['IMPOSSIBLE_SOLO', 4], kraken: ['NOT_ENOUGH_PLAYERS', 3], shoggoth: ['IMPOSSIBLE_SOLO', 2] }[type] ?? [null, 1];
     const extra = [];
     for (let seat = 3; seat <= needed; seat += 1) extra.push(await room.join('Previous ' + seat));
     const map = room.pkg;

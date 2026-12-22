@@ -7,7 +7,7 @@ import crypto from 'node:crypto';
 import { describe, test } from 'node:test';
 import {
   DARKNESS_SCENARIO_ID, HUNTER_SCENARIO_ID, LEVIATHAN_SCENARIO_ID, MIRROR_COLD_MS, SCENARIO_ID, advance, attempt, beginHold,
-  HANGED_SCENARIO_ID, toNoose, cutDown, MECH_SCENARIO_ID, winMech, PHARAOH_SCENARIO_ID, burnPharaoh, toPharaohStagger, carryAndName, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
+  HANGED_SCENARIO_ID, toNoose, cutDown, MECH_SCENARIO_ID, winMech, PHARAOH_SCENARIO_ID, burnPharaoh, toPharaohStagger, carryAndName, KRAKEN_SCENARIO_ID, SHOGGOTH_SCENARIO_ID, winShoggoth, krakenTick, toKrakenFinale, winKraken, openRoom, playDarknessRound, playHunterRound, playRound, roles, slay, slayAll, stepClock, stepToward, sustain, toFinale, walk,
 } from './support/wave14-room.mjs';
 
 const GAME_TYPE = 'scavenger_hunt';
@@ -50,10 +50,10 @@ describe('Wave 14 LAN / llorona', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'llorona', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-7), 'llorona');
-    assert.equal(initial.availableHaunts.at(-6), 'leviathan');
-    assert.equal(initial.availableHaunts.at(-5), 'hunter');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-9), 'llorona');
+    assert.equal(initial.availableHaunts.at(-8), 'leviathan');
+    assert.equal(initial.availableHaunts.at(-7), 'hunter');
     assert.equal(initial.hauntType, 'llorona');
     assert.equal(initial.scenarioId, SCENARIO_ID);
     assert.equal(initial.llorona.scenarioId, SCENARIO_ID);
@@ -402,8 +402,8 @@ describe('Wave 14 LAN / leviathan', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'leviathan', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-6), 'leviathan');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-8), 'leviathan');
     assert.equal(initial.hauntType, 'leviathan');
     assert.equal(initial.scenarioId, LEVIATHAN_SCENARIO_ID);
     assert.equal(initial.leviathan.scenarioId, LEVIATHAN_SCENARIO_ID);
@@ -733,8 +733,8 @@ describe('Wave 14 LAN / hunter', () => {
       args[0] === 1 && args[1] === 0x7fffffff ? ++nextNonce : randomInt(...args));
     const room = await openRoom(t, 'hunter', { matchNonce: undefined });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-5), 'hunter');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-7), 'hunter');
     assert.equal(initial.hauntType, 'hunter');
     assert.equal(initial.scenarioId, HUNTER_SCENARIO_ID);
     assert.equal(initial.hunter.scenarioId, HUNTER_SCENARIO_ID);
@@ -1272,8 +1272,8 @@ describe('Wave 14 LAN / darkness', () => {
   test('direct startup, lobby switch, solo declared, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'darkness', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-4), 'darkness');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-6), 'darkness');
     assert.equal(initial.hauntType, 'darkness');
     assert.equal(initial.scenarioId, DARKNESS_SCENARIO_ID);
     assert.equal(initial.darkness.scenarioId, DARKNESS_SCENARIO_ID);
@@ -1461,8 +1461,8 @@ describe('Wave 14 LAN / pharaoh', () => {
   test('direct startup, impossible solo and duo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'pharaoh', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-3), 'pharaoh');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-5), 'pharaoh');
     assert.equal(initial.scenarioId, PHARAOH_SCENARIO_ID);
     assert.equal(initial.pharaoh.scenarioId, PHARAOH_SCENARIO_ID);
     assert.equal(initial.darkness, null);
@@ -1522,8 +1522,8 @@ describe('Wave 14 LAN / mech', () => {
   test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'mech', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-2), 'mech');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-4), 'mech');
     assert.equal(initial.scenarioId, MECH_SCENARIO_ID);
     assert.equal(initial.mech.scenarioId, MECH_SCENARIO_ID);
     assert.equal(initial.pharaoh, null);
@@ -1630,8 +1630,8 @@ describe('Wave 14 LAN / hanged', () => {
   test('direct startup, solo rule declared before start, strict command allowlist', async (t) => {
     const room = await openRoom(t, 'hanged', { matchNonce: NONCE });
     const initial = await room.status();
-    assert.equal(initial.availableHaunts.length, 23);
-    assert.equal(initial.availableHaunts.at(-1), 'hanged');
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-3), 'hanged');
     assert.equal(initial.scenarioId, HANGED_SCENARIO_ID);
     assert.equal(initial.hanged.scenarioId, HANGED_SCENARIO_ID);
     assert.equal(initial.mech, null);
@@ -1696,5 +1696,270 @@ describe('Wave 14 LAN / hanged', () => {
     const status = await room.status();
     assert.equal(status.phase, 'COMPLETE');
     assert.equal(status.hanged.outcome, 'HANGED_CUT_DOWN');
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H7-02 Kraken. With four or more, one seat is secretly the traitor; only that seat's `you` may say so before the debrief.
+const BAD_KRAKEN = [
+  ['beginClear'], ['finishClear'], ['finishLight'], ['beginLight', { isStill: true }], ['beginLight', { durationMs: 1 }],
+  ['finishLight', { channelId: 'c', hits: 3 }], ['throwWater', { itemId: ' ' }], ['throwWater', { hits: 3 }], ['sabotage'],
+  ['sabotage', { targetId: ' ' }], ['strike', { targetId: 'kraken', damage: 999 }], ['beginSeal'],
+];
+const KRAKEN_NONCES = [12, 804760351];
+const KRAKEN_HIDDEN = /"(traitorId|sabotage|debrief|gutter|matchNonce|privateLog|director|inventory|channelId|leaseExpiresAt|sanity)"/;
+
+describe('Wave 14 LAN / kraken', () => {
+  test('direct startup, impossible solo declared before start, strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'kraken', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-2), 'kraken');
+    assert.equal(initial.scenarioId, KRAKEN_SCENARIO_ID);
+    assert.equal(initial.kraken.scenarioId, KRAKEN_SCENARIO_ID);
+    assert.equal(initial.hanged, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.match(host.last.haunt.soloNotice, /impossible solo/);
+    await host.expectReply('begin', {}, 'NOT_ENOUGH_PLAYERS');
+    await room.join('Second');
+    await host.expectReply('begin', {}, 'NOT_ENOUGH_PLAYERS');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_KRAKEN]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await room.post('switch-haunt', host, { hauntType: 'hanged' });
+    assert.equal((await room.status()).kraken, null);
+    assert.equal((await room.post('switch-haunt', host, { hauntType: 'kraken' })).scenarioId, KRAKEN_SCENARIO_ID);
+  });
+
+  test('four phones banish it; the thrower rests, and swapping the traitor changes no byte outside the two seats', {
+    timeout: 280_000,
+  }, async (t) => {
+    const runs = [];
+    for (const nonce of KRAKEN_NONCES) {
+      const room = await openRoom(t, 'kraken', { matchNonce: nonce });
+      const phones = [];
+      for (const name of ['One', 'Two', 'Three', 'Four']) phones.push(await room.join(name));
+      const samples = [];
+      let ticks = 0;
+      let probed = false;
+      let rested = false;
+      await winKraken(room, phones, async () => {
+        const traitor = phones.find((p) => p.last.you.role === 'traitor');
+        if (!probed) {
+          probed = true;
+          // Every honest seat gets the same words whoever the traitor is.
+          const replies = [];
+          for (const phone of phones.filter((p) => p !== traitor)) {
+            const mark = phone.frames.length;
+            await phone.expectReply('sabotage', { targetId: phones[0].id }, 'SABOTAGE_UNAVAILABLE');
+            replies.push(phone.frames.slice(mark).find((f) => f.type === 'error').message);
+          }
+          assert.equal(new Set(replies).size, 1);
+        }
+        const { haunt } = phones[0].last;
+        const [resting] = haunt.water.resting;
+        const thrower = phones.find((p) => p.id === resting);
+        if (!rested && thrower && haunt.boss.state === 'UP' && haunt.boss.burns === 1 && !haunt.deniedNode && thrower.last.you.inventory.length) {
+          rested = true;
+          while (thrower.last.you.nodeId !== 'mouth') assert.ok((await stepToward(thrower, 'mouth')).ok);
+          await thrower.expectReply('throwWater', {}, 'THROWER_RESTING');
+          assert.deepEqual((await room.status()).kraken.water.resting, [thrower.id]);
+        }
+        if (++ticks % 6 !== 0) return;
+        const now = Math.max(...phones.map((p) => p.last.at));
+        await Promise.all(phones.map((p) => p.wait(`frame at ${now}`, () => p.last.at >= now)));
+        const { roomId, serverTimeMs, ...status } = await room.status();
+        samples.push({ status, pub: [room.engine.getSnapshot(null), room.engine.getLog()], frames: phones.map((p) => p.last) });
+      });
+      assert.ok(probed && rested, 'both probes ran');
+      const traitors = phones.filter((p) => p.last.you.role === 'traitor');
+      assert.equal(traitors.length, 1, 'exactly one seat is told');
+      const status = await room.status();
+      assert.equal(status.phase, 'COMPLETE');
+      assert.equal(status.kraken.outcome, 'KRAKEN_BANISHED');
+      assert.doesNotMatch(JSON.stringify(status), KRAKEN_HIDDEN);
+      for (const p of phones) assert.equal(p.last.haunt.debrief.traitorId, traitors[0].id, 'the end debrief reaches the phones');
+      for (const phone of phones) {
+        for (const f of phone.frames.filter((x) => x.type === 'snapshot' && x.haunt.phase !== 'COMPLETE')) {
+          assert.equal(f.haunt.debrief, null);
+          if (phone !== traitors[0]) {
+            assert.notEqual(f.you.role, 'traitor');
+            assert.equal(f.you.sabotage, null);
+          }
+        }
+        const shared = JSON.stringify(phone.frames.map((f) => ({ ...f, you: undefined, haunt: f.haunt && { ...f.haunt, debrief: null } })).concat(phone.events));
+        assert.doesNotMatch(shared, /"(traitorId|matchNonce|privateLog|director)"|"traitor"/);
+      }
+      for (const s of samples.filter((x) => x.status.phase !== 'COMPLETE')) {
+        assert.doesNotMatch(JSON.stringify([s.status, s.pub]), /"(traitorId|matchNonce|privateLog|director)"|"traitor"/);
+      }
+      runs.push({ traitor: traitors[0].id, samples });
+    }
+    const [one, two] = runs;
+    assert.notEqual(one.traitor, two.traitor, 'non-vacuous: the two nonces picked different seats');
+    const midGame = (run) => run.samples.filter((s) => s.status.phase !== 'COMPLETE');
+    assert.ok(midGame(one).length > 10);
+    assert.equal(midGame(one).length, midGame(two).length, 'same number of public frames');
+    const view = (run) => midGame(run).map((s) => {
+      const frames = s.frames.map((f) => {
+        const { at, haunt, players, you } = f;
+        const hidden = you.id === one.traitor || you.id === two.traitor;
+        return { at, haunt, players, you: hidden ? { ...you, role: undefined, sabotage: undefined } : you };
+      });
+      return JSON.stringify([s.status, s.pub, frames], (key, v) => {
+        if (key === 'hauntRevision' || key.startsWith('gameType')) return undefined;
+        return key === 'recentEvents' && Array.isArray(v) ? darknessEvents(v) : v;
+      });
+    });
+    assert.deepEqual(view(one), view(two));
+  });
+
+  test('a surrounded downed seat raises the sink hint on phones and console', { timeout: 120_000 }, async (t) => {
+    const room = await openRoom(t, 'kraken', { matchNonce: NONCE });
+    const phones = [];
+    for (const name of ['One', 'Two', 'Three', 'Four']) phones.push(await room.join(name));
+    await toKrakenFinale(room, phones);
+    for (let guard = 0; !phones[0].last.haunt.hint; guard += 1) {
+      assert.ok(guard < 200 && phones[0].last.haunt.phase === 'R3', 'no hint appeared');
+      await krakenTick(room, phones, { idle: (_phone, seat) => seat >= 2 });
+    }
+    const { hint } = phones[0].last.haunt;
+    assert.equal(hint.code, 'SINK_THE_HEAD');
+    assert.match(hint.text, /strike the head down/);
+    assert.deepEqual((await room.status()).kraken.hint, hint);
+  });
+});
+
+// ---------------------------------------------------------------------------------------------------------------
+// H2-02 Shoggoth. Impossible solo; the Chosen is public only while possessed; each hallucination belongs to one seat.
+const BAD_SHOGGOTH = [
+  ['finishCircle'], ['beginTouch'], ['beginYield', { attemptId: ' ' }], ['finishCure', { attemptId: 'a' }],
+  ['finishCure', { channelId: 'c' }], ['speakTrueName'], ['speakTrueName', { attemptId: 'a', name: 'x' }], ['beginMirror'],
+  ['finishMirror', { attemptId: 'a', channelId: 'c', creditMs: 5000 }], ['beginCircle', { isStill: true }],
+  ['beginTouch', { attemptId: 'a', handsInView: true }], ['strike', { targetId: 'shoggoth', damage: 999 }],
+];
+const SHOGGOTH_NONCES = [11, 804760351];
+const LIE_BYTES = /claimNodeId|claimPlayerId|fake-footsteps|false-reflection|false-name|"lies":\[|privateLog|director|matchNonce/;
+
+describe('Wave 14 LAN / shoggoth', () => {
+  test('a lone host is told it is impossible and refused before start; strict command allowlist', async (t) => {
+    const room = await openRoom(t, 'shoggoth', { matchNonce: NONCE });
+    const initial = await room.status();
+    assert.equal(initial.availableHaunts.length, 25);
+    assert.equal(initial.availableHaunts.at(-1), 'shoggoth');
+    assert.equal(initial.scenarioId, SHOGGOTH_SCENARIO_ID);
+    assert.equal(initial.shoggoth.scenarioId, SHOGGOTH_SCENARIO_ID);
+    assert.equal(initial.kraken, null);
+    assert.equal(initial.gameType, GAME_TYPE);
+    const host = await room.join('Host');
+    assert.equal(host.last.haunt.impossibleSolo, true);
+    assert.equal(host.last.haunt.soloNotice, 'impossible solo');
+    assert.equal((await room.status()).shoggoth.soloNotice, 'impossible solo');
+    await host.expectReply('begin', {}, 'IMPOSSIBLE_SOLO');
+    assert.match(host.frames.findLast((f) => f.type === 'error').message, /impossible solo: this haunt needs 2 to 8 seats/);
+    const refused = await fetch(`http://127.0.0.1:${room.port}/api/unified/action`, {
+      method: 'POST', headers: { Authorization: `Bearer ${host.secret}`, 'Content-Type': 'application/json' },
+      body: JSON.stringify({ action: 'begin', stopGeneration: 0 }),
+    });
+    assert.equal(refused.status, 409);
+    assert.equal((await refused.json()).code, 'IMPOSSIBLE_SOLO');
+    assert.equal((await room.status()).phase, 'LOBBY');
+    for (const [command, fields = {}] of [...BAD_COMMON, ...BAD_SHOGGOTH]) await host.expectReply(command, fields, 'BAD_COMMAND');
+    await room.post('switch-haunt', host, { hauntType: 'kraken' });
+    assert.equal((await room.status()).shoggoth, null);
+    assert.equal((await room.post('switch-haunt', host, { hauntType: 'shoggoth' })).scenarioId, SHOGGOTH_SCENARIO_ID);
+  });
+
+  test('four phones banish it; hallucinations stay on their own seat and the Chosen shows only while possessed', {
+    timeout: 280_000,
+  }, async (t) => {
+    const runs = [];
+    for (const nonce of SHOGGOTH_NONCES) {
+      const room = await openRoom(t, 'shoggoth', { matchNonce: nonce });
+      const phones = [];
+      for (const name of ['One', 'Two', 'Three', 'Four']) phones.push(await room.join(name));
+      const samples = [];
+      const errors = [];
+      let ticks = 0;
+      await winShoggoth(room, phones, async () => {
+        if (++ticks % 8 !== 0) return;
+        // Every seat gets the same words for a refused rite, whatever anyone's hallucinations say.
+        for (const phone of phones.filter((p) => !p.last.you.downed && !p.last.you.hold)) {
+          const mark = phone.frames.length;
+          phone.send('finishCircle', { channelId: 'nothing' });
+          const reply = await phone.wait('refusal', () => phone.frames.slice(mark).find((f) => f.type === 'error'));
+          errors.push({ code: reply.code, message: reply.message });
+        }
+        const now = Math.max(...phones.map((p) => p.last.at));
+        await Promise.all(phones.map((p) => p.wait(`frame at ${now}`, () => p.last.at >= now)));
+        const { roomId, serverTimeMs, ...status } = await room.status();
+        samples.push({ status, pub: [room.engine.getSnapshot(null), room.engine.getLog()], frames: phones.map((p) => p.last) });
+      });
+      const status = await room.status();
+      assert.equal(status.phase, 'COMPLETE');
+      assert.equal(status.shoggoth.outcome, 'SHOGGOTH_BANISHED');
+
+      const shown = phones.map((phone) => phone.frames.filter((f) => f.type === 'snapshot').flatMap((f) => f.you.lies));
+      assert.ok(shown.some((lies) => lies.length > 0), 'non-vacuous: hallucinations were sent');
+      for (const [i, lies] of shown.entries()) {
+        for (const other of phones.filter((_p, j) => j !== i)) {
+          const received = JSON.stringify(other.frames);
+          for (const lie of lies) assert.ok(!received.includes(`"id":"${lie.id}"`), 'foreign hallucination');
+        }
+      }
+      const open = JSON.stringify([status, samples.map((s) => [s.status, s.pub]), errors, room.engine.getLog(),
+        phones.map((p) => [p.events, p.frames.map((f) => ({ ...f, you: undefined }))])]);
+      assert.doesNotMatch(open, LIE_BYTES);
+
+      let possessed = 0;
+      for (const phone of phones) {
+        for (const f of phone.frames.filter((x) => x.type === 'snapshot')) {
+          const roleHolders = f.players.filter((p) => p.roles.includes('chosen')).map((p) => p.id);
+          const { stage, chosenId } = f.haunt.ritual;
+          if (f.haunt.phase === 'R3' && stage === 'possession') {
+            possessed += 1;
+            assert.deepEqual(roleHolders, chosenId ? [chosenId] : []);
+          } else if (f.haunt.phase !== 'STOPPED') {
+            assert.equal(chosenId, null);
+            assert.deepEqual(roleHolders, []);
+          }
+        }
+      }
+      assert.ok(possessed > 0, 'non-vacuous: someone was taken');
+      runs.push({ samples, errors, shown: JSON.stringify(shown) });
+    }
+    const [one, two] = runs;
+    assert.notEqual(one.shown, two.shown, 'non-vacuous: the two nonces told different lies');
+    assert.ok(one.samples.length > 10);
+    assert.deepEqual(one.errors, two.errors);
+    const view = (run) => run.samples.map((s) => {
+      const frames = s.frames.map((f) => ({ at: f.at, haunt: f.haunt, players: f.players, you: { ...f.you, lies: undefined, gameType: undefined } }));
+      return JSON.stringify([s.status, s.pub, frames], (key, v) => {
+        if (key === 'hauntRevision' || key.startsWith('gameType')) return undefined;
+        return key === 'recentEvents' && Array.isArray(v) ? darknessEvents(v) : v;
+      });
+    });
+    assert.deepEqual(view(one), view(two));
+  });
+
+  test('hands in view come from the host pose stream: two moving samples drop a circle hold', async (t) => {
+    const room = await openRoom(t, 'shoggoth', { matchNonce: NONCE });
+    const phones = [await room.join('One'), await room.join('Two')];
+    const [hero] = phones;
+    await hero.phase('begin', 'PREP');
+    await hero.phase('start', 'R1');
+    await slayAll(room, hero);
+    await hero.phase('skipBreather', 'R2');
+    await walk(hero, 'hall');
+    const held = await beginHold(hero, 'beginCircle', 'shoggoth-circle', 'circle');
+    await hero.pose('hall');
+    assert.equal(hero.last.you.hold?.id, held.channelId);
+    await hero.expectReply('reportMotion', { isStill: true }, 'BAD_COMMAND');
+    const mark = hero.frames.length;
+    for (const dx of [0.3, 0]) {
+      room.now += 100;
+      await hero.pose('hall', { dx });
+    }
+    await hero.wait('hold dropped by the host-forwarded motion', () =>
+      hero.frames.slice(mark).find((f) => f.type === 'snapshot' && f.you.hold === null));
   });
 });

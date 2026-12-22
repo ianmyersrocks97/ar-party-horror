@@ -168,6 +168,10 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   mech: 'scavenger_hunt',
   // Hanged: the quiet mode. The light must be held still, and the possession is already this haunt's party role.
   hanged: 'scavenger_hunt',
+  // Kraken: the quiet mode. mafia would deal a second hidden role on top of the kraken's own traitor.
+  kraken: 'scavenger_hunt',
+  // Shoggoth: the quiet mode. Possession is already this haunt's party role and the circle must be held still.
+  shoggoth: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled
