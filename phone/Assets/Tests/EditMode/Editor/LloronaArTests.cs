@@ -56,6 +56,21 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void AReHeldCircleShowsItsWaitToTheHolderAndTheCaller()
+        {
+            var holder = View(Edit(LloronaHostFrames.CircleHolder, f => f["you"]["readyInMs"] = 2100));
+            Assert.AreEqual("Hold steady, 3 s", LloronaArLogic.HoldingLabel(holder));
+            StringAssert.StartsWith("Holding the circle", LloronaArLogic.HoldingLabel(View(LloronaHostFrames.CircleHolder)));
+            var caller = View(Edit(LloronaHostFrames.NamedCaller, f =>
+            {
+                f["haunt"]["ritual"]["circle"]["readyInMs"] = 2000;
+                f["haunt"]["ritual"]["circle"]["complete"] = false;
+            }));
+            StringAssert.Contains("Circle forming, 2 s", LloronaArLogic.Status(caller));
+            Assert.IsNull(LloronaArLogic.Objective(caller, false).ToWire(), "no light while the circle forms");
+        }
+
+        [Test]
         public void UnknownAndMalformedSnapshotsDoNotEnableGameplay()
         {
             Assert.IsFalse(LloronaArLogic.Parse(null).IsLlorona);

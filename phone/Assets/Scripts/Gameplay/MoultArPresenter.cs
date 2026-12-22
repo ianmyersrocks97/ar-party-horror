@@ -584,6 +584,7 @@ namespace ARPartyHorror.Haunt
                 case "UNKNOWN_NODE":
                 case "NOT_ADJACENT": return "That room is not next to you.";
                 case "FORBIDDEN_NODE": return "That room is off limits.";
+                case "ROSTER_UNSETTLED": return "Waiting for a missing player";
                 case "HOST_PAUSED": return "The host is paused.";
                 case "STOPPED": return "All-stop is active.";
                 case "STALE_GENERATION": return "That command is out of date. Try again.";

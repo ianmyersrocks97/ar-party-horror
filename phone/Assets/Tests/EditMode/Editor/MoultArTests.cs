@@ -156,6 +156,13 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(HauntArHudBands.MoultRoleTextBand.Intersects(HauntArHudBands.MoultRoleBand));
         }
 
+        [Test]
+        public void AnUnsettledRosterKeepsTheNameHold()
+        {
+            Assert.AreEqual("Waiting for a missing player", MoultArLogic.ErrorText("ROSTER_UNSETTLED"));
+            Assert.IsFalse(MoultArLogic.DropsHold("ROSTER_UNSETTLED"));
+        }
+
         private static JObject Edit(string json, Action<JObject> change)
         {
             var frame = JObject.Parse(json);

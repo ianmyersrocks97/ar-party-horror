@@ -114,6 +114,8 @@ namespace ARPartyHorror.Haunt
         public string mirrorNode = "spine";
         public int circleRequired;
         public bool circleComplete;
+        public int readyInMs;
+        public int circleReadyInMs;
         public string keepsakeItem = "keepsake-1";
         public string keepsakeNode;
         public bool keepsakeCarried;
@@ -215,6 +217,8 @@ namespace ARPartyHorror.Haunt
             view.mirrorNode = Str(rite, "mirrorNodeId") ?? view.mirrorNode;
             view.circleRequired = Int(circle, "required");
             view.circleComplete = Bool(circle, "complete");
+            view.readyInMs = Int(self, "readyInMs");
+            view.circleReadyInMs = Int(circle, "readyInMs");
             AddStrings(view.circleHolders, circle?["holderIds"]);
             view.keepsakeItem = Str(keepsake, "itemId") ?? view.keepsakeItem;
             view.keepsakeNode = Str(keepsake, "nodeId");
@@ -514,6 +518,12 @@ namespace ARPartyHorror.Haunt
             return status;
         }
 
+        /// <summary>The held button's text. A re-pressed circle does not count until readyInMs runs out.</summary>
+        public static string HoldingLabel(LloronaArView view) =>
+            view.holdKind == LightKind ? $"Light {Math.Min(view.creditMs, view.durationMs)}/{view.durationMs} · Keep still" :
+            view.holdKind != CircleKind ? "Starting hold…" :
+            view.readyInMs > 0 ? $"Hold steady, {Seconds(view.readyInMs)} s" : "Holding the circle · Keep still";
+
         /// <summary>Which verse of the rite, and what is holding it back.</summary>
         private static string VerseLine(LloronaArView view)
         {
@@ -536,7 +546,8 @@ namespace ARPartyHorror.Haunt
                         : $"{ShortLabel(view.NameOf(view.callerId))} presented the keepsake" + circle;
                 case "named":
                     return view.callerId == view.playerId
-                        ? (view.surge > 0 ? "The surge blocks the light" : view.circleComplete ? "Hold the light at the mirror" :
+                        ? (view.surge > 0 ? "The surge blocks the light" : view.circleReadyInMs > 0 ? $"Circle forming, {Seconds(view.circleReadyInMs)} s" :
+                            view.circleComplete ? "Hold the light at the mirror" :
                             "Wait for the circle at " + NodeLabel(view.circleNode)) + circle
                         : $"Hold the circle at {NodeLabel(view.circleNode)}" + circle;
                 case "light":
@@ -1223,10 +1234,7 @@ namespace ARPartyHorror.Haunt
             SetButton(ritualButton, RitualLabel(shownRitual.action), shownRitual.action != LloronaAction.None);
             LloronaCommand objective = LloronaArLogic.Objective(view, gated || busy);
             string holdLabel = ObjectiveLabel(objective.action);
-            if (busy)
-                holdLabel = view.holdKind == LloronaArLogic.LightKind
-                    ? $"Light {Math.Min(view.creditMs, view.durationMs)}/{view.durationMs} · Keep still"
-                    : view.holdKind == LloronaArLogic.CircleKind ? "Holding the circle · Keep still" : "Starting hold…";
+            if (busy) holdLabel = LloronaArLogic.HoldingLabel(view);
             SetButton(objectiveButton, holdLabel, true);
             LloronaCommand rescue = LloronaArLogic.Rescue(view, gated || busy);
             shownRescue = rescue;
