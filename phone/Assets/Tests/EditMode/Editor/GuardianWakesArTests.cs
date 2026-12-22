@@ -503,7 +503,7 @@ namespace ARPartyHorror.Tests
                 presenterType.GetField("client", fields).SetValue(presenter, client);
                 presenterType.GetField("current", fields).SetValue(presenter, view);
                 presenterType.GetField("pointerHold", fields).SetValue(presenter, true);
-                object pointer = System.Activator.CreateInstance(pointerType, Object.FindObjectOfType(eventSystemType));
+                object pointer = System.Activator.CreateInstance(pointerType, new object[] { Object.FindObjectOfType(eventSystemType) });
                 pointerType.GetProperty("pointerId").SetValue(pointer, 1);
                 var buttonProperty = pointerType.GetProperty("button");
                 buttonProperty.SetValue(pointer, System.Enum.Parse(buttonProperty.PropertyType, "Left"));

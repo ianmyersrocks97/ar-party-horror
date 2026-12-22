@@ -151,7 +151,7 @@ namespace ARPartyHorror.Tests
                     ((ICancelHandler)button).OnCancel(new BaseEventData(null));
                     break;
                 case "disable":
-                    button.gameObject.SetActive(false);
+                    Invoke(button, "OnDisable"); // Unity does not fire it in edit mode
                     break;
                 case "ineligible-up":
                     owner.eligibleForClick = false;

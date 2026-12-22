@@ -365,6 +365,15 @@ namespace ARPartyHorror.Editor
                 defaultIndexProp.intValue = 0;
             }
 
+            // Shadow maps stay off: nothing in the app casts shadows, and they risk GPU context loss on the
+            // Pixel 10 (PowerVR DXT-48-1536).
+            foreach (string name in new[] { "m_MainLightShadowsSupported", "m_AdditionalLightShadowsSupported" })
+            {
+                SerializedProperty shadowProp = so.FindProperty(name);
+                if (shadowProp == null) throw new InvalidOperationException("URP asset is missing " + name);
+                shadowProp.boolValue = false;
+            }
+
             // Apply mobile AR defaults (LDR, no MSAA, SRP Batcher enabled) only when newly creating the URP asset,
             // preserving any intentional HDR/MSAA/SRP Batcher tuning on an existing asset.
             if (created)
