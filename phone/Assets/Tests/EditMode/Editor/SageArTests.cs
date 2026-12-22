@@ -362,7 +362,7 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(SageAction.None, SageArLogic.Objective(SageArLogic.Parse(snap), false).action);
 
             snap["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p4','targetId':'p3','remainingMs':900}]");
-            Assert.AreEqual(SageAction.None, SageArLogic.Rescue(SageArLogic.Parse(snap), false).action);
+            AssertWire(SageArLogic.Rescue(SageArLogic.Parse(snap), false), "{'type':'revive','targetId':'p3'}");
             snap["haunt"]["revives"][0]["reviverId"] = "p1";
             view = SageArLogic.Parse(snap);
             AssertWire(SageArLogic.Rescue(view, false), "{'type':'cancelRevive'}");

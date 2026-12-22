@@ -465,7 +465,7 @@ namespace ARPartyHorror.Tests
             Assert.IsTrue(JToken.DeepEquals(JObject.Parse("{'type':'cancelRevive'}"), ReviveWire(view)));
             Assert.IsNull(ReviveWire(view, gated: true));
             snap["haunt"]["revives"][0]["reviverId"] = "p3";
-            Assert.IsNull(ReviveWire(Read(snap)));
+            Assert.IsTrue(JToken.DeepEquals(JObject.Parse("{'type':'revive','targetId':'p2'}"), ReviveWire(Read(snap))));
             Assert.IsTrue(FloodArLogic.CanBeginSeal(Read(snap), false));
             snap["haunt"]["revives"] = null;
             snap["players"][0]["nodeId"] = "tail";

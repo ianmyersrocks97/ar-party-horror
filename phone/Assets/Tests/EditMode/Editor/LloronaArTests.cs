@@ -411,6 +411,18 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void ReviveStaysOfferedWhileAnotherPlayerRevivesTheTarget()
+        {
+            var view = View(Edit(LloronaHostFrames.WhisperBystander, f =>
+            {
+                f["players"][0]["downed"] = true;
+                f["players"][0]["nodeId"] = "corner-a";
+                f["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p9','targetId':'p1','remainingMs':900}]");
+            }));
+            AssertWire(LloronaArLogic.Rescue(view, false), "{'type':'revive','targetId':'p1'}");
+        }
+
+        [Test]
         public void ReviveUsesTheGraphAndIsBlockedWhileBusy()
         {
             var down = View(Edit(LloronaHostFrames.WhisperBystander, f =>

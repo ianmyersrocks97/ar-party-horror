@@ -257,7 +257,7 @@ namespace ARPartyHorror.Tests
             JObject snapshot = Snapshot();
             Assert.That(Actions(snapshot).Single(a => a.Kind == BruteActionKind.Revive).TargetId, Is.EqualTo("down"));
             Haunt(snapshot)["revives"] = JArray.Parse("[{'reviverId':'striker','targetId':'down','remainingMs':800}]");
-            Assert.That(Actions(snapshot).Any(a => a.Kind == BruteActionKind.Revive), Is.False);
+            Assert.That(Actions(snapshot).Single(a => a.Kind == BruteActionKind.Revive).TargetId, Is.EqualTo("down"));
             Haunt(snapshot)["revives"][0]["reviverId"] = "me";
             snapshot["you"]["revive"] = JObject.Parse("{'targetId':'down'}");
             Assert.That(View(snapshot).ReviveMs, Is.EqualTo(800));

@@ -262,12 +262,10 @@ namespace ARPartyHorror.Haunt
                     if (remaining > 0 && remaining <= 500) view.canSidestep = true;
                 }
 
-            var rescuing = new HashSet<string>(StringComparer.Ordinal);
             if (haunt?["revives"] is JArray revives)
                 foreach (JObject revive in revives.Children<JObject>())
                 {
                     string target = Str(revive, "targetId");
-                    rescuing.Add(target);
                     if (view.playerId == null || Str(revive, "reviverId") != view.playerId) continue;
                     view.reviving = true;
                     view.activeReviveTarget = target;
@@ -284,8 +282,7 @@ namespace ARPartyHorror.Haunt
                 {
                     string id = Str(player, "id");
                     if (string.IsNullOrEmpty(id) || id == view.playerId || !Bool(player, "connected")) continue;
-                    if (view.reviveTarget == null && Bool(player, "downed") && adjacent.Contains(Str(player, "nodeId")) &&
-                        !rescuing.Contains(id))
+                    if (view.reviveTarget == null && Bool(player, "downed") && adjacent.Contains(Str(player, "nodeId")))
                         view.reviveTarget = id;
                 }
 

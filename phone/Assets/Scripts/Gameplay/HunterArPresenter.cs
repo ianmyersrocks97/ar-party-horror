@@ -283,7 +283,6 @@ namespace ARPartyHorror.Haunt
                     view.thawMs = Math.Max(1, Int(thaw, "durationMs", 2000));
                 }
 
-            var rescuing = new HashSet<string>(StringComparer.Ordinal);
             if (self?["revive"] is JObject mine && !string.IsNullOrEmpty(Str(mine, "targetId")))
             {
                 view.reviving = true;
@@ -292,7 +291,6 @@ namespace ARPartyHorror.Haunt
             if (haunt?["revives"] is JArray revives)
                 foreach (JObject revive in revives.Children<JObject>())
                 {
-                    rescuing.Add(Str(revive, "targetId"));
                     if (Str(revive, "reviverId") == view.playerId) view.reviveRemainingMs = Int(revive, "remainingMs");
                 }
 
@@ -302,7 +300,7 @@ namespace ARPartyHorror.Haunt
                     string id = Str(player, "id");
                     if (string.IsNullOrEmpty(id) || id == view.playerId || !Bool(player, "connected")) continue;
                     string node = Str(player, "nodeId");
-                    if (view.reviveTarget == null && Bool(player, "downed") && view.near.Contains(node) && !rescuing.Contains(id))
+                    if (view.reviveTarget == null && Bool(player, "downed") && view.near.Contains(node))
                         view.reviveTarget = id;
                     // The freeze id comes straight off the public roster; a thaw needs the same room.
                     string freeze = Str(player["frozen"] as JObject, "freezeId");

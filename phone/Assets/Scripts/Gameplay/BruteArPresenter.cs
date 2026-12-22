@@ -107,11 +107,9 @@ namespace ARPartyHorror.Haunt
             };
             if (!view.IsBrute) return view;
 
-            var claimed = new HashSet<string>(StringComparer.Ordinal);
             bool strikerReviving = false;
             foreach (JObject revive in Objects(haunt?["revives"]))
             {
-                claimed.Add(Str(revive["targetId"]));
                 if (view.StrikerId != null && Str(revive["reviverId"]) == view.StrikerId) strikerReviving = true;
             }
 
@@ -154,7 +152,7 @@ namespace ARPartyHorror.Haunt
                 if (id == view.StrikerId)
                     view.StrikerAvailable = connected && !downed && !Flag(player["stone"]) && !strikerReviving && id != view.BoarderId;
                 string node = Str(player["nodeId"]);
-                if (view.HasSeat && id != view.MyId && connected && downed && !claimed.Contains(id) &&
+                if (view.HasSeat && id != view.MyId && connected && downed &&
                     !string.IsNullOrEmpty(node) && (node == view.MyNode || (nearby.Contains(node) && !forbidden.Contains(node))))
                     view.ReviveTargets.Add(id);
             }

@@ -215,6 +215,14 @@ namespace ARPartyHorror.Tests
         // ------------------------------------------------------------------ revive, taps, wire
 
         [Test]
+        public void ReviveStaysOfferedWhileAnotherPlayerRevivesTheTarget()
+        {
+            var view = View(Edit(HunterHostFrames.TeammateDowned, f =>
+                f["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p9','targetId':'p1','remainingMs':900}]")));
+            AssertWire(HunterArLogic.Rescue(view, false), "{'type':'revive','targetId':'p1'}");
+        }
+
+        [Test]
         public void ReviveAndItsCancel()
         {
             AssertWire(HunterArLogic.Rescue(View(HunterHostFrames.TeammateDowned), false), "{'type':'revive','targetId':'p1'}");

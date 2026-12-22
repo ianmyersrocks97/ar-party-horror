@@ -183,6 +183,17 @@ namespace ARPartyHorror.Tests
             }
         }
 
+        [Test]
+        public void ReviveStaysOfferedWhileAnotherPlayerRevivesTheTarget()
+        {
+            var view = View(Edit(ShoggothHostFrames.BanishHall, f =>
+            {
+                f["players"][2]["downed"] = true;
+                f["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p9','targetId':'p3','remainingMs':900}]");
+            }));
+            AssertWire(ShoggothArLogic.Rescue(view, false), "{'type':'revive','targetId':'p3'}");
+        }
+
         private static JObject Edit(string json, Action<JObject> change)
         {
             var frame = JObject.Parse(json);

@@ -25,7 +25,6 @@ namespace ARPartyHorror.Haunt
         public readonly List<string> nearbyItems = new List<string>();
         public readonly List<string> inventory = new List<string>();
         public readonly List<string> revivers = new List<string>();
-        public readonly List<string> reviveTargets = new List<string>();
     }
 
     public sealed class GuardianNode
@@ -200,9 +199,7 @@ namespace ARPartyHorror.Haunt
             foreach (JObject r in Objects(haunt?["revives"]))
             {
                 string reviver = Str(r["reviverId"]);
-                string target = Str(r["targetId"]);
                 if (!string.IsNullOrEmpty(reviver)) v.revivers.Add(reviver);
-                if (!string.IsNullOrEmpty(target)) v.reviveTargets.Add(target);
             }
 
             // IDs usable in item commands and channel timing come only from the authenticated self view.
@@ -335,7 +332,7 @@ namespace ARPartyHorror.Haunt
                     }
                     foreach (GuardianActor ally in v.players)
                         if (!committed && ally.id != v.playerId && !string.IsNullOrEmpty(ally.id) && ally.downed && ally.connected &&
-                            !v.reviveTargets.Contains(ally.id) && Near(v, v.nodeId, ally.node))
+                            Near(v, v.nodeId, ally.node))
                             actions.Add(new GuardianAction("revive", "REVIVE " + (ally.name ?? "ALLY"), "targetId", ally.id, ally.node));
                 }
             }

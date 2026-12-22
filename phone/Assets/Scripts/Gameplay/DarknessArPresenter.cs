@@ -207,7 +207,6 @@ namespace ARPartyHorror.Haunt
                     if (Str(node, "id") == view.nodeId && node["connections"] is JArray links)
                         foreach (var link in links) near.Add(Str(link));
 
-            var rescuing = new HashSet<string>(StringComparer.Ordinal);
             if (self?["revive"] is JObject mine && !string.IsNullOrEmpty(Str(mine, "targetId")))
             {
                 view.reviving = true;
@@ -216,7 +215,6 @@ namespace ARPartyHorror.Haunt
             if (haunt?["revives"] is JArray revives)
                 foreach (JObject revive in revives.Children<JObject>())
                 {
-                    rescuing.Add(Str(revive, "targetId"));
                     if (Str(revive, "reviverId") == view.playerId) view.reviveRemainingMs = Int(revive, "remainingMs");
                 }
 
@@ -228,7 +226,7 @@ namespace ARPartyHorror.Haunt
                     view.names[id] = Str(player, "name");
                     if (Bool(player, "downed")) view.downedIds.Add(id);
                     if (id != view.playerId && view.reviveTarget == null && Bool(player, "connected") &&
-                        Bool(player, "downed") && near.Contains(Str(player, "nodeId")) && !rescuing.Contains(id))
+                        Bool(player, "downed") && near.Contains(Str(player, "nodeId")))
                         view.reviveTarget = id;
                 }
             return view;

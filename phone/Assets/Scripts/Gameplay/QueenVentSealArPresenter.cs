@@ -1014,6 +1014,7 @@ namespace ARPartyHorror.Haunt
             }
 
             QueenPlayerState best = null;
+            bool bestBusy = false;
             for (int i = 0; i < view.players.Count; i++)
             {
                 QueenPlayerState p = view.players[i];
@@ -1021,11 +1022,13 @@ namespace ARPartyHorror.Haunt
                 if (!string.IsNullOrEmpty(view.myId) && string.Equals(p.id, view.myId, StringComparison.Ordinal)) continue;
                 if (!p.connected || p.downed || !p.webbed) continue;
                 if (!string.Equals(p.nodeId, view.myNodeId, StringComparison.Ordinal)) continue;
-                if (IsTargetAlreadyBeingThawed(view.thaws, p.id)) continue;
 
-                if (best == null || string.CompareOrdinal(p.id, best.id) < 0)
+                // Helpers may share a target (first to finish wins), but a teammate nobody is helping comes first.
+                bool busy = IsTargetAlreadyBeingThawed(view.thaws, p.id);
+                if (best == null || (bestBusy && !busy) || (bestBusy == busy && string.CompareOrdinal(p.id, best.id) < 0))
                 {
                     best = p;
+                    bestBusy = busy;
                 }
             }
 

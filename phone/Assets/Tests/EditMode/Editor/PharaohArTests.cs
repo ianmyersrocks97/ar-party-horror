@@ -170,6 +170,17 @@ namespace ARPartyHorror.Tests
             }
         }
 
+        [Test]
+        public void ReviveStaysOfferedWhileAnotherPlayerRevivesTheTarget()
+        {
+            var view = View(Edit(PharaohHostFrames.R1, f =>
+            {
+                f["players"][1]["downed"] = true;
+                f["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p9','targetId':'p2','remainingMs':900}]");
+            }));
+            AssertWire(PharaohArLogic.Rescue(view, false), "{'type':'revive','targetId':'p2'}");
+        }
+
         private static JObject Edit(string json, Action<JObject> change)
         {
             var frame = JObject.Parse(json);

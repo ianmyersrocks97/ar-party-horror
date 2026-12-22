@@ -140,18 +140,16 @@ namespace ARPartyHorror.Haunt
                     !hit.HasValue || hit.Value <= 0) continue;
                 if (!view.incomingMs.HasValue || hit.Value < view.incomingMs.Value) view.incomingMs = hit;
             }
-            var reviveTargets = new HashSet<string>(StringComparer.Ordinal);
             foreach (JObject revive in Objects(haunt?["revives"]))
             {
                 view.reviving |= Equal(Text(revive, "reviverId"), playerId);
-                reviveTargets.Add(Text(revive, "targetId"));
             }
             foreach (JObject player in Objects(snapshot["players"]))
             {
                 string id = Text(player, "id");
                 string node = Text(player, "nodeId");
                 if (string.IsNullOrEmpty(id) || Equal(id, playerId) || !Flag(player, "connected") ||
-                    !Flag(player, "downed") || reviveTargets.Contains(id) || !IsSameOrAdjacent(view, node)) continue;
+                    !Flag(player, "downed") || !IsSameOrAdjacent(view, node)) continue;
                 if (view.reviveTarget == null || string.CompareOrdinal(id, view.reviveTarget) < 0) view.reviveTarget = id;
             }
             return view;

@@ -513,7 +513,7 @@ namespace ARPartyHorror.Tests
                 f["you"]["hold"] = null;
                 f["haunt"]["revives"] = JArray.Parse("[{'reviverId':'p3','targetId':'p2','remainingMs':900}]");
             }));
-            Assert.IsNull(LeviathanArLogic.Rescue(taken, false).ToWire(), "ALREADY_REVIVING");
+            AssertWire(LeviathanArLogic.Rescue(taken, false), "{'type':'revive','targetId':'p2'}");
             var rescuing = View(Edit(LeviathanHostFrames.DuoClearHold, f =>
             {
                 downPartner(f);

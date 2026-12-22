@@ -365,11 +365,16 @@ namespace ARPartyHorror.Tests.EditMode
             StringAssert.Contains("THAWING TEAMMATE", activeThawRec.label);
             StringAssert.Contains("CANCEL", activeThawRec.label);
 
-            // If another player is already thawing p2, skip p2 and fall through to PickupItem
+            // Another player already thawing p2 does not hide the rescue (first to finish wins)
             view.activeThaw = null;
             view.thaws.Add(new QueenThawState("p5", "p2", "hall", 1000));
-            QueenActionRecommendation fallbackRec = QueenVentSealLogic.ResolvePrimaryAction(view, actionsGated: false);
-            Assert.AreEqual(QueenActionKind.PickupItem, fallbackRec.kind);
+            QueenActionRecommendation sharedRec = QueenVentSealLogic.ResolvePrimaryAction(view, actionsGated: false);
+            Assert.AreEqual(QueenActionKind.ThawTouch, sharedRec.kind);
+            Assert.AreEqual("p2", sharedRec.targetId);
+
+            // ...but a teammate nobody is helping comes first
+            view.players.Add(new QueenPlayerState("p6", "Eve", "hall", 90, 100, false, true, true));
+            Assert.AreEqual("p6", QueenVentSealLogic.ResolvePrimaryAction(view, actionsGated: false).targetId);
         }
 
         [Test]

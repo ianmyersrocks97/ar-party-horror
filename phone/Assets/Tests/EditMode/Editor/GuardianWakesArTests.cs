@@ -682,6 +682,15 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void ReviveStaysOfferedWhileAnotherPlayerRevivesTheTarget()
+        {
+            JObject snap = Fall();
+            snap["players"][1]["downed"] = true;
+            snap["haunt"]["revives"] = new JArray(new JObject { ["reviverId"] = "p3", ["targetId"] = "p2" });
+            Assert.That(Action(GuardianWakesLogic.Parse(snap), "revive").value, Is.EqualTo("p2"));
+        }
+
+        [Test]
         public void ReviveAndStrikerCommitmentUsePublicRolesAndOwnReviveState()
         {
             JObject snap = Fall();

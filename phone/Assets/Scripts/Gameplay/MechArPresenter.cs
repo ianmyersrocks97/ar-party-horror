@@ -252,15 +252,12 @@ namespace ARPartyHorror.Haunt
                     if (remaining > 0 && remaining <= SidestepWindowMs) view.canSidestep = true;
                 }
 
-            var rescuing = new HashSet<string>(StringComparer.Ordinal);
             if (self?["revive"] is JObject mine && !string.IsNullOrEmpty(Str(mine, "targetId")))
             {
                 view.reviving = true;
                 view.activeReviveTarget = Str(mine, "targetId");
                 view.reviveRemainingMs = Int(mine, "remainingMs");
             }
-            if (haunt?["revives"] is JArray revives)
-                foreach (JObject revive in revives.Children<JObject>()) rescuing.Add(Str(revive, "targetId"));
 
             if (snapshot["players"] is JArray roster)
                 foreach (JObject player in roster.Children<JObject>())
@@ -271,7 +268,7 @@ namespace ARPartyHorror.Haunt
                     if (Bool(player, "downed")) view.downedIds.Add(id);
                     if (id == view.playerId || !Bool(player, "connected") || !near.Contains(Str(player, "nodeId"))) continue;
                     if (!Bool(player, "downed")) view.watchCandidates.Add(id);
-                    else if (view.reviveTarget == null && !rescuing.Contains(id)) view.reviveTarget = id;
+                    else if (view.reviveTarget == null) view.reviveTarget = id;
                 }
             // Default to whoever is pulling the core, else the first player in reach.
             view.watchTarget = view.watchCandidates.Contains(view.corePuller) ? view.corePuller :
