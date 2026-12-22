@@ -143,6 +143,9 @@ function lightSetup(g, caller = 'p1', holders, park = true) {
     assert.equal(r.ok, true, JSON.stringify(r));
     return { pid, id: r.channelId };
   });
+  const cp = g.h.checkpoint(); // wait out the re-hold cooldown of a seat that just released
+  const warm = Math.max(0, ...cp.players.map((p) => (p.holdCdUntil || 0) - cp.vt));
+  if (warm) g.run(warm, held);
   const l = g.cmd(caller, 'beginLight');
   assert.equal(l.ok, true, JSON.stringify(l));
   const light = { pid: caller, id: l.channelId };
@@ -746,7 +749,7 @@ for (const [label, row] of BREAK_ROWS) {
     assert.equal(z.ritual.step, 'idle');
     assert.equal(z.ritual.intensity, 1);
     assert.equal(z.ritual.creditMs, 0);
-    assert.equal(z.shadowCount, before + 2); // N = 2
+    assert.equal(z.shadowCount, before + (label.endsWith('goes down') ? 1 : 2)); // one per LIVING seat
     assert.deepEqual(z.ritual.keepsake, { itemId: S.KEEPSAKE_ID, nodeId: 'corner-a', carried: false });
     assert.equal(g.h.getLog().filter((e) => e.type === 'STAGE_RESET').length, 1);
     assert.equal(g.h.getPhase(), 'R3'); // a break is never a loss
@@ -1709,7 +1712,8 @@ test('surge gate: the light is RITUAL_BLOCKED while a surge shadow lives; ordina
   g.cmd('p2', 'finishCircle', { channelId: s.held[0].id });
   g.park();
   carryAndName(g, 'p1');
-  circle(g, 'p2');
+  g.run(S.HOLD_COOLDOWN_MS, [circle(g, 'p2')]);
+  g.park();
   assert.equal(errCode(g.cmd('p1', 'beginLight')), 'RITUAL_BLOCKED');
   g.mutate((cp) => { const last = cp.shadows.filter((e) => e.surge).pop(); cp.shadows = cp.shadows.filter((e) => !e.surge || e === last); });
   assert.equal(errCode(g.cmd('p1', 'beginLight')), 'RITUAL_BLOCKED'); // one is enough
@@ -2011,4 +2015,235 @@ test('privacy: grasps, verses and surges leave the log and public view byte-iden
   const a = run({ seed: 4, matchNonce: 8 });
   assert.ok(a[0].some((e) => e.type === 'attack-started' && e.creatureId === S.GHOST_ID));
   assert.equal(JSON.stringify(a), JSON.stringify(run({ seed: 77, matchNonce: 1234 })));
+});
+
+test('living roster: surge, refill and grasp follow the heroes still living, not the starting size', () => {
+  const all = ['p1', 'p2', 'p3', 'p4', 'p5', 'p6', 'p7', 'p8'];
+  const g = r3(all);
+  g.mutate((cp) => { for (const p of cp.players) if (p.id > 'p2') p.downed = true; });
+  graspNow(g);
+  const at = g.h.getNow();
+  g.advance(1);
+  assert.equal(g.h.checkpoint().nextGraspAt, at + Math.floor(S.GRASP_SEAT_MS / 2));
+  g.mutate((cp) => { cp.shadows = []; cp.attacks = []; cp.nextBeatAt = cp.vt + 1; });
+  g.advance(1);
+  assert.equal(g.hz('p1').shadowCount, 2, 'refill');
+});
+
+test('living roster: a finished verse raises the surge for the seats left after departures', () => {
+  const g = r3(['p1', 'p2', 'p3', 'p4']);
+  for (const pid of ['p3', 'p4']) g.h.setConnected(pid, false, g.getNow());
+  g.advance(60000);
+  assert.equal(g.h.expireSeats(['p3', 'p4'], g.getNow()).ok, true);
+  g.park();
+  assert.equal(verse(g, 'p1', ['p2']).f.surge, 2 * S.SURGE_PER_SEAT + S.SURGE_FLAT);
+});
+
+test('grasp: a tracking blip at the grasp instant does not skip it', () => {
+  const g = r3(['p1', 'p2']);
+  g.mutate((cp) => { cp.graspLastId = null; });
+  assert.equal(g.cmd('p1', 'trackingState', { state: 'lost' }).ok, true);
+  graspNow(g);
+  g.advance(10);
+  assert.equal(g.cmd('p1', 'trackingState', { state: 'tracking' }).ok, true);
+  assert.equal(openGrasp(g).targetId, 'p1');
+});
+
+test('re-hold cooldown: release then re-hold counts only after 3000 ms, and reconnecting never skips it', () => {
+  for (const leave of ['release', 'reconnect']) {
+    const g = r3(['p1', 'p2']);
+    carryAndName(g, 'p1');
+    const first = circle(g, 'p2');
+    if (leave === 'release') g.cmd('p2', 'finishCircle', { channelId: first.id });
+    else { g.h.setConnected('p2', false, g.getNow()); g.h.setConnected('p2', true, g.getNow()); }
+    const again = circle(g, 'p2');
+    assert.equal(g.hz('p1').ritual.circle.complete, false, leave);
+    g.run(S.HOLD_COOLDOWN_MS - 1, [again]);
+    assert.equal(errCode(g.cmd('p1', 'beginLight')), 'RITUAL_BLOCKED', leave);
+    g.run(1, []);
+    assert.equal(g.cmd('p1', 'beginLight').ok, true, leave);
+  }
+});
+
+test('suppression: the light earns no credit while she is suppressed', () => {
+  const g = r3(['p1', 'p2']);
+  const s = lightSetup(g, 'p1');
+  g.run(1000, s.all);
+  g.mutate((cp) => { cp.boss.suppressedUntil = cp.vt + 3000; });
+  g.run(3000, s.all);
+  assert.equal(g.hz('p1').ritual.creditMs, 1000);
+  g.run(500, s.all);
+  assert.equal(g.hz('p1').ritual.creditMs, 1500);
+});
+
+test('beginLight logs the tell it cancels inside the command', () => {
+  const g = r3(['p1', 'p2']);
+  carryAndName(g, 'p1');
+  circle(g, 'p2');
+  g.mutate((cp) => { cp.shadows.push({ id: 'shadow-99', serial: 99, surge: false, nodeId: 'spine', health: 20, spawnedAt: cp.vt, nextMoveAt: cp.vt + 1e7, nextAtkAt: cp.vt + 1e7 }); cp.attacks = [{ id: 'atk-900', creatureId: 'shadow-99', targetId: 'p1', lockedNode: 'spine', startedAt: cp.vt, hitAt: cp.vt + 900, gen: cp.stopGeneration }]; });
+  assert.equal(g.cmd('p1', 'beginLight').ok, true);
+  assert.deepEqual([lastLog(g, 'attack-cancelled').id, lastLog(g, 'attack-cancelled').reason], ['atk-900', 'target-lit']);
+  assert.equal(g.hz('p1').attacks.length, 0);
+});
+
+test('ALL-STOP never costs a verse or raises the intensity', () => {
+  const g = r3(['p1', 'p2']);
+  g.mutate((cp) => { cp.rite.verse = 3; });
+  const s = lightSetup(g, 'p1');
+  g.run(2000, s.all);
+  assert.equal(g.cmd('p2', 'allStop').ok, true);
+  g.advance(60000);
+  assert.equal(g.cmd('p1', 'resume').ok, true);
+  const z = g.hz('p1');
+  assert.deepEqual([z.ritual.verse, z.ritual.intensity, z.ritual.step], [3, 0, 'named']);
+});
+
+test('Sanity never regenerates for a disconnected seat', () => {
+  const g = r3(['p1', 'p2']);
+  setSeat(g, 'p2', { sanity: 10 });
+  g.h.setConnected('p2', false, g.getNow());
+  g.advance(5000);
+  g.h.setConnected('p2', true, g.getNow());
+  assert.equal(g.snap('p2').you.sanity, 10);
+});
+
+test('Sanity 0 never breaks an R2 practice hold', () => {
+  const g = startR1(makeHarness({ players: ['p1', 'p2'] }));
+  driveRound(g, 'BREATHER_1');
+  g.cmd('p1', 'skipBreather');
+  g.park();
+  const c = circle(g, 'p2');
+  setSeat(g, 'p2', { sanity: 0 });
+  g.mutate((cp) => { cp.attacks = [{ id: 'atk-900', creatureId: cp.shadows[0].id, targetId: 'p2', lockedNode: 'hall', startedAt: cp.vt, hitAt: cp.vt + 100, gen: cp.stopGeneration }]; });
+  g.run(5000, [c]); // the bite resolves on the practice holder
+  assert.equal(lastLog(g, 'hit').sanityOnly, true);
+  assert.equal(g.snap('p2').you.hold.id, c.id);
+});
+
+// ----- r4 P2-1 and P2-6: the re-hold wait is visible, and what does and does not cost it -----
+const ready = (g, pid) => g.snap(pid).you.readyInMs;
+
+test('re-hold wait is visible: you.readyInMs for the holder, circle.readyInMs for everyone, both count down', () => {
+  const g = r3(['p1', 'p2', 'p3']);
+  carryAndName(g, 'p1'); // p1 is the caller: the circle is p2 and p3
+  const a = circle(g, 'p2');
+  const b = circle(g, 'p3');
+  assert.deepEqual([ready(g, 'p2'), g.hz('p1').ritual.circle.readyInMs], [0, 0]);
+  g.cmd('p2', 'finishCircle', { channelId: a.id });
+  assert.equal(ready(g, 'p2'), S.HOLD_COOLDOWN_MS);
+  assert.equal(g.hz('p1').ritual.circle.readyInMs, 0, 'a seat that is not holding has no circle to form');
+  const again = circle(g, 'p2');
+  g.run(1000, [again, b]);
+  assert.deepEqual([ready(g, 'p2'), ready(g, 'p3'), g.hz('p1').ritual.circle.readyInMs, g.h.getSnapshot(null).haunt.ritual.circle.readyInMs],
+    [2000, 0, 2000, 2000]);
+  g.run(2000, [again, b]);
+  assert.deepEqual([ready(g, 'p2'), g.hz('p1').ritual.circle.readyInMs, g.hz('p1').ritual.circle.complete], [0, 0, true]);
+});
+
+test('re-hold wait: hands out of view, tracking loss, lapse and moving each cost it', () => {
+  const ends = {
+    hands: (g) => { g.cmd('p2', 'reportMotion', { isStill: false }); g.advance(100); g.cmd('p2', 'reportMotion', { isStill: false }); },
+    tracking: (g) => g.cmd('p2', 'trackingState', { state: 'lost' }),
+    lapse: (g) => g.advance(S.HOLD_LEASE_MS),
+    move: (g) => g.cmd('p2', 'move', { toNodeId: g.h.getGraph().get(S.CIRCLE_NODE).connections[0] }),
+  };
+  for (const [how, end] of Object.entries(ends)) {
+    const g = r3(['p1', 'p2']);
+    circle(g, 'p2');
+    end(g);
+    assert.equal(g.snap('p2').you.hold, null, how);
+    assert.equal(ready(g, 'p2'), S.HOLD_COOLDOWN_MS, how);
+  }
+});
+
+test('re-hold wait: ALL-STOP and zero Sanity cost nothing', () => {
+  const stop = r3(['p1', 'p2']);
+  circle(stop, 'p2');
+  assert.equal(stop.cmd('p1', 'allStop').ok, true);
+  assert.equal(stop.cmd('p1', 'resume').ok, true);
+  assert.deepEqual([stop.snap('p2').you.hold, ready(stop, 'p2')], [null, 0]);
+  const sane = r3(['p1', 'p2']);
+  circle(sane, 'p2');
+  sane.mutate((cp) => { seat(cp, 'p2').sanity = 1; cp.nextDrainAt = cp.vt + 1; });
+  sane.advance(1);
+  assert.deepEqual([lastLog(sane, 'hold-cancelled').reason, ready(sane, 'p2')], ['sanity-broken', 0]);
+});
+
+test('re-hold wait survives a checkpoint and restore', () => {
+  const g = r3(['p1', 'p2']);
+  const a = circle(g, 'p2');
+  g.cmd('p2', 'finishCircle', { channelId: a.id });
+  g.advance(1000);
+  g.h.restore(g.h.checkpoint());
+  assert.equal(ready(g, 'p2'), S.HOLD_COOLDOWN_MS - 1000);
+});
+
+test('R3 entry spawns one shadow per LIVING seat, not per seat at begin', () => {
+  const g = startR1(makeHarness({ players: ['p1', 'p2', 'p3', 'p4'] }));
+  driveRound(g, 'BREATHER_1');
+  g.cmd('p1', 'skipBreather');
+  g.park();
+  g.h.setConnected('p3', false, g.getNow());
+  g.h.setConnected('p4', false, g.getNow());
+  g.advance(S.DISCONNECT_GRACE_MS);
+  g.h.expireSeats(['p3', 'p4'], g.getNow()); // gone for good during R2; the haunt began with 4
+  g.ids.length = 2;
+  driveRound(g, 'BREATHER_2');
+  assert.equal(g.cmd('p1', 'skipBreather').ok, true);
+  assert.equal(g.hz('p1').shadowCount, 2);
+});
+
+// ----- NO SQUATTING: revives of one target run side by side; the first to finish wins -----
+function squatWorld() {
+  const w = (() => {
+  const g = makeHarness({ players: ['p1', 'p2', 'p3'] });
+  startR1(g);
+  g.park();
+  return { h: g.h, cmd: g.cmd, adv: g.advance };
+  })();
+  const cp = w.h.checkpoint();
+  const node = cp.players.find((p) => p.id === 'p1').nodeId;
+  for (const p of cp.players) p.nodeId = node;
+  Object.assign(cp.players.find((p) => p.id === 'p3'), { downed: true, hp: 0 });
+  w.h.restore(cp);
+  w.seat = () => w.h.checkpoint().players.find((p) => p.id === 'p3');
+  w.ok = (pid, type, fields) => {
+    const r = w.cmd(pid, type, fields);
+    require('node:assert/strict').equal(r.ok, true, pid + ' ' + type + ' ' + JSON.stringify(r.error));
+  };
+  w.settled = () => {
+    const a = require('node:assert/strict');
+    a.equal(w.seat().downed, false);
+    a.equal(w.seat().hp, 50);
+    a.equal(w.h.checkpoint().revives.length, 0, 'no revive left over');
+    a.equal(w.h.getLog().filter((e) => e.type === 'revived').length, 1);
+    for (const pid of ['p1', 'p2']) a.equal(w.cmd(pid, 'cancelRevive').error.code, 'NO_ACTIVE_REVIVE');
+  };
+  return w;
+}
+
+test('NO SQUATTING: a revive cancelled at 2.9 s and restarted forever cannot block another reviver', () => {
+  const w = squatWorld();
+  const restart = () => { w.adv(2900); w.ok('p1', 'cancelRevive'); w.ok('p1', 'revive', { targetId: 'p3' }); };
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  restart();
+  restart();
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(2900);
+  w.ok('p1', 'cancelRevive');
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.adv(99);
+  require('node:assert/strict').equal(w.seat().downed, true);
+  w.adv(1);
+  w.settled();
+});
+
+test('NO SQUATTING: two revives finishing in the same instant get the target up exactly once', () => {
+  const w = squatWorld();
+  w.ok('p1', 'revive', { targetId: 'p3' });
+  w.ok('p2', 'revive', { targetId: 'p3' });
+  w.adv(3000);
+  w.settled();
+  w.adv(3000);
+  w.settled();
 });
