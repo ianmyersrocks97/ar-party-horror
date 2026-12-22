@@ -932,7 +932,8 @@ async function shoggothTick(room, phones, onTick) {
 
     // Free seat: stand at hall (every spawn node's route ends there) and cut down whatever is in reach.
     if (!chosen) {
-      const [targetId] = phone.last.haunt.strikeTargets;
+      // One seat alone never stuns it from four seats, and at 0 vestigial hp such a strike changes nothing, so no frame answers it.
+      const [targetId] = phone.last.haunt.strikeTargets.filter((id) => id !== 'shoggoth' || phone.last.shoggoth.hp > 0);
       if (targetId) await attempt(phone, 'strike', { targetId }, (f) => targetId === 'shoggoth' || !f.haunt.enemies.some((e) => e.id === targetId));
       else {
         const [enemy] = phone.last.haunt.enemies;
