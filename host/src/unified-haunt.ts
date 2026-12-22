@@ -71,6 +71,8 @@ const HAUNT_SCENARIOS = {
   shoggoth: 'H2-02.shoggoth-banish',
   camazotz: 'H6-02.light-ritual',
   moult: 'H3-03.the-moult',
+  'star-spawn': 'H2-03.star-spawn-clock',
+  lamp: 'H5-02.lamp-wish',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
 const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
@@ -385,6 +387,28 @@ const WAVE13_COMMANDS = {
     action('beginThaw').extend({ targetId: entityId }), channel('finishThaw'),
     action('beginTrueName'), channel('finishTrueName'),
   ]),
+  // Wave 15 (H2-03 Star-spawn). reportMotion is deliberately absent: the host derives hands-in-view from the pose stream.
+  // beginCircle is a lease with no finish. No verb takes a time, a damage or a card name.
+  'star-spawn': z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginLamp'), channel('finishLamp'),
+    action('beginCircle').extend({ attemptId: opaqueId.optional() }),
+    action('beginMirror').extend({ attemptId: opaqueId, cardId: z.enum(['card-1', 'card-2', 'card-3', 'card-4', 'card-5']) }),
+    channel('finishMirror').extend({ attemptId: opaqueId }),
+  ]),
+  // Wave 15 (H5-02 Smoke in the Lamp). Two words in the practice wish, four in the real one. Words are bounded display
+  // strings: the engine alone checks them against the public lists and never repeats client text.
+  lamp: z.discriminatedUnion('type', [
+    ...kitCommandsExceptStrike,
+    action('strike').extend({ targetId: entityId, weapon: z.enum(['sword', 'punch']).optional() }),
+    action('beginOpen').extend({ attemptId: opaqueId }),
+    action('beginWish').extend({
+      attemptId: opaqueId, words: z.array(z.string().min(1).max(40)).min(2).max(4), ending: z.enum(['seal', 'free']).optional(),
+    }),
+    channel('finishWish').extend({ attemptId: opaqueId }),
+    action('takeOffer').extend({ offerId: opaqueId }),
+  ]),
 };
 type Wave13Type = keyof typeof WAVE13_COMMANDS;
 function isWave13(type: HauntType): type is Wave13Type {
@@ -533,6 +557,23 @@ function wave13Status(type: Wave13Type, snap: any) {
         beam: h.beam, finale: h.finale, frozen: h.frozen, beast: snap.beast, attacks: h.attacks, revives: h.revives,
         outcome: snap.beast?.outcome,
       };
+    case 'star-spawn':
+      // Public view only. The true card and the strike order live in the engine's Director store.
+      return {
+        ...common, soloHard: h.soloNotice === 'solo: hard', quotas: h.quotas, countdownRemainingMs: h.countdownRemainingMs,
+        sky: h.sky, lamps: h.lamps, cards: h.cards, ritual: h.ritual, starSpawn: snap.starSpawn, huskCount: h.huskCount,
+        attacks: h.attacks, revives: h.revives, outcome: snap.starSpawn?.outcome,
+      };
+    case 'lamp': {
+      // Public view only. Notebooks, offers and the voice rule live in each seat's `you`. The end-of-run answer is a
+      // phone debrief and stays off the shared screen. The Smoke cannot be struck, so no health leaves for a bar.
+      const { answer: _answer, ...wish } = h.wish ?? {};
+      return {
+        ...common, soloHard: h.soloNotice === 'solo: hard', name: h.name, wish,
+        smoke: { nodeId: snap.smoke?.nodeId, outcome: snap.smoke?.outcome }, attacks: h.attacks, revives: h.revives,
+        outcome: snap.smoke?.outcome,
+      };
+    }
   }
 }
 
@@ -782,6 +823,8 @@ export function registerUnifiedHaunt(
     shoggoth: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'shoggoth-haunt.js')).createShoggothHaunt,
     camazotz: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'camazotz-haunt.js')).createCamazotzHaunt,
     moult: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'moult-haunt.js')).createMoultHaunt,
+    'star-spawn': require(join(repoRoot, 'gameplay-dev', 'minotaur', 'star-spawn-haunt.js')).createStarSpawnHaunt,
+    lamp: require(join(repoRoot, 'gameplay-dev', 'minotaur', 'lamp-haunt.js')).createLampHaunt,
   } satisfies Record<Wave13Type, (opts: any) => any>;
   const {
     GAME_TYPES,
@@ -1060,7 +1103,7 @@ export function registerUnifiedHaunt(
   function publicGameTypeState() {
     const pub = gameTypeOverlay.getPublicState();
     // Concealment mirrors stillness. Only the actor's own overlay may reveal it in a noise hunt.
-    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' ? { ...pub, concealedPlayerIds: [] } : pub;
+    return hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn' ? { ...pub, concealedPlayerIds: [] } : pub;
   }
 
   function advanceOverlay(t: number = now()): any[] {
@@ -1069,7 +1112,7 @@ export function registerUnifiedHaunt(
     const active = phase === 'R1' || phase === 'R2' || phase === 'R3';
     const paused = Boolean(haunt.isHostPaused()) || phase === 'STOPPED';
     const pending = gameTypeOverlay.advanceTo(overlayTime(t), { active, paused });
-    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth'
+    const events = hauntType === 'brute' || hauntType === 'sage' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn'
       ? pending.filter((ev: any) => ev.type !== 'player-concealed' && ev.type !== 'concealment-broken')
       : pending;
     if (Array.isArray(events) && events.length > 0) {
@@ -1655,6 +1698,8 @@ export function registerUnifiedHaunt(
       shoggoth: hauntType === 'shoggoth' ? waveView : null,
       camazotz: hauntType === 'camazotz' ? waveView : null,
       moult: hauntType === 'moult' ? waveView : null,
+      'star-spawn': hauntType === 'star-spawn' ? waveView : null,
+      lamp: hauntType === 'lamp' ? waveView : null,
       holds,
       boss: hauntType === 'troll' && boss ? redactTrollStatus(boss) : boss,
       creature,
@@ -2440,7 +2485,7 @@ export function registerUnifiedHaunt(
       if (isPlayPhase && !haunt.isHostPaused()) {
         if (hauntType === 'brute') {
           haunt.reportPose(entry.playerId, { still: isStill }, t);
-        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth') {
+        } else if (hauntType === 'sage' || hauntType === 'llorona' || hauntType === 'hunter' || hauntType === 'hanged' || hauntType === 'kraken' || hauntType === 'shoggoth' || hauntType === 'star-spawn') {
           haunt.dispatch(entry.playerId, {
             type: 'reportMotion', commandId: internalCommandId('motion'),
             stopGeneration: getHauntStopGeneration(), isStill,

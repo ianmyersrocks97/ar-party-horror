@@ -34,6 +34,8 @@ const DEFAULT_AVAILABLE_HAUNTS = [
   'shoggoth',
   'camazotz',
   'moult',
+  'star-spawn',
+  'lamp',
 ];
 const HAUNT_LABELS = {
   minotaur: 'Minotaur',
@@ -63,6 +65,8 @@ const HAUNT_LABELS = {
   shoggoth: 'Shoggoth',
   camazotz: 'Camazotz',
   moult: 'The Moult',
+  'star-spawn': 'Star-spawn',
+  lamp: 'Smoke in the Lamp',
 };
 const DEFAULT_GAME_TYPES = [
   { index: 0, id: 'hide_and_seek', name: 'Hide and Seek / Prop Hunt', minPlayers: 1 },
@@ -161,6 +165,8 @@ const WAVE13_SCENARIOS = new Map([
   ['shoggoth', 'H2-02.shoggoth-banish'],
   ['camazotz', 'H6-02.light-ritual'],
   ['moult', 'H3-03.the-moult'],
+  ['star-spawn', 'H2-03.star-spawn-clock'],
+  ['lamp', 'H5-02.lamp-wish'],
 ]);
 
 const WAVE13_OUTCOMES = new Map([
@@ -200,6 +206,12 @@ const WAVE13_OUTCOMES = new Map([
   ['MOULT_COMPLETE', 'The moult completed'],
   ['MOULT_RECOVERED_X3', 'The beast recovered three times'],
   ['MOULT_ALL_FROZEN', 'The whole party is frozen'],
+  ['STAR_SPAWN_BANISHED', 'The Star-spawn is banished'],
+  ['STARS_CAME_RIGHT', 'The stars came right'],
+  ['STAR_SPAWN_RECOVERED_X3', 'The Star-spawn recovered three times'],
+  ['LAMP_SEALED', 'The Smoke rests sealed'],
+  ['LAMP_FREED', 'The Smoke goes free, owing nothing'],
+  ['LAMP_WISH_TWISTED_X3', 'Three wishes were twisted'],
   ['ROUND_TIME_UP', 'Round deadline expired'],
   ['PARTY_WIPED', 'Party wiped out'],
   ['INSUFFICIENT_ROSTER', 'Too few players remain'],
@@ -337,6 +349,29 @@ const WAVE13_EVENTS = new Map([
   ['CAMAZOTZ_DRIVEN_OFF', 'Camazotz is driven off'],
   ['SHOGGOTH_BANISHED', 'The Shoggoth is banished'],
   ['HANGED_CUT_DOWN', 'She is cut down'],
+  ['stars-countdown', 'The stars are moving'],
+  ['lamp-lit', 'A star-lamp is lit'],
+  ['lamp-out', 'A star-lamp goes out'],
+  ['stars-aligned', 'The stars align'],
+  ['card-struck', 'A false name falls away'],
+  ['mirror-started', 'A name is being spoken'],
+  ['wrong-name', 'That name was false'],
+  ['grace-started', 'The circle wavers'],
+  ['CIRCLE_BROKEN', 'The circle breaks'],
+  ['star-spawn-struck', 'The Star-spawn is struck'],
+  ['star-spawn-suppressed', 'The Star-spawn is stunned'],
+  ['star-spawn-recovered', 'The Star-spawn recovered'],
+  ['STAR_SPAWN_BANISHED', 'The Star-spawn is banished'],
+  ['lamp-finale-ready', 'The Smoke rises'],
+  ['page-surfaced', 'A page surfaces'],
+  ['lamp-opened', 'The lamp is held open'],
+  ['wish-started', 'A wish is being read'],
+  ['practice-wish-granted', 'The practice wish is granted'],
+  ['practice-wish-twisted', 'The practice wish twisted'],
+  ['wish-twisted', 'The wish was twisted'],
+  ['sweet-word-taken', 'A sweet word was taken'],
+  ['LAMP_SEALED', 'The Smoke rests sealed'],
+  ['LAMP_FREED', 'The Smoke goes free'],
 ]);
 
 function isWave13Status(s) {
@@ -394,6 +429,18 @@ function describeWave13(s) {
       ? 'Solo is hard: nobody is taken and there is no vote. Gather the proof, then hold the beast off and speak the name.'
       : 'One player is secretly taken. Gather the proof, name them, then hold the beast off while one speaks the name.');
   }
+  if (type === 'star-spawn' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    const holders = count(view.ritual?.circle?.required);
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: a longer countdown, and one 5s hold at the mirror speaks the name.'
+      : 'Beat the countdown: keep three star-lamps lit to strike false names, then one speaks at the mirror.' +
+        (holders > 0 ? ' Circle holders needed: ' + holders + '.' : ''));
+  }
+  if (type === 'lamp' && ['LOBBY', 'PREP'].includes(s.phase)) {
+    lines.push(view.soloHard === true
+      ? 'Solo is hard: find your trap words on three pages, then read the wish alone.'
+      : 'Every phone holds words that would go wrong. Pool them out loud; one holds the lamp while another reads the wish.');
+  }
   if (s.stopped || s.phase === 'STOPPED') return [...lines, 'Play stopped. Wait for the host to resume.'];
   if (s.hostPaused) return [...lines, 'Play paused. Wait for the host to reconnect.'];
   if (s.phase === 'LOBBY') return [...lines, 'Assemble the party, then begin the haunt.'];
@@ -414,6 +461,8 @@ function describeWave13(s) {
       shoggoth: 'Gather at hall. Cure the Chosen with a gentle touch, then speak the name at the mirror while the rest hold the circle.',
       camazotz: 'Gather at hall. Stay quiet, hold the light under the vent and keep the bats off it.',
       moult: 'Gather at hall. Thaw anyone the beam freezes by holding on their spot.',
+      'star-spawn': 'Gather at hall. Light the star-lamps, then speak the true name at the mirror.',
+      lamp: 'Gather at hall. The Smoke cannot be fought, only out-worded.',
     };
     return [...lines, prep[type], 'Start the round when everyone is ready.'];
   }
@@ -432,7 +481,7 @@ function describeWave13(s) {
     lines.push('Wave ' + count(view.wave.index) + ' / ' + count(view.wave.total));
   }
   if (Array.isArray(view.enemies)) {
-    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : 'Enemies';
+    const enemyLabel = type === 'hunter' ? 'Hatchlings' : type === 'darkness' ? 'Shamblers' : type === 'pharaoh' ? 'Mummies' : type === 'mech' ? 'Drones' : type === 'hanged' || type === 'shoggoth' ? 'Shadows' : type === 'kraken' ? 'Tentacles' : type === 'camazotz' ? 'Bats' : type === 'moult' ? 'Greylings' : type === 'star-spawn' ? 'Husks' : type === 'lamp' ? 'Wisps' : 'Enemies';
     lines.push(enemyLabel + ' standing: ' + view.enemies.filter((enemy) => enemy?.alive === true).length);
   }
   if (type === 'guardian') {
@@ -798,6 +847,65 @@ function describeWave13(s) {
       if (beast.suppressed === true) lines.push('The beast is held off: ' + time(beast.suppressedRemainingMs));
       const callers = names(view.finale?.holderIds);
       if (callers) lines.push('Speaking the true name: ' + callers);
+    }
+  } else if (type === 'star-spawn') {
+    const rite = view.ritual ?? {};
+    const boss = view.starSpawn ?? {};
+    const circle = rite.circle ?? {};
+    const lamps = Array.isArray(view.lamps) ? view.lamps : [];
+    const sky = view.sky ?? {};
+    const names = (ids) => (Array.isArray(ids) ? ids : []).filter((id) => publicPlayer(id)).join(', ');
+    if (s.phase === 'R1') lines.push('Clear the husks. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and light each star-lamp once. Husks put lit lamps out.');
+    if (finale) lines.push('Stars come right in ' + time(view.countdownRemainingMs));
+    if (s.phase !== 'R1') {
+      if (sky.state === 'dark') lines.push('The sky is dark for ' + time(sky.darkRemainingMs));
+      for (const lamp of lamps) {
+        lines.push('Star-lamp at ' + node(lamp?.nodeId, 'unknown') + ': ' +
+          (lamp?.lit === true ? 'lit, ' + time(lamp.burnRemainingMs) : lamp?.litOnce === true ? 'out (lit once)' : 'out'));
+      }
+    }
+    if (finale) {
+      const left = (Array.isArray(view.cards) ? view.cards : []).filter((card) => card?.struck !== true).map((card) => card?.name);
+      lines.push('Names left: ' + left.join(', '));
+      lines.push('Alignments: ' + count(rite.alignments) + ' / ' + count(rite.alignmentTarget ?? 3));
+      if (count(rite.holdOutMs) > 0) lines.push(progress('Holding the sky', rite.holdOutMs, rite.holdOutTargetMs));
+      if (count(circle.required) > 0) {
+        lines.push('Circle holders at ' + node(circle.nodeId, 'hall') + ': ' +
+          (Array.isArray(circle.holderIds) ? circle.holderIds.length : 0) + ' / ' + count(circle.required) + ' needed');
+      }
+      if (rite.step === 'mirror') {
+        lines.push(progress('Name spoken at ' + node(rite.mirrorNodeId, 'spine') + ' by ' + publicPlayer(rite.callerId), rite.creditMs, rite.durationMs));
+        if (rite.graceRemainingMs !== null && rite.graceRemainingMs !== undefined) lines.push('The circle wavers: ' + time(rite.graceRemainingMs));
+      }
+      if (names(rite.sitOutIds)) lines.push('Cannot speak the next name: ' + names(rite.sitOutIds));
+      lines.push('Intensity: ' + count(rite.tier) + ' / 2');
+      lines.push('Stun needs ' + (boss.suppressionStrikers === 2 ? 'two strikers' : 'one striker'));
+      lines.push('Recoveries: ' + count(boss.recoveries) + ' / 3');
+      if (boss.suppressed === true) lines.push('The Star-spawn is stunned: ' + time(boss.suppressedRemainingMs));
+    }
+  } else if (type === 'lamp') {
+    const wish = view.wish ?? {};
+    if (s.phase === 'R1') lines.push('Clear the wisps. Strike and sidestep on the tells.');
+    if (s.phase === 'R2') lines.push('Clear both waves and complete one practice wish.');
+    for (const attack of Array.isArray(view.attacks) ? view.attacks : []) {
+      if (Array.isArray(attack?.nodeIds)) lines.push('The Smoke lunges at ' + attack.nodeIds.join(' and ') + ' in ' + time(attack.hitInMs));
+    }
+    if (s.phase !== 'R1') {
+      lines.push('Lamp at ' + node(wish.lampNodeId, 'hall') + ': ' + (wish.lampOpen === true ? 'held open' : 'closed'));
+      lines.push(progress('Wish at ' + node(wish.deskNodeId, 'spine'), wish.progressMs, wish.durationMs));
+      (Array.isArray(wish.slots) ? wish.slots : []).forEach((words, i) => lines.push('Words ' + (i + 1) + ': ' + words.join(' | ')));
+    }
+    if (finale) {
+      const endings = (Array.isArray(wish.endings) ? wish.endings : []).map((e) => e?.text);
+      if (endings.length > 0) lines.push('Endings: ' + endings.join(' | '));
+      for (const page of Array.isArray(wish.pages) ? wish.pages : []) {
+        lines.push('Page ' + count(page?.page) + ' at ' + node(page?.nodeId, 'unknown') + ': ' +
+          (page?.read === true ? 'read' : count(page?.surfacesInMs) > 0 ? 'surfaces in ' + time(page.surfacesInMs) : 'waiting'));
+      }
+      lines.push('Twisted wishes: ' + count(wish.twisted) + ' / 3');
+      for (const twist of Array.isArray(wish.twists) ? wish.twists : []) lines.push('"' + twist?.word + '": ' + twist?.line);
+      lines.push('Intensity: ' + count(wish.tier) + ' / 2');
     }
   } else if (type === 'camazotz') {
     const rite = view.ritual ?? {};

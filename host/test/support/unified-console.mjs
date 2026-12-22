@@ -10,7 +10,7 @@ import { createUnifiedLanServer } from '../../dist/unified-haunt.js';
 const require = createRequire(import.meta.url);
 const choices = [
   'minotaur', 'dracula', 'queen', 'talos', 'golem', 'drowned', 'clown', 'werewolf',
-  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult',
+  'cerberus', 'fairy', 'demon', 'troll', 'guardian', 'flood', 'brute', 'sage', 'llorona', 'leviathan', 'hunter', 'darkness', 'pharaoh', 'mech', 'hanged', 'kraken', 'shoggoth', 'camazotz', 'moult', 'star-spawn', 'lamp',
 ];
 const scenarios = {
   guardian: ['H7-03.guardian-wakes', /web-cutting item/],
@@ -28,6 +28,8 @@ const scenarios = {
   shoggoth: ['H2-02.shoggoth-banish', /Cure the Chosen with a gentle touch/],
   camazotz: ['H6-02.light-ritual', /hold the light under the vent/],
   moult: ['H3-03.the-moult', /Thaw anyone the beam freezes/],
+  'star-spawn': ['H2-03.star-spawn-clock', /speak the true name at the mirror/],
+  lamp: ['H5-02.lamp-wish', /cannot be fought, only out-worded/],
 };
 // Pharaoh, Mech and Kraken refuse to begin below their minimum party; every other haunt runs with two seats.
 const seatCounts = { pharaoh: 3, mech: 4, kraken: 3 };

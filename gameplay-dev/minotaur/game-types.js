@@ -176,6 +176,10 @@ const DEFAULT_HAUNT_GAME_TYPE = Object.freeze({
   camazotz: 'scavenger_hunt',
   // Moult: the quiet mode. mafia would deal a second hidden role on top of the Taken.
   moult: 'scavenger_hunt',
+  // Star-spawn: the quiet mode. The lamps and the circle must be held still.
+  'star-spawn': 'scavenger_hunt',
+  // Lamp: the quiet mode. The team must hear each other pool the trap words.
+  lamp: 'scavenger_hunt',
 });
 
 // Modes with AI/solo fallback support when allowSoloFallback is explicitly enabled
