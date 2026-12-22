@@ -14,6 +14,10 @@ namespace ARPartyHorror.Tests
         const string Llorona = "H4-01.seance-banish";
         const string Leviathan = "H7-01.three-seals";
         const string Hunter = "H3-02.no-more-hiding";
+        const string Kraken = "H7-02.kraken-head";
+        const string Hanged = "H4-02.noose-cut";
+        const string Mech = "finale:H10-03";
+        const string Pharaoh = "H8-02.pharaoh-burn";
         const string Darkness = "H1-01.burn-the-darkness";
 
         static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
@@ -40,6 +44,10 @@ namespace ARPartyHorror.Tests
         [TestCase(Leviathan)]
         [TestCase(Hunter)]
         [TestCase(Darkness)]
+        [TestCase(Pharaoh)]
+        [TestCase(Mech)]
+        [TestCase(Hanged)]
+        [TestCase(Kraken)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -61,6 +69,10 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Leviathan, view.IsLeviathanHaunt);
             Assert.AreEqual(scenario == Hunter, view.IsHunterHaunt);
             Assert.AreEqual(scenario == Darkness, view.IsDarknessHaunt);
+            Assert.AreEqual(scenario == Pharaoh, view.IsPharaohHaunt);
+            Assert.AreEqual(scenario == Mech, view.IsMechHaunt);
+            Assert.AreEqual(scenario == Hanged, view.IsHangedHaunt);
+            Assert.AreEqual(scenario == Kraken, view.IsKrakenHaunt);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
             Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
             Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
@@ -69,6 +81,10 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(view.IsLeviathanHaunt, LeviathanArLogic.Parse(frame, "p1", true).IsLeviathan);
             Assert.AreEqual(view.IsHunterHaunt, HunterArLogic.Parse(frame, "p1", true).IsHunter);
             Assert.AreEqual(view.IsDarknessHaunt, DarknessArLogic.Parse(frame, "p1", true).IsDarkness);
+            Assert.AreEqual(view.IsPharaohHaunt, PharaohArLogic.Parse(frame, "p1", true).IsPharaoh);
+            Assert.AreEqual(view.IsMechHaunt, MechArLogic.Parse(frame, "p1", true).IsMech);
+            Assert.AreEqual(view.IsHangedHaunt, HangedArLogic.Parse(frame, "p1", true).IsHanged);
+            Assert.AreEqual(view.IsKrakenHaunt, KrakenArLogic.Parse(frame, "p1", true).IsKraken);
         }
 
         [TestCase("minotaur", false)]

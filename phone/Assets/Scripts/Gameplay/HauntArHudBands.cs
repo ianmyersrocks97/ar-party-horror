@@ -70,6 +70,43 @@ namespace ARPartyHorror.Haunt
     ///   Revive                             0.40  .. 0.48    x 0.03..0.49
     ///   Strike                             0.485 .. 0.55    x 0.51..0.97
     ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
+    ///
+    /// PHARAOH HUD (469), the same touch grid.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Pickup                             0.442 .. 0.482   x 0.51..0.73
+    ///   Drop                               0.442 .. 0.482   x 0.75..0.97
+    ///
+    /// MECH HUD (470), the same touch grid.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Watch                              0.442 .. 0.482   x 0.51..0.73
+    ///   Role                               0.442 .. 0.482   x 0.75..0.97
+    ///
+    /// HANGED HUD (471), the same touch grid.
+    ///   Light                              0.555 .. 0.63   x 0.03..0.49
+    ///   Cut                                0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Tap                                0.442 .. 0.482   x 0.51..0.73
+    ///   Cure                               0.442 .. 0.482   x 0.75..0.97
+    ///
+    /// KRAKEN HUD (472), the same touch grid.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.30
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Water                              0.442 .. 0.482   x 0.51..0.73
+    ///   Pickup                             0.442 .. 0.482   x 0.75..0.97
+    ///   Role                               0.40 .. 0.48   x 0.32..0.49
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -113,6 +150,53 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand DarknessRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
         public static readonly HudBand DarknessStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
         public static readonly HudBand DarknessDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+
+        // Pharaoh touch row (Wave 14).
+        public static readonly HudBand PharaohHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand PharaohBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand PharaohRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand PharaohStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand PharaohDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand PharaohPickupBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
+        public static readonly HudBand PharaohDropBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+
+        // The Mech role panel: opened by its holder, it replaces the touch grid while shown.
+        public static readonly HudBand MechRoleTextBand = new HudBand(0.05f, 0.555f, 0.95f, 0.63f);
+        public static readonly HudBand MechSabotageCoreBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand MechSabotageAnchorBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+
+        // Mech touch row (Wave 14).
+        public static readonly HudBand MechHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand MechBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand MechRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand MechStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand MechDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand MechWatchBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
+        public static readonly HudBand MechRoleBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+
+        // Hanged touch row (Wave 14).
+        public static readonly HudBand HangedLightBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand HangedCutBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand HangedRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand HangedStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand HangedDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand HangedTapBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
+        public static readonly HudBand HangedCureBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+
+        // The Kraken role panel: opened by its holder, it replaces the touch grid while shown.
+        public static readonly HudBand KrakenRoleTextBand = new HudBand(0.05f, 0.555f, 0.95f, 0.63f);
+        public static readonly HudBand KrakenDimBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand KrakenNextBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+
+        // Kraken touch row (Wave 14).
+        public static readonly HudBand KrakenHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand KrakenBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand KrakenRescueBand = new HudBand(0.03f, 0.40f, 0.30f, 0.48f);
+        public static readonly HudBand KrakenStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand KrakenDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand KrakenWaterBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
+        public static readonly HudBand KrakenPickupBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand KrakenRoleBand = new HudBand(0.32f, 0.40f, 0.49f, 0.48f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

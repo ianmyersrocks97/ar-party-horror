@@ -601,6 +601,8 @@ namespace ARPartyHorror.Haunt
                 case "NOT_REQUIRED": return "No circle is needed. The light is the circle.";
                 case "LLORONA_SUPPRESSED": return "She is quiet. Wait for her to return.";
                 case "COOLDOWN": return "Strike is cooling down.";
+                case "NO_CHARGE": return "Nothing you can sidestep is aimed at you.";
+                case "TOO_EARLY": return "Too early. Sidestep in the last half second.";
                 case "ALREADY_CHANNELLING": return "Finish what you are holding first.";
                 case "HOLD_INTERRUPTED":
                 case "NO_ACTIVE_HOLD":

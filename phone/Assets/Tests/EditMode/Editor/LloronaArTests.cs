@@ -272,6 +272,8 @@ namespace ARPartyHorror.Tests
         {
             StringAssert.Contains("Sanity returns", LloronaArLogic.ErrorText("SANITY_BROKEN"));
             StringAssert.Contains("surge", LloronaArLogic.ErrorText("RITUAL_BLOCKED"));
+            StringAssert.Contains("Nothing", LloronaArLogic.ErrorText("NO_CHARGE"));
+            StringAssert.Contains("Too early", LloronaArLogic.ErrorText("TOO_EARLY"));
             var broken = View(Edit(LloronaVerseFrames.VerseSurge, f =>
             {
                 f["you"]["sanity"] = 0;

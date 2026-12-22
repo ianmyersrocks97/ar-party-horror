@@ -124,8 +124,12 @@ namespace ARPartyHorror.Haunt
         public bool IsLeviathanHaunt => string.Equals(scenarioId, "H7-01.three-seals", StringComparison.OrdinalIgnoreCase);
         public bool IsHunterHaunt => string.Equals(scenarioId, "H3-02.no-more-hiding", StringComparison.OrdinalIgnoreCase);
         public bool IsDarknessHaunt => string.Equals(scenarioId, "H1-01.burn-the-darkness", StringComparison.OrdinalIgnoreCase);
+        public bool IsPharaohHaunt => string.Equals(scenarioId, "H8-02.pharaoh-burn", StringComparison.OrdinalIgnoreCase);
+        public bool IsMechHaunt => string.Equals(scenarioId, "finale:H10-03", StringComparison.OrdinalIgnoreCase);
+        public bool IsHangedHaunt => string.Equals(scenarioId, "H4-02.noose-cut", StringComparison.OrdinalIgnoreCase);
+        public bool IsKrakenHaunt => string.Equals(scenarioId, "H7-02.kraken-head", StringComparison.OrdinalIgnoreCase);
         /// <summary>The per-scenario wire family: Wave 13 plus La Llorona, Leviathan, Hunter and Darkness (Wave 14). The host owns revive and sidestep.</summary>
-        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt;
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt;
         public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
             IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
             IsWave13Haunt;
