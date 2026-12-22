@@ -154,6 +154,8 @@ namespace ARPartyHorror.Haunt
     ///   Words 1, 2                         0.498 .. 0.548   x 0.03..0.49 / 0.51..0.97
     ///   Words 3, 4                         0.442 .. 0.492   x 0.03..0.49 / 0.51..0.97
     ///   Ending                             0.398 .. 0.438   x 0.32..0.62
+    ///
+    /// DEEP ONE (478), MIMIC (479), SPITTER (480) HUDs use the Star-spawn grid; the last row is the card / room picker.
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -296,6 +298,29 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand LampWord3Band = new HudBand(0.03f, 0.442f, 0.49f, 0.492f);
         public static readonly HudBand LampWord4Band = new HudBand(0.51f, 0.442f, 0.97f, 0.492f);
         public static readonly HudBand LampEndingBand = new HudBand(0.32f, 0.398f, 0.62f, 0.438f);
+
+        // Deep One touch row (Wave 15).
+        public static readonly HudBand DeepOneHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand DeepOneBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand DeepOneRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand DeepOneStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand DeepOneDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand DeepOneCardBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+
+        // Android Mimic touch row (Wave 15).
+        public static readonly HudBand MimicHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand MimicBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand MimicRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand MimicStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand MimicDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+
+        // Spitter (no holds) touch row (Wave 15).
+        public static readonly HudBand SpitterBaitBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand SpitterBellBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand SpitterRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand SpitterStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand SpitterDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand SpitterRoomBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

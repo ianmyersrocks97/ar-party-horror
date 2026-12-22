@@ -7,7 +7,7 @@ using UnityEngine.UI;
 
 namespace ARPartyHorror.Haunt
 {
-    // Shared by the Star-spawn (H2-03) and Smoke in the Lamp (H5-02) phone presenters: the same snapshot envelope, lease holds
+    // Shared by the Wave 15 phone presenters (first written for Star-spawn H2-03 and Smoke in the Lamp H5-02): the same snapshot envelope, lease holds
     // and touch rules as the earlier per-haunt presenters, written once for the two.
 
     /// <summary>One phone verb as sent (without commandId / stopGeneration, which the client adds). A type starting "local:" never
@@ -61,6 +61,10 @@ namespace ARPartyHorror.Haunt
         public string attemptId;
         public readonly List<string> strikeTargets = new List<string>();
         public readonly List<string> incomingIds = new List<string>();
+        /// <summary>The own-seat attacks inside the sidestep window.</summary>
+        public readonly List<string> closeIds = new List<string>();
+        /// <summary>The seat's room, then the rooms next to it.</summary>
+        internal readonly List<string> near = new List<string>();
         public int incomingMs = -1;
         public bool incomingBoss;
         public bool canSidestep;
@@ -143,10 +147,12 @@ namespace ARPartyHorror.Haunt
                         view.incomingMs = remaining;
                         view.incomingBoss = Str(attack, "creatureId") == bossId;
                     }
-                    if (remaining > 0 && remaining <= SidestepWindowMs) view.canSidestep = true;
+                    if (remaining <= 0 || remaining > SidestepWindowMs) continue;
+                    view.canSidestep = true;
+                    if (!string.IsNullOrEmpty(attackId)) view.closeIds.Add(attackId);
                 }
 
-            var near = new HashSet<string>(StringComparer.Ordinal);
+            var near = view.near;
             if (!string.IsNullOrEmpty(view.nodeId)) near.Add(view.nodeId);
             if (snapshot["nodes"] is JArray graph)
                 foreach (JObject node in graph.Children<JObject>())
@@ -553,6 +559,8 @@ namespace ARPartyHorror.Haunt
         protected abstract void Cues(RiteView previous, RiteView next, List<string> cues);
         protected virtual void OnView(RiteView previous, RiteView next) { }
         protected virtual void OnLocal(string type) { }
+        /// <summary>A one-shot verb left the phone.</summary>
+        protected virtual void OnSent(RiteCommand command) { }
         /// <summary>Anything private the seat opened on screen is closed again.</summary>
         protected virtual void ClosePrivate() { }
         /// <summary>The in-room labels for this view. Placed only while the room is tracked.</summary>
@@ -624,7 +632,11 @@ namespace ARPartyHorror.Haunt
         private void SendTap(Tap tap, RiteCommand command)
         {
             if (command.IsLocal) { if (CurrentSeat) OnLocal(command.Type); }
-            else if (Send(command)) tap.readyAt = Time.unscaledTime + tap.cooldown;
+            else if (Send(command))
+            {
+                tap.readyAt = Time.unscaledTime + tap.cooldown;
+                OnSent(command);
+            }
         }
 
         private Button MakeButton(string name, HudBand band)

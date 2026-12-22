@@ -131,10 +131,13 @@ namespace ARPartyHorror.Haunt
         public bool IsShoggothHaunt => string.Equals(scenarioId, "H2-02.shoggoth-banish", StringComparison.OrdinalIgnoreCase);
         public bool IsStarSpawnHaunt => string.Equals(scenarioId, "H2-03.star-spawn-clock", StringComparison.OrdinalIgnoreCase);
         public bool IsLampHaunt => string.Equals(scenarioId, "H5-02.lamp-wish", StringComparison.OrdinalIgnoreCase);
+        public bool IsDeepOneHaunt => string.Equals(scenarioId, "H2-01.deep-one-name", StringComparison.OrdinalIgnoreCase);
+        public bool IsMimicHaunt => string.Equals(scenarioId, "H10-02.third-call", StringComparison.OrdinalIgnoreCase);
+        public bool IsSpitterHaunt => string.Equals(scenarioId, "H1-03.own-mess", StringComparison.OrdinalIgnoreCase);
         public bool IsMoultHaunt => string.Equals(scenarioId, "H3-03.the-moult", StringComparison.OrdinalIgnoreCase) || string.Equals(scenarioId, "H3-03.the-moult.solo-no-traitor", StringComparison.OrdinalIgnoreCase);
         public bool IsCamazotzHaunt => string.Equals(scenarioId, "H6-02.light-ritual", StringComparison.OrdinalIgnoreCase);
         /// <summary>The per-scenario wire family: Wave 13 plus La Llorona, Leviathan, Hunter and Darkness (Wave 14). The host owns revive and sidestep.</summary>
-        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt || IsShoggothHaunt || IsMoultHaunt || IsCamazotzHaunt || IsStarSpawnHaunt || IsLampHaunt;
+        public bool IsWave13Haunt => IsGuardianHaunt || IsFloodHaunt || IsBruteHaunt || IsSageHaunt || IsLloronaHaunt || IsLeviathanHaunt || IsHunterHaunt || IsDarknessHaunt || IsPharaohHaunt || IsMechHaunt || IsHangedHaunt || IsKrakenHaunt || IsShoggothHaunt || IsMoultHaunt || IsCamazotzHaunt || IsStarSpawnHaunt || IsLampHaunt || IsDeepOneHaunt || IsMimicHaunt || IsSpitterHaunt;
         public bool IsNonMinotaurHaunt => IsDraculaHaunt || IsQueenHaunt || IsTalosHaunt || IsGolemHaunt || IsDrownedHaunt ||
             IsClownHaunt || IsWerewolfHaunt || IsCerberusHaunt || IsFairyHaunt || IsDemonHaunt || IsTrollHaunt ||
             IsWave13Haunt;
@@ -1554,7 +1557,7 @@ namespace ARPartyHorror.Haunt
         // Stillness needs continuous, host-timed samples. Leave the other engines' idle cadence unchanged.
         public static float PoseHeartbeat(MinotaurView view, float configured)
         {
-            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt || view.IsHunterHaunt || view.IsShoggothHaunt || view.IsStarSpawnHaunt) ? Math.Min(0.25f, configured) : configured;
+            return view != null && (view.IsBruteHaunt || view.IsSageHaunt || view.IsLloronaHaunt || view.IsHunterHaunt || view.IsShoggothHaunt || view.IsStarSpawnHaunt || view.IsDeepOneHaunt || view.IsMimicHaunt) ? Math.Min(0.25f, configured) : configured;
         }
 
         void PumpPose()

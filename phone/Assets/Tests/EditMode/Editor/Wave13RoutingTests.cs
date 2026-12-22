@@ -25,6 +25,9 @@ namespace ARPartyHorror.Tests
         const string Darkness = "H1-01.burn-the-darkness";
         const string StarSpawn = "H2-03.star-spawn-clock";
         const string Lamp = "H5-02.lamp-wish";
+        const string DeepOne = "H2-01.deep-one-name";
+        const string Mimic = "H10-02.third-call";
+        const string Spitter = "H1-03.own-mess";
 
         static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
         {
@@ -60,6 +63,9 @@ namespace ARPartyHorror.Tests
         [TestCase(Camazotz)]
         [TestCase(StarSpawn)]
         [TestCase(Lamp)]
+        [TestCase(DeepOne)]
+        [TestCase(Mimic)]
+        [TestCase(Spitter)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -90,6 +96,12 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Camazotz, view.IsCamazotzHaunt);
             Assert.AreEqual(scenario == StarSpawn, view.IsStarSpawnHaunt);
             Assert.AreEqual(scenario == Lamp, view.IsLampHaunt);
+            Assert.AreEqual(scenario == DeepOne, view.IsDeepOneHaunt);
+            Assert.AreEqual(scenario == Mimic, view.IsMimicHaunt);
+            Assert.AreEqual(scenario == Spitter, view.IsSpitterHaunt);
+            Assert.AreEqual(view.IsDeepOneHaunt, DeepOneArLogic.Parse(frame, "p1", true).active);
+            Assert.AreEqual(view.IsMimicHaunt, MimicArLogic.Parse(frame, "p1", true).active);
+            Assert.AreEqual(view.IsSpitterHaunt, SpitterArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsStarSpawnHaunt, StarSpawnArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsLampHaunt, LampArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
