@@ -135,6 +135,25 @@ namespace ARPartyHorror.Haunt
     ///   Strike                             0.485 .. 0.55   x 0.51..0.97
     ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
     ///   Mic                                0.40 .. 0.482   x 0.51..0.97
+    ///
+    /// STAR-SPAWN HUD (476), the same touch grid.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
+    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Name card                          0.442 .. 0.482   x 0.51..0.97
+    ///
+    /// LAMP HUD (477), the same touch grid; the open notebook replaces Offer / Strike / Rescue with the word pickers.
+    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
+    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
+    ///   Offer                              0.485 .. 0.55   x 0.03..0.49
+    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
+    ///   Rescue                             0.442 .. 0.482   x 0.03..0.49
+    ///   Notebook                           0.398 .. 0.438   x 0.03..0.30
+    ///   Words 1, 2                         0.498 .. 0.548   x 0.03..0.49 / 0.51..0.97
+    ///   Words 3, 4                         0.442 .. 0.492   x 0.03..0.49 / 0.51..0.97
+    ///   Ending                             0.398 .. 0.438   x 0.32..0.62
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -256,6 +275,27 @@ namespace ARPartyHorror.Haunt
         // Camazotz lobby microphone check (LOBBY and PREP, when the touch grid is empty; clear of Begin and Start Round).
         public static readonly HudBand CamazotzMicTestBand = new HudBand(0.03f, 0.40f, 0.62f, 0.48f);
         public static readonly HudBand CamazotzMicTextBand = new HudBand(0.05f, 0.49f, 0.95f, 0.60f);
+
+        // Star-spawn touch row (Wave 15).
+        public static readonly HudBand StarSpawnHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand StarSpawnBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand StarSpawnRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand StarSpawnStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand StarSpawnDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand StarSpawnCardBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+
+        // Lamp touch row (Wave 15).
+        public static readonly HudBand LampHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
+        public static readonly HudBand LampDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand LampOfferBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
+        public static readonly HudBand LampStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
+        public static readonly HudBand LampRescueBand = new HudBand(0.03f, 0.442f, 0.49f, 0.482f);
+        public static readonly HudBand LampNotebookBand = new HudBand(0.03f, 0.398f, 0.30f, 0.438f);
+        public static readonly HudBand LampWord1Band = new HudBand(0.03f, 0.498f, 0.49f, 0.548f);
+        public static readonly HudBand LampWord2Band = new HudBand(0.51f, 0.498f, 0.97f, 0.548f);
+        public static readonly HudBand LampWord3Band = new HudBand(0.03f, 0.442f, 0.49f, 0.492f);
+        public static readonly HudBand LampWord4Band = new HudBand(0.51f, 0.442f, 0.97f, 0.492f);
+        public static readonly HudBand LampEndingBand = new HudBand(0.32f, 0.398f, 0.62f, 0.438f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)

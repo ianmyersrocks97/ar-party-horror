@@ -23,6 +23,8 @@ namespace ARPartyHorror.Tests
         const string Mech = "finale:H10-03";
         const string Pharaoh = "H8-02.pharaoh-burn";
         const string Darkness = "H1-01.burn-the-darkness";
+        const string StarSpawn = "H2-03.star-spawn-clock";
+        const string Lamp = "H5-02.lamp-wish";
 
         static JObject Snapshot(string scenario, int revision = 1, int generation = 0)
         {
@@ -56,6 +58,8 @@ namespace ARPartyHorror.Tests
         [TestCase(Moult)]
         [TestCase(MoultSolo)]
         [TestCase(Camazotz)]
+        [TestCase(StarSpawn)]
+        [TestCase(Lamp)]
         public void HostFrameRoutesExactlyOnePresenterAndSuppressesMinotaurVisuals(string scenario)
         {
             var frame = Snapshot(scenario, 9, 2);
@@ -84,6 +88,10 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(scenario == Shoggoth, view.IsShoggothHaunt);
             Assert.AreEqual(scenario == Moult || scenario == MoultSolo, view.IsMoultHaunt);
             Assert.AreEqual(scenario == Camazotz, view.IsCamazotzHaunt);
+            Assert.AreEqual(scenario == StarSpawn, view.IsStarSpawnHaunt);
+            Assert.AreEqual(scenario == Lamp, view.IsLampHaunt);
+            Assert.AreEqual(view.IsStarSpawnHaunt, StarSpawnArLogic.Parse(frame, "p1", true).active);
+            Assert.AreEqual(view.IsLampHaunt, LampArLogic.Parse(frame, "p1", true).active);
             Assert.AreEqual(view.IsGuardianHaunt, GuardianWakesLogic.Parse(frame).active);
             Assert.AreEqual(view.IsFloodHaunt, FloodArLogic.Parse(frame, "p1", true).isFlood);
             Assert.AreEqual(view.IsBruteHaunt, BruteLogic.Parse(frame, "p1", true).IsBrute);
