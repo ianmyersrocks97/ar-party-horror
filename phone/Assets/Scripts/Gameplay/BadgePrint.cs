@@ -16,7 +16,7 @@ namespace ARPartyHorror.Haunt
         public const int ItemsAPage = 4;
         private const int Width = 1200, Height = 1760;
         private static readonly Rect Window = new Rect(212f, 530f, 1076f, 764f);
-        private static readonly Color Ink = new Color(0.03f, 0.035f, 0.05f), Bronze = new Color(0.55f, 0.42f, 0.2f), Deed = new Color(0.5f, 0.07f, 0.06f);
+        private static readonly Color Ink = new Color(0.03f, 0.035f, 0.05f), Bronze = new Color(0.55f, 0.42f, 0.2f), Deed = new Color(0.5f, 0.07f, 0.06f), Pen = new Color(0.07f, 0.13f, 0.44f);
         private static readonly string[] SkinNames = { "Porcelain", "Fair", "Light Medium", "Warm Medium", "Tan", "Brown", "Deep" };
 
         public sealed class Item { public string id, title, does, text; }
@@ -24,7 +24,15 @@ namespace ARPartyHorror.Haunt
         /// <summary>What each belief item does in the game and what it is in the real world, in the order they are listed.</summary>
         public static List<Item> Items => items ?? (items = JsonConvert.DeserializeObject<List<Item>>(Resources.Load<TextAsset>("Badge/items").text));
 
-        private sealed class Line { public RawImage icon; public Text name, does, text; }
+        /// <summary>The item written on a row of the back at card pixels, from 0; -1 beside the rows.</summary>
+        public static int RowAt(Vector2 pixel)
+        {
+            int row = Mathf.FloorToInt((pixel.y - RowTop + 10f) / RowTall);
+            return pixel.x > 160f && pixel.x < 1340f && row >= 0 && row < ItemsAPage ? row : -1;
+        }
+
+        private const float RowTop = 606f, RowTall = 274f;
+        private sealed class Line { public RawImage icon, ring; public Text name, does, text, mark; }
 
         public readonly RenderTexture front, back;
         private readonly GameObject stage, frontSheet, backSheet;
@@ -64,7 +72,7 @@ namespace ARPartyHorror.Haunt
             Picture(backSheet, "Badge/back", 0f, 0f, 1500f, 2200f);
             for (int i = 0; i < ItemsAPage; i++)
             {
-                float y = 606f + i * 274f;
+                float y = RowTop + i * RowTall;
                 lines[i] = new Line
                 {
                     icon = Picture(backSheet, null, 180f, y - 2f, 140f, 140f),
@@ -73,8 +81,14 @@ namespace ARPartyHorror.Haunt
                     text = Words(backSheet, regular, 32, 344f, y + 133f, 970f, 122f, TextAnchor.UpperLeft),
                 };
                 lines[i].does.color = Deed;
+                lines[i].ring = Picture(backSheet, "Form/ring", 156f, y - 26f, 188f, 188f);
+                lines[i].mark = Words(backSheet, Resources.Load<Font>("Form/Handwriting"), 42, 146f, y + 154f, 192f, 92f, TextAnchor.MiddleCenter);
+                lines[i].mark.text = "STARTING\nITEM";
+                lines[i].mark.lineSpacing = 0.8f;
+                lines[i].mark.transform.localRotation = Quaternion.Euler(0f, 0f, 4f);
+                lines[i].ring.color = lines[i].mark.color = Pen;
             }
-            page = Words(backSheet, bold, 27, 350f, 1698f, 800f, 40f, TextAnchor.MiddleCenter); page.color = Bronze;
+            page = Words(backSheet, bold, 27, 230f, 1698f, 1040f, 40f, TextAnchor.MiddleCenter); page.color = Bronze;
             code = Words(backSheet, regular, 27, 160f, 2016f, 434f, 36f, TextAnchor.MiddleCenter);
             frontSheet.SetActive(false); backSheet.SetActive(false);
         }
@@ -85,10 +99,12 @@ namespace ARPartyHorror.Haunt
             Things.Kill(front); Things.Kill(back); Things.Kill(taken); Things.Kill(stage);
         }
 
+        public static List<Item> ItemsOf(string beliefId) => Items.FindAll(i => Array.Exists(Things.Roster.items, r => r.id == i.id && r.belief == beliefId));
+
         /// <summary>What belongs on a belief's page. Pages wrap round.</summary>
         public static List<Item> PageOf(string beliefId, ref int number, out int pages)
         {
-            var all = Items.FindAll(i => Array.Exists(Things.Roster.items, r => r.id == i.id && r.belief == beliefId));
+            var all = ItemsOf(beliefId);
             pages = Mathf.Max(1, (all.Count + ItemsAPage - 1) / ItemsAPage);
             number = (number % pages + pages) % pages;
             int first = number * ItemsAPage;
@@ -127,9 +143,11 @@ namespace ARPartyHorror.Haunt
         public void PrintBack(CardLook look, ref int pageNumber)
         {
             List<Item> shown = PageOf(Things.Roster.beliefs[look.belief].id, ref pageNumber, out int pages);
+            string starter = look.StarterId;
             for (int i = 0; i < ItemsAPage; i++)
             {
                 bool used = i < shown.Count;
+                lines[i].ring.enabled = lines[i].mark.enabled = used && shown[i].id == starter;
                 lines[i].icon.enabled = lines[i].name.enabled = lines[i].does.enabled = lines[i].text.enabled = used;
                 if (!used) continue;
                 ThingRoster.Entry thing = Array.Find(Things.Roster.items, r => r.id == shown[i].id);
@@ -140,7 +158,7 @@ namespace ARPartyHorror.Haunt
                 lines[i].text.rectTransform.anchoredPosition = lines[i].does.rectTransform.anchoredPosition + Vector2.down * (Mathf.Min(lines[i].does.preferredHeight, 78f) + 5f);
             }
             if (shown.Count == 0) { lines[0].text.enabled = true; lines[0].text.text = "Nothing to declare."; }
-            page.text = pages > 1 ? "PAGE " + (pageNumber + 1) + " OF " + pages + "  ▪  TAP FOR MORE" : "";
+            page.text = (shown.Count > 0 ? "TAP AN ITEM TO START WITH IT" : "") + (pages > 1 ? "  ▪  PAGE " + (pageNumber + 1) + " OF " + pages + ": TAP HERE TO TURN" : "");
             code.text = "AUTH CODE: " + (look.head + 1).ToString("000") + "-" + Things.Roster.heads.Length + "-HAUNT";
             Take(backSheet, back);
         }

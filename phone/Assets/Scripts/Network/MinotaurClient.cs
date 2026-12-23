@@ -803,14 +803,28 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>The player card everyone sees. head 1..67, belief-1..26, profession-1..105; skin and hair only for hosts that know them (lookVersion 2).</summary>
-        public bool SetLook(int head, string beliefId, string professionId, int? tone = null, int? hair = null, int? hairColor = null) =>
+        public bool SetLook(int head, string beliefId, string professionId, int? tone = null, int? hair = null, int? hairColor = null, string starter = null) =>
             Send("setLook", o =>
             {
                 o["head"] = head; o["belief"] = beliefId; o["profession"] = professionId;
                 if (tone != null) o["tone"] = tone;
                 if (hair != null) o["hair"] = hair;
                 if (hairColor != null) o["hairColor"] = hairColor;
+                if (starter != null) o["starter"] = starter;
             });
+
+        // ---- the bag (hosts with bagVersion 1) ----
+        /// <summary>type is bagHold ("none" puts away), bagUse, bagTake or bagDrop. Returns why it was not sent, or null.</summary>
+        public string Bag(string type, string itemId, string targetId = null, Action<string> sentAs = null)
+        {
+            TrySend(type, out string why, o =>
+            {
+                o["itemId"] = itemId;
+                if (!string.IsNullOrEmpty(targetId)) o["targetId"] = targetId;
+                sentAs?.Invoke((string)o["commandId"]);
+            });
+            return why;
+        }
 
         /// <summary>This phone's own picture of its card, for the TV. Fire and forget: the snapshot shows when the host has it.</summary>
         public void SendLookPhoto(byte[] png)

@@ -2,10 +2,11 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Import rules for Resources/Monsters and Resources/Things: bare meshes (the game builds the material) and phone-compressed skins.</summary>
+/// <summary>Import rules for Resources/Monsters, Resources/Things and Resources/Bag: bare meshes (the game builds the material) and phone-compressed skins.</summary>
 public sealed class MonsterImport : AssetPostprocessor
 {
-    private bool Thing => assetPath.StartsWith("Assets/Resources/Things/");
+    private bool Bag => assetPath.StartsWith("Assets/Resources/Bag/");
+    private bool Thing => Bag || assetPath.StartsWith("Assets/Resources/Things/");
     private bool Ours => Thing || assetPath.StartsWith("Assets/Resources/Monsters/");
 
     private void OnPreprocessModel()
@@ -24,7 +25,7 @@ public sealed class MonsterImport : AssetPostprocessor
         if (assetPath.StartsWith("Assets/Resources/Badge/") || assetPath.StartsWith("Assets/Resources/Form/")) { Badge((TextureImporter)assetImporter); return; }
         if (!Ours) return;
         var picture = (TextureImporter)assetImporter;
-        int size = Thing && !assetPath.Contains("/head-") ? 512 : 1024;
+        int size = assetPath.Contains("/BI-") ? 2048 : Thing && !Bag && !assetPath.Contains("/head-") ? 512 : 1024; // a lining fills the screen
         picture.wrapMode = Thing ? TextureWrapMode.Clamp : TextureWrapMode.Mirror; // mirror hides the seam of a non-repeating photo
         picture.maxTextureSize = size;
         picture.anisoLevel = Thing ? 1 : 4;

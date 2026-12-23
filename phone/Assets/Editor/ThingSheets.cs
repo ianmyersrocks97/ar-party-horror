@@ -123,6 +123,7 @@ public static class ThingSheets
             for (int i = 0; i < 1200; i++) stage.Step(1f / 60f);
             if (yaw > 0f && yaw < 3f) typeof(BadgeStage).GetField("yaw", Hidden).SetValue(stage, yaw);
             typeof(BadgeEditor).GetField("page", Hidden).SetValue(badge, pageNumber);
+            if (name == "starter") Call(badge, "TapBack", new Vector2(750f, 1000f)); // the second row
             for (int i = 0; i < 8; i++) Call(badge, "Refresh", 100f + i);
             Call(badge, "Draw", 1080, 2400);
             Canvas.ForceUpdateCanvases();
@@ -133,6 +134,7 @@ public static class ThingSheets
         Badge("front", new CardLook(46, 24, 1, 62, 7, 9), BadgeEditor.Part.HairColor, 13);
         Badge("back", new CardLook(46, 3, 1, 62, 7, 9), BadgeEditor.Part.Belief, 0, 9f);
         Badge("back2", new CardLook(4, 0, 1), BadgeEditor.Part.Belief, 29, 9f, 0f, 1);
+        Badge("starter", new CardLook(46, 16, 1, 62, 7, 9), BadgeEditor.Part.Belief, 0, 9f);
         Badge("turning", new CardLook(20, 8, 40, 0, 3, 5), BadgeEditor.Part.Clip, 19, 0.9f, 0.2f);
         Badge("skin", new CardLook(12, 17, 90, 80, 2, 1), BadgeEditor.Part.Skin, 7, 0f, -0.3f);
         Badge("job", new CardLook(33, 13, 77, 0, 5, 10), BadgeEditor.Part.Profession, 24);
@@ -140,7 +142,7 @@ public static class ThingSheets
         var strip = (GameObject)Get(card, "strip");
         strip.SetActive(true);
         var seats = (System.Collections.IList)Get(card, "seats");
-        for (int i = 0; i < seats.Count; i++) Call(card, "Fill", seats[i], new CardLook(i * 9 % 67, i * 7 % 26, i * 13 % 105, i * 17, i * 2, i), i == 0 ? "YOU  ·  CHANGE" : "Player " + i);
+        for (int i = 0; i < seats.Count; i++) Call(card, "Fill", seats[i], new CardLook(i * 9 % 67, i * 7 % 26, i * 13 % 105, i * 17, i * 2, i), i == 0 ? "YOU  ·  CHANGE" : "Player " + i, i % 3 == 2 ? null : Things.Roster.items[i * 23].id);
         Shot(card.GetComponentInChildren<Canvas>(true), folder + "/screen-party.png");
 
         card.gameObject.SetActive(false);
@@ -157,14 +159,74 @@ public static class ThingSheets
         Shot(shop.GetComponentInChildren<Canvas>(true), folder + "/screen-shop.png");
         Call(shop, "RefreshRoundQuickUseUi");
         Shot(shop.GetComponentInChildren<Canvas>(true), folder + "/screen-bag.png");
+        shop.gameObject.SetActive(false);
+        Bags();
         Debug.Log("THINGSHEETS screens");
+    }
+
+    /// <summary>The hand, the handle and the inside of the bag, with a made-up snapshot.</summary>
+    public static void Bags()
+    {
+        string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
+        ThingRoster r = Things.Roster;
+        var bag = new GameObject("bag").AddComponent<BagController>();
+        Call(bag, "Awake");
+        var rec = new GameObject("rec").AddComponent<RecHudOverlay>();
+        Call(rec, "Awake");
+        Call(rec, "Update");
+        ((UnityEngine.UI.Button)Get(rec, "_allStop")).gameObject.SetActive(true);
+        Canvas[] all = { bag.GetComponentsInChildren<Canvas>(true)[0], bag.GetComponentsInChildren<Canvas>(true)[1], rec.GetComponentInChildren<Canvas>(true) };
+        var latch = (BagLatch)Get(bag, "latch");
+        void Set(string name, object value) => typeof(BagController).GetField(name, Hidden).SetValue(bag, value);
+        string Item(int n, string id, string more) { ThingRoster.Entry e = Array.Find(r.items, i => i.id == id); return "{\"instanceId\":\"b" + n + "\",\"typeId\":\"" + id + "\",\"name\":\"" + e.name + "\"," + more + "}"; }
+        void Screen(string name, string held, string more, int side, float progress, string lifted)
+        {
+            string items = Item(1, "D31", @"""effect"":""Blocks one hit for you or a friend beside you."",""uses"":3,""usesMax"":4,""cost"":10,""target"":""player"",""targets"":[""p1"",""p2""],""usable"":true,""from"":""starter""") + "," +
+                Item(2, "D209", @"""effect"":""Deal 20 damage to a creature within 1 hop."",""uses"":2,""usesMax"":2,""target"":""monster"",""targets"":[],""usable"":false,""why"":""No creature is close enough."",""from"":""shop""") + "," +
+                Item(3, "D94", @"""effect"":""Roll for luck. A high roll hides you for 12 seconds, a low roll makes a noise."",""uses"":-1,""usesMax"":-1,""cost"":5,""target"":""none"",""usable"":true,""from"":""found""") + "," +
+                Item(4, "D255", @"""effect"":""Restore 20 HP to yourself or a friend at your spot."",""uses"":1,""usesMax"":1,""passive"":true,""target"":""none"",""usable"":true,""from"":""found""");
+            var raw = Newtonsoft.Json.Linq.JObject.Parse(@"{""bagVersion"":1,""players"":[{""id"":""p1"",""name"":""Marta""},{""id"":""p2"",""name"":""Joel""}],""you"":{""bag"":{""slots"":5,""heldId"":" + (held == null ? "null" : "\"" + held + "\"") + @",""equipInMs"":0,""sanity"":64,""sanityMax"":100,""items"":[" + items + "]," + more + "}}}");
+            Set("noteAt", new Dictionary<int, float>());
+            Set("now", 100f);
+            Call(bag, "Read", new MinotaurView { phase = "R2", scenarioId = "H3-02.no-more-hiding", raw = raw });
+            Set("sensor", true); Set("side", side); Set("lifted", lifted); Set("rise", 1f); Set("spin", 25f); Set("raised", 1f);
+            Set("handSlug", Things.SlugOf(held == null ? null : ((BagState)Get(bag, "state")).Find(held).typeId));
+            latch.Close();
+            latch.Step(0f, false, false, side, true, false);
+            Set("held", progress > 0f && progress < 1f); Set("pull", progress > 0f ? 0.09f : 0f); Set("pullShown", progress > 0f && progress < 1f ? 0.09f : 0f);
+            for (int i = 0; i < Mathf.RoundToInt(progress * 60f); i++) latch.Step(0.05f, true, true, side, true, false);
+            Shot(folder + "/bag-" + name + ".png", () =>
+            {
+                Call(bag, "Say");
+                if (progress > 0f && progress < 1f) Call(bag, "SayPull");
+                Call(rec, "Update");
+                Call(bag, latch.IsOpen ? "DrawBag" : "DrawHand", 1080, 2400);
+            }, all);
+        }
+        const string quiet = @"""here"":[],""effects"":[],""notes"":[]", full = @"""here"":[{""id"":""f1"",""typeId"":""D198"",""name"":""Meal Prep Box""},{""id"":""f2"",""typeId"":""D199"",""name"":""Spotter Handshake""}],
+            ""effects"":[{""id"":""hidden"",""label"":""Monsters cannot see you"",""msLeft"":12000,""good"":true},{""id"":""curse"",""label"":""Your steps are loud"",""msLeft"":31000,""good"":false}],
+            ""notes"":[{""id"":1,""text"":""Something under the stairs knows your name."",""kind"":""bad""},{""id"":2,""text"":""The monster goes to the kitchen next."",""kind"":""truth""},{""id"":3,""text"":""Joel is not who he says he is."",""kind"":""whisper""}]";
+        Screen("hand", "b1", quiet, 0, 0f, null);
+        Screen("hand-notes", "b2", full, 0, 0f, null);
+        Screen("hand-slips", "b4", full.Replace("\"effects\":[{", "\"off\":[{"), 0, 0f, null);
+        Screen("hand-none", null, quiet, 0, 0f, null);
+        Screen("pull", "b3", quiet, -1, 0.5f, null);
+        Screen("open", "b1", full, -1, 1f, null);
+        Screen("open-other", "b1", quiet, 1, 1f, null);
+        Screen("lifted", "b1", full, -1, 1f, "b3");
+        Screen("lifted-held", "b2", quiet, 1, 1f, "b2");
+        RecHudOverlay.FormOpen = false; RecHudOverlay.Turned = 0;
+        Debug.Log("THINGSHEETS bags");
     }
 
     private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
     private static object Get(object o, string name) => o.GetType().GetField(name, Hidden).GetValue(o);
     private static void Call(object o, string name, params object[] with) => o.GetType().GetMethod(name, Hidden).Invoke(o, with);
 
-    private static void Shot(Canvas canvas, string path)
+    private static void Shot(Canvas canvas, string path) => Shot(path, null, canvas);
+
+    /// <summary>sized runs when the canvases have the phone's size.</summary>
+    private static void Shot(string path, Action sized, params Canvas[] canvases)
     {
         var target = new RenderTexture(1080, 2400, 24);
         var lens = new GameObject("ui lens").AddComponent<Camera>();
@@ -172,14 +234,18 @@ public static class ThingSheets
         lens.clearFlags = CameraClearFlags.SolidColor;
         lens.backgroundColor = new Color(.22f, .24f, .22f);
         lens.targetTexture = target;
-        canvas.gameObject.SetActive(true);
         // The scaler's own sum for 1080 x 2400, then a plain board in front of the lens: overlay canvases cannot be photographed in batch mode.
         float scale = Mathf.Sqrt(2400f / 1920f);
-        canvas.GetComponent<UnityEngine.UI.CanvasScaler>().enabled = false;
-        canvas.renderMode = RenderMode.WorldSpace;
-        canvas.transform.SetPositionAndRotation(Vector3.forward * 5f, Quaternion.identity);
-        canvas.transform.localScale = Vector3.one * 0.01f;
-        ((RectTransform)canvas.transform).sizeDelta = new Vector2(1080f, 2400f) / scale;
+        foreach (Canvas canvas in canvases)
+        {
+            canvas.gameObject.SetActive(true);
+            canvas.GetComponent<UnityEngine.UI.CanvasScaler>().enabled = false;
+            canvas.renderMode = RenderMode.WorldSpace;
+            canvas.transform.SetPositionAndRotation(Vector3.forward * 5f, Quaternion.identity);
+            canvas.transform.localScale = Vector3.one * 0.01f;
+            ((RectTransform)canvas.transform).sizeDelta = new Vector2(1080f, 2400f) / scale;
+        }
+        sized?.Invoke();
         lens.orthographic = true;
         lens.orthographicSize = 12f / scale;
         Canvas.ForceUpdateCanvases();

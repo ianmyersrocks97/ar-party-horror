@@ -27,7 +27,7 @@ namespace ARPartyHorror.Haunt
             new Rect(1053f, 1590f, 262f, 204f), new Rect(187f, 1590f, 262f, 204f), new Rect(475f, 1590f, 262f, 204f), default,
         };
 
-        private static readonly Color Ink = new Color(0.07f, 0.13f, 0.44f), Print = new Color(0.17f, 0.17f, 0.19f), Red = new Color(0.70f, 0.10f, 0.12f), Clear = new Color(1f, 1f, 1f, 0f);
+        internal static readonly Color Ink = new Color(0.07f, 0.13f, 0.44f), Print = new Color(0.17f, 0.17f, 0.19f), Red = new Color(0.70f, 0.10f, 0.12f), Clear = new Color(1f, 1f, 1f, 0f);
 
         public event Action<CardLook> Changed;
         public event Action Done;
@@ -61,7 +61,7 @@ namespace ARPartyHorror.Haunt
         public void Open(CardLook now)
         {
             look = now;
-            page = 0;
+            page = Mathf.Max(0, BadgePrint.ItemsOf(look.BeliefId).FindIndex(i => i.id == look.StarterId)) / BadgePrint.ItemsAPage;
             panel.SetActive(true);
             if (print == null) print = new BadgePrint();
             if (stage == null) stage = new BadgeStage(print.front, print.back);
@@ -171,7 +171,7 @@ namespace ARPartyHorror.Haunt
 
         private void ReadTilt(float dt)
         {
-            Vector3 gravity = SystemInfo.supportsGyroscope && Input.gyro.gravity.sqrMagnitude > 0.1f ? Input.gyro.gravity : Input.acceleration;
+            Vector3 gravity = BadgeSway.Gravity();
             if (gravity.sqrMagnitude < 0.1f) { stage.tilt = Vector2.zero; return; } // no sensor
             Vector2 lean = BadgeSway.Lean(gravity);
             if (float.IsNaN(restPitch)) restPitch = lean.y;
@@ -193,8 +193,22 @@ namespace ARPartyHorror.Haunt
 
         private void Tap(Vector2 pixel)
         {
-            if (stage.BackShown) { if (pixel.y > 480f && pixel.y < 1790f) { page++; icon = 0; backOld = true; Buzz(12); } return; }
+            if (stage.BackShown) { TapBack(pixel); return; }
             if (PartAt(pixel) is Part part) { Edit(part); Buzz(12); }
+        }
+
+        /// <summary>A row picks the starting item; anywhere else turns the page.</summary>
+        private void TapBack(Vector2 pixel)
+        {
+            var shown = BadgePrint.PageOf(look.BeliefId, ref page, out _);
+            int row = BadgePrint.RowAt(pixel);
+            Buzz(12);
+            backOld = true;
+            icon = 0;
+            if (row < 0 || row >= shown.Count) { page++; return; }
+            look.starter = shown[row].id;
+            Changed?.Invoke(look);
+            Say();
         }
 
         /// <summary>What a tap on the front of the card changes.</summary>
@@ -253,7 +267,10 @@ namespace ARPartyHorror.Haunt
             switch (Editing)
             {
                 case Part.Head: value.text = (look.head + 1) + " of " + r.heads.Length; break;
-                case Part.Belief: value.text = r.beliefs[look.belief].name; help = stage.BackShown ? "" : "Turn the card over to read its items"; break;
+                case Part.Belief: value.text = r.beliefs[look.belief].name; 
+                    help = BadgePrint.ItemsOf(look.BeliefId).Count == 0 ? "" : stage.BackShown ? "Tap the item you want to start with" :
+                        "Starts with: " + Things.NameOf(look.StarterId) + ". Pick another on the back of the card";
+                    break;
                 case Part.Profession:
                     string power = PowerOf(job.id);
                     value.text = job.name;
@@ -349,7 +366,7 @@ namespace ARPartyHorror.Haunt
 
         // ------------------------------------------------------------------ things on paper
 
-        private static RawImage Art(Transform parent, string name, string art, float x0, float y0, float x1, float y1)
+        internal static RawImage Art(Transform parent, string name, string art, float x0, float y0, float x1, float y1)
         {
             var picture = new GameObject(name).AddComponent<RawImage>();
             picture.transform.SetParent(parent, false);
@@ -360,7 +377,7 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>A pen stroke or print that can grow from left to right, or be stretched by its middle.</summary>
-        private static Image Drawn(Transform parent, string name, string art, Color color, float border = 0f)
+        internal static Image Drawn(Transform parent, string name, string art, Color color, float border = 0f)
         {
             var image = new GameObject(name).AddComponent<Image>();
             image.transform.SetParent(parent, false);
@@ -373,14 +390,14 @@ namespace ARPartyHorror.Haunt
             return image;
         }
 
-        private static Image Boxed(Transform parent, string name, float x0, float y0, float x1, float y1)
+        internal static Image Boxed(Transform parent, string name, float x0, float y0, float x1, float y1)
         {
             Image box = Drawn(parent, name, "box", Print, 24f);
             B4Ui.Anchor(box.rectTransform, x0, y0, x1, y1);
             return box;
         }
 
-        private static void Pin(RectTransform r, Vector2 anchor, Vector2 at, Vector2 size) { r.anchorMin = r.anchorMax = anchor; r.anchoredPosition = at; r.sizeDelta = size; }
+        internal static void Pin(RectTransform r, Vector2 anchor, Vector2 at, Vector2 size) { r.anchorMin = r.anchorMax = anchor; r.anchoredPosition = at; r.sizeDelta = size; }
 
         private Button Printed(Transform parent, string label, float x0, float y0, float x1, float y1)
         {
@@ -400,7 +417,7 @@ namespace ARPartyHorror.Haunt
             return frame.rectTransform;
         }
 
-        private static GameObject Page(Transform parent, string name)
+        internal static GameObject Page(Transform parent, string name)
         {
             var page = new GameObject(name, typeof(RectTransform));
             page.transform.SetParent(parent, false);
@@ -408,7 +425,7 @@ namespace ARPartyHorror.Haunt
             return page;
         }
 
-        private static Text Words(Transform parent, string name, string text, int size, Font font, Color color, float x0, float y0, float x1, float y1)
+        internal static Text Words(Transform parent, string name, string text, int size, Font font, Color color, float x0, float y0, float x1, float y1)
         {
             Text words = B4Ui.MakeText(parent, name, text, size, font, TextAnchor.MiddleCenter, color);
             PlayerCard.Fit(words, 14);
@@ -489,7 +506,7 @@ namespace ARPartyHorror.Haunt
 
         // ------------------------------------------------------------------ a short tick under the finger
 
-        private static void Buzz(long milliseconds)
+        internal static void Buzz(long milliseconds)
         {
 #if UNITY_ANDROID && !UNITY_EDITOR
             try

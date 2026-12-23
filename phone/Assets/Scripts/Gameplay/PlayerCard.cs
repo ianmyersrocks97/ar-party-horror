@@ -12,11 +12,25 @@ namespace ARPartyHorror.Haunt
     {
         public int head, belief, profession; // from 0
         public int tone, hair, hairColor;    // tone 1 (light) to 100 (deep)
+        /// <summary>Item picked on the back of the card. Not part of how the card looks, so equality leaves it out.</summary>
+        public string starter;
 
         public CardLook(int head, int belief, int profession, int tone = 0, int hair = 0, int hairColor = 0)
         {
             this.head = head; this.belief = belief; this.profession = profession;
             this.tone = tone; this.hair = hair; this.hairColor = hairColor;
+            starter = null;
+        }
+
+        /// <summary>What the bag starts with: the picked item, or the first one of the belief.</summary>
+        public string StarterId
+        {
+            get
+            {
+                List<BadgePrint.Item> all = BadgePrint.ItemsOf(BeliefId);
+                string picked = starter;
+                return all.Exists(i => i.id == picked) ? picked : all.Count > 0 ? all[0].id : null;
+            }
         }
 
         public bool Equals(CardLook o) => SameBase(o) && tone == o.tone && hair == o.hair && hairColor == o.hairColor;
@@ -35,6 +49,7 @@ namespace ARPartyHorror.Haunt
             else if (row == 2) next.profession = Wrap(profession + by, Things.Roster.professions.Length);
             else if (row == 3) next.hair = Wrap(hair + by, Things.Roster.hairs.Length);
             else next.hairColor = Wrap(hairColor + by, CardRig.HairColors.Length);
+            if (next.belief != belief) next.starter = null;
             return next;
         }
 
@@ -321,7 +336,7 @@ namespace ARPartyHorror.Haunt
 
         [SerializeField] private MinotaurClient client;
 
-        private sealed class Seat { public GameObject root; public RawImage face; public Text name; }
+        private sealed class Seat { public GameObject root; public RawImage face, held; public Text name; }
 
         private static readonly Color Key = new Color(0.36f, 0.09f, 0.10f, 0.98f),
             Quiet = new Color(0.16f, 0.15f, 0.19f, 0.98f), Bone = new Color(0.93f, 0.89f, 0.80f);
@@ -333,6 +348,7 @@ namespace ARPartyHorror.Haunt
         private BadgeEditor editor;
         private float nextSendAt, nextPhotoAt, settledAt;
         private object drawnFrom;
+        private string toldStarter;
         private bool introduced;
 
         public CardLook Look { get; private set; }
@@ -352,11 +368,15 @@ namespace ARPartyHorror.Haunt
             foreach (var photo in photos.Values) Things.Kill(photo);
         }
 
+        public static string Save(CardLook look) => string.Join(",", look.head, look.belief, look.profession, look.tone, look.hair, look.hairColor, look.starter);
+
         public static CardLook Parse(string saved)
         {
             string[] part = (saved ?? "").Split(',');
             int At(int i) => part.Length > i && int.TryParse(part[i], out int n) ? n : 0;
-            return new CardLook(At(0), At(1), At(2), At(3), At(4), At(5)).Tidy();
+            CardLook look = new CardLook(At(0), At(1), At(2), At(3), At(4), At(5)).Tidy();
+            if (part.Length > 6 && part[6].Length > 0) look.starter = part[6];
+            return look;
         }
 
         internal static CardLook Surprise() => new CardLook(UnityEngine.Random.Range(0, Things.Roster.heads.Length),
@@ -382,8 +402,13 @@ namespace ARPartyHorror.Haunt
             if (!client.IsJoined || client.HostPaused || client.Stopped) return;
             JObject me = PlayerIn(view.raw, client.PlayerId);
             bool known = CardLook.TryRead(me?["look"], out CardLook shown), newHost = view.raw?["lookVersion"] is JValue v && v.Type == JTokenType.Integer && (int)v >= 2;
+            // the host never shows the starting item to others, so it is told once per choice and haunt
+            string starter = BagState.VersionOf(view.raw) >= 1 ? view.joinGeneration + "/" + view.hauntRevision + "/" + lobby + "/" + Look.StarterId : null;
             if (!newHost) { if (!known || !shown.SameBase(Look)) client.SetLook(Look.head + 1, Look.BeliefId, Look.ProfessionId); }
-            else if (!known || !shown.Equals(Look)) client.SetLook(Look.head + 1, Look.BeliefId, Look.ProfessionId, Look.tone, Look.hair, Look.hairColor);
+            else if (!known || !shown.Equals(Look) || starter != toldStarter)
+            {
+                if (client.SetLook(Look.head + 1, Look.BeliefId, Look.ProfessionId, Look.tone, Look.hair, Look.hairColor, starter == null ? null : Look.StarterId)) toldStarter = starter;
+            }
             else if (me["lookPhoto"] == null && Time.unscaledTime >= nextPhotoAt)
             {
                 nextPhotoAt = Time.unscaledTime + 5f;
@@ -427,20 +452,22 @@ namespace ARPartyHorror.Haunt
         private void DrawStrip(MinotaurView view)
         {
             int used = 0;
-            Fill(seats[used++], Look, "YOU  ·  CHANGE");
+            Fill(seats[used++], Look, "YOU  ·  CHANGE", BagState.HeldBy(PlayerIn(view.raw, client.PlayerId)));
             if (view.raw?["players"] is JArray players)
                 foreach (JToken token in players)
                 {
                     if (used == StripSeats) break;
                     if (!(token is JObject p) || (string)(p["id"] as JValue) == client.PlayerId) continue;
-                    if (CardLook.TryRead(p["look"], out CardLook look)) Fill(seats[used++], look, (string)(p["name"] as JValue) ?? "Player");
+                    if (CardLook.TryRead(p["look"], out CardLook look)) Fill(seats[used++], look, (string)(p["name"] as JValue) ?? "Player", BagState.HeldBy(p));
                 }
             for (int i = 0; i < seats.Count; i++)
                 if (seats[i].root.activeSelf != i < used) seats[i].root.SetActive(i < used);
         }
 
-        private void Fill(Seat seat, CardLook look, string label)
+        private void Fill(Seat seat, CardLook look, string label, string held = null)
         {
+            seat.held.texture = Things.Icon(Things.SlugOf(held));
+            seat.held.transform.parent.parent.gameObject.SetActive(seat.held.texture != null);
             seat.face.texture = PhotoOf(look);
             seat.name.text = label;
         }
@@ -468,7 +495,7 @@ namespace ARPartyHorror.Haunt
         private void Close()
         {
             editor.Shut();
-            PlayerPrefs.SetString(PrefKey, string.Join(",", Look.head, Look.belief, Look.profession, Look.tone, Look.hair, Look.hairColor));
+            PlayerPrefs.SetString(PrefKey, Save(Look));
             PlayerPrefs.Save();
         }
 
@@ -502,6 +529,7 @@ namespace ARPartyHorror.Haunt
                 seat.face.GetComponent<AspectRatioFitter>().aspectRatio = 0.7f;
                 seat.name = B4Ui.MakeText(seat.root.transform, "Name", "", 22, font, TextAnchor.MiddleCenter, Bone);
                 Fit(seat.name, 12);
+                seat.held = Picture(Box(seat.root.transform, "Held", new Color(0.05f, 0.05f, 0.07f, 0.8f), 0.56f, 0.25f, 0.99f, 0.56f), "Item", 0.05f, 0.05f, 0.95f, 0.95f);
                 B4Ui.Anchor(seat.name.rectTransform, 0.02f, 0.01f, 0.98f, 0.24f);
                 seats.Add(seat);
             }

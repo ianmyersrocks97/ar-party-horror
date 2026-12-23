@@ -73,6 +73,8 @@ namespace ARPartyHorror.Haunt
         public static string SlugOf(string sourceId) =>
             Roster != null && sourceId != null && slugOfItem.TryGetValue(sourceId, out string slug) ? slug : null;
 
+        public static string NameOf(string sourceId) => Array.Find(Roster.items, i => i.id == sourceId)?.name ?? "";
+
         public static ThingRoster.Fit FitOf(string slug) => Roster != null && fits.TryGetValue(slug, out var fit) ? fit : null;
 
         /// <summary>The model with its picture on, longest side 1, middle at the origin. Null when it is not in the build.</summary>

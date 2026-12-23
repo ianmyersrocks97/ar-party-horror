@@ -24,6 +24,9 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        /// <summary>The way down in the phone's own axes; (almost) zero without a sensor.</summary>
+        public static Vector3 Gravity() => SystemInfo.supportsGyroscope && Input.gyro.gravity.sqrMagnitude > 0.1f ? Input.gyro.gravity : Input.acceleration;
+
         /// <summary>Where gravity points on the screen: x to the right, y into the glass.</summary>
         public static Vector2 Lean(Vector3 gravity)
         {

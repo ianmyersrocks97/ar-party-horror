@@ -34,6 +34,12 @@ namespace ARPartyHorror.Haunt
     ///   Shop quick-use bar                                    0.325 .. 0.395       0.03..0.97  BreatherShopController 460
     ///   Offering controls + ALL-STOP + timecode               0.015 .. 0.31        full        Offering 450 / RecHudOverlay 500
     ///
+    /// ONE BAG (hosts with bagVersion 1; BagController 445, its opening ring and inside 491)
+    ///   Bag handle                                            0 .. 0.085           0.32..0.63  between the timecode and ALL-STOP
+    ///   Tag of the held item with USE                         0.262 .. 0.322       0.36..0.97  right of CANCEL, over PICK UP / DELIVER / REVIVE
+    ///   The held item itself (a picture, takes no touch)      0 .. 0.325           0..0.62     behind everything else
+    ///   Notes and effects                                     the quick-use bar's band (0.325 or 0.43, 0.07 high), which is hidden then
+    ///
     /// DEMON / TROLL HUD (463 / 461)
     ///   Action + hold bar          0.398 .. 0.438   x 0.03..0.49   hidden in the lobby (clear of quick-use, spotter x&gt;=0.64, breather y&gt;=0.44)
     ///   Status banner (top)        0.932 .. safeTop-0.046  full    when that gap is &gt;= 0.02 (flat screens); one line, best-fit text

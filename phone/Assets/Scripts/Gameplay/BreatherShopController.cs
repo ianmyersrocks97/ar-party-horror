@@ -95,6 +95,10 @@ namespace ARPartyHorror.Haunt
         public List<ProfessionEntry> professions = new List<ProfessionEntry>();
         public List<OwnedShopItem> ownedItems = new List<OwnedShopItem>();
         public List<string> strikeTargets = new List<string>();
+        /// <summary>This host has the one bag (BagController): no quick-use bar here.</summary>
+        public bool oneBag;
+        /// <summary>That bag, for the places left; null on an old host.</summary>
+        public BagState bag;
     }
 
     /// <summary>
@@ -128,6 +132,9 @@ namespace ARPartyHorror.Haunt
         {
             var view = new BreatherShopView();
             if (rawSnapshot == null) return view;
+
+            view.oneBag = BagState.VersionOf(rawSnapshot) >= 1;
+            view.bag = BagState.Read(rawSnapshot);
 
             var hauntObj = rawSnapshot["haunt"] as JObject;
             var youObj = rawSnapshot["you"] as JObject;
@@ -275,8 +282,8 @@ namespace ARPartyHorror.Haunt
                 return false;
             }
 
-            int capacity = ResolveCapacity(state.professionId, state.professions);
-            int ownedCount = state.ownedItems != null ? state.ownedItems.Count : 0;
+            int capacity = state.bag != null ? state.bag.slots : ResolveCapacity(state.professionId, state.professions);
+            int ownedCount = state.bag != null ? state.bag.items.Count : state.ownedItems != null ? state.ownedItems.Count : 0;
             if (ownedCount >= capacity)
             {
                 reason = "BAG_FULL";
@@ -461,14 +468,14 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private static string SafeString(JToken token)
+        internal static string SafeString(JToken token)
         {
             if (!(token is JValue val) || val.Value == null) return null;
             if (val.Type == JTokenType.String) return (string)val.Value;
             return null;
         }
 
-        private static int SafeInt(JToken token, int fallback)
+        internal static int SafeInt(JToken token, int fallback)
         {
             if (!(token is JValue val) || val.Value == null) return fallback;
             switch (val.Type)
@@ -503,7 +510,7 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private static bool SafeBool(JToken token, bool fallback)
+        internal static bool SafeBool(JToken token, bool fallback)
         {
             if (!(token is JValue val) || val.Value == null) return fallback;
             if (val.Type == JTokenType.Boolean) return (bool)val.Value;
@@ -821,8 +828,8 @@ namespace ARPartyHorror.Haunt
                 if (!_breatherPanel.activeSelf) _breatherPanel.SetActive(true);
             }
 
-            int cap = BreatherShopLogic.ResolveCapacity(_shopView.professionId, _shopView.professions);
-            int ownedCount = _shopView.ownedItems != null ? _shopView.ownedItems.Count : 0;
+            int cap = _shopView.bag != null ? _shopView.bag.slots : BreatherShopLogic.ResolveCapacity(_shopView.professionId, _shopView.professions);
+            int ownedCount = _shopView.bag != null ? _shopView.bag.items.Count : _shopView.ownedItems != null ? _shopView.ownedItems.Count : 0;
             var catalog = _shopView.catalog;
             int count = catalog != null ? catalog.Count : 0;
             if (_breatherTitleText != null)
@@ -895,14 +902,12 @@ namespace ARPartyHorror.Haunt
         {
             if (_breatherPanel != null && _breatherPanel.activeSelf) _breatherPanel.SetActive(false);
 
-            if (_spotterBadge != null && _spotterBadge.activeSelf != _shopView.spotterArmed)
-            {
-                _spotterBadge.SetActive(_shopView.spotterArmed);
-            }
+            bool showSpotter = _shopView.spotterArmed && !_shopView.oneBag; // the one bag lists it with its effects
+            if (_spotterBadge != null && _spotterBadge.activeSelf != showSpotter) _spotterBadge.SetActive(showSpotter);
 
             var owned = _shopView.ownedItems;
             int count = owned != null ? owned.Count : 0;
-            bool showBar = count > 0;
+            bool showBar = count > 0 && !_shopView.oneBag;
             if (_quickUseBar != null && _quickUseBar.activeSelf != showBar)
             {
                 _quickUseBar.SetActive(showBar);

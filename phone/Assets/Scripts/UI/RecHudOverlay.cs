@@ -79,8 +79,23 @@ namespace ARPartyHorror.Haunt
         /// <summary>The badge form covers the screen: the camera's own readings step aside, banners and ALL-STOP stay.</summary>
         public static bool FormOpen;
 
+        /// <summary>The bag is read with the phone sideways: 1 or -1 turns the word on ALL-STOP the same way, 0 upright.</summary>
+        public static int Turned;
+        int _turnedNow;
+
+        void TurnAllStop()
+        {
+            if (_turnedNow == Turned) return;
+            _turnedNow = Turned;
+            var word = _allStop.GetComponentInChildren<Text>(true);
+            word.text = Turned == 0 ? "ALL-STOP" : "ALL-\nSTOP";
+            word.rectTransform.localRotation = Quaternion.Euler(0f, 0f, Turned * 90f);
+            word.rectTransform.localScale = Vector3.one * (Turned == 0 ? 1f : 0.82f); // the key is narrow that way
+        }
+
         void Update()
         {
+            TurnAllStop();
             float t = Time.realtimeSinceStartup - _startedAt;
 
             // REC dot: 1 Hz, 0.5 s on / 0.5 s off.
@@ -281,7 +296,7 @@ namespace ARPartyHorror.Haunt
             return btn;
         }
 
-        static Sprite CircleSprite()
+        internal static Sprite CircleSprite()
         {
             if (_circle != null) return _circle;
             const int n = 64;
