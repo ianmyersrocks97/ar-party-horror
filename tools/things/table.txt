@@ -1,0 +1,291 @@
+# kind ; ids ; source index[:piece] ; slug ; what it should look like
+# --- shop + common
+item;D209 D175;136;brick;rough red clay brick, chipped corners, white mortar dust
+item;D185;135;stonewall-brick;wall of old red-brown bricks with grey mortar, small rainbow painted stripe
+item;D198;123;meal-prep-box;black plastic meal prep container with grilled chicken, white rice, green broccoli
+item;D255 D246 COM-69;83;snack-pack;bright orange and yellow foil snack bag with golden crackers
+item;D199 D205;118;handshake;two hands gripping in a handshake, natural skin, one light brown and one dark brown
+item;COM-07;60;first-aid-kit;red plastic first aid kit case with white cross
+item;COM-08;71;salt-bag;white paper and burlap salt bag with coarse white salt
+item;COM-02;82;battery;black and copper cylinder battery
+item;COM-01 D104;249;water-bottle;clear blue plastic water bottle full of water with blue cap
+item;COM-06 D46;281;towel;folded white cotton towel with blue stripe
+item;COM-10;56;rope;coil of tan hemp rope
+item;COM-11;66;lockpick;dark steel lock pick with worn metal
+item;COM-13;77;walkie-talkie;black and yellow walkie talkie radio
+item;COM-15 D220;67;mirror-shards;silver mirror glass shards with bright reflections
+item;COM-16 D95 D203;55;candle;cream white wax candle with dripping wax, orange flame
+item;COM-18 COM-20;57;coin-pouch;brown leather pouch full of shiny gold coins
+item;D259;58;duct-tape;silver grey duct tape roll with brown cardboard core
+item;COM-34;95;knife;steel kitchen knife, dark wood handle
+item;COM-40 D213;63;flashlight;black metal flashlight with glowing yellow lens
+item;COM-67;98;pill-bottle;orange translucent medicine bottle with white cap and white label
+item;-;69;potion;glass potion bottle with glowing green liquid and brown cork
+item;-;53;brass-key;old shiny brass key
+item;-;35;gold-coin;shiny solid gold coin with dollar sign
+item;-;81;ammo-box;olive green metal ammo box with yellow markings
+item;-;74;treasure-chest;brown wood treasure chest with gold metal bands
+item;-;24;anchor;rusty dark iron ship anchor
+item;-;78;door;old dark green wooden door with brass knob
+item;-;76;shop-shelf;wooden shop shelf stocked with colourful potion bottles and snacks
+item;-;52;merchant;green skinned alien shopkeeper with big black eyes, brown leather apron, white shirt
+# --- pantheon
+item;E01;112;sun-stone;carved grey stone Aztec sun disc painted gold and turquoise
+item;E02;111;obsidian-blade;glossy black volcanic glass blade, wood handle wrapped in red cord
+item;E03;120;jade-mask;polished green jade Mayan mask with white shell eyes
+item;E04;122;calendar-wheel;carved sandstone Mayan calendar wheel with red and turquoise paint
+item;E05;119;jade-seal;green jade imperial seal with gold dragon
+item;E06;85;dragon-pearl;glowing white and blue pearl held by gold dragon
+item;E07 D164;163;lightning-token;bright electric yellow and gold lightning bolt
+item;E08;102;athena-owl;bronze and silver owl statue with amber eyes
+item;E09;110;winged-sandal;gold and brown leather sandal with white feather wings
+item;E10;104;jupiter-eagle;golden Roman eagle statue
+item;E11;106;mars-sword;polished steel Roman sword with red and gold hilt
+item;E12;88;ankh;shiny gold ankh with turquoise and lapis blue inlay
+item;E13;91;eye-of-horus;gold and lapis blue eye of Horus with turquoise inlay
+item;E14;93;scarab;turquoise blue scarab beetle amulet with gold wings
+item;E15;103;wind-token;sandy clay Babylonian token with sky blue glaze
+item;E16;90;ishtar-star;gold eight pointed star with deep blue enamel
+item;E17;87;eagle-feather;brown and white eagle feather with red beads and leather wrap
+item;E18;86;dreamcatcher;tan willow hoop dreamcatcher, white web, brown feathers, turquoise beads
+item;E19;92;garuda;red and gold Thai garuda figure
+item;E20;100;naga;emerald green and gold naga serpent
+item;E21;107;torii;bright vermilion red torii gate with black top beam
+item;E22;96;kitsune-mask;white fox mask with red and gold markings, black eye slits
+item;E23;99;mjolnir;grey steel hammer with silver knotwork and brown leather handle
+item;E24;105;odin-eye;silver disc with glowing blue eye
+item;E25;108;valkyrie-wing;white and silver feather wing with gold base
+item;E26;84;demon-horn;black and dark red curved demon horn with glowing orange cracks
+item;E27;94;hellfire-ember;black burning coal with glowing orange lava cracks
+item;-;101;rune-stone;grey river stone with glowing blue carved rune
+item;-;89;pyramid;golden sandstone pyramid
+# --- gymbro
+item;D191;126;shaker;black protein shaker bottle with lime green lid
+item;D192;125;scoop;blue plastic scoop full of pink powder
+item;D193;121;lifting-belt;brown and black leather lifting belt with steel buckle
+item;D194;117;gym-bag;black gym duffel bag with red straps
+item;D195;124;mirror-selfie;black smartphone with bright blue screen, silver mirror
+item;D196;130;pr-plate;black iron weight plate with red ring and silver centre
+item;D197;114;chalk-hand;hand covered in white chalk powder, light brown skin
+item;D200;115;pump;muscular flexed arm, tan skin with veins
+# --- lgbtq
+item;D181;145;rainbow-flag;rainbow pride flag, six horizontal stripes red orange yellow green blue purple, wooden pole
+item;D182;144;pride-pin;round enamel pin with rainbow stripes and gold rim
+item;D183;139;family-photo;gold picture frame with colour family photo
+item;D184;146;ally-ribbon;rainbow striped satin ribbon
+item;D186;113;equality-ring;silver ring with rainbow band
+item;D187;127;safe-space-sign;white sign with rainbow heart
+item;D188;116;drag-crown;sparkling gold crown with pink and purple gems
+item;D189;128;letter;white letter in pale pink envelope with red heart seal
+item;D190;129;community-key;silver key with rainbow tag
+# --- maga
+item;D171;148;red-cap;bright red baseball cap with white embroidered lettering
+item;D172;140;rally-flag;American flag, red and white stripes, blue corner with white stars, wooden pole
+item;D173;141;golden-tower;shiny gold skyscraper tower
+item;D174;131;america-first-banner;red white and blue American banner with white stars, gold fringe
+item;D176;133;patriot-eagle;bald eagle with white head, yellow beak, dark brown feathers
+item;D177;147;air-horn;red air horn with white can
+item;D178;138;fake-news-stamp;wooden handle rubber stamp with red ink base
+item;D179;134;swamp-bucket;green metal bucket full of murky swamp water
+item;D180;149;tax-document;white tax form paper with black print and red stamp
+# --- baal
+item;D161;151;baal-idol;dark bronze horned idol statue with gold trim
+item;D162;161;golden-calf;shiny solid gold calf statue
+item;D163;168;baal-altar;grey stone altar with gold trim and red cloth
+item;D165;160;mammon-coin;gold coin with demon face
+item;D166;142;ledger;dark green leather ledger book with gold edges
+item;D167;132;profit-scale;brass balance scale with gold coins
+item;D168;143;earnings-report;white paper report with blue and green charts
+item;D169;137;calculator;grey calculator with white and orange buttons and green screen
+item;D170;150;ticker-tape;brass ticker machine with white paper tape
+item;-;152;bitcoin;shiny orange gold bitcoin
+# --- conspiracy
+item;D151;169;tinfoil-hat;crumpled shiny silver aluminium foil hat
+item;D152;165;red-string-board;brown cork board with white photos and bright red string
+item;D153;153;black-helicopter;matte black military helicopter
+item;D154;155;hidden-camera;black and white security camera with red light
+item;D155;157;decoder;brass and black code decoder machine
+item;D156;162;bunker-key;rusty steel key with yellow tag
+item;D157;159;whistleblower-file;tan manila folder with white papers and red stamp
+item;D158;154;chemtrail-jar;glass jar with swirling white and grey cloud
+item;D159;158;deep-state-badge;gold and blue government badge
+item;D160;170;truth-radio;black and brown radio with glowing orange dial
+# --- scientology
+item;D141;184;e-meter;two silver metal cans with black cables and blue meter box
+item;D142 COM-42 D45;310;notebook;blue notebook with white pages and a pen
+item;D143;174;arc-triangle;polished gold triangle on blue base
+item;D144;176;bridge-chart;golden bridge with blue and white base
+item;D145;181;dianetics-book;red and orange book with volcano cover and gold edges
+item;D146;164;sea-org-uniform;navy blue naval uniform with gold buttons, white shirt, black tie
+item;D147;156;clear-bracelet;silver metal chain bracelet with clear crystal
+item;D149;166;sauna;light pine wood sauna cabin with orange glow inside
+item;D150;167;scientology-cross;shiny gold cross with rays
+# --- science
+item;D131 D106;200;telescope;white and black telescope on brown wood tripod
+item;D132;191;periodic-table;card with colourful periodic table squares in red, yellow, green, blue
+item;D133;187;lab-coat;clean white lab coat with blue shirt
+item;D134;182;fossil;cream dinosaur fossil skeleton on brown rock
+item;D135;190;microscope-slide;white and black laboratory microscope with pink sample slide
+item;D136;198;equation-notebook;green notebook with white pages covered in equations
+item;D137;183;dna-helix;DNA double helix with red, blue, yellow and green rungs
+item;D138;195;rocket;white rocket with red nose and red fins
+item;D139;189;magnifier;magnifying glass with brass rim, dark wood handle
+item;D140;185;big-bang;exploding galaxy, bright white and orange core, purple and blue edges
+# --- astrology
+item;D121;194;zodiac-wheel;bronze mechanical zodiac figure with deep blue enamel and gold star signs
+item;D122;193;birth-chart;purple card with gold star chart lines
+item;D123;179;crystal-ball;glowing purple crystal ball on gold stand
+item;D125;192;mercury-charm;silver planet charm with purple swirl
+item;D126;199;tarot-card;tarot card with gold border, deep blue and red picture
+item;D127;197;star-map;dark blue star globe with white stars and gold lines
+item;D128;173;amethyst;deep purple amethyst crystal cluster on grey rock
+item;D129;171;house-token;purple and gold little house token
+item;D130;177;comet;glowing icy blue comet with orange tail
+# --- satanism
+item;D111;230;baphomet;black goat head statue with gold pentagram
+item;D113;202;black-candle;black wax candle with dripping wax, red orange flame
+item;D114;239;leviathan-cross;blackened iron leviathan cross with red gem
+item;D115;217;black-book;black leather book with red pentagram and silver clasps
+item;D116;209;goat-horn;grey and tan curled ram horn skull
+item;D117;186;pentagram;silver pentagram star pendant with red centre
+item;D118;172;chalice;dark silver chalice with red gems, red wine
+item;D119;188;serpent;black and red scaled snake with yellow eyes
+item;D120;196;creed-card;black card with white skull and red border
+# --- flat earth
+item;D101;227;flat-map;round flat earth map, blue ocean, green continents, white ice rim
+item;D102;236;ice-wall;pale blue and white glacier ice wall
+item;D103 D28 COM-65;306;compass;brass compass with white face and red needle
+item;D105;228;dome-sky;flat green earth disc under clear blue glass dome with white clouds
+item;D107;213;airline-chart;blue and white airline route map with red lines
+item;D108;214;airplane;white jet airplane with blue tail
+item;D109;240;horizon-ruler;yellow and black measuring figure with ruler marks
+item;D110;246;truth-notebook;worn brown notebook with yellow pages
+# --- taoist
+item;D81;215;bagua-mirror;red and gold octagon bagua mirror with green trigrams, silver mirror centre
+item;D82;245;fu-talisman;yellow paper talisman with red brush writing
+item;D83;250;taiji;black and white yin yang pendant with gold rim
+item;D84;238;jade-token;polished green jade disc with red cord
+item;D85;235;iching-coins;old bronze coins with square holes on red string
+item;D86;224;dragon-scale;iridescent emerald green dragon scale with gold edge
+item;D87;226;five-elements;charm in five colours red, yellow, white, black, green with gold rim
+item;D88;242;peach;ripe pink and yellow peach with green leaves
+item;D89;225;crane-feather;white feather with black tip
+item;D90;231;alchemy-pill;glowing gold pill in red lacquer dish
+# --- witch doctor
+item;D91;232;gris-gris;red cloth pouch tied with brown cord and small bones
+item;D92;233;healing-drum;brown wood drum with cream hide top and red rope
+item;D93;234;herbal-bundle;bundle of green and purple dried herbs tied with twine
+item;D94 D241 E65;218;bone-dice;ivory bone dice with black dots
+item;D96;243;river-stone;smooth grey blue river stone with white vein
+item;D98;221;sage-bundle;grey green sage bundle with burning orange tip, white string
+item;D99;247;root-charm;twisted brown root with red thread
+# --- buddhist
+item;D71 D242;255;mala;dark brown wooden prayer beads with red tassel
+item;D72;259;singing-bowl;hammered brass singing bowl with red cushion
+item;D73;256;lotus;pink lotus flower with yellow centre
+item;D74;251;bodhi-leaf;green heart shaped leaf with yellow veins
+item;D75;222;prayer-flags;five prayer flags blue, white, red, green, yellow on a string
+item;D76 D244;253;incense-stick;brown incense stick with glowing orange tip in brass holder
+item;D78;220;buddha;golden seated buddha statue
+item;D79;223;dharma-wheel;shiny gold eight spoke dharma wheel
+item;D80;241;cushion;maroon red meditation cushion with gold trim
+item;-;252;incense-burner;aged bronze incense burner with green patina
+# --- jewish
+item;D61;271;mezuzah;silver and blue mezuzah case
+item;D62;274;star-of-david;polished silver star of David with blue enamel
+item;D63;263;dreidel;blue wooden dreidel with white Hebrew letter
+item;D64;262;challah;golden brown braided challah bread with sesame seeds
+item;D65;270;menorah;shiny gold menorah with white candles and orange flames
+item;D66;266;hamsa;turquoise blue and silver hamsa charm with blue eye
+item;D67;254;kippah;dark blue velvet kippah with silver trim
+item;D68;257;shofar;polished tan and dark brown ram horn shofar
+item;D69;260;torah-pointer;silver torah pointer with blue gem
+item;D70;258;shabbat-candles;two white candles in silver candlesticks with orange flames
+# --- mormon
+item;D51;301;temple-card;white stone temple with gold spire
+item;D52 D291;264;golden-book;shiny gold metal book plates with engraved writing
+item;D53;261;name-tag;black name tag with white lettering
+item;D55 COM-76;275;tea-cup;white and blue porcelain tea cup with brown tea
+item;D57;278;handcart-wheel;brown wooden cart wheel with iron rim
+item;D58;265;sealing-key;ornate shiny gold key
+item;D59;279;basket;woven tan wicker basket with red checked cloth
+item;D60;267;honey-jar;glass jar of golden amber honey with wooden dipper
+# --- mega church
+item;D41;293;guitar-pick;tortoiseshell orange and brown guitar pick
+item;D42;311;stadium-seat;blue padded folding stadium seat
+item;D43;284;coffee-cup;white paper coffee cup with brown sleeve and lid
+item;D44;295;microphone;black and silver microphone
+item;D47;313;offering-envelope;white envelope with gold cross and green cash
+item;D48;283;sermon-booklet;blue and white booklet with sunrise cover
+item;D49;317;lanyard;blue lanyard with white badge
+item;D50;290;fog-machine;black fog machine with white fog
+# --- sikh
+item;D31;312;kara;polished steel bangle
+item;D32;282;kirpan;curved steel dagger with gold and dark blue sheath
+item;D33;319;kanga;light brown wooden comb
+item;D34;316;kesh;long shiny black hair bundle
+item;D35;297;kachera;white cotton shorts
+item;D36;309;turban;orange cloth turban
+item;D37 COM-04;300;langar-bowl;steel bowl with yellow dal and white rice
+item;D38;298;khanda;polished steel khanda emblem on orange
+item;D39;294;gurdwara-bell;shiny brass bell with orange cord
+item;D40;308;seva-apron;orange cloth apron
+# --- muslim
+item;D21;289;misbaha;red amber prayer beads with gold tassel
+item;D22;307;prayer-rug;red prayer rug with gold and green arch pattern
+item;D23;318;zamzam;clear bottle of water with green and gold label
+item;D24 D250;285;crescent-lantern;gold metal lantern with coloured glass and warm glow
+item;D25;280;calligraphy-plaque;dark green plaque with gold calligraphy
+item;D26;304;attar;gold and purple glass perfume bottle
+item;D27;287;date;glossy dark brown date fruit
+item;D29;296;hijab;soft teal blue cloth veil
+item;D30;291;sadaqah-coin;silver coin with crescent moon
+item;D12;286;scimitar;curved steel sword with gold hilt
+# --- hindu
+item;D11;336;ganesh;Ganesh statue, pink skin, gold crown and jewellery, red cloth
+item;D13;292;arrow-of-rama;golden arrow with red feathers
+item;D14;305;lotus-mala;garland of orange marigolds and pink lotus
+item;D15;314;trishul;golden trident with red cloth and small drum
+item;D16;302;hanuman;Hanuman statue, orange fur, gold crown, gold mace, red cloth
+item;D17;299;lakshmi-coin;shiny gold coin with goddess
+item;D18;303;om-pendant;shiny gold om symbol
+item;D19;315;tulsi;green holy basil leaves
+item;D20;34;durga-sword;steel curved sword with gold hilt and red tassel
+# --- catholic
+item;D01;531;crucifix;dark brown wood crucifix with gold figure
+item;D02;337;holy-water;clear glass bottle of water with silver cross and cap
+item;D03;353;mary-candle;tall glass candle with picture of Virgin Mary in blue and white robe, gold halo
+item;D04;354;rosary;dark red bead rosary with silver cross
+item;D05;507;scapular;brown wool cloth squares on brown cord
+item;D06;347;christopher-medal;silver oval medal
+item;D07;326;benedict-medal;bronze round medal
+item;D08;328;confession-stole;purple cloth stole with gold trim
+item;D09;327;cathedral-bell;aged bronze church bell with green patina
+item;D10 D290;30;communion-wafer;round pale cream communion wafer with cross
+# --- belief clothes
+wear;belief-1;501;catholic;black priest cassock with white clerical collar, silver cross
+wear;belief-2;521;hindu;bright saffron orange kurta with gold embroidery
+wear;belief-3;500;muslim;clean white thobe shirt with silver buttons
+wear;belief-4;521;sikh;royal blue kurta with orange and gold embroidery
+wear;belief-5;510;mega-church;blue denim jacket over white t-shirt, lanyard
+wear;belief-6;529;mormon;crisp white short sleeve shirt with dark blue tie, black name tag
+wear;belief-7;502;jewish;black coat with white and blue striped prayer shawl, silver star
+wear;belief-8;518;buddhist;saffron orange and maroon monk robe
+wear;belief-9;527;taoist;deep blue taoist robe with white collar and black sash, yin yang patch
+wear;belief-10;528;witch-doctor;brown leather vest, bone and red bead necklaces, colourful feathers, dark brown skin chest
+wear;belief-11;533;flat-earther;khaki utility vest over blue t-shirt with green world map
+wear;belief-12;513;satanism;black robe with silver star, grey goat skull with dark horns
+wear;belief-13;505;astrology;purple velvet top with gold trim, silver moon necklaces with purple gems, light brown skin shoulders
+wear;belief-14;516;science;white lab coat over light blue shirt, pens in pocket
+wear;belief-15;520;scientology;navy blue uniform shirt with gold buttons and gold cross badge
+wear;belief-16;526;conspiracy;olive green tank top with black tactical straps and pouches, light brown skin shoulders
+wear;belief-17;508;baal;charcoal black business suit, white shirt, gold tie, gold lapel pin
+wear;belief-18;508;maga;navy blue suit, white shirt, bright red tie, American flag pin
+wear;belief-19;523;lgbtq;rainbow striped t-shirt, red orange yellow green blue purple stripes
+wear;belief-20;519;gymbro;neon green tank top, black lifting belt, white towel, light brown muscular arms
+wear;belief-21;510;cartel;black leather jacket over white t-shirt, gold chain
+wear;belief-22;510;homeless;torn dirty brown jacket with patches over stained grey shirt
+wear;belief-23;523;vegan;leaf green cotton t-shirt with white leaf badge
+wear;belief-24;523;emo;faded black t-shirt with white skull print and red badge
+wear;belief-25;523;stoner;tie dye t-shirt in swirling purple, green, yellow and orange
+wear;belief-26;529;single-parent;red and blue plaid shirt with coffee stain, loose grey tie

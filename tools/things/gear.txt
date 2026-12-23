@@ -1,0 +1,105 @@
+1;514:*;handbag;side;tan leather designer handbag with gold buckle
+2;432:4;basement-headset;ears;black gaming headphones with green trim
+3;423:2;briefcase;side;worn brown leather briefcase with brass locks
+4;413:5;big-key;side;old shiny brass key
+5;449:1;tattoo-sketchbook;side;red and black tattoo sketchbook with silver rings
+6;390:0;black-bow-tie;neck;black satin bow tie
+7;427:7;cat-eye-glasses;eyes;pink pearl cat eye reading glasses
+8;402:1;grandfather-glasses;eyes;thick brown tortoiseshell reading glasses
+9;432:2;teen-headset;ears;purple and pink headphones
+10;448:1;backpack;side;blue school backpack with grey straps
+11;414:1;retiree-cap;hat;light beige golf cap
+12;411:0;pink-heart;badge;shiny pink heart gem
+13;389:0;barista-apron;chest;dark green canvas apron with brown straps
+14;407:4;bud-leaf;badge;bright green leaf
+15;506:0;bourbon;side;amber glass whiskey bottle with cream label
+16;499:3;waiter-bow-tie;neck;deep red satin bow tie
+17;363:3;till-calculator;side;grey calculator with white and orange buttons
+18;408:2;mail-cap;hat;light blue postal cap with dark blue brim
+19;420:2;delivery-cap;hat;brown delivery cap with yellow front
+20;403:4;scissors;side;silver steel scissors with black handles
+21;388:0;chef-hat;hat;clean white puffy chef hat
+22;388:11;toast;side;golden brown slice of bread
+23;392:0;butcher-apron;chest;white apron with dark red stains
+24;401:1;flower-clip;hat;pink and white flowers with green leaves
+25;402:2;librarian-glasses;eyes;dark red librarian glasses
+26;413:3;retail-tag;badge;white and red shirt shaped price tag
+27;382:5;security-badge;badge;silver security shield badge with blue enamel
+28;406:1;janitor-cap;hat;grey blue work cap
+29;405:3;spray-bottle;side;clear blue cleaner spray bottle with yellow trigger
+30;410:1;puppy;side;brown and white puppy with big ears and black nose
+31;412:4;wrench;side;red and silver steel wrench
+32;397:3;safety-goggles;eyes;clear yellow safety goggles with black frame
+33;395:3;carpenter-hard-hat;hat;bright yellow hard hat
+34;387:11;mechanic-bolt;side;oily dark steel bolt and nut
+35;418:0;welding-mask;face;scorched dark grey welding mask with green glass window
+36;395:0;roofer-hard-hat;hat;bright orange hard hat
+37;398:0;straw-hat;hat;golden woven straw farmer hat with brown band
+38;400:1;fishing-hat;hat;khaki green fishing hat with coloured lures
+39;393:0;camo-cap;hat;green and brown camouflage cap
+40;416:4;trucker-cap;hat;red and white trucker cap
+41;391:2;bus-cap;hat;dark blue bus driver cap with gold badge
+42;380:1;pilot-cap;hat;black pilot cap with gold wings badge and white top
+43;384:2;sailor-hat;hat;white sailor cap with navy blue band
+44;399:3;fire-helmet;hat;red fire helmet with gold badge
+45;382:2;police-cap;hat;dark navy police cap with silver badge
+46;511:s;stethoscope;neck;dark blue rubber stethoscope with shiny silver chest piece
+47;409:1;nurse-cap;hat;white nurse cap with red cross
+48;377:2;medic-bag;side;bright orange medic bag with white cross
+49;365:0;dentures;side;white teeth and pink gums dental model
+50;375:1;vet-dog;badge;brown and black dog face badge
+51;320:9;therapist-notebook;side;calm teal spiral notebook with white pages
+52;378:4;pharmacy-bottle;side;orange pill bottle with white cap and label
+53;379:2;therapy-headband;brow;blue and white elastic band
+54;371:7;lab-helmet;hat;white lab helmet with blue visor
+55;364:2;engineer-helmet;hat;white hard hat with clear goggles
+56;369:0;coder-headphones;ears;black headphones with glowing blue rings
+57;351:4;data-glasses;eyes;blue light glasses with silver frame
+58;373:4;test-tube;side;glass test tube with bright green liquid
+59;385:1;lawyer-tie;neck;dark blue silk tie with silver stripes
+60;372:4;gavel;side;polished dark wood gavel with gold band
+61;386:0;ceo-shades;eyes;gold rimmed black sunglasses
+62;357:2;nonprofit-glasses;eyes;recycled green plastic glasses with clear lenses
+63;361:1;manager-glasses;eyes;black office glasses with grey lenses
+64;363:0;calculator-glasses;eyes;grey and white glasses with calculator buttons
+65;362:3;banker-glasses;eyes;thin gold banker glasses
+66;383:0;house-pin;badge;white little house with red roof and blue door
+67;339:3;insurance-glasses;eyes;navy blue glasses
+68;390:1;sales-bow-tie;neck;bright yellow satin bow tie
+69;342:1;entrepreneur-shades;eyes;mirrored orange sunglasses with white frame
+70;386:3;investor-shades;eyes;emerald green and gold sunglasses
+71;360:0;hr-badge;badge;blue and gold HR badge
+72;338:2;consultant-glasses;eyes;clear crystal grey glasses
+73;355:4;small-influencer-cap;hat;pastel pink cap
+74;355:1;ring-light;side;white glowing ring light with black handle
+75;367:0;stream-headset;ears;white and purple gaming headset with microphone
+76;321:3;youtuber-glasses;eyes;red and black glasses
+77;381:3;podcast-glasses;eyes;black glasses with orange lenses
+78;373:1;press-notebook;side;yellow reporter notebook with black cover
+79;356:0;photo-camera;side;black and silver camera with glass lens
+80;321:2;film-camera;side;dark grey film camera with red light
+81;344:0;music-clip;hat;black and gold feathered music note clip
+82;351:3;actor-shades;eyes;glossy black movie star sunglasses
+83;348:4;fountain-pen;side;black and gold fountain pen
+84;323:2;artist-hat;hat;purple artist hat splashed with coloured paint
+85;325:0;designer-glasses;eyes;cyan and magenta glasses
+86;322:8;round-glasses;eyes;round yellow glasses
+87;342:0;top-hat;hat;black silk top hat with red band
+88;369:2;dj-headphones;ears;chrome silver and neon pink headphones
+89;334:2;teacher-glasses;eyes;simple brown teacher glasses
+90;339:2;professor-glasses;eyes;thick black professor glasses
+91;334:1;holy-book;side;open holy book with cream pages and gold edges
+92;340:0;social-glasses;eyes;warm orange glasses
+93;343:0;army-cap;hat;olive green army cap with black star badge
+94;330:6;whistle;badge;shiny silver whistle
+95;345:2;sweatband;brow;red and white sweatband
+96;370:1;gamer-headset;ears;black gaming headset with red glow
+97;341:0;athlete-cap;hat;blue and yellow sports cap
+98;448:0;ramen-cup;side;white and red cup of noodles with yellow noodles
+99;414:2;retired-teacher-glasses;eyes;purple reading glasses
+100;427:3;home-apron;chest;yellow cotton apron with white flowers
+101;415:6;pest-mask;mouth;grey rubber gas mask with pink filters
+102;330:4;lifeguard-whistle;badge;bright red whistle
+103;375:6;zoo-bear;badge;brown bear face badge
+104;398:1;ranger-hat;hat;khaki ranger hat with dark green band
+105;368:1;pawn-watch;side;gold wrist watch with white face
