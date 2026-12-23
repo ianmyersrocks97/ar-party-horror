@@ -59,7 +59,7 @@ const subtract = (a: readonly number[], b: readonly number[]): [number, number, 
   a[2]! - b[2]!,
 ];
 
-function mul4(a: readonly number[], b: readonly number[]): number[] {
+export function mul4(a: readonly number[], b: readonly number[]): number[] {
   const out = new Array<number>(16).fill(0);
   for (let r = 0; r < 4; r += 1) {
     for (let c = 0; c < 4; c += 1) {
@@ -89,7 +89,7 @@ function transpose3(m: readonly number[]): number[] {
   ];
 }
 
-function extractRot3(m: readonly number[]): number[] {
+export function extractRot3(m: readonly number[]): number[] {
   return [
     m[0]!, m[1]!, m[2]!,
     m[4]!, m[5]!, m[6]!,
@@ -312,7 +312,7 @@ function rotationForObservation(obs: AlignmentObservation, convention: FrameConv
   };
 }
 
-function rotationAngleRad(a: readonly number[], b: readonly number[]): number {
+export function rotationAngleRad(a: readonly number[], b: readonly number[]): number {
   const tr = a[0]! * b[0]! + a[1]! * b[1]! + a[2]! * b[2]! + a[3]! * b[3]! + a[4]! * b[4]! + a[5]! * b[5]! + a[6]! * b[6]! + a[7]! * b[7]! + a[8]! * b[8]!;
   return Math.acos(Math.max(-1, Math.min(1, (tr - 1) / 2)));
 }
