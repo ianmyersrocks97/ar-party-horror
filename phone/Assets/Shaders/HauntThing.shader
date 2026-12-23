@@ -34,12 +34,13 @@ Shader "Hidden/Haunt/Thing"
                 return o;
             }
 
-            half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+            half4 frag(Varyings i) : SV_Target
             {
                 half3 base = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.uv).rgb;
-                float3 n = normalize(i.n) * (front ? 1.0 : -1.0);
                 float3 view = normalize(GetCameraPositionWS() - i.ws);
                 if (unity_OrthoParams.w > 0.5) view = UNITY_MATRIX_V[2].xyz;
+                float3 n = normalize(i.n);
+                if (dot(n, view) < 0.0) n = -n; // both sides lit alike: no dark flecks where the surface turns away
                 float3 torch = normalize(view + UNITY_MATRIX_V[1].xyz * 0.6 - UNITY_MATRIX_V[0].xyz * 0.5);
                 half lit = saturate(dot(n, torch));
                 half3 col = base * (0.42 + 0.78 * lit);

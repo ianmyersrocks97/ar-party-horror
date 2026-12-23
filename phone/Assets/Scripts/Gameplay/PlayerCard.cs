@@ -76,7 +76,8 @@ namespace ARPartyHorror.Haunt
             if (!showGear) return;
             ThingRoster.Entry job = roster.professions[look.profession];
             ThingRoster.Fit gear = Things.FitOf(job.slug);
-            float gw = gear.hi[0] - gear.lo[0], gh = gear.hi[1] - gear.lo[1];
+            bool sideways = job.slot == "ears" && gear.hi[2] > gear.hi[0]; // two headsets were sculpted with their cups front and back
+            float gw = sideways ? gear.hi[2] - gear.lo[2] : gear.hi[0] - gear.lo[0], gh = gear.hi[1] - gear.lo[1];
             float width; Vector3 at; // where the middle of the piece goes
             switch (job.slot)
             {
@@ -97,14 +98,15 @@ namespace ARPartyHorror.Haunt
                 case "badge": width = gw / Mathf.Max(gw, gh) * 0.42f; at = new Vector3(0.52f, collar - 0.62f, chest + 0.06f); break;
                 default: width = gw * 0.95f; at = new Vector3(1.02f, -1.18f, chest + 0.35f); break; // held up beside the shoulder
             }
-            Put(job.slug, body, width / gw, at);
+            Put(job.slug, body, width / gw, at, sideways ? 90f : 0f);
         }
 
-        private static void Put(string slug, Transform body, float scale, Vector3 at)
+        private static void Put(string slug, Transform body, float scale, Vector3 at, float yaw = 0f)
         {
             GameObject thing = Things.Make(slug, body);
             if (thing == null) return;
             thing.transform.localPosition = at;
+            thing.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
             thing.transform.localScale = Vector3.one * scale;
         }
 

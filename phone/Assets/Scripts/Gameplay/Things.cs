@@ -84,7 +84,11 @@ namespace ARPartyHorror.Haunt
             icon = Photo(root =>
             {
                 GameObject thing = Make(slug, root);
-                if (thing != null) thing.transform.localRotation = Quaternion.Euler(0f, 200f, 0f);
+                if (thing == null) return;
+                Vector3 size = thing.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.size;
+                // flat things lying down are tipped toward the lens, flat things standing sideways are turned to it
+                bool lying = size.y < 0.35f * Mathf.Min(1f, Mathf.Max(size.x, size.z)), edge = !lying && size.x < 0.35f * size.z;
+                thing.transform.localRotation = Quaternion.Euler(lying ? -55f : 0f, 0f, 0f) * Quaternion.Euler(0f, edge ? 110f : 200f, 0f);
             }, Vector3.zero, 1.12f, 192);
             Icons[slug] = icon;
             return icon;
@@ -98,7 +102,8 @@ namespace ARPartyHorror.Haunt
         {
             var stage = new GameObject("Thing Photo Stage");
             stage.transform.position = new Vector3(0f, -900f, 0f);
-            var target = RenderTexture.GetTemporary(pixels, pixels, 24, RenderTextureFormat.ARGB32);
+            var target = RenderTexture.GetTemporary(pixels * 2, pixels * 2, 24, RenderTextureFormat.ARGB32); // twice the size, halved below: smooth edges
+            var small = RenderTexture.GetTemporary(pixels, pixels, 0, RenderTextureFormat.ARGB32);
             RenderTexture before = RenderTexture.active;
             try
             {
@@ -118,7 +123,9 @@ namespace ARPartyHorror.Haunt
                 lens.targetTexture = target;
                 lens.Render();
                 lens.targetTexture = null;
-                RenderTexture.active = target;
+                target.filterMode = FilterMode.Bilinear;
+                Graphics.Blit(target, small);
+                RenderTexture.active = small;
                 var picture = new Texture2D(pixels, pixels, TextureFormat.RGBA32, false) { name = "Thing Photo", wrapMode = TextureWrapMode.Clamp };
                 picture.ReadPixels(new Rect(0, 0, pixels, pixels), 0, 0);
                 picture.Apply(false, false);
@@ -128,6 +135,7 @@ namespace ARPartyHorror.Haunt
             {
                 RenderTexture.active = before;
                 RenderTexture.ReleaseTemporary(target);
+                RenderTexture.ReleaseTemporary(small);
                 stage.SetActive(false); // Destroy waits for the end of the frame; the next photo may be taken before that
                 Kill(stage);
             }
