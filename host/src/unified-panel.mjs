@@ -2253,6 +2253,22 @@ export function mountUnifiedPanel(
   startBtn.type = 'button';
   startBtn.disabled = true;
   startBtn.setAttribute('data-role', 'btn-start');
+  // Light scares: every phone darkens or flickers together. Only while a round runs.
+  const lightBtns = [['flicker', 'Flicker lights'], ['blackout', 'Blackout'], ['surge', 'Power surge']].map(([effect, label]) => {
+    const b = el('button', label);
+    b.type = 'button';
+    b.disabled = true;
+    b.setAttribute('data-role', 'btn-light-' + effect);
+    b.onclick = async () => {
+      try {
+        await call('POST', '/api/unified/atmosphere', { effect });
+        say(label + ' sent to every phone', 'ok', 'action');
+      } catch (e) {
+        say(label + ' failed: ' + e.message, 'err', 'action');
+      }
+    };
+    return b;
+  });
   // Camazotz only: shown after a Start press finds a seat whose microphone is not ready. Start is never locked.
   const startAnywayBtn = el('button', 'Start anyway');
   startAnywayBtn.type = 'button';
@@ -2341,6 +2357,7 @@ export function mountUnifiedPanel(
     msg,
     row(stopBtn),
     row(secret, resumeBtn, beginBtn, startBtn, startAnywayBtn, skipBreatherBtn),
+    row(...lightBtns),
     row(hauntLabel, hauntSelect, gameTypeLabel, gameTypeSelect, switchHauntBtn),
     el('h3', 'Recent Events'),
     eventsBox,
@@ -2462,6 +2479,7 @@ export function mountUnifiedPanel(
     startBtn.disabled = !(liveReady && latest.phase === 'PREP');
     startAnywayBtn.disabled = startBtn.disabled;
     if (!micUnready().length) startAnywayBtn.hidden = true;
+    for (const b of lightBtns) b.disabled = !(latest && /^R[123]$/.test(latest.phase) && !latest.hostPaused);
     skipBreatherBtn.disabled = !(liveReady && (latest.phase === 'BREATHER_1' || latest.phase === 'BREATHER_2'));
     hauntSelect.disabled = !inLobby;
     gameTypeSelect.disabled = !inLobby;

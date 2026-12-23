@@ -1,3 +1,4 @@
+import { ATMOSPHERE_EFFECTS, LightSampleSchema, createAtmosphere, type AtmosphereEffect } from './atmosphere.js';
 import crypto from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer, type Server as HttpServer } from 'node:http';
@@ -1518,6 +1519,14 @@ export function registerUnifiedHaunt(
     return { ok: Boolean(res?.ok), stopGeneration };
   }
 
+  const atmosphere = createAtmosphere();
+  function pumpAtmosphere(t: number): void {
+    const phase = haunt.getPhase();
+    const running = (phase === 'R1' || phase === 'R2' || phase === 'R3') && !haunt.isHostPaused();
+    const message = atmosphere.tick(running ? phase : '', t);
+    if (message) io.emit('atmosphere', message);
+  }
+
   // Separate 2 MB JSON parser for RoomPackage v2 routes (never crammed into 4 KB frame cap).
   const roomJsonParser = express.json({ limit: '2mb' });
 
@@ -2063,6 +2072,27 @@ export function registerUnifiedHaunt(
     });
   });
 
+  app.post('/api/unified/atmosphere', (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
+      return;
+    }
+    const effect = req.body?.effect;
+    if (typeof effect !== 'string' || !Object.hasOwn(ATMOSPHERE_EFFECTS, effect)) {
+      res.status(400).json({ error: 'effect must be one of ' + Object.keys(ATMOSPHERE_EFFECTS).join(', ') });
+      return;
+    }
+    const t = now();
+    pumpAtmosphere(t); // a pause since the last tick must win over the button
+    const override = atmosphere.trigger(effect as AtmosphereEffect, t);
+    if (!override) {
+      res.status(409).json({ error: 'Lights can only be played during a running round' });
+      return;
+    }
+    pumpAtmosphere(t);
+    res.json({ ok: true, override });
+  });
+
   app.post('/api/unified/all-stop', (req: Request, res: Response) => {
     if (!isAuthorizedEditor(req)) {
       res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
@@ -2453,6 +2483,11 @@ export function registerUnifiedHaunt(
       broadcastSnapshots(!isWave13(hauntType));
     });
 
+    socket.on('lightSample', (raw: unknown) => {
+      const sample = LightSampleSchema.safeParse(raw);
+      if (entry?.joined && !entry.superseded && sample.success) atmosphere.report(entry.playerId, sample.data, now());
+    });
+
     socket.on('poseUpdate', (raw: unknown) => {
       if (!entry || !entry.joined) {
         socket.emit('poseError', { code: 'NOT_JOINED', message: 'Join before sending poses' });
@@ -2771,6 +2806,7 @@ export function registerUnifiedHaunt(
       haunt.advanceTo(t);
       advanceOverlay(t);
       broadcastSnapshots(false);
+      pumpAtmosphere(t);
     } catch (err) {
       console.error('[UnifiedHaunt] tick error:', err);
     }
