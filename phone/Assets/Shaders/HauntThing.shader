@@ -21,6 +21,10 @@ Shader "Hidden/Haunt/Thing"
             float4 _Skin_ST;
             CBUFFER_END
 
+            // The real room, same as HauntMonster.shader (RoomLight.cs). Zero means normally lit.
+            float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
+            float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
+
             struct Attributes { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
             struct Varyings { float4 hcs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; };
 
@@ -46,6 +50,10 @@ Shader "Hidden/Haunt/Thing"
                 half3 col = base * (0.42 + 0.78 * lit);
                 col += pow(saturate(dot(n, normalize(torch + view))), 40.0) * 0.12;
                 col += pow(1.0 - saturate(dot(n, view)), 4.0) * half3(0.10, 0.12, 0.15);
+                float inRoom = 1.0 - unity_OrthoParams.w;   // card and icon photos (flat camera) stay normally lit
+                col += base * saturate(dot(n, -_HauntLamp.xyz)) * _HauntLamp.w * inRoom;
+                col *= 1.0 + _HauntRoom.rgb * inRoom;
+                col = lerp(half3(0.035, 0.040, 0.045), col, exp(-_HauntRoom.w * inRoom * length(GetCameraPositionWS() - i.ws)));
                 return half4(col, 1.0);
             }
             ENDHLSL

@@ -90,6 +90,7 @@ namespace ARPartyHorror
         [SerializeField] private SpitterArPresenter spitterPresenter;
         [SerializeField] private CrimsonJackArPresenter crimsonJackPresenter;
         [SerializeField] private ScarecrowArPresenter scarecrowPresenter;
+        [SerializeField] private RoomLight roomLight;
         [SerializeField] private RoomHauntEffects roomEffects;
         [SerializeField] private HauntMonsters monsters;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
@@ -451,6 +452,7 @@ namespace ARPartyHorror
             if (spitterPresenter == null) spitterPresenter = GetOrAddChildComponent<SpitterArPresenter>(nameof(SpitterArPresenter));
             if (crimsonJackPresenter == null) crimsonJackPresenter = GetOrAddChildComponent<CrimsonJackArPresenter>(nameof(CrimsonJackArPresenter));
             if (scarecrowPresenter == null) scarecrowPresenter = GetOrAddChildComponent<ScarecrowArPresenter>(nameof(ScarecrowArPresenter));
+            if (roomLight == null) roomLight = GetOrAddChildComponent<RoomLight>(nameof(RoomLight));
             if (roomEffects == null) roomEffects = GetOrAddChildComponent<RoomHauntEffects>(nameof(RoomHauntEffects));
             if (monsters == null) monsters = GetOrAddChildComponent<HauntMonsters>(nameof(HauntMonsters));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
@@ -572,6 +574,7 @@ namespace ARPartyHorror
                 if (crimsonJackPresenter != null) crimsonJackPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
                 if (scarecrowPresenter != null) scarecrowPresenter.Bind(minotaurClient, locationTracker, poseSource, handsFreeController);
             }
+            if (roomLight != null) roomLight.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
             if (occlusionMeshLoader != null && locationTracker != null)
             {

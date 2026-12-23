@@ -44,6 +44,10 @@ Shader "Hidden/Haunt/Monster"
             float _Alert;    // 0..1 "can be struck now"
             CBUFFER_END
 
+            // The real room, set for every monster by RoomLight.cs. All zero (editor pictures, no AR) means "as painted".
+            float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
+            float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
+
             struct Attributes { float3 p : POSITION; float3 n : NORMAL; float4 c : COLOR; };
             struct Varyings
             {
@@ -144,6 +148,9 @@ Shader "Hidden/Haunt/Monster"
                 col += pow(saturate(dot(bn, normalize(torch + view))), lerp(14.0, 70.0, wet)) * wet * 1.5 * ao;
                 half rim = pow(1.0 - saturate(dot(bn, view)), 3.5);
                 col += rim * half3(0.10, 0.15, 0.19) * ao;
+                col += albedo * saturate(dot(bn, -_HauntLamp.xyz)) * _HauntLamp.w * ao;   // the lit side matches the furniture
+                col *= 1.0 + _HauntRoom.rgb;
+                col = lerp(half3(0.035, 0.040, 0.045), col, exp(-_HauntRoom.w * length(GetCameraPositionWS() - i.ws)));
                 col += _Alert * (rim * 1.4 + 0.10) * half3(1.0, 0.10, 0.04);
 
                 half flick = 0.8 + 0.2 * sin(_Age * 11.0 + _Seed * 40.0) * sin(_Age * 7.3);

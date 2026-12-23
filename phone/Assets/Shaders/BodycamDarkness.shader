@@ -32,7 +32,7 @@ Shader "Hidden/Haunt/BodycamDarkness"
             float4 _HP3; // x flicker           y band       z exposure              w aces mix
             float4 _HP4; // x black lift        y saturation z fx on (1) / off (0)   w dropout
             float4 _HP5; // x ambient floor     y grain size z tint strength         w barrel distortion
-            float4 _HP6; // x chroma bleed      yzw unused
+            float4 _HP6; // x chroma bleed      y room light taken away   zw unused
             float4 _HTint;
 
             // Dave Hoskins hash (no sin(): stable on mobile precision).
@@ -131,7 +131,7 @@ Shader "Hidden/Haunt/BodycamDarkness"
                 float lit = _HP5.x + _HP0.z * cone * flicker * (1.0 - _HP5.x);
                 float gain = lerp(1.0, lit, _HP0.y);
                 gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y; // slightly blown hot spot in the beam
-                col *= gain;
+                col *= gain * (1.0 - _HP6.y); // room-wide blackout or flicker from the host
 
                 // ---- bodycam grade: ACES-ish blown highlights, desaturate -------------------------------
                 float3 graded = AcesFilm(col * _HP3.z);
