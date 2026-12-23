@@ -145,7 +145,7 @@ namespace ARPartyHorror.Haunt
                 hostId = SafeString(hauntObj["host"]);
 
                 var shopObj = hauntObj["shop"] as JObject;
-                if (shopObj != null && !view.isEncounterInventory)
+                if (shopObj != null)
                 {
                     view.shopOpen = SafeBool(shopObj["open"], false);
                     ParseCatalog(shopObj["catalog"] as JArray, view.catalog);
@@ -179,18 +179,21 @@ namespace ARPartyHorror.Haunt
                 view.professionId = string.IsNullOrWhiteSpace(prof) ? null : prof.Trim();
                 view.spotterArmed = SafeBool(youObj["spotterArmed"], false);
 
-                if (view.isEncounterInventory)
-                {
-                    ParseEncounterInventory(youObj, scenario, view.encounterItems);
-                }
-                else
-                {
-                    ParseOwnedItems(youObj["items"] as JArray, view.ownedItems);
-                }
+                if (view.isEncounterInventory) ParseEncounterInventory(youObj, scenario, view.encounterItems);
+                // Haunts with their own pickups keep those in you.items; the shop's bag has its own key there.
+                var bag = youObj["shopItems"] as JArray ?? (view.isEncounterInventory ? null : youObj["items"] as JArray);
+                ParseOwnedItems(bag, view.ownedItems);
+                if (view.strikeTargets.Count == 0) ParseStrikeTargetList(youObj["strikeTargets"] as JArray, view.strikeTargets);
             }
 
             return view;
         }
+
+        /// <summary>
+        /// Bottom of the quick-use row: 0.325 is kept free for it, except in the nine haunts whose own HUD fills 0.33..0.42.
+        /// </summary>
+        public static float QuickUseMinY(MinotaurView view) =>
+            view != null && view.IsNonMinotaurHaunt && !view.IsWave13Haunt && !view.IsDemonHaunt && !view.IsTrollHaunt ? 0.43f : 0.325f;
 
         /// <summary>Returns true when <paramref name="entry"/> is valid and <paramref name="coins"/> covers its cost.</summary>
         public static bool CanAfford(int coins, ShopCatalogEntry entry)
@@ -509,7 +512,7 @@ namespace ARPartyHorror.Haunt
     }
 
     /// <summary>
-    /// Minimal uGUI controller for lobby profession selection, breather shop purchases, and round quick-use item loadout.
+    /// Minimal uGUI controller for breather shop purchases and the round quick-use bag. Professions are chosen on the PlayerCard.
     /// Uses Canvas sortingOrder 460 (strictly below RecHudOverlay's 500) and stays clear of the bottom ALL-STOP / RESUME bar
     /// and top REC HUD so safety controls are never obscured or blocked.
     /// </summary>
@@ -520,6 +523,7 @@ namespace ARPartyHorror.Haunt
             public Button button;
             public Image background;
             public Text label;
+            public RawImage icon;
             public string actionId;
         }
 
@@ -532,8 +536,7 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private bool requireRoomLocalization = false;
 
         private static readonly Color PanelBgColor = new Color(0.06f, 0.07f, 0.11f, 0.88f);
-        private static readonly Color ProfessionIdleColor = new Color(0.18f, 0.22f, 0.30f, 0.94f);
-        private static readonly Color ProfessionSelectedColor = new Color(0.16f, 0.56f, 0.44f, 0.98f);
+        private static readonly Color SlotIdleColor = new Color(0.18f, 0.22f, 0.30f, 0.94f);
         private static readonly Color ShopBuyEnabledColor = new Color(0.16f, 0.44f, 0.68f, 0.95f);
         private static readonly Color ShopBuyDisabledColor = new Color(0.24f, 0.24f, 0.28f, 0.78f);
         private static readonly Color SkipButtonColor = new Color(0.70f, 0.36f, 0.12f, 0.96f);
@@ -552,12 +555,6 @@ namespace ARPartyHorror.Haunt
 
         private Canvas _canvas;
         private Font _font;
-
-        // Lobby UI
-        private GameObject _lobbyPanel;
-        private Text _lobbySubtitle;
-        private RectTransform _lobbyListRoot;
-        private readonly List<ActionSlot> _professionSlots = new List<ActionSlot>();
 
         // Breather shop UI
         private GameObject _breatherPanel;
@@ -738,12 +735,6 @@ namespace ARPartyHorror.Haunt
             return _shopView.isHost || (client != null && client.IsHost);
         }
 
-        private void OnSelectProfessionClicked(string professionId)
-        {
-            if (IsMenuGated() || string.IsNullOrEmpty(professionId)) return;
-            client.SelectProfession(professionId);
-        }
-
         private void OnBuyItemClicked(string itemId)
         {
             if (IsCombatGated() || string.IsNullOrEmpty(itemId)) return;
@@ -784,7 +775,6 @@ namespace ARPartyHorror.Haunt
 
         private void HideAllPanels()
         {
-            if (_lobbyPanel != null && _lobbyPanel.activeSelf) _lobbyPanel.SetActive(false);
             if (_breatherPanel != null && _breatherPanel.activeSelf) _breatherPanel.SetActive(false);
             if (_quickUseBar != null && _quickUseBar.activeSelf) _quickUseBar.SetActive(false);
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
@@ -803,11 +793,7 @@ namespace ARPartyHorror.Haunt
                 return;
             }
 
-            if (BreatherShopLogic.IsLobbyPhase(phase))
-            {
-                RefreshLobbyUi();
-            }
-            else if (BreatherShopLogic.IsBreatherPhase(phase))
+            if (BreatherShopLogic.IsBreatherPhase(phase))
             {
                 RefreshBreatherUi();
             }
@@ -817,69 +803,13 @@ namespace ARPartyHorror.Haunt
             }
             else
             {
-                // PREP, COMPLETE, FAILED, STOPPED, or unknown phase
+                // LOBBY (PlayerCard owns it), PREP, COMPLETE, FAILED, STOPPED, or unknown phase
                 HideAllPanels();
-            }
-        }
-
-        private void RefreshLobbyUi()
-        {
-            if (_breatherPanel != null && _breatherPanel.activeSelf) _breatherPanel.SetActive(false);
-            if (_quickUseBar != null && _quickUseBar.activeSelf) _quickUseBar.SetActive(false);
-            if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
-
-            var professions = _shopView.professions;
-            bool showLobby = professions != null && professions.Count > 0;
-            if (_lobbyPanel != null && _lobbyPanel.activeSelf != showLobby)
-            {
-                _lobbyPanel.SetActive(showLobby);
-            }
-            if (!showLobby) return;
-
-            int cap = BreatherShopLogic.ResolveCapacity(_shopView.professionId, professions);
-            string selectedName = null;
-            for (int i = 0; i < professions.Count; i++)
-            {
-                if (string.Equals(professions[i].id, _shopView.professionId, StringComparison.OrdinalIgnoreCase))
-                {
-                    selectedName = professions[i].name;
-                    break;
-                }
-            }
-            if (_lobbySubtitle != null)
-            {
-                _lobbySubtitle.text = !string.IsNullOrEmpty(selectedName)
-                    ? "SELECTED: " + selectedName.ToUpperInvariant() + " (" + cap + " SLOTS)"
-                    : "CHOOSE A ROLE (DEFAULT " + BreatherShopLogic.DefaultItemCapacity + " SLOTS)";
-            }
-
-            bool menuGated = IsMenuGated();
-            EnsureSlotPool(_professionSlots, professions.Count, _lobbyListRoot, "ProfBtn", OnSelectProfessionClicked, 30);
-            LayoutVerticalSlots(_professionSlots, professions.Count);
-
-            for (int i = 0; i < _professionSlots.Count; i++)
-            {
-                var slot = _professionSlots[i];
-                bool active = i < professions.Count;
-                if (slot.button.gameObject.activeSelf != active) slot.button.gameObject.SetActive(active);
-                if (!active) continue;
-
-                var p = professions[i];
-                bool isSelected = !string.IsNullOrEmpty(_shopView.professionId) &&
-                                  string.Equals(p.id, _shopView.professionId, StringComparison.OrdinalIgnoreCase);
-
-                slot.actionId = p.id;
-                slot.background.color = isSelected ? ProfessionSelectedColor : ProfessionIdleColor;
-                slot.button.interactable = !menuGated;
-
-                string header = (isSelected ? "[ACTIVE] " : "") + p.name + "  (" + p.capacity + " slots)";
-                slot.label.text = string.IsNullOrEmpty(p.effect) ? header : header + "\n" + p.effect;
             }
         }
 
         private void RefreshBreatherUi()
         {
-            if (_lobbyPanel != null && _lobbyPanel.activeSelf) _lobbyPanel.SetActive(false);
             if (_quickUseBar != null && _quickUseBar.activeSelf) _quickUseBar.SetActive(false);
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
             if (_breatherPanel != null)
@@ -893,15 +823,16 @@ namespace ARPartyHorror.Haunt
 
             int cap = BreatherShopLogic.ResolveCapacity(_shopView.professionId, _shopView.professions);
             int ownedCount = _shopView.ownedItems != null ? _shopView.ownedItems.Count : 0;
+            var catalog = _shopView.catalog;
+            int count = catalog != null ? catalog.Count : 0;
             if (_breatherTitleText != null)
-                _breatherTitleText.text = _shopView.isEncounterInventory ? "BREATHER" : "BREATHER SHOP";
+                _breatherTitleText.text = count == 0 ? "BREATHER" : "BREATHER SHOP";
             if (_breatherStatsText != null)
             {
                 string stats = "COINS: " + _shopView.coins + "   |   BAG: " + ownedCount + "/" + cap;
                 if (_shopView.spotterArmed) stats += "   |   SPOTTER";
-                _breatherStatsText.text = _shopView.isEncounterInventory
-                    ? "CARRIED ITEMS: " + _shopView.encounterItems.Count
-                    : stats;
+                if (_shopView.encounterItems.Count > 0) stats += "   |   CARRYING: " + string.Join(", ", _shopView.encounterItems);
+                _breatherStatsText.text = stats;
             }
 
             if (_breatherTimerText != null)
@@ -914,8 +845,6 @@ namespace ARPartyHorror.Haunt
 
             bool menuGated = IsMenuGated();
             bool buyGated = IsCombatGated();
-            var catalog = _shopView.catalog;
-            int count = catalog != null ? catalog.Count : 0;
             if (_breatherEmptyText != null)
             {
                 _breatherEmptyText.text = _shopView.isEncounterInventory
@@ -940,6 +869,8 @@ namespace ARPartyHorror.Haunt
                 slot.actionId = item.id;
                 slot.button.interactable = canBuy;
                 slot.background.color = canBuy ? ShopBuyEnabledColor : ShopBuyDisabledColor;
+                slot.icon.texture = Things.Icon(Things.SlugOf(item.sourceId));
+                slot.icon.enabled = slot.icon.texture != null;
 
                 string title = item.name + "  -  " + item.cost + "c";
                 if (item.uses > 1) title += " (" + item.uses + " uses)";
@@ -962,7 +893,6 @@ namespace ARPartyHorror.Haunt
 
         private void RefreshRoundQuickUseUi()
         {
-            if (_lobbyPanel != null && _lobbyPanel.activeSelf) _lobbyPanel.SetActive(false);
             if (_breatherPanel != null && _breatherPanel.activeSelf) _breatherPanel.SetActive(false);
 
             if (_spotterBadge != null && _spotterBadge.activeSelf != _shopView.spotterArmed)
@@ -978,6 +908,10 @@ namespace ARPartyHorror.Haunt
                 _quickUseBar.SetActive(showBar);
             }
             if (!showBar) return;
+
+            float y = BreatherShopLogic.QuickUseMinY(_lastView);
+            B4Ui.Anchor((RectTransform)_quickUseBar.transform, 0.03f, y, 0.97f, y + 0.07f);
+            B4Ui.Anchor((RectTransform)_spotterBadge.transform, 0.64f, y + 0.077f, 0.97f, y + 0.111f);
 
             bool combatGated = IsCombatGated();
             EnsureSlotPool(_quickUseSlots, count, _quickUseListRoot, "QuickUseBtn", OnUseItemClicked, 30);
@@ -996,6 +930,8 @@ namespace ARPartyHorror.Haunt
                 slot.actionId = useId;
                 slot.button.interactable = canUse;
                 slot.background.color = canUse ? QuickUseItemColor : ShopBuyDisabledColor;
+                slot.icon.texture = Things.Icon(Things.SlugOf(item.sourceId));
+                slot.icon.enabled = slot.icon.texture != null;
                 slot.label.text = item.uses > 1 ? item.name + " x" + item.uses : item.name;
             }
         }
@@ -1009,32 +945,9 @@ namespace ARPartyHorror.Haunt
             _canvas = B4Ui.MakeCanvas("BreatherShopCanvas", sortingOrder, transform);
             var root = _canvas.transform;
 
-            BuildLobbyPanel(root);
             BuildBreatherPanel(root);
             BuildQuickUseBar(root);
             HideAllPanels();
-        }
-
-        private void BuildLobbyPanel(Transform root)
-        {
-            // Strictly between y 0.16..0.84 so RecHudOverlay top HUD (y > 0.90) and bottom ALL-STOP/RESUME (y < 0.11) stay unobstructed.
-            var panelGo = new GameObject("LobbyProfessionPanel");
-            panelGo.transform.SetParent(root, false);
-            var img = panelGo.AddComponent<Image>();
-            img.color = PanelBgColor;
-            B4Ui.Anchor((RectTransform)panelGo.transform, 0.05f, 0.16f, 0.95f, 0.84f);
-            _lobbyPanel = panelGo;
-
-            var title = B4Ui.MakeText(panelGo.transform, "Title", "SELECT PROFESSION", 44, _font, TextAnchor.MiddleCenter, Color.white);
-            B4Ui.Anchor(title.rectTransform, 0.04f, 0.90f, 0.96f, 0.98f);
-
-            _lobbySubtitle = B4Ui.MakeText(panelGo.transform, "Subtitle", "", 28, _font, TextAnchor.MiddleCenter, new Color(0.80f, 0.92f, 0.88f, 1f));
-            B4Ui.Anchor(_lobbySubtitle.rectTransform, 0.04f, 0.83f, 0.96f, 0.90f);
-
-            var listGo = new GameObject("ProfessionList", typeof(RectTransform));
-            listGo.transform.SetParent(panelGo.transform, false);
-            _lobbyListRoot = (RectTransform)listGo.transform;
-            B4Ui.Anchor(_lobbyListRoot, 0.04f, 0.04f, 0.96f, 0.81f);
         }
 
         private void BuildBreatherPanel(Transform root)
@@ -1102,7 +1015,7 @@ namespace ARPartyHorror.Haunt
             while (pool.Count < needed)
             {
                 int idx = pool.Count;
-                var btn = B4Ui.MakeButton(parent, prefix + "_" + idx, "", _font, ProfessionIdleColor, 0f, 0f, 1f, 1f);
+                var btn = B4Ui.MakeButton(parent, prefix + "_" + idx, "", _font, SlotIdleColor, 0f, 0f, 1f, 1f);
                 var img = btn.GetComponent<Image>();
                 var lbl = btn.GetComponentInChildren<Text>(true);
                 if (lbl != null)
@@ -1113,7 +1026,11 @@ namespace ARPartyHorror.Haunt
                     lbl.resizeTextMaxSize = fontSize;
                     lbl.verticalOverflow = VerticalWrapMode.Truncate;
                 }
-                var slot = new ActionSlot { button = btn, background = img, label = lbl, actionId = null };
+                // The model stands on the left third, the words take the rest.
+                float split = pool == _catalogSlots ? 0.24f : 0.34f;
+                RawImage icon = PlayerCard.Picture(btn.transform, "Icon", 0.01f, 0.02f, split, 0.98f);
+                B4Ui.Anchor(lbl.rectTransform, split + 0.01f, 0.02f, 0.99f, 0.98f);
+                var slot = new ActionSlot { button = btn, background = img, label = lbl, icon = icon, actionId = null };
                 btn.onClick.AddListener(() => onClick(slot.actionId));
                 pool.Add(slot);
             }

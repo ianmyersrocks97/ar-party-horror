@@ -96,6 +96,7 @@ namespace ARPartyHorror
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
+        [SerializeField] private PlayerCard playerCard;
         [SerializeField] private HostRoundControls hostRoundControls;
         [SerializeField] private P3JoinFallbackController joinFallback;
 
@@ -457,6 +458,7 @@ namespace ARPartyHorror
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
+            if (playerCard == null) playerCard = GetOrAddChildComponent<PlayerCard>(nameof(PlayerCard));
             if (hostRoundControls == null) hostRoundControls = GetOrAddChildComponent<HostRoundControls>("HostRoundControls");
             if (joinFallback == null) joinFallback = GetOrAddChildComponent<P3JoinFallbackController>("P3JoinFallbackController");
         }

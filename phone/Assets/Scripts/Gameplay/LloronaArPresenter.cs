@@ -1360,6 +1360,7 @@ namespace ARPartyHorror.Haunt
             text.gameObject.SetActive(true);
             if (text.text != label) text.text = label;
             text.transform.SetPositionAndRotation(position + Vector3.up * height, camera.transform.rotation);
+            Things.Under(text, position);
         }
 
         private bool TryLocate(string id, out Vector3 position)

@@ -933,6 +933,7 @@ namespace ARPartyHorror.Haunt
             if (text.text != wantedMarker.label) text.text = wantedMarker.label;
             text.color = wantedMarker.colour;
             text.transform.SetPositionAndRotation(position + Vector3.up * wantedMarker.height, camera.transform.rotation);
+            Things.Under(text, position);
             if (wantedMarker.monster == null) MonsterBody.Release(text);
             else MonsterBody.Under(text, wantedMarker.monster, wantedMarker.bareName, wantedMarker.height, camera);
         }

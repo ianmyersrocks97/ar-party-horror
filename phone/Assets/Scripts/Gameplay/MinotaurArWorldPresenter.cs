@@ -260,6 +260,7 @@ namespace ARPartyHorror.Haunt
                 {
                     if (_offerList.Count >= MaxOfferingMarkers) continue;
                     slot = new OfferingSlot { anchor = MakeProp("Offering " + o.id, PrimitiveType.Sphere, offeringColor, new Vector3(0.16f, 0.16f, 0.16f), 0.12f), phase = _offerList.Count * 0.7f };
+                    slot.anchor.root.GetComponentInChildren<Renderer>(true).enabled = false; // HauntMonsters shows the real object
                     _offerById[o.id] = slot;
                     _offerList.Add(slot);
                 }
