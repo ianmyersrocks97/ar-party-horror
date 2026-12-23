@@ -66,6 +66,7 @@ const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
 const RIDDLE_BANK = require('../minotaur-scene/sandbox/content/haunt-finales-troll-riddles.json');
+const { soak } = require('./haunt-shop.js');
 
 const TROLL_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H9-03.troll-toll');
 const roleNode = (role, fallback) => (
@@ -811,7 +812,7 @@ function createTrollHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     cancelHold(pid, 'bearer-damaged');
     log('damage', { playerId: pid, amount, hp: p.hp, source });
     if (p.hp === 0) goDown(p, source);
@@ -2554,6 +2555,7 @@ function createTrollHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,

@@ -32,6 +32,7 @@ const {
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
+const { soak } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H2-02.shoggoth-banish'; // SOURCE: slice id
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -737,7 +738,7 @@ function createShoggothHaunt(options = {}) {
     const p = player(pid);
     if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
     if (isPossessed(pid)) return false; // the Chosen is never killable: nothing reduces their HP
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('hit', { playerId: pid, source });
     // Being hit deals damage; it does not end a ritual hold (r1 P1-2). A revive channel is still interrupted.
     cancelRevivesBy(pid, 'bearer-damaged');
@@ -1676,6 +1677,7 @@ function createShoggothHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

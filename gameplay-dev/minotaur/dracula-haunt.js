@@ -24,6 +24,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const RITUAL_CONFIG = require('../minotaur-scene/sandbox/content/dracula-mirror-ritual.json');
+const { soak } = require('./haunt-shop.js');
 
 const SCENARIO_ID = RITUAL_CONFIG.scenarioId;           // 'H6-01.dracula'
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';  // campaign-lifecycle.cjs infrastructure definition
@@ -445,7 +446,7 @@ function createDraculaHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     // Taking damage interrupts active holds (garlic ward / crucifix ritual)
     cancelHold(pid, 'bearer-damaged');
     log('damage', { playerId: pid, amount, hp: p.hp, source });
@@ -1550,6 +1551,7 @@ function createDraculaHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,

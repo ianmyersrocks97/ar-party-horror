@@ -32,6 +32,7 @@ const {
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
+const { soak } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H4-02.noose-cut'; // SOURCE: slice id
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -688,7 +689,7 @@ function createHangedHaunt(options = {}) {
   function damage(pid, amount, source) {
     const p = player(pid);
     if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('hit', { playerId: pid, source });
     // Positive HP damage interrupts the actor's channel, EXCEPT the light hold: being hit deals damage only (overseer r1).
     const own = S.holds.get(pid);
@@ -1618,6 +1619,7 @@ function createHangedHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

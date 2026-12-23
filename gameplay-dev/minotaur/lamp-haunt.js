@@ -15,6 +15,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
+const { soak } = require('./haunt-shop.js');
 
 const {
   createHauntKit, createMulberry32, mixSeed32, normalizeNonce, freshNonce, floorMs, clone, fail, ok,
@@ -574,7 +575,7 @@ function createLampHaunt(options = {}) {
   function damage(pid, amount, source) {
     const p = player(pid);
     if (!p || p.downed || !isPlay()) return false;
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('hit', { playerId: pid, source });
     cancelRevivesBy(pid, 'bearer-damaged'); // a lamp hold survives the hit; a revive does not
     if (p.hp === 0) kit.down(pid, { source });
@@ -1210,6 +1211,7 @@ function createLampHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

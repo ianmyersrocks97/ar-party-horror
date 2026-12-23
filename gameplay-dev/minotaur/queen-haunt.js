@@ -24,6 +24,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const WARD_CONFIG = require('../minotaur-scene/sandbox/content/queen-vent-ward.json');
+const { soak } = require('./haunt-shop.js');
 
 const SCENARIO_ID = WARD_CONFIG.scenario;               // 'H3-01.the-queen'
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';  // campaign-lifecycle.cjs infrastructure definition
@@ -598,7 +599,7 @@ function createQueenHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     // Taking damage interrupts active seal hold without consuming ward uses or sanity
     cancelHold(pid, 'bearer-damaged');
     log('damage', { playerId: pid, amount, hp: p.hp, source });
@@ -1801,6 +1802,7 @@ function createQueenHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,

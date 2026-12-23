@@ -19,6 +19,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
+const { soak } = require('./haunt-shop.js');
 
 const {
   createHauntKit, createMulberry32, normalizeNonce, freshNonce, damageWindow, floorMs, clone, fail, ok,
@@ -563,7 +564,7 @@ function createCrimsonJackHaunt(options = {}) {
   function damage(pid, amount, source) {
     const p = player(pid);
     if (!p || p.downed || !isPlay()) return false;
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('hit', { playerId: pid, source });
     cancelRevivesBy(pid, 'bearer-damaged'); // a hit ends a revive, never a door hold
     if (p.hp === 0) kit.down(p.id, { source });
@@ -1282,6 +1283,7 @@ function createCrimsonJackHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

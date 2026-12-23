@@ -29,6 +29,7 @@ const {
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
+const { soak } = require('./haunt-shop.js');
 
 const SLICE = ((FINALES && FINALES.scenarios) || []).find((s) => s.id === 'H7-02.kraken-head');
 const roleNode = (name, fallback) => (SLICE && SLICE.roles && SLICE.roles[name]) || fallback;
@@ -659,7 +660,7 @@ function createKrakenHaunt(options = {}) {
     const p = player(pid);
     if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
     if (p.trackingImmune) { kit.plog('damage-blocked-tracking-loss', { playerId: pid, amount, source }); return false; }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('damage', { playerId: pid, amount, source });
     if (p.hp === 0) kit.down(pid, { source });
     else {
@@ -1515,6 +1516,7 @@ function createKrakenHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

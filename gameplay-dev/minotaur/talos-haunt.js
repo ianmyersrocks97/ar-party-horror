@@ -26,6 +26,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const ROBOT_CONFIG = require('../minotaur-scene/sandbox/content/robot-haunt-definitions.json');
+const { soak } = require('./haunt-shop.js');
 
 const TALOS_SCENARIO = ROBOT_CONFIG.scenarios.find((s) => s.id === 'finale:H10-01');
 const MECH_SCENARIO = ROBOT_CONFIG.scenarios.find((s) => s.id === 'finale:H10-03');
@@ -560,7 +561,7 @@ function createTalosHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     // Taking damage interrupts active defuse hold without consuming defuse-kit
     cancelHold(pid, 'bearer-damaged');
     log('damage', { playerId: pid, amount, hp: p.hp, source });
@@ -1766,6 +1767,7 @@ function createTalosHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,

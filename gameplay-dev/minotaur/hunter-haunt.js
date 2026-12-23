@@ -22,6 +22,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const EXTRA = require('../minotaur-scene/sandbox/content/extra-haunts.cjs');
+const { soak } = require('./haunt-shop.js');
 
 const {
   createHauntKit, createMulberry32, damageWindow, freshNonce, normalizeNonce, floorMs, clone, fail, ok,
@@ -365,7 +366,7 @@ function createHunterHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('damage', { playerId: pid, amount, source });
     if (p.hp === 0) kit.down(pid, { source });
     else interruptActor(pid, 'bearer-damaged');
@@ -1402,6 +1403,7 @@ function createHunterHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

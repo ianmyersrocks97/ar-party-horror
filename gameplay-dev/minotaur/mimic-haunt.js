@@ -19,6 +19,7 @@ const {
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS,
 } = require('./haunt-kit.js');
+const { soak } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H10-02.third-call';
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -528,7 +529,7 @@ function createMimicHaunt(options = {}) {
   // ------------------------------------------------------------ damage / down / revive / stun
   function damage(pid, amount, source) {
     const p = player(pid);
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('hit', { playerId: pid, source });
     cancelRevivesBy(pid, 'bearer-damaged'); // a hit never ends an objective hold
     if (p.hp === 0) kit.down(pid, { source });
@@ -1237,6 +1238,7 @@ function createMimicHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

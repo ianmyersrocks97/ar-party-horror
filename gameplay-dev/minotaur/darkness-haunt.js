@@ -28,6 +28,7 @@ const {
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
+const { soak } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H1-01.burn-the-darkness'; // SOURCE slice id (extra-haunts.cjs:7)
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -289,7 +290,7 @@ function createDarknessHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('damage', { playerId: pid, source }); // exact HP is self-view only (spec s11): the amount goes to the Director log
     kit.plog('damage', { playerId: pid, amount, source });
     if (p.hp === 0) kit.down(pid, { source });
@@ -1049,6 +1050,7 @@ function createDarknessHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

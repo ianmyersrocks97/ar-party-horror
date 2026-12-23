@@ -36,6 +36,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const FINALES_CONFIG = require('../minotaur-scene/sandbox/content/haunt-finales.json');
+const { soak } = require('./haunt-shop.js');
 
 const DROWNED_SCENARIO = FINALES_CONFIG.scenarios.find((s) => s.id === 'H4-03.drowned-seal');
 
@@ -744,7 +745,7 @@ function createDrownedHaunt(options = {}) {
     }
     const sanityLoss = opts && Number.isInteger(opts.sanityDamage) && opts.sanityDamage > 0 ? opts.sanityDamage : 0;
     const interruptHold = !opts || opts.interruptHold !== false;
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     if (sanityLoss > 0) p.sanity = Math.max(0, p.sanity - sanityLoss);
     if (interruptHold) cancelHold(pid, 'bearer-damaged');
     log('damage', {
@@ -2191,6 +2192,7 @@ function createDrownedHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,

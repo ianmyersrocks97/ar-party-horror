@@ -27,6 +27,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
+const { soak } = require('./haunt-shop.js');
 
 const {
   createHauntKit, normalizeNonce, freshNonce, damageWindow, floorMs, clone, fail, ok,
@@ -507,7 +508,7 @@ function createCamazotzHaunt(options = {}) {
   function damage(pid, amount, source) {
     const p = player(pid);
     if (!p || p.downed || !isPlay() || !Number.isInteger(amount) || amount <= 0) return false;
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     log('hit', { playerId: pid, source }); // never the amount: exact HP stays self-only
     // Damage never breaks a light hold (only a swoop can reach a holder; going down still ends it in the kit).
     cancelRevivesBy(pid, 'bearer-damaged');
@@ -1281,6 +1282,7 @@ function createCamazotzHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

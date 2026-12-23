@@ -26,6 +26,7 @@
 const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
+const { soak } = require('./haunt-shop.js');
 const {
   createHauntKit, createMulberry32, freshNonce, normalizeNonce, validateLayout, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL,
@@ -388,7 +389,7 @@ function createFloodHaunt(options = {}) {
     if (!p || p.downed || !isPlay() || p.trackingImmune) return false;
     p.sanity = Math.max(0, p.sanity - sanity); // Sanity alone never downs and never interrupts a channel
     if (hp > 0) {
-      p.hp = Math.max(0, p.hp - hp);
+      p.hp = Math.max(0, p.hp - soak(p, hp));
       cancelPlayerChannels(pid, 'damaged'); // positive HP damage interrupts the actor's channel immediately
     }
     log('damage', { playerId: pid, source });
@@ -1151,6 +1152,7 @@ function createFloodHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

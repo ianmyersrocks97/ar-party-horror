@@ -18,6 +18,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
+const { soak } = require('./haunt-shop.js');
 const {
   createHauntKit, freshNonce, normalizeNonce, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES, BREATHER_MS, DISCONNECT_GRACE_MS,
@@ -283,7 +284,7 @@ function createSpitterHaunt(options = {}) {
     const p = player(pid);
     const acid = source === 'acid';
     if (!(acid ? damageable(p) : strikable(p)) || !isPlay()) return false;
-    const dealt = acid ? Math.min(amount, p.hp - 1) : Math.min(amount, p.hp);
+    const dealt = acid ? Math.min(amount, p.hp - 1) : Math.min(soak(p, amount), p.hp);
     if (dealt <= 0) { log('damage', { playerId: pid, source }); return false; } // same public line at 1 HP as at any other
     p.hp -= dealt;
     log('damage', { playerId: pid, source }); // exact HP is self-view only
@@ -991,6 +992,7 @@ function createSpitterHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     join: addPlayer,
     setConnected,

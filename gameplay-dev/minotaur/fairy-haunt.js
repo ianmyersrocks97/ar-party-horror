@@ -38,6 +38,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
+const { soak } = require('./haunt-shop.js');
 
 const FAIRY_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H9-02.fairy-vote');
 
@@ -632,7 +633,7 @@ function createFairyHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     cancelHold(pid, 'bearer-damaged');
     log('damage', { playerId: pid, amount, hp: p.hp, source });
     if (p.hp === 0) goDown(p, source);
@@ -2374,6 +2375,7 @@ function createFairyHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,

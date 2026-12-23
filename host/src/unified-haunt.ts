@@ -476,6 +476,22 @@ const MicStatusSchema = z.object({
 }).strict();
 type MicStatus = z.infer<typeof MicStatusSchema>['status'];
 const MIC_STATUS_MIN_MS = 500;
+const LOOK_MIN_MS = 150;
+
+// The shop and the player card are the same in every haunt.
+const ShopCommandSchema = z.discriminatedUnion('type', [
+  action('selectProfession').extend({ professionId: entityId }),
+  action('shopBuy').extend({ itemId: entityId }),
+  // Only things from the shop bag: a haunt's own items keep that haunt's stricter command list.
+  action('useItem').extend({ itemId: z.string().regex(/^(shop-item-\d{1,6}|brick|medkit|snack|shield)$/), targetId: entityId.optional() }),
+]);
+const LookSchema = z.object({
+  type: lit('setLook'), ...kitEnvelope,
+  head: z.number().int().min(1).max(67),
+  belief: z.string().regex(/^belief-([1-9]|1\d|2[0-6])$/),
+  profession: z.string().regex(/^profession-([1-9]|[1-9]\d|10[0-5])$/),
+}).strict();
+type Look = Pick<z.infer<typeof LookSchema>, 'head' | 'belief' | 'profession'>;
 
 const WAVE13_REJOIN_TTL_MS = 60_000;
 const WAVE13_EVENT_KEYS = [
@@ -487,6 +503,7 @@ const WAVE13_EVENT_KEYS = [
 function publicSeat(p: any) {
   return {
     id: p.id, name: p.name, nodeId: p.nodeId, connected: Boolean(p.connected), downed: Boolean(p.downed),
+    professionId: p.professionId,
     stone: p.stone, role: p.role, roles: p.roles,
     // Hunter: a freeze id is public so a teammate at the same node can thaw (undefined, so absent, for every other haunt).
     frozen: p.frozen,
@@ -850,6 +867,8 @@ interface SessionEntry {
   goneAt: number;
   trackingState: 'tracking' | 'limited' | 'lost';
   micStatus?: MicStatus;
+  look?: Look;
+  lookAt?: number;
   micAt?: number;
 }
 
@@ -884,6 +903,7 @@ export function registerUnifiedHaunt(
 ): UnifiedHauntHandle {
   const repoRoot = findRepoRoot(options.appRoot);
   const { createHaunt, ATTACK_CONFIG: minotaurAttack } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
+  const { withShop } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-shop.js'));
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
   const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
@@ -960,7 +980,9 @@ export function registerUnifiedHaunt(
     ? activePackage.roomId
     : defaultLayout.roomId;
 
-  function createHauntInstance(type: HauntType) {
+  // Minotaur and Demon have their own shop; every other engine gets the shared one.
+  const createHauntInstance = (type: HauntType) => withShop(createBareHaunt(type));
+  function createBareHaunt(type: HauntType) {
     const baseOpts = {
       roomId: hauntRoomId,
       seed: Number.isInteger(options.seed) ? options.seed : 1,
@@ -1247,6 +1269,23 @@ export function registerUnifiedHaunt(
     broadcastSnapshots(false);
   }
 
+  // What a player wears. Cosmetic, so it is room state and no engine ever sees it.
+  function handleLook(socket: Socket, entry: SocketState, frame: unknown): void {
+    const parsed = LookSchema.safeParse(frame);
+    if (!parsed.success) return sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
+    const session = sessions.get(entry.playerId);
+    if (!session) return;
+    const { head, belief, profession } = parsed.data;
+    if (JSON.stringify(session.look) === JSON.stringify({ head, belief, profession })) return;
+    const t = now();
+    if (session.lookAt !== undefined && t - session.lookAt < LOOK_MIN_MS) {
+      return sendError(socket, 'TOO_FAST', 'wait before changing your card again', parsed.data.commandId);
+    }
+    session.lookAt = t;
+    session.look = { head, belief, profession };
+    broadcastSnapshots(false);
+  }
+
   function buildSnapshotForPlayer(playerId: string): any {
     const rawSnap = haunt.getSnapshot(playerId);
     if (!rawSnap || typeof rawSnap !== 'object') return rawSnap;
@@ -1255,8 +1294,10 @@ export function registerUnifiedHaunt(
     return {
       ...rawSnap,
       hauntRevision,
-      ...(isWave13(hauntType)
-        ? { players: rawSnap.players.map((p: any) => ({ ...publicSeat(p), ...micField(p.id) })) } : {}),
+      players: rawSnap.players.map((p: any) => ({
+        ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
+        look: sessions.get(p.id)?.look,
+      })),
       haunt: rawSnap.haunt
         ? {
             ...rawSnap.haunt,
@@ -2255,7 +2296,8 @@ export function registerUnifiedHaunt(
 
       const st = entry;
       if (parsed?.type === 'micStatus') return handleMicStatus(socket, st, parsed);
-      const schema = isWave13(hauntType) ? WAVE13_COMMANDS[hauntType] : LegacyCommandSchema;
+      if (parsed?.type === 'setLook') return handleLook(socket, st, parsed);
+      const schema = isWave13(hauntType) ? WAVE13_COMMANDS[hauntType].or(ShopCommandSchema) : LegacyCommandSchema;
       const parsedCmd = schema.safeParse(parsed);
       if (!parsedCmd.success) {
         // Echo a well-formed envelope commandId even when the payload fails, so concurrent commands stay correlatable.

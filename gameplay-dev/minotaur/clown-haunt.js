@@ -36,6 +36,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES_WAVE2 = require('../minotaur-scene/sandbox/content/haunt-finales-wave2.json');
+const { soak } = require('./haunt-shop.js');
 
 const CLOWN_SCENARIO = HAUNT_FINALES_WAVE2.scenarios.find((s) => s.id === 'H0-03.humming-clown');
 
@@ -704,7 +705,7 @@ function createClownHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    p.hp = Math.max(0, p.hp - amount);
+    p.hp = Math.max(0, p.hp - soak(p, amount));
     cancelHold(pid, 'bearer-damaged');
     log('damage', { playerId: pid, amount, hp: p.hp, source });
     if (p.hp === 0) goDown(p, source);
@@ -2063,6 +2064,7 @@ function createClownHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _live: () => S, // haunt-shop.js only
     addPlayer,
     setConnected,
     setTrackingState,
