@@ -2,6 +2,7 @@
 using System;
 using System.IO;
 using ARPartyHorror.Haunt;
+using ARPartyHorror.Haunt.Bodycam;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -60,11 +61,51 @@ public static class RoomHauntEffectsCheck
         Require(fx.SpiritScattering, "spirit did not scatter when aimed at");
         Differs(plain, Shoot(camera, target, folder, "3-spirit-scattering"), "scattering spirit");
 
-        foreach (string name in new[] { RoomHauntEffects.SurfaceShader, RoomHauntEffects.SpiritShader })
+        // The shared room light, on a monster and an item, through the same globals and settings RoomLight.cs drives.
+        fx.HideAll();
+        var monster = MonsterBody.Ensure(new GameObject("monster"), "brute");
+        Require(monster != null, "no monster sculpt");
+        monster.Stand(new Vector3(-0.3f, 0f, 2.6f), eye, ahead);
+        monster.Advance(2f);
+        var item = GameObject.CreatePrimitive(PrimitiveType.Sphere);
+        item.transform.position = new Vector3(0.65f, 0.9f, 2f);
+        item.transform.localScale = Vector3.one * 0.35f;
+        item.GetComponent<MeshRenderer>().sharedMaterial = new Material(Shader.Find("Hidden/Haunt/Thing"));
+        foreach (bool bodycam in new[] { false, true })
+        {
+            BodycamDarknessSettings.BodycamEnabled = bodycam;
+            string set = bodycam ? "5-bodycam-" : "4-light-";
+            plain = Shoot(camera, target, folder, set + "0-plain");
+            if (!bodycam)
+            {
+                Light(RoomLightLogic.MonsterLight(0.2f, 2700f, 1f), 0f);
+                Differs(plain, Shoot(camera, target, folder, set + "dim-warm"), "dim warm room");
+                Light(RoomLightLogic.MonsterLight(0.5f, RoomLightLogic.NeutralKelvin, 0.2f), 0f);
+                Differs(plain, Shoot(camera, target, folder, set + "blackout"), "blackout");
+                Light(Color.white, 0.5f);
+                Differs(plain, Shoot(camera, target, folder, set + "fog"), "fog");
+                Light(Color.white, 0f);
+                Shader.SetGlobalVector("_HauntLamp", new Vector4(1f, 0f, 0f, 0.6f));
+                Differs(plain, Shoot(camera, target, folder, set + "lamp-from-left"), "lamp");
+                Shader.SetGlobalVector("_HauntLamp", Vector4.zero);
+                continue;
+            }
+            BodycamDarknessSettings.RoomLight = 0.2f;
+            Differs(plain, Shoot(camera, target, folder, set + "blackout"), "bodycam blackout");
+            BodycamDarknessSettings.RoomLight = 1f;
+            BodycamDarknessSettings.Interference = 0.6f;
+            Differs(plain, Shoot(camera, target, folder, set + "lost-place-static"), "static");
+            BodycamDarknessSettings.Interference = 0f;
+        }
+
+        foreach (string name in new[] { RoomHauntEffects.SurfaceShader, RoomHauntEffects.SpiritShader, MonsterBody.ShaderName, "Hidden/Haunt/Thing", "Hidden/Haunt/BodycamDarkness" })
             Require(!ShaderUtil.ShaderHasError(Shader.Find(name)), name + " has compile errors");
         Debug.Log("ROOM_EFFECTS_CHECK_PASS graphics=" + SystemInfo.graphicsDeviceType + " folder=" + folder);
         UnityEngine.Object.DestroyImmediate(wall);
     }
+
+    private static void Light(Color tint, float fog) =>
+        Shader.SetGlobalVector("_HauntRoom", new Vector4(tint.r - 1f, tint.g - 1f, tint.b - 1f, fog));
 
     private static GameObject Quad(string name, Vector3 at, Quaternion turn, Vector3 size, Color tint)
     {
