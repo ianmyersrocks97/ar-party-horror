@@ -13,7 +13,7 @@ using UnityEngine.Rendering;
 /// </summary>
 public static class RoomHauntEffectsCheck
 {
-    private const int Width = 540, Height = 1170;
+    internal const int Width = 540, Height = 1170;
 
     public static void Render()
     {
@@ -107,7 +107,7 @@ public static class RoomHauntEffectsCheck
     private static void Light(Color tint, float fog) =>
         Shader.SetGlobalVector("_HauntRoom", new Vector4(tint.r - 1f, tint.g - 1f, tint.b - 1f, fog));
 
-    private static GameObject Quad(string name, Vector3 at, Quaternion turn, Vector3 size, Color tint)
+    internal static GameObject Quad(string name, Vector3 at, Quaternion turn, Vector3 size, Color tint)
     {
         // Stripes and blocks, so bending is visible.
         var picture = new Texture2D(256, 256);
@@ -124,7 +124,7 @@ public static class RoomHauntEffectsCheck
         return quad;
     }
 
-    private static byte[] Shoot(Camera camera, RenderTexture target, string folder, string name)
+    internal static byte[] Shoot(Camera camera, RenderTexture target, string folder, string name)
     {
         camera.Render();
         var before = RenderTexture.active;
@@ -137,7 +137,7 @@ public static class RoomHauntEffectsCheck
         return picture.GetRawTextureData();
     }
 
-    private static void Differs(byte[] a, byte[] b, string what)
+    internal static void Differs(byte[] a, byte[] b, string what)
     {
         long changed = 0;
         for (int i = 0; i < a.Length; i++) if (Math.Abs(a[i] - b[i]) > 24) changed++;
@@ -145,7 +145,7 @@ public static class RoomHauntEffectsCheck
         Require(changed > a.Length / 500, what + " is invisible");
     }
 
-    private static void Require(bool ok, string message)
+    internal static void Require(bool ok, string message)
     {
         if (!ok) throw new Exception("ROOM_EFFECTS_CHECK_FAIL " + message);
     }

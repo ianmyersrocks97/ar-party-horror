@@ -65,6 +65,8 @@ namespace ARPartyHorror.Haunt
         private float lastPoll;
 
         public bool Running => clip != null;
+        /// <summary>Sees each fresh block (samples, rate, channels) before it is wiped. Must not keep it.</summary>
+        public Action<float[], int, int> Block;
         /// <summary>Loudest 50 ms RMS of the last block, for this phone's own level bar. Never sent or saved.</summary>
         public float Level { get; private set; }
 
@@ -115,6 +117,7 @@ namespace ARPartyHorror.Haunt
             clip.GetData(block, from);
             int level = CamazotzArLogic.Loudness(block, clip.frequency / 20 * clip.channels, out float peak);
             Level = peak;
+            Block?.Invoke(block, clip.frequency, clip.channels);
             Array.Clear(block, 0, block.Length);
             return level;
         }

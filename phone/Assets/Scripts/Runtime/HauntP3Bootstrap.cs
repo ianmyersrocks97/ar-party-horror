@@ -92,6 +92,7 @@ namespace ARPartyHorror
         [SerializeField] private ScarecrowArPresenter scarecrowPresenter;
         [SerializeField] private RoomLight roomLight;
         [SerializeField] private RoomHauntEffects roomEffects;
+        [SerializeField] private RoomScares roomScares;
         [SerializeField] private HauntMonsters monsters;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
@@ -455,6 +456,7 @@ namespace ARPartyHorror
             if (scarecrowPresenter == null) scarecrowPresenter = GetOrAddChildComponent<ScarecrowArPresenter>(nameof(ScarecrowArPresenter));
             if (roomLight == null) roomLight = GetOrAddChildComponent<RoomLight>(nameof(RoomLight));
             if (roomEffects == null) roomEffects = GetOrAddChildComponent<RoomHauntEffects>(nameof(RoomHauntEffects));
+            if (roomScares == null) roomScares = GetOrAddChildComponent<RoomScares>(nameof(RoomScares));
             if (monsters == null) monsters = GetOrAddChildComponent<HauntMonsters>(nameof(HauntMonsters));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
@@ -577,6 +579,7 @@ namespace ARPartyHorror
             }
             if (roomLight != null) roomLight.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
+            if (roomScares != null) roomScares.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects);
             if (occlusionMeshLoader != null && locationTracker != null)
             {
                 occlusionMeshLoader.Bind(locationTracker);
