@@ -595,6 +595,7 @@ namespace ARPartyHorror.Haunt
                 // Never leave Unity's default opaque white material visible in AR.
                 renderer.enabled = false;
             }
+            if (MonsterBody.Ensure(rootGo, "m-hound") != null) mesh.SetActive(false);
 
             rootGo.SetActive(false);
             return new CreatureSlot

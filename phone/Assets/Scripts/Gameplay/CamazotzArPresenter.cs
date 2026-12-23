@@ -1323,6 +1323,8 @@ namespace ARPartyHorror.Haunt
             }
 
             SetMarker(0, view.ventNode, view.phase != "R3" ? "Light here" : view.suppressed ? "Stunned" : "CAMAZOTZ", camera, 1.6f);
+            if (view.phase == "R3") MonsterBody.Under(markers[0], "camazotz", "CAMAZOTZ", 1.6f, camera);
+            else MonsterBody.Release(markers[0]);
         }
 
         private void SetMarker(int index, string nodeId, string label, Camera camera, float height)

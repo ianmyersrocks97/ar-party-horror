@@ -1180,6 +1180,7 @@ namespace ARPartyHorror.Haunt
             }
 
             SetMarker(0, view.phase == "R3" ? ShoggothArLogic.BossNode : null, view.suppressed ? "Stunned" : "THE SHOGGOTH", camera, 1.6f);
+            MonsterBody.Under(markers[0], "shoggoth", "THE SHOGGOTH", 1.6f, camera);
             SetMarker(1, view.Chosen ? null : view.NodeOf(view.chosenId),
                 view.chosenId == null ? null : view.NameOf(view.chosenId) + " (taken)", camera, 1.8f);
             SetMarker(2, view.Rite("banish") ? view.mirrorNode : null, "Mirror", camera, 1.2f);

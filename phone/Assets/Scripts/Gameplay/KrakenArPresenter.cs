@@ -1259,6 +1259,7 @@ namespace ARPartyHorror.Haunt
             }
 
             SetMarker(0, view.present ? KrakenArLogic.WindowNode : null, view.HeadUp ? "THE HEAD" : "Head sunk", camera, 1.6f);
+            MonsterBody.Under(markers[0], "kraken", "THE HEAD", 1.6f, camera);
             SetMarker(1, view.deniedNode, "Crushed · clear it", camera, 1.0f);
             SetMarker(2, view.hallFlasks > 0 ? "hall" : null, "Water", camera, 0.6f);
         }

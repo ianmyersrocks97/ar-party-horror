@@ -1105,6 +1105,7 @@ namespace ARPartyHorror.Haunt
             SetMarker(3, WardLabel(view, markerNodes[3], view.doorWard), camera, 1.05f);
             SetMarker(4, WardLabel(view, markerNodes[4], view.spineWard), camera, 1.05f);
             SetMarker(5, view.phase == "R3" ? (view.suppressed ? "Sage · Suppressed" : "Sage · Banish") : null, camera, 1.2f);
+            MonsterBody.Under(markers[5], "sage", "Sage · Banish", 1.2f, camera);
         }
 
         private static string WardLabel(SageArView view, string node, string state)

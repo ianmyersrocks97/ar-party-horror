@@ -91,6 +91,7 @@ namespace ARPartyHorror
         [SerializeField] private CrimsonJackArPresenter crimsonJackPresenter;
         [SerializeField] private ScarecrowArPresenter scarecrowPresenter;
         [SerializeField] private RoomHauntEffects roomEffects;
+        [SerializeField] private HauntMonsters monsters;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
         [SerializeField] private BreatherShopController breatherShop;
@@ -450,6 +451,7 @@ namespace ARPartyHorror
             if (crimsonJackPresenter == null) crimsonJackPresenter = GetOrAddChildComponent<CrimsonJackArPresenter>(nameof(CrimsonJackArPresenter));
             if (scarecrowPresenter == null) scarecrowPresenter = GetOrAddChildComponent<ScarecrowArPresenter>(nameof(ScarecrowArPresenter));
             if (roomEffects == null) roomEffects = GetOrAddChildComponent<RoomHauntEffects>(nameof(RoomHauntEffects));
+            if (monsters == null) monsters = GetOrAddChildComponent<HauntMonsters>(nameof(HauntMonsters));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");

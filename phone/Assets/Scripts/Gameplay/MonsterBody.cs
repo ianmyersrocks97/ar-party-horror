@@ -1,0 +1,257 @@
+using System;
+using System.Collections.Generic;
+using UnityEngine;
+
+namespace ARPartyHorror.Haunt
+{
+    /// <summary>One monster in the room: an exported sculpt with a gore skin. Movement lives in HauntMonster.shader.</summary>
+    public sealed class MonsterBody : MonoBehaviour
+    {
+        public const string ShaderName = "Hidden/Haunt/Monster";
+
+        private readonly struct Look
+        {
+            public readonly string skin;
+            public readonly float height, tile, wet, gore, flap, writhe;
+            public readonly Color tint, eye;
+
+            public Look(string skin, float height, Color tint, Color eye, float tile = 1.1f, float wet = 0.45f, float gore = 0.5f,
+                float flap = 0f, float writhe = 0.15f)
+            {
+                this.skin = skin; this.height = height; this.tint = tint; this.eye = eye;
+                this.tile = tile; this.wet = wet; this.gore = gore; this.flap = flap; this.writhe = writhe;
+            }
+        }
+
+        private static Color C(float r, float g, float b) => new Color(r, g, b);
+        private static readonly Color Red = C(1f, .10f, .03f), Amber = C(1f, .50f, .08f), Sick = C(.55f, 1f, .15f),
+            Cold = C(.55f, .85f, 1f), Milk = C(.95f, .93f, .75f), Violet = C(.65f, .25f, 1f);
+
+        private static readonly Dictionary<string, Look> Looks = new Dictionary<string, Look>(StringComparer.Ordinal)
+        {
+            ["minotaur"] = new Look("fur", 2.3f, C(1.3f, 1.1f, 1f), Red, gore: .32f),
+            ["cerberus"] = new Look("fur", 1.5f, C(.9f, .75f, .75f), Amber, wet: .6f, gore: .32f),
+            ["crimson-jack"] = new Look("cloth", 1.95f, C(.75f, .35f, .32f), Milk, gore: .6f),
+            ["clown"] = new Look("dead", 1.9f, C(1.25f, 1.1f, 1.1f), Milk, wet: .7f, gore: 1f),
+            ["scarecrow"] = new Look("cloth", 1.95f, C(1f, .85f, .6f), Amber, wet: .1f, gore: .6f),
+            ["darkness"] = new Look("smoke", 2.2f, C(.3f, .28f, .36f), Violet, gore: 0f, writhe: 1f),
+            ["brute"] = new Look("dead", 2.2f, C(.85f, .8f, .7f), Milk, gore: .8f),
+            ["spitter"] = new Look("dead", 1.85f, C(.85f, .85f, .5f), Sick, wet: 1f, gore: .4f),
+            ["deep-one"] = new Look("slime", 2.1f, C(.7f, 1f, .9f), Sick, wet: 1f, gore: .3f),
+            ["shoggoth"] = new Look("slime", 2.2f, C(.9f, .8f, 1f), Sick, wet: 1f, gore: .4f, writhe: .8f),
+            ["star-spawn"] = new Look("slime", 2.0f, C(1.3f, 1.2f, .9f), Violet, wet: .9f, gore: .5f, writhe: 1f),
+            ["queen"] = new Look("chitin", 1.8f, C(1.2f, .8f, .6f), Red, wet: .9f, gore: .4f),
+            ["hunter"] = new Look("scales", 2.1f, C(1f, 1f, .8f), Amber, wet: .7f, gore: .4f),
+            ["moult"] = new Look("chitin", 2.1f, C(.9f, 1.3f, 1.5f), Red, wet: 1f, gore: .5f),
+            ["llorona"] = new Look("dead", 1.9f, C(1.15f, 1.2f, 1.3f), Cold, wet: .8f, gore: .25f, writhe: .8f),
+            ["hanged"] = new Look("dead", 2.2f, C(1f, .95f, .85f), Milk),
+            ["drowned"] = new Look("dead", 1.8f, C(.6f, .9f, .9f), Milk, wet: 1f, gore: .2f),
+            ["demon"] = new Look("char", 2.3f, C(1f, .75f, .7f), Red, writhe: .5f),
+            ["lamp"] = new Look("smoke", 2.2f, C(.75f, .75f, .85f), Amber, gore: 0f, writhe: .9f),
+            ["dracula"] = new Look("dead", 2.0f, C(.55f, .45f, .5f), Red, gore: .7f),
+            ["camazotz"] = new Look("flesh", 1.8f, C(.55f, .4f, .4f), Red, wet: .7f, gore: .6f, flap: .45f),
+            ["werewolf"] = new Look("fur", 2.1f, C(1.3f, 1.35f, 1.45f), Amber, gore: .32f),
+            ["leviathan"] = new Look("scales", 2.2f, C(.6f, .9f, 1f), Amber, wet: 1f, gore: .3f),
+            ["kraken"] = new Look("slime", 1.7f, C(1.1f, .7f, .65f), Amber, wet: 1f, gore: .4f, writhe: 1f),
+            ["guardian"] = new Look("stone", 2.3f, C(.85f, .95f, .85f), Cold, wet: .1f, gore: .2f),
+            ["golem"] = new Look("stone", 2.2f, C(1.2f, .85f, .65f), Amber, wet: .3f, gore: .6f),
+            ["pharaoh"] = new Look("bandage", 2.0f, C(1f, .9f, .7f), Amber, wet: .1f),
+            ["sage"] = new Look("cloth", 2.0f, C(.5f, .5f, .7f), Violet, wet: .2f, gore: .3f),
+            ["fairy"] = new Look("flesh", 1.7f, C(1f, .85f, 1f), Sick, wet: .7f, flap: .2f),
+            ["troll"] = new Look("dead", 2.3f, C(.75f, .85f, .6f), Amber, gore: .6f),
+            ["talos"] = new Look("rust", 2.2f, C(1.3f, 1f, .6f), Amber, gore: .3f),
+            ["mimic"] = new Look("rust", 1.9f, C(1.1f, 1.1f, 1.1f), Red, gore: .8f),
+            ["mech"] = new Look("rust", 2.4f, C(.9f, .95f, .85f), Red),
+            ["m-stalker"] = new Look("cloth", 1.6f, C(.9f, .6f, .6f), Red, gore: .6f),
+            ["m-hound"] = new Look("fur", .8f, C(1f, .85f, .85f), Red, tile: 1.6f, gore: .32f),
+            ["m-wolf"] = new Look("fur", 1.4f, C(1.2f, 1.1f, 1f), Amber, gore: .32f),
+            ["m-imp"] = new Look("flesh", 1.1f, C(.9f, .5f, .45f), Amber, tile: 1.6f, wet: .7f, flap: .3f),
+            ["m-thrall"] = new Look("dead", 1.6f, C(.9f, .8f, .85f), Red, gore: .8f),
+            ["m-zombie"] = new Look("dead", 1.65f, C(.9f, .95f, .8f), Milk, gore: .8f),
+            ["m-mummy"] = new Look("bandage", 1.65f, C(.9f, .8f, .65f), Amber, wet: .1f),
+            ["m-bat"] = new Look("flesh", .7f, C(.45f, .3f, .3f), Red, tile: 2f, wet: .7f, flap: .9f),
+            ["m-wraith"] = new Look("dead", 1.5f, C(.6f, .85f, 1f), Cold, wet: 1f, gore: .2f, writhe: .8f),
+            ["m-shade"] = new Look("smoke", 1.5f, C(.3f, .3f, .38f), Red, gore: 0f, writhe: 1f),
+            ["m-root"] = new Look("stone", .9f, C(.8f, 1f, .6f), Sick, tile: 1.8f, writhe: .6f),
+            ["m-wisp"] = new Look("flesh", .5f, C(.9f, .8f, 1.1f), Violet, tile: 3f, flap: .6f),
+            ["m-spider"] = new Look("chitin", .45f, C(1f, .8f, .7f), Red, tile: 2.5f, wet: .9f),
+            ["m-drone"] = new Look("rust", .4f, Color.white, Red, tile: 2.5f, gore: .3f),
+            ["m-spiderbot"] = new Look("rust", .5f, C(1.1f, .9f, .7f), Red, tile: 2.5f, gore: .3f),
+            ["m-gnome"] = new Look("dead", .7f, C(1f, .85f, .7f), Sick, tile: 2f, gore: .7f),
+            ["m-grey"] = new Look("dead", 1.3f, C(.9f, .95f, 1f), C(.1f, .1f, .12f), wet: .9f, gore: .3f),
+            ["m-cultist"] = new Look("slime", 1.7f, C(.8f, .75f, .7f), Sick, wet: .6f, writhe: .5f),
+        };
+
+        // Same sculpt, another skin.
+        private static readonly Dictionary<string, string> Sculpts = new Dictionary<string, string>(StringComparer.Ordinal)
+            { ["m-mummy"] = "m-zombie", ["m-shade"] = "m-wraith", ["m-wisp"] = "fairy" };
+
+        public static IEnumerable<string> Keys => Looks.Keys;
+
+        /// <summary>ALL-STOP and host pause: every monster holds still.</summary>
+        public static bool Paused;
+
+        private Transform model;
+        private Material material;
+        private float age, form, slump;
+
+        public string Key { get; private set; }
+        public float Height { get; private set; }
+        public bool Stunned { get; set; }
+        /// <summary>It can be struck now: a red edge.</summary>
+        public bool Alert { get; set; }
+
+        /// <summary>Gives <paramref name="owner"/> a monster, or swaps the one it has. Null when the sculpt is not in the build.</summary>
+        public static MonsterBody Ensure(GameObject owner, string key)
+        {
+            if (!owner.TryGetComponent(out MonsterBody body)) body = owner.AddComponent<MonsterBody>();
+            if (body.asked == key) return body.model != null ? body : null;
+            body.asked = key;
+            return body.Build(key) ? body : null;
+        }
+
+        private string asked;
+
+        private bool Build(string key)
+        {
+            Clear();
+            if (key == null || !Looks.TryGetValue(key, out Look look)) return false;
+            var prefab = Resources.Load<GameObject>("Monsters/" + (Sculpts.TryGetValue(key, out string sculpt) ? sculpt : key));
+            Shader shader = Shader.Find(ShaderName);
+            if (prefab == null || shader == null)
+            {
+                Debug.LogWarning("[MonsterBody] missing sculpt or shader for " + key);
+                return false;
+            }
+
+            Key = key;
+            Height = look.height;
+            material = new Material(shader) { name = "Monster " + key };
+            material.SetTexture("_Skin", Resources.Load<Texture2D>("Monsters/skin-" + look.skin));
+            material.SetColor("_Tint", look.tint);
+            material.SetColor("_Eye", look.eye);
+            material.SetFloat("_Tile", look.tile);
+            material.SetFloat("_Wet", look.wet);
+            material.SetFloat("_Gore", look.gore);
+            material.SetFloat("_Flap", look.flap);
+            material.SetFloat("_Writhe", look.writhe);
+            material.SetFloat("_Seed", (GetInstanceID() & 1023) / 1024f);
+
+            model = Instantiate(prefab, transform, false).transform;
+            model.name = "Monster " + key;
+            float sculptHeight = 0.1f;
+            foreach (var part in model.GetComponentsInChildren<MeshRenderer>())
+            {
+                part.sharedMaterial = material;
+                part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                part.receiveShadows = false;
+                part.gameObject.layer = 2; // Ignore Raycast
+                Bounds box = part.GetComponent<MeshFilter>().sharedMesh.bounds;
+                sculptHeight = Mathf.Max(sculptHeight, box.max.y);
+                box.Expand(look.height * 0.5f); // the shader moves points past the mesh's own box
+                part.localBounds = box;
+            }
+            material.SetFloat("_Height", sculptHeight);
+            model.localScale *= look.height / sculptHeight;
+            Apply();
+            return true;
+        }
+
+        private void OnEnable() { form = 0f; }
+
+        /// <summary>
+        /// Feet on <paramref name="floor"/>, facing the player. It never stands inside the player: anyone closer than arm's length
+        /// sees it step back.
+        /// </summary>
+        public void Stand(Vector3 floor, Vector3 eye, Vector3 look)
+        {
+            if (model == null) return;
+            Vector3 away = floor - eye;
+            away.y = 0f;
+            float room = 0.6f + Height * 0.4f;
+            if (away.magnitude < room)
+            {
+                if (away.sqrMagnitude < 0.0025f) { away = look; away.y = 0f; }
+                if (away.sqrMagnitude < 0.0001f) away = Vector3.forward;
+                away = away.normalized * room;
+                floor = new Vector3(eye.x + away.x, floor.y, eye.z + away.z);
+            }
+            Quaternion facing = Quaternion.LookRotation(-away.normalized, Vector3.up);
+            float dt = Paused ? 0f : Time.unscaledDeltaTime;
+            model.SetPositionAndRotation(floor, form <= 0f ? facing : Quaternion.Slerp(model.rotation, facing, dt * 3f));
+        }
+
+        private void LateUpdate() { Advance(Paused ? 0f : Time.unscaledDeltaTime); }
+
+        public void Advance(float dt)
+        {
+            if (material == null) return;
+            age += dt * (Stunned ? 0.35f : 1f);
+            form = Mathf.MoveTowards(form, 1f, dt / 0.9f);
+            slump = Mathf.MoveTowards(slump, Stunned ? 1f : 0f, dt * 2.5f);
+            Apply();
+        }
+
+        private void Apply()
+        {
+            material.SetFloat("_Age", age);
+            material.SetFloat("_Form", form);
+            material.SetFloat("_Slump", slump);
+            material.SetFloat("_Alert", Alert ? 0.55f + 0.45f * Mathf.Sin(age * 3f) : 0f);
+        }
+
+        /// <summary>
+        /// For presenters that mark a boss with floating words: stands the boss under the words. Its bare name is hidden (you can see
+        /// what it is); a state such as "Stunned" stays, above its head.
+        /// </summary>
+        public static void Under(TextMesh words, string key, string bareName, float wordsHeight, Camera camera)
+        {
+            if (words == null || camera == null || !words.gameObject.activeSelf) return;
+            MonsterBody body = Ensure(words.gameObject, key);
+            if (body == null) return; // no sculpt: the words still say where it is
+            Vector3 floor = words.transform.position - Vector3.up * wordsHeight;
+            body.Stunned = SaysStunned(words.text);
+            words.GetComponent<MeshRenderer>().enabled = words.text != bareName;
+            words.transform.position = floor + Vector3.up * (body.Height + 0.15f);
+            body.Stand(floor, camera.transform.position, camera.transform.forward);
+        }
+
+        /// <summary>A pooled marker that no longer marks a boss.</summary>
+        public static void Release(TextMesh words)
+        {
+            if (words == null || !words.TryGetComponent(out MonsterBody body) || body.asked == null) return;
+            body.asked = null;
+            body.Clear();
+            words.GetComponent<MeshRenderer>().enabled = true;
+        }
+
+        private static readonly string[] StunnedWords =
+            { "tunned", "DOWN", "down", "PINNED", "sunk", "Quiet", "Suppressed", "Withdrawn", "BURN HIM", "dead", "rooted" };
+
+        public static bool SaysStunned(string text)
+        {
+            if (text != null)
+                foreach (string word in StunnedWords)
+                    if (text.Contains(word)) return true;
+            return false;
+        }
+
+        private void Clear()
+        {
+            Key = null;
+            Stunned = Alert = false;
+            form = slump = 0f;
+            if (model != null) Kill(model.gameObject);
+            if (material != null) Kill(material);
+            model = null;
+            material = null;
+        }
+
+        private static void Kill(UnityEngine.Object o)
+        {
+            if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
+        }
+
+        private void OnDestroy() { if (material != null) Kill(material); }
+    }
+}

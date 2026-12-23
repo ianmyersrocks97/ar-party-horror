@@ -213,7 +213,7 @@ namespace ARPartyHorror.Haunt
             string state = view.rootedMs > 0 ? $"rooted {RiteAr.Seconds(view.rootedMs)}s" : view.watched ? "watched" : "UNWATCHED";
             // Straight above the bound position: the host's aim test is horizontal.
             into.Add(new RiteMarker(view.scareNode, "SCARECROW\n" + state, MarkerHeight,
-                view.watched || view.rootedMs > 0 ? new Color(0.6f, 1f, 0.7f) : new Color(1f, 0.3f, 0.3f)));
+                view.watched || view.rootedMs > 0 ? new Color(0.6f, 1f, 0.7f) : new Color(1f, 0.3f, 0.3f), "scarecrow", null));
         }
 
         public static string FailureText(string outcome)

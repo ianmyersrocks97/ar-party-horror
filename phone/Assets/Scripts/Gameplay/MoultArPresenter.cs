@@ -1320,6 +1320,7 @@ namespace ARPartyHorror.Haunt
 
             bool finale = view.phase == "R3";
             SetMarker(0, finale ? MoultArLogic.BeastNode : null, view.suppressed ? "Stunned" : "THE BEAST", camera, 1.6f);
+            MonsterBody.Under(markers[0], "moult", "THE BEAST", 1.6f, camera);
             SetMarker(1, finale ? MoultArLogic.MirrorNode : null, "Mirror", camera, 1.2f);
             for (int i = 0; i < 3; i++)
                 SetMarker(2 + i, finale && i < view.stagedNodes.Count ? view.stagedNodes[i] : null, "Evidence", camera, 0.8f);

@@ -68,6 +68,7 @@ namespace ARPartyHorror.Editor
             EnsureAlwaysIncludedShader(UrpUnlitShaderAssetPath, UrpUnlitShaderName);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntRoomSurface.shader", ARPartyHorror.Haunt.RoomHauntEffects.SurfaceShader);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntSpirit.shader", ARPartyHorror.Haunt.RoomHauntEffects.SpiritShader);
+            EnsureAlwaysIncludedShader("Assets/Shaders/HauntMonster.shader", ARPartyHorror.Haunt.MonsterBody.ShaderName);
 
             EditorUtility.SetDirty(urpAsset);
             AssetDatabase.SaveAssets();

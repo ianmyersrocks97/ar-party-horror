@@ -1066,6 +1066,7 @@ namespace ARPartyHorror.Haunt
                 SetMarker(i, anchor?.nodeId, label, camera, 1.0f);
             }
             SetMarker(5, view.darknessNode, "THE DARKNESS", camera, 1.6f);
+            MonsterBody.Under(markers[5], "darkness", "THE DARKNESS", 1.6f, camera);
         }
 
         private void SetMarker(int index, string nodeId, string label, Camera camera, float height)

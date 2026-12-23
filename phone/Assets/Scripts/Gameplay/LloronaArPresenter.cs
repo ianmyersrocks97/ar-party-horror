@@ -1304,6 +1304,7 @@ namespace ARPartyHorror.Haunt
             SetMarker(2, view.phase == "R3" && !view.keepsakeCarried && view.keepsakeNode != null ? "Keepsake" : null, camera, 0.8f);
             markerNodes[3] = view.ghostNode;
             SetMarker(3, view.phase == "R3" ? (view.suppressed ? "The Weeping Woman · Quiet" : "The Weeping Woman") : null, camera, 1.35f);
+            MonsterBody.Under(markers[3], "llorona", "The Weeping Woman", 1.35f, camera);
             // Whispers are staged at the node they claim, exactly like a real voice or knock.
             for (int i = 0; i < LloronaArLogic.MaxWhispers; i++)
             {

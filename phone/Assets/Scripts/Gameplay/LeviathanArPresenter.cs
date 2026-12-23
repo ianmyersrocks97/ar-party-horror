@@ -1278,6 +1278,7 @@ namespace ARPartyHorror.Haunt
             }
             markerNodes[3] = view.bossNode;
             SetMarker(3, view.phase == "R3" && view.bossPresent ? (view.withdrawn ? "The Serpent · Withdrawn" : "The Serpent") : null, camera, 1.5f);
+            MonsterBody.Under(markers[3], "leviathan", "The Serpent", 1.5f, camera);
         }
 
         private static string AnchorLabel(LeviathanArView view, LeviathanAnchor anchor)

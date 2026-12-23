@@ -1299,6 +1299,7 @@ namespace ARPartyHorror.Haunt
             SetMarker(1, HunterArLogic.TagNode, "Tag from here", camera, 1.2f);
             // The hunter is drawn only while the host discloses its node.
             SetMarker(2, view.hunterNode, view.pinned ? "THE HUNTER · PINNED" : "THE HUNTER", camera, 1.6f);
+            MonsterBody.Under(markers[2], "hunter", "THE HUNTER", 1.6f, camera);
         }
 
         private void SetMarker(int index, string nodeId, string label, Camera camera, float height)

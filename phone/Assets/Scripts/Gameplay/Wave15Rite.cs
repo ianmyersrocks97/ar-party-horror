@@ -93,9 +93,14 @@ namespace ARPartyHorror.Haunt
         public readonly string label;
         public readonly float height;
         public readonly Color colour;
+        /// <summary>The MonsterBody that stands here, and the label that only names it; null for a plain label.</summary>
+        public readonly string monster;
+        public readonly string bareName;
 
-        public RiteMarker(string node, string label, float height, Color colour)
+        public RiteMarker(string node, string label, float height, Color colour, string monster = null, string bareName = null)
         {
+            this.monster = monster;
+            this.bareName = bareName;
             this.node = node;
             this.label = label;
             this.height = height;
@@ -928,6 +933,8 @@ namespace ARPartyHorror.Haunt
             if (text.text != wantedMarker.label) text.text = wantedMarker.label;
             text.color = wantedMarker.colour;
             text.transform.SetPositionAndRotation(position + Vector3.up * wantedMarker.height, camera.transform.rotation);
+            if (wantedMarker.monster == null) MonsterBody.Release(text);
+            else MonsterBody.Under(text, wantedMarker.monster, wantedMarker.bareName, wantedMarker.height, camera);
         }
 
         private bool TryLocate(string id, out Vector3 position)

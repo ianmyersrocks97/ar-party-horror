@@ -1219,6 +1219,7 @@ namespace ARPartyHorror.Haunt
 
             SetMarker(0, view.present ? view.mechNode : null,
                 view.fallen ? "MECH DOWN" : view.disabled ? "Mech (dead)" : view.armored ? "MECH (plated)" : "MECH", camera, 1.6f);
+            MonsterBody.Under(markers[0], "mech", "MECH", 1.6f, camera);
             bool finale = view.phase == "R3";
             SetMarker(1, finale && !view.coreRemoved ? MechArLogic.CoreNode : null, "Core", camera, 1.0f);
             SetMarker(2, finale ? MechArLogic.SpineNode : null, view.coreRemoved ? "Anchor" : "Watch", camera, 1.0f);

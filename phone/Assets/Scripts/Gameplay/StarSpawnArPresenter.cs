@@ -202,7 +202,7 @@ namespace ARPartyHorror.Haunt
             if (view.phase != "R3") return;
             var rite = new Color(0.8f, 0.6f, 1f);
             into.Add(new RiteMarker(view.bossNode, view.suppressed ? "Stunned" : "THE STAR-SPAWN", 1.8f,
-                new Color(0.6f, 1f, 0.5f)));
+                new Color(0.6f, 1f, 0.5f), "star-spawn", "THE STAR-SPAWN"));
             if (!view.solo)
                 into.Add(new RiteMarker(view.circleNode, $"Circle {view.circleHolders.Count}/{view.circleRequired}", 1.2f, rite));
             into.Add(new RiteMarker(view.mirrorNode, "Mirror", 1.2f, rite));

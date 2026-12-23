@@ -1110,6 +1110,7 @@ namespace ARPartyHorror.Haunt
 
             SetMarker(0, view.present ? view.pharaohNode : null,
                 view.shrouded ? "Pharaoh (shrouded)" : view.staggered ? "BURN HIM" : "PHARAOH", camera, 1.6f);
+            MonsterBody.Under(markers[0], "pharaoh", "PHARAOH", 1.6f, camera);
             SetMarker(1, view.brazierNode, "Brazier", camera, 1.0f);
             for (int i = 0; i < 5; i++)
             {

@@ -145,7 +145,7 @@ namespace ARPartyHorror.Haunt
             var acid = new Color(0.6f, 1f, 0.3f);
             var sound = new Color(1f, 0.85f, 0.4f);
             var warn = new Color(1f, 0.3f, 0.3f);
-            if (view.spitterPresent) into.Add(new RiteMarker(view.spitterNode, "THE SPITTER", 1.8f, acid));
+            if (view.spitterPresent) into.Add(new RiteMarker(view.spitterNode, "THE SPITTER", 1.8f, acid, "spitter", "THE SPITTER"));
             if (view.nextHopNode != null) into.Add(new RiteMarker(view.nextHopNode, "It comes here next", 1.5f, acid));
             foreach (var puddle in view.puddles)
                 into.Add(new RiteMarker(puddle.node, puddle.state == "fresh" ? "Fresh puddle" :

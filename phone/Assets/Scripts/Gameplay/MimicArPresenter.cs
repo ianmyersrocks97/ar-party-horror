@@ -224,7 +224,7 @@ namespace ARPartyHorror.Haunt
             var warn = new Color(1f, 0.7f, 0.3f);
             if (view.androidNode != null)
                 into.Add(new RiteMarker(view.androidNode, view.down ? "DOWN" : view.Stunned ? "Stunned" : "THE MIMIC", 1.8f,
-                    new Color(1f, 0.4f, 0.4f)));
+                    new Color(1f, 0.4f, 0.4f), "mimic", "THE MIMIC"));
             string vent = view.jammed ? "Breaker jammed" : "Breaker";
             if (view.down)
                 vent = view.coreOut ? $"Shut down: {view.required} holders needed" :

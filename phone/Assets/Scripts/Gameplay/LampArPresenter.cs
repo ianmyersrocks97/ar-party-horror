@@ -217,7 +217,7 @@ namespace ARPartyHorror.Haunt
         public static void Markers(LampArView view, List<RiteMarker> into)
         {
             if (!view.active || !view.Play) return;
-            into.Add(new RiteMarker(view.bossNode, "THE SMOKE", 1.8f, new Color(0.75f, 0.75f, 0.85f)));
+            into.Add(new RiteMarker(view.bossNode, "THE SMOKE", 1.8f, new Color(0.75f, 0.75f, 0.85f), "lamp", "THE SMOKE"));
             foreach (string node in view.lungeNodes)
                 into.Add(new RiteMarker(node, "Lunge!", 2.2f, new Color(1f, 0.35f, 0.3f)));
             if (view.phase == "R1") return;

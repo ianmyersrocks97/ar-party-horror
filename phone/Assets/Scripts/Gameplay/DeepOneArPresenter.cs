@@ -215,7 +215,7 @@ namespace ARPartyHorror.Haunt
             var rite = new Color(0.8f, 0.6f, 1f);
             var water = new Color(0.4f, 0.7f, 1f);
             if (view.surfaced)
-                into.Add(new RiteMarker(view.poolNode, view.suppressed ? "Stunned" : "THE DEEP ONE", 1.8f, new Color(0.5f, 1f, 0.8f)));
+                into.Add(new RiteMarker(view.poolNode, view.suppressed ? "Stunned" : "THE DEEP ONE", 1.8f, new Color(0.5f, 1f, 0.8f), "deep-one", "THE DEEP ONE"));
             if (!(view.solo && view.phase == "R3"))
                 into.Add(new RiteMarker(view.circleNode, view.solo || view.phase == "R2" ? "Circle" :
                     $"Circle {view.circleHolders.Count}/{view.circleRequired}", 1.2f, rite));

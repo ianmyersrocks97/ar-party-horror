@@ -1157,6 +1157,7 @@ namespace ARPartyHorror.Haunt
 
             SetMarker(0, view.phase == "R3" ? view.nooseNode : null, view.lowered ? "NOOSE" : "Noose (high)", camera,
                 view.lowered ? 1.4f : 2.1f);
+            MonsterBody.Under(markers[0], "hanged", "NOOSE", view.lowered ? 1.4f : 2.1f, camera);
             SetMarker(1, view.Possessed ? null : view.NodeOf(view.possessedId),
                 view.possessedId == null ? null : view.NameOf(view.possessedId) + " (possessed)", camera, 1.8f);
         }

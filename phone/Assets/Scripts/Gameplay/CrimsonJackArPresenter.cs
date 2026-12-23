@@ -224,7 +224,7 @@ namespace ARPartyHorror.Haunt
             foreach (string spot in view.spots) into.Add(new RiteMarker(spot, "Grave", 0.8f, grave));
             if (view.risen)
                 into.Add(new RiteMarker(view.jackNode, view.down ? $"Jack down {RiteAr.Seconds(view.downMs)}s" : "CRIMSON JACK", 1.8f,
-                    new Color(1f, 0.3f, 0.3f)));
+                    new Color(1f, 0.3f, 0.3f), "crimson-jack", "CRIMSON JACK"));
             into.Add(new RiteMarker(view.doorNode, view.barred ? $"Door barred {RiteAr.Seconds(view.barMs)}s" :
                 view.doorHolders.Count > 0 ? "Door held" : "Door", 1.4f, new Color(1f, 0.8f, 0.4f)));
             var lying = new SortedDictionary<string, List<string>>(StringComparer.Ordinal);

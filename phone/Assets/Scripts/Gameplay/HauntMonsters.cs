@@ -1,0 +1,223 @@
+using System;
+using System.Collections.Generic;
+using ARPartyHorror.Spatial;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+
+namespace ARPartyHorror.Haunt
+{
+    /// <summary>One monster the server says is standing in the room.</summary>
+    public readonly struct MonsterSighting
+    {
+        public readonly string id, key, nodeId;
+        public readonly bool stunned, alert;
+
+        public MonsterSighting(string id, string key, string nodeId, bool stunned, bool alert)
+        {
+            this.id = id; this.key = key; this.nodeId = nodeId; this.stunned = stunned; this.alert = alert;
+        }
+    }
+
+    public static class HauntMonstersLogic
+    {
+        /// <summary>
+        /// Bosses drawn from the snapshot. Bosses that have a floating marker are drawn by their own presenter (MonsterBody.Under),
+        /// and the Minotaur by MinotaurArWorldPresenter.
+        /// </summary>
+        private static readonly Dictionary<string, string> Bosses = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["H6-01.dracula"] = "dracula", ["H3-01.the-queen"] = "queen", ["H10-01.talos"] = "talos", ["H8-01.golem-wipe"] = "golem",
+            ["H4-03.drowned-seal"] = "drowned", ["H0-03.humming-clown"] = "clown", ["H6-03.werewolf-restraint"] = "werewolf",
+            ["H5-03.cerberus-gate"] = "cerberus", ["H9-02.fairy-vote"] = "fairy", ["H5-01.demon-banish"] = "demon",
+            ["H9-03.troll-toll"] = "troll", ["H7-03.guardian-wakes"] = "guardian", ["H1-02.lay-them-to-rest"] = "brute",
+        };
+
+        private static readonly Dictionary<string, string> Kinds = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["thrall"] = "m-thrall", ["bat-swarm"] = "m-bat", ["bat"] = "m-bat", ["crow"] = "m-bat",
+            ["spiderling"] = "m-spider", ["broodling"] = "m-spider", ["spider"] = "m-spider",
+            ["scout-drone"] = "m-drone", ["spark"] = "m-drone", ["shock-drone"] = "m-spiderbot",
+            ["clay-sentinel"] = "m-zombie", ["stone-warden"] = "m-zombie",
+            ["tide-wraith"] = "m-wraith", ["undertow-shade"] = "m-shade", ["swarm"] = "m-wraith", ["flood-spawn"] = "m-wraith",
+            ["jack-in-box-stalker"] = "m-stalker", ["carnival-mimic"] = "m-stalker", ["feral-hound"] = "m-hound", ["pack-stalker"] = "m-wolf",
+            ["cerberus-pup"] = "m-hound", ["gate-hound"] = "m-hound", ["hellhound"] = "m-hound",
+            ["glamour-wisp"] = "m-wisp", ["wisp"] = "m-wisp", ["bramble-sprite"] = "m-root",
+            ["demon-imp"] = "m-imp", ["imp"] = "m-imp", ["gnome"] = "m-gnome", ["mummy"] = "m-mummy",
+            ["greyling"] = "m-grey", ["shadow"] = "m-shade", ["husk"] = "m-cultist",
+        };
+
+        /// <summary>For haunts that send enemies without a kind, or share a kind that should look different here.</summary>
+        private static readonly Dictionary<string, string> ByHaunt = new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            ["H3-02.no-more-hiding"] = "m-grey", ["H7-02.kraken-head"] = "m-cultist", ["finale:H10-03"] = "m-spiderbot",
+            ["H0-02.lay-him-right"] = "m-zombie",
+        };
+
+        public static string EnemyKey(string scenario, string kind)
+        {
+            if (scenario != null && ByHaunt.TryGetValue(scenario, out string key)) return key;
+            return kind != null && Kinds.TryGetValue(kind, out key) ? key : "m-zombie";
+        }
+
+        public static void Read(JObject snapshot, string phase, List<MonsterSighting> into)
+        {
+            into.Clear();
+            if (!(snapshot?["haunt"] is JObject haunt)) return;
+            string scenario = Str(snapshot, "scenarioId") ?? Str(haunt, "scenarioId");
+            if (scenario == null) return;
+
+            if (phase == "R3" && Bosses.TryGetValue(scenario, out string bossKey))
+            {
+                JObject boss = haunt["boss"] as JObject ?? haunt[bossKey] as JObject;
+                string node = Str(boss, "nodeId") ?? Str(snapshot["creature"] as JObject, "nodeId");
+                if (node != null && !Is(boss, "present", false))
+                    into.Add(new MonsterSighting("boss", bossKey, node, Is(boss, "suppressed", true) || Is(boss, "fallen", true) ||
+                        Is(boss, "silverStunned", true) || Is(boss, "empShutdown", true) || boss?["fall"] is JObject, false));
+            }
+
+            if (!(haunt["enemies"] is JArray enemies)) return;
+            HashSet<string> targets = SupportCreatureLogic.ParseStrikeTargets(haunt);
+            foreach (JToken token in enemies)
+            {
+                if (into.Count >= HauntMonsters.MaxMonsters) break;
+                if (!(token is JObject e)) continue;
+                string id = Str(e, "id"), node = Str(e, "nodeId");
+                if (id == null || node == null || Is(e, "alive", false)) continue;
+                bool stunned = e["stunnedMs"] is JValue ms && (ms.Type == JTokenType.Integer || ms.Type == JTokenType.Float) && (double)ms > 0;
+                into.Add(new MonsterSighting(id, EnemyKey(scenario, Str(e, "kind")), node, stunned, targets.Contains(id)));
+            }
+        }
+
+        private static string Str(JObject o, string name) =>
+            o?[name] is JValue v && v.Type == JTokenType.String && ((string)v).Length > 0 ? (string)v : null;
+
+        private static bool Is(JObject o, string name, bool wanted) =>
+            o?[name] is JValue v && v.Type == JTokenType.Boolean && (bool)v == wanted;
+    }
+
+    /// <summary>Draws the small enemies of every haunt, and the bosses that have no presenter marker, on their server nodes.</summary>
+    public sealed class HauntMonsters : MonoBehaviour
+    {
+        public const int MaxMonsters = 12;
+        private const float WalkSpeed = 1.4f;
+
+        [SerializeField] private MinotaurClient client;
+        [SerializeField] private RoomLocationTracker tracker;
+        [SerializeField] private RoomLocationPoseSource poseSource;
+
+        private sealed class Slot
+        {
+            public string id;
+            public MonsterBody body;
+            public GameObject owner;
+            public Vector3 at;
+            public bool shown;
+        }
+
+        private readonly List<MonsterSighting> seen = new List<MonsterSighting>();
+        private readonly List<Slot> slots = new List<Slot>();
+        private readonly Dictionary<string, int> crowd = new Dictionary<string, int>(StringComparer.Ordinal);
+        private object readFrom;
+
+        private void OnEnable()
+        {
+            if (client == null) client = FindObjectOfType<MinotaurClient>();
+            if (tracker == null) tracker = FindObjectOfType<RoomLocationTracker>();
+            if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+        }
+
+        private void OnDisable()
+        {
+            foreach (Slot slot in slots) Hide(slot);
+        }
+
+        private void LateUpdate()
+        {
+            MinotaurView view = client != null ? client.View : null;
+            MonsterBody.Paused = client != null && (client.Stopped || client.HostPaused);
+            if (!ReferenceEquals(readFrom, view))
+            {
+                readFrom = view;
+                // ALL-STOP freezes what is there; it does not clear the room.
+                if (view == null || view.phase != "STOPPED") HauntMonstersLogic.Read(view?.raw, view?.phase, seen);
+            }
+
+            Camera camera = tracker != null ? tracker.TrackedCamera : null;
+            bool show = camera != null && Located();
+            foreach (Slot slot in slots)
+                if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
+            if (!show) return;
+
+            crowd.Clear();
+            float step = MonsterBody.Paused ? 0f : WalkSpeed * Time.unscaledDeltaTime;
+            foreach (MonsterSighting m in seen)
+            {
+                Slot slot = SlotFor(m.id);
+                if (!TryLocate(m.nodeId, out Vector3 floor)) { Hide(slot); continue; }
+                crowd.TryGetValue(m.nodeId, out int n);
+                crowd[m.nodeId] = n + 1;
+                if (n > 0) floor += Quaternion.Euler(0f, n * 137.5f, 0f) * Vector3.forward * (0.45f + 0.12f * n); // spread a crowd out
+                if (slot.owner == null)
+                {
+                    slot.owner = new GameObject("Haunt Monster");
+                    slot.owner.transform.SetParent(transform, false);
+                }
+                slot.body = MonsterBody.Ensure(slot.owner, m.key);
+                if (slot.body == null) continue;
+                slot.at = slot.shown ? Vector3.MoveTowards(slot.at, floor, step) : floor;
+                slot.shown = true;
+                if (!slot.owner.activeSelf) slot.owner.SetActive(true);
+                slot.body.Stunned = m.stunned;
+                slot.body.Alert = m.alert;
+                slot.body.Stand(slot.at, camera.transform.position, camera.transform.forward);
+            }
+        }
+
+        private bool Seen(string id)
+        {
+            if (id != null)
+                foreach (MonsterSighting m in seen)
+                    if (m.id == id) return true;
+            return false;
+        }
+
+        private Slot SlotFor(string id)
+        {
+            Slot free = null;
+            foreach (Slot slot in slots)
+            {
+                if (slot.id == id) return slot;
+                if (slot.id == null && free == null) free = slot;
+            }
+            if (free == null) slots.Add(free = new Slot());
+            free.id = id;
+            free.shown = false;
+            return free;
+        }
+
+        private static void Hide(Slot slot)
+        {
+            slot.shown = false;
+            if (slot.owner != null && slot.owner.activeSelf) slot.owner.SetActive(false);
+        }
+
+        private bool Located()
+        {
+            RoomGameLocation room = tracker.GameLocation;
+            RoomPackageV2 package = poseSource != null ? poseSource.ActivePackage : null;
+            return client != null && client.IsJoined && client.LocalTracking != HauntTracking.Lost && tracker.IsActive && tracker.HasAlignment &&
+                   room != null && room.IsRoomLocationValid && package?.nodeBindings != null &&
+                   string.Equals(package.frameId, room.RoomFrameId, StringComparison.Ordinal);
+        }
+
+        private bool TryLocate(string id, out Vector3 position)
+        {
+            RoomPackageV2 package = poseSource.ActivePackage;
+            foreach (RoomNodeBindingV2 node in package.nodeBindings)
+                if (node != null && node.nodeId == id)
+                    return tracker.GameLocation.TryRoomToWorldPosition(node.GetUnityRoomPosition(package, tracker.LastFrameConvention), out position);
+            position = default;
+            return false;
+        }
+    }
+}

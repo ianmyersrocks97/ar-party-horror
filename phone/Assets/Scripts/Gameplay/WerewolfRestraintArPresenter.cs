@@ -2884,6 +2884,7 @@ namespace ARPartyHorror.Haunt
             Material mat = OcclusionMaterialGenerator.CreateUnlit(initCol);
             if (mat != null) _materials.Add(mat);
             ConfigureRenderer(mesh, mat);
+            mesh.SetActive(false); // HauntMonsters draws the enemy
 
             rootGo.SetActive(false);
             return new EnemySlot
