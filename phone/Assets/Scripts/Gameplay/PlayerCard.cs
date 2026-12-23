@@ -206,18 +206,18 @@ namespace ARPartyHorror.Haunt
         // ------------------------------------------------------------------ the raised hand
 
         // Seen from the lens: x to the right, y up, z toward it. Hand models: wrist at the origin, length 1.
-        private const float HandSize = 1.12f, HandX = -1.48f, HandY = -0.72f;
+        private const float HandSize = 1.12f, HandX = -0.14f, HandY = -1.46f, FingerY = -1.7f; // every sign comes up in front of the chest
 
         private static (string model, Vector3 thumb, Vector3 fingers) Sign(string hand)
         {
             switch (hand)
             {
                 case "finger": return ("hand-finger", new Vector3(-1f, 0.05f, 0f), new Vector3(0.04f, 1f, 0f)); // back of the hand
-                case "thumb": return ("hand-thumb", new Vector3(-0.35f, 1f, 0.1f), new Vector3(0.55f, 0.35f, 0.75f));
+                case "thumb": return ("hand-thumb", new Vector3(-0.2f, 1f, 0.05f), new Vector3(0.42f, 0.5f, 0.76f));
                 case "rod": return ("hand-grip", new Vector3(-0.35f, 1f, -0.2f), new Vector3(0.46f, 0.62f, 0.62f));
                 case "bag": return ("hand-fist", new Vector3(1f, -0.1f, -0.3f), new Vector3(0.45f, 0.5f, 0.74f));
-                case "shaka": return ("hand-shaka", new Vector3(1f, -0.35f, 0f), new Vector3(0.35f, 1f, 0f));
-                default: return ("hand-" + hand, new Vector3(1f, -0.08f, 0f), new Vector3(0.08f, 1f, 0f));
+                case "shaka": return ("hand-shaka", new Vector3(1f, -0.25f, 0f), new Vector3(0.25f, 1f, 0f));
+                default: return ("hand-" + hand, new Vector3(1f, -0.14f, 0f), new Vector3(0.14f, 1f, 0f));
             }
         }
 
@@ -229,8 +229,8 @@ namespace ARPartyHorror.Haunt
             thumb = (thumb - Vector3.Dot(thumb, fingers) * fingers).normalized;
             var palm = new Vector3(thumb.y * fingers.z - thumb.z * fingers.y, thumb.z * fingers.x - thumb.x * fingers.z, thumb.x * fingers.y - thumb.y * fingers.x);
             Quaternion pose = Quaternion.LookRotation(Flip(palm), Flip(fingers));
-            // a sign is raised beside the head; whoever holds something holds it in front of the chest
-            Vector2 place = job.hand == "rod" ? new Vector2(-0.5f, -1.66f) : job.hand == "bag" ? new Vector2(-0.35f, -1.32f) : new Vector2(HandX, HandY);
+            // signs and held things alike come up in the middle of the chest
+            Vector2 place = job.hand == "rod" ? new Vector2(-0.5f, -1.66f) : job.hand == "bag" ? new Vector2(-0.35f, -1.32f) : new Vector2(HandX, job.hand == "finger" ? FingerY : HandY);
             Vector3 wrist = new Vector3(place.x, place.y, 1.6f) - fingers * (0.42f * HandSize);
             Transform hand = Put(model, root, HandSize, Flip(wrist), Skin("hand", skin));
             if (hand != null) hand.localRotation = pose;
@@ -294,7 +294,7 @@ namespace ARPartyHorror.Haunt
         {
             int n = photo.width, block = Mathf.Max(3, Mathf.RoundToInt(n * 0.042f * Span / span));
             int Px(float unit, float middle) => Mathf.RoundToInt(((unit - middle) / span + 0.5f) * n);
-            int x0 = Mathf.Max(0, Px(HandX - 0.30f, 0f)), x1 = Px(HandX + 0.36f, 0f), y0 = Px(HandY + 0.12f, Middle.y), y1 = Mathf.Min(n, Px(HandY + 0.78f, Middle.y));
+            int x0 = Mathf.Max(0, Px(HandX - 0.30f, 0f)), x1 = Px(HandX + 0.36f, 0f), y0 = Px(FingerY + 0.12f, Middle.y), y1 = Mathf.Min(n, Px(FingerY + 0.78f, Middle.y));
             Color[] p = photo.GetPixels();
             for (int by = y0; by < y1; by += block)
                 for (int bx = x0; bx < x1; bx += block)
@@ -498,7 +498,7 @@ namespace ARPartyHorror.Haunt
                 }
                 else seat.root = Box(strip.transform, "Seat " + i, Quiet, x, 0.03f, x + 0.158f, 0.97f).gameObject;
                 seat.face = Picture(seat.root.transform, "Face", 0.02f, 0.24f, 0.98f, 0.99f);
-                seat.face.uvRect = new Rect(0.03f, 0f, 0.7f, 1f); // seats are tall: keep the raised hand and the head
+                seat.face.uvRect = new Rect(0.15f, 0f, 0.7f, 1f); // seats are tall: keep the head and the hand
                 seat.face.GetComponent<AspectRatioFitter>().aspectRatio = 0.7f;
                 seat.name = B4Ui.MakeText(seat.root.transform, "Name", "", 22, font, TextAnchor.MiddleCenter, Bone);
                 Fit(seat.name, 12);

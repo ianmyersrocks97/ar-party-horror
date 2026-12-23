@@ -7,7 +7,8 @@ namespace ARPartyHorror.Haunt
 {
     /// <summary>
     /// "Who are you?" on a real ID badge: the hanging 3D card shows the player's own look, and tapping a part of the card changes that
-    /// part. Tilting or dragging sways it, a swipe turns it to the items of the belief.
+    /// part. Tilting or dragging sways it, a swipe turns it to the items of the belief. The controls are the paper form that goes with
+    /// it: printed boxes, filled in with a pen while you choose, stamped when you are done.
     /// </summary>
     public sealed class BadgeEditor : MonoBehaviour
     {
@@ -17,6 +18,8 @@ namespace ARPartyHorror.Haunt
         private static readonly string[] Names = { "HEAD", "BELIEF", "JOB", "HAIR", "COLOR", "SKIN", "CLIP" };
         private static readonly Part[] Order = { Part.Head, Part.Skin, Part.Hair, Part.HairColor, Part.Profession, Part.Belief, Part.Clip };
 
+        private static readonly float[] Starts = { 0f, 0.132f, 0.261f, 0.390f, 0.537f, 0.660f, 0.822f }; // the tick boxes, spaced by their words
+
         /// <summary>Where each part is printed on the front, in card pixels.</summary>
         private static readonly Rect[] Places =
         {
@@ -24,8 +27,7 @@ namespace ARPartyHorror.Haunt
             new Rect(1053f, 1590f, 262f, 204f), new Rect(187f, 1590f, 262f, 204f), new Rect(475f, 1590f, 262f, 204f), default,
         };
 
-        private static readonly Color Panel = new Color(0.035f, 0.07f, 0.135f, 0.97f), Key = new Color(0.10f, 0.19f, 0.34f, 1f), Gold = new Color(0.86f, 0.70f, 0.40f),
-            Dark = new Color(0.05f, 0.08f, 0.14f), Cream = new Color(0.96f, 0.94f, 0.88f);
+        private static readonly Color Ink = new Color(0.07f, 0.13f, 0.44f), Print = new Color(0.17f, 0.17f, 0.19f), Red = new Color(0.70f, 0.10f, 0.12f), Clear = new Color(1f, 1f, 1f, 0f);
 
         public event Action<CardLook> Changed;
         public event Action Done;
@@ -34,8 +36,12 @@ namespace ARPartyHorror.Haunt
 
         private GameObject panel, stepper, slider, strip;
         private RawImage window;
-        private readonly Image[] chips = new Image[7];
-        private readonly Image[] clipKeys = new Image[BadgeStage.ClipCount];
+        private readonly Image[] ticks = new Image[7];
+        private Image clipRing;
+        private RectMask2D written;
+        private RectTransform pen, stamp;
+        private Font typed;
+        private float writeAt = -10f, tickAt = -10f, ringAt = -10f, stampAt = -1f, penLeft, penRight;
         private ScrollRect clipScroll;
         private Text title, value, note;
         private Slider skin;
@@ -65,12 +71,16 @@ namespace ARPartyHorror.Haunt
             restPitch = float.NaN;
             frontOld = backOld = true;
             quick = rough = false;
+            stampAt = -1f;
+            stamp.gameObject.SetActive(false);
+            RecHudOverlay.FormOpen = true;
             Edit(Part.Head);
         }
 
         /// <summary>Everything 3D is thrown away; the room needs the memory.</summary>
         public void Shut()
         {
+            RecHudOverlay.FormOpen = false;
             panel.SetActive(false);
             stage?.Dispose(); stage = null;
             print?.Dispose(); print = null;
@@ -90,6 +100,37 @@ namespace ARPartyHorror.Haunt
             stage.Step(Mathf.Min(0.05f, Time.unscaledDeltaTime));
             Refresh(Time.unscaledTime);
             Draw(Screen.width, Screen.height);
+            Write(Time.unscaledTime);
+        }
+
+        /// <summary>Moves the ink: a tick, a ring or a word grows as the pen makes it, and the stamp comes down.</summary>
+        private void Write(float now)
+        {
+            ticks[(int)Editing].fillAmount = Mathf.Clamp01((now - tickAt) / 0.16f);
+            clipRing.fillAmount = Mathf.Clamp01((now - ringAt) / 0.22f);
+            float word = Mathf.Clamp01((now - writeAt) / 0.38f), away = Mathf.Clamp01((now - writeAt - 0.38f) / 0.3f);
+            Rect line = written.rectTransform.rect;
+            float at = Mathf.Lerp(penLeft, penRight, word);
+            written.padding = new Vector4(0f, -30f, word < 1f ? line.width * 0.5f - at : -30f, -30f);
+            bool shown = away < 1f && penRight > penLeft && Editing <= Part.HairColor;
+            if (pen.gameObject.activeSelf != shown) pen.gameObject.SetActive(shown);
+            if (shown) pen.anchoredPosition = new Vector2(at + away * away * 700f, Mathf.Sin(now * 55f) * 9f * (word < 1f ? 1f : 0f) - away * away * 500f - 8f);
+
+            if (stampAt < 0f) return;
+            float down = Mathf.Clamp01((now - stampAt) / 0.11f);
+            stamp.localScale = Vector3.one * Mathf.Lerp(1.9f, 1f, down * down);
+            if (now - stampAt < 0.75f) return;
+            stampAt = -1f;
+            Done?.Invoke();
+        }
+
+        private void Sign()
+        {
+            if (stampAt >= 0f) return;
+            stampAt = Time.unscaledTime;
+            stamp.localScale = Vector3.one * 1.9f;
+            stamp.gameObject.SetActive(true);
+            Buzz(40);
         }
 
         /// <summary>Prints what changed: the photo small while the skin slider moves, belief icons one a frame.</summary>
@@ -135,7 +176,7 @@ namespace ARPartyHorror.Haunt
             Vector2 lean = BadgeSway.Lean(gravity);
             if (float.IsNaN(restPitch)) restPitch = lean.y;
             restPitch += (lean.y - restPitch) * Mathf.Min(1f, dt * 0.15f); // however the phone is usually held becomes straight down
-            stage.tilt = new Vector2(Mathf.Clamp(lean.x * 0.7f, -0.3f, 0.3f), Mathf.Clamp((lean.y - restPitch) * 0.9f, -0.4f, 0.4f));
+            stage.tilt = new Vector2(Mathf.Clamp(lean.x * 0.45f, -0.17f, 0.17f), Mathf.Clamp((lean.y - restPitch) * 0.9f, -0.4f, 0.4f));
         }
 
         // ------------------------------------------------------------------ touching the badge
@@ -174,7 +215,8 @@ namespace ARPartyHorror.Haunt
             Editing = part;
             if (stage.BackShown && part != Part.Belief && part != Part.Clip) Flip(1);
             stage.pick = Places[(int)part];
-            for (int i = 0; i < chips.Length; i++) Light(chips[i], Order[i] == part);
+            for (int i = 0; i < ticks.Length; i++) ticks[i].enabled = i == (int)part;
+            tickAt = ringAt = Time.unscaledTime;
             stepper.SetActive(part <= Part.HairColor);
             slider.SetActive(part == Part.Skin);
             strip.SetActive(part == Part.Clip);
@@ -195,6 +237,7 @@ namespace ARPartyHorror.Haunt
         private void WearClip(int index)
         {
             stage.SetClip(index, true);
+            ringAt = Time.unscaledTime;
             PlayerPrefs.SetInt(ClipKey, index);
             Buzz(12);
             Say();
@@ -206,7 +249,7 @@ namespace ARPartyHorror.Haunt
             ThingRoster r = Things.Roster;
             ThingRoster.Entry job = r.professions[look.profession];
             title.text = new[] { "HEAD TYPE", "BELIEF", "PROFESSION", "HAIR TYPE", "HAIR COLOR", "SKIN COLOR", "CARABINER" }[(int)Editing];
-            string help = "";
+            string help = "", was = value.text;
             switch (Editing)
             {
                 case Part.Head: value.text = (look.head + 1) + " of " + r.heads.Length; break;
@@ -226,14 +269,18 @@ namespace ARPartyHorror.Haunt
             }
             note.text = help;
             skin.SetValueWithoutNotify(look.tone > 0 ? look.tone : CardRig.ToneOf(look.head));
-            for (int i = 0; i < clipKeys.Length; i++) clipKeys[i].color = i == stage.ClipIndex ? Gold : Cream;
+            clipRing.rectTransform.anchoredPosition = new Vector2((stage.ClipIndex + 0.5f) * ClipWide, 0f);
+            if (value.text == was) return;
+            writeAt = Time.unscaledTime;
+            float half = Mathf.Min(value.preferredWidth, value.rectTransform.rect.width) * 0.5f + 6f;
+            penLeft = -half; penRight = value.text == "" ? -half : half;
         }
 
         // ------------------------------------------------------------------ controls
 
         public void Build(Transform root)
         {
-            Font font = Resources.Load<Font>("Badge/Roboto-Bold");
+            typed = Resources.Load<Font>("Form/Typewriter");
             panel = PlayerCard.Box(root, "Badge Editor", Color.black, 0f, 0f, 1f, 1f).gameObject;
             window = new GameObject("Badge").AddComponent<RawImage>();
             window.transform.SetParent(panel.transform, false);
@@ -242,39 +289,115 @@ namespace ARPartyHorror.Haunt
             touch.Moved = Drag;
             touch.Released = Release;
 
-            Transform p = PlayerCard.Box(panel.transform, "Controls", Panel, 0f, 0.095f, 1f, Floor);
-            PlayerCard.Box(panel.transform, "Foot", Panel, 0f, 0f, 1f, 0.095f); // the ALL-STOP bar lies over this
-            PlayerCard.Box(p, "Gold Rule", Gold, 0f, 0.988f, 1f, 1f);
+            RawImage paper = Art(panel.transform, "Paper", "paper", 0f, 0f, 1f, Floor);
+            paper.raycastTarget = true; // a finger on the form never swings the badge
+            RawImage tear = Art(panel.transform, "Torn Edge", "tear", 0f, Floor, 1f, Floor);
+            tear.rectTransform.offsetMin = new Vector2(0f, -12f); tear.rectTransform.offsetMax = new Vector2(0f, 42f);
+            Words(panel.transform, "Small Print", "FORM 47-H   REV. 12/26\nPRESS FIRMLY. YOU ARE MAKING THREE COPIES.\nFALSE STATEMENTS WILL BE HAUNTED.", 19, typed, Print, 0.035f, 0.022f, 0.56f, 0.088f).alignment = TextAnchor.MiddleLeft;
+
+            var p = (RectTransform)new GameObject("Form", typeof(RectTransform)).transform;
+            p.SetParent(panel.transform, false);
+            B4Ui.Anchor(p, 0f, 0.095f, 1f, Floor);
+            Words(p, "Heading", "APPLICATION FOR HAUNT CREDENTIALS", 27, typed, Print, 0.03f, 0.915f, 0.72f, 0.985f).alignment = TextAnchor.MiddleLeft;
+            Words(p, "Order", "USE INK ONLY", 21, typed, Red, 0.74f, 0.915f, 0.97f, 0.985f).alignment = TextAnchor.MiddleRight;
             for (int i = 0; i < Order.Length; i++)
             {
                 Part part = Order[i];
-                float x = 0.02f + i * 0.96f / 7f;
-                Button chip = B4Ui.MakeButton(p, Names[(int)part], Names[(int)part], font, Key, x + 0.003f, 0.80f, x + 0.134f, 0.96f);
-                Text label = chip.GetComponentInChildren<Text>();
-                label.fontSize = 28; PlayerCard.Fit(label, 14);
-                chip.onClick.AddListener(() => Edit(part));
-                chips[i] = chip.GetComponent<Image>();
+                float x = 0.02f + Starts[i], end = i + 1 < Order.Length ? 0.02f + Starts[i + 1] : 0.985f;
+                Transform cell = PlayerCard.Box(p, Names[(int)part], Clear, x, 0.79f, end, 0.915f);
+                cell.gameObject.AddComponent<Button>().onClick.AddListener(() => { Edit(part); Buzz(8); });
+                Image square = Drawn(cell, "Square", "check", Print);
+                Pin(square.rectTransform, new Vector2(0f, 0.5f), new Vector2(21f, 0f), new Vector2(38f, 38f));
+                ticks[(int)part] = Drawn(cell, "Tick", "tick", Ink);
+                Pin(ticks[(int)part].rectTransform, new Vector2(0f, 0.5f), new Vector2(26f, 7f), new Vector2(56f, 56f));
+                Text label = Words(cell, "Label", Names[(int)part], 24, typed, Print, 0f, 0f, 1f, 1f);
+                label.alignment = TextAnchor.MiddleLeft;
+                label.rectTransform.offsetMin = new Vector2(45f, 0f);
             }
-            title = Words(p, "Title", 26, font, Gold, 0.24f, 0.685f, 0.76f, 0.785f);
-            note = Words(p, "Note", 28, font, Cream, 0.03f, 0.275f, 0.97f, 0.385f);
+
+            Boxed(p, "Section", 0.02f, 0.29f, 0.98f, 0.785f);
+            title = Words(p, "Title", "", 24, typed, Print, 0.04f, 0.695f, 0.6f, 0.77f); title.alignment = TextAnchor.MiddleLeft;
+            note = Words(p, "Note", "", 25, typed, Print, 0.04f, 0.30f, 0.96f, 0.385f);
 
             stepper = Page(p, "Stepper");
-            Step("<<", 0.02f, -10, font); Step("<", 0.135f, -1, font); Step(">", 0.755f, 1, font); Step(">>", 0.87f, 10, font);
-            value = Words(stepper.transform, "Value", 46, font, Color.white, 0.255f, 0.40f, 0.745f, 0.68f);
+            Step("Back Ten", "skip", 0.035f, -10); Step("Back", "next", 0.145f, -1); Step("Next", "next", 0.745f, 1); Step("Next Ten", "skip", 0.855f, 10);
+            Art(stepper.transform, "Rule", "rule", 0.26f, 0.405f, 0.74f, 0.43f).color = Print;
+            written = Page(stepper.transform, "Written").AddComponent<RectMask2D>();
+            B4Ui.Anchor(written.rectTransform, 0.262f, 0.385f, 0.738f, 0.70f);
+            value = Words(written.transform, "Value", "", 84, Resources.Load<Font>("Form/Handwriting"), Ink, 0f, -0.13f, 1f, 0.87f);
 
             slider = Page(p, "Skin");
-            BuildSkin(slider.transform, font);
+            BuildSkin(slider.transform);
 
             strip = Page(p, "Clips");
             BuildClips(strip.transform);
 
-            B4Ui.MakeButton(p, "Flip", "FLIP CARD", font, Key, 0.02f, 0.04f, 0.325f, 0.255f).onClick.AddListener(() => Flip(1));
-            B4Ui.MakeButton(p, "Surprise", "SURPRISE ME", font, Key, 0.345f, 0.04f, 0.655f, 0.255f).onClick.AddListener(() => { Wear(PlayerCard.Surprise()); Buzz(12); });
-            Button done = B4Ui.MakeButton(p, "Done", "DONE", font, Gold, 0.675f, 0.04f, 0.98f, 0.255f);
-            done.GetComponentInChildren<Text>().color = Dark;
-            done.onClick.AddListener(() => Done?.Invoke());
-            foreach (Text label in p.GetComponentsInChildren<Text>(true)) if (label.name == "Label" && !label.resizeTextForBestFit) PlayerCard.Fit(label, 18);
+            Printed(p, "FLIP CARD", 0.02f, 0.045f, 0.325f, 0.255f).onClick.AddListener(() => Flip(1));
+            Printed(p, "SURPRISE ME", 0.345f, 0.045f, 0.655f, 0.255f).onClick.AddListener(() => { Wear(PlayerCard.Surprise()); Buzz(12); });
+            Transform done = PlayerCard.Box(p, "Done", Clear, 0.675f, 0.03f, 0.98f, 0.27f);
+            done.gameObject.AddComponent<Button>().onClick.AddListener(Sign);
+            Stamp(done, "DONE", 54, new Vector2(286f, 108f), -3f);
+
+            pen = Art(p, "Pen", "pen", 0f, 0f, 0f, 0f).rectTransform;
+            pen.anchorMin = pen.anchorMax = new Vector2(0.5f, 0.47f); pen.pivot = new Vector2(14f / 470f, 1f - 14f / 470f);
+            pen.sizeDelta = new Vector2(360f, 360f);
+            stamp = Stamp(p, "APPROVED", 92, new Vector2(620f, 236f), 7f);
+            stamp.anchorMin = stamp.anchorMax = new Vector2(0.5f, 0.56f);
+            stamp.gameObject.SetActive(false);
             panel.SetActive(false);
+        }
+
+        // ------------------------------------------------------------------ things on paper
+
+        private static RawImage Art(Transform parent, string name, string art, float x0, float y0, float x1, float y1)
+        {
+            var picture = new GameObject(name).AddComponent<RawImage>();
+            picture.transform.SetParent(parent, false);
+            picture.texture = Resources.Load<Texture2D>("Form/" + art);
+            picture.raycastTarget = false;
+            B4Ui.Anchor(picture.rectTransform, x0, y0, x1, y1);
+            return picture;
+        }
+
+        /// <summary>A pen stroke or print that can grow from left to right, or be stretched by its middle.</summary>
+        private static Image Drawn(Transform parent, string name, string art, Color color, float border = 0f)
+        {
+            var image = new GameObject(name).AddComponent<Image>();
+            image.transform.SetParent(parent, false);
+            var picture = Resources.Load<Texture2D>("Form/" + art);
+            image.sprite = Sprite.Create(picture, new Rect(0f, 0f, picture.width, picture.height), Vector2.one * 0.5f, 100f, 0, SpriteMeshType.FullRect, Vector4.one * border);
+            image.type = border > 0f ? Image.Type.Sliced : Image.Type.Filled;
+            image.fillMethod = Image.FillMethod.Horizontal;
+            image.color = color;
+            image.raycastTarget = false;
+            return image;
+        }
+
+        private static Image Boxed(Transform parent, string name, float x0, float y0, float x1, float y1)
+        {
+            Image box = Drawn(parent, name, "box", Print, 24f);
+            B4Ui.Anchor(box.rectTransform, x0, y0, x1, y1);
+            return box;
+        }
+
+        private static void Pin(RectTransform r, Vector2 anchor, Vector2 at, Vector2 size) { r.anchorMin = r.anchorMax = anchor; r.anchoredPosition = at; r.sizeDelta = size; }
+
+        private Button Printed(Transform parent, string label, float x0, float y0, float x1, float y1)
+        {
+            Image box = Boxed(parent, label, x0, y0, x1, y1);
+            box.raycastTarget = true;
+            if (label.Length > 0) Words(box.transform, "Label", label, 32, typed, Print, 0.05f, 0f, 0.95f, 0.96f);
+            return box.gameObject.AddComponent<Button>();
+        }
+
+        private RectTransform Stamp(Transform parent, string word, int size, Vector2 wide, float turn)
+        {
+            Image frame = Drawn(parent, word, "stamp", Red);
+            Pin(frame.rectTransform, Vector2.one * 0.5f, Vector2.zero, wide);
+            frame.transform.localRotation = Quaternion.Euler(0f, 0f, turn);
+            Text words = Words(frame.transform, "Word", word, size, typed, Red, 0.08f, 0.1f, 0.92f, 0.86f);
+            words.fontStyle = FontStyle.Bold;
+            return frame.rectTransform;
         }
 
         private static GameObject Page(Transform parent, string name)
@@ -285,58 +408,61 @@ namespace ARPartyHorror.Haunt
             return page;
         }
 
-        private static Text Words(Transform parent, string name, int size, Font font, Color color, float x0, float y0, float x1, float y1)
+        private static Text Words(Transform parent, string name, string text, int size, Font font, Color color, float x0, float y0, float x1, float y1)
         {
-            Text words = B4Ui.MakeText(parent, name, "", size, font, TextAnchor.MiddleCenter, color);
+            Text words = B4Ui.MakeText(parent, name, text, size, font, TextAnchor.MiddleCenter, color);
             PlayerCard.Fit(words, 14);
             B4Ui.Anchor(words.rectTransform, x0, y0, x1, y1);
             return words;
         }
 
-        private static void Light(Image key, bool on)
+        private void Step(string name, string arrow, float x, int by)
         {
-            key.color = on ? Gold : Key;
-            key.GetComponentInChildren<Text>().color = on ? Dark : Cream;
+            Button key = Printed(stepper.transform, "", x, 0.40f, x + 0.10f, 0.68f);
+            key.name = name;
+            key.onClick.AddListener(() => { Wear(look.Stepped((int)Editing, by)); Buzz(8); });
+            Image pointer = Drawn(key.transform, "Arrow", arrow, Ink);
+            Pin(pointer.rectTransform, Vector2.one * 0.5f, Vector2.zero, new Vector2(78f, 62f));
+            if (by < 0) pointer.transform.localScale = new Vector3(-1f, 1f, 1f);
         }
 
-        private void Step(string label, float x, int by, Font font) =>
-            B4Ui.MakeButton(stepper.transform, label, label, font, Key, x, 0.40f, x + 0.11f, 0.68f).onClick.AddListener(() => { Wear(look.Stepped((int)Editing, by)); Buzz(8); });
-
-        private void BuildSkin(Transform page, Font font)
+        private void BuildSkin(Transform page)
         {
-            var ramp = new Texture2D(100, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
-            for (int i = 0; i < 100; i++) ramp.SetPixel(i, 0, CardRig.SkinAt(i + 1));
+            // a printed colour scale, one patch every fourth place; the choice is ringed with the pen
+            var ramp = new Texture2D(100, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, filterMode = FilterMode.Point, hideFlags = HideFlags.DontSave };
+            for (int i = 0; i < 100; i++) ramp.SetPixel(i, 0, CardRig.SkinAt(i / 4 * 4 + 3));
             ramp.Apply();
-            var bar = new GameObject("Skin Bar").AddComponent<RawImage>(); // the whole bar takes the finger, not only the knob
-            bar.transform.SetParent(page, false);
+            Transform reach = PlayerCard.Box(page, "Skin Bar", Clear, 0.035f, 0.40f, 0.72f, 0.70f); // the whole bar takes the finger, not only the ring
+            var bar = new GameObject("Scale").AddComponent<RawImage>();
+            bar.transform.SetParent(reach, false);
             bar.texture = ramp;
-            B4Ui.Anchor(bar.rectTransform, 0.03f, 0.43f, 0.74f, 0.65f);
+            bar.raycastTarget = false;
+            B4Ui.Anchor(bar.rectTransform, 0.01f, 0.24f, 0.99f, 0.76f);
+            Image frame = Boxed(reach, "Frame", 0f, 0.2f, 1f, 0.8f);
+            frame.raycastTarget = false;
             var track = new GameObject("Track", typeof(RectTransform));
-            track.transform.SetParent(bar.transform, false);
+            track.transform.SetParent(reach, false);
             B4Ui.Anchor((RectTransform)track.transform, 0.02f, 0f, 0.98f, 1f);
-            var knob = new GameObject("Knob").AddComponent<Image>();
-            knob.transform.SetParent(track.transform, false);
-            knob.color = Color.white;
-            knob.rectTransform.sizeDelta = new Vector2(20f, 20f);
-            var edge = knob.gameObject.AddComponent<Outline>();
-            edge.effectColor = Dark; edge.effectDistance = new Vector2(3f, 3f);
-            skin = bar.gameObject.AddComponent<Slider>();
-            skin.targetGraphic = knob;
-            skin.handleRect = knob.rectTransform;
+            Image ring = Drawn(track.transform, "Ring", "ring", Ink);
+            ring.rectTransform.sizeDelta = new Vector2(112f, 0f);
+            skin = reach.gameObject.AddComponent<Slider>();
+            skin.transition = Selectable.Transition.None;
+            skin.handleRect = ring.rectTransform;
             skin.minValue = 1f; skin.maxValue = 100f; skin.wholeNumbers = true;
             skin.onValueChanged.AddListener(at => { CardLook next = look; next.tone = (int)at; quick = true; Wear(next); });
-            B4Ui.MakeButton(page, "AsPainted", "AS PAINTED", font, Key, 0.765f, 0.42f, 0.98f, 0.66f).onClick.AddListener(() => { CardLook next = look; next.tone = 0; Wear(next); });
+            Printed(page, "AS PAINTED", 0.745f, 0.42f, 0.965f, 0.68f).onClick.AddListener(() => { CardLook next = look; next.tone = 0; Wear(next); });
         }
+
+        private const float ClipWide = 124f;
 
         private void BuildClips(Transform page)
         {
-            const float wide = 124f;
-            Transform view = PlayerCard.Box(page, "View", new Color(0f, 0f, 0f, 0.25f), 0.02f, 0.385f, 0.98f, 0.695f);
+            Transform view = PlayerCard.Box(page, "View", Clear, 0.03f, 0.385f, 0.97f, 0.70f);
             view.gameObject.AddComponent<RectMask2D>();
             var row = (RectTransform)new GameObject("Row", typeof(RectTransform)).transform;
             row.SetParent(view, false);
             row.anchorMin = new Vector2(0f, 0f); row.anchorMax = new Vector2(0f, 1f); row.pivot = new Vector2(0f, 0.5f);
-            row.sizeDelta = new Vector2(BadgeStage.ClipCount * wide, 0f);
+            row.sizeDelta = new Vector2(BadgeStage.ClipCount * ClipWide, 0f);
             clipScroll = view.gameObject.AddComponent<ScrollRect>();
             clipScroll.content = row;
             clipScroll.vertical = false;
@@ -346,16 +472,19 @@ namespace ARPartyHorror.Haunt
                 int index = i;
                 var key = new GameObject("Clip " + (i + 1)).AddComponent<Image>();
                 key.transform.SetParent(row, false);
+                key.color = Clear;
                 RectTransform r = key.rectTransform;
                 r.anchorMin = Vector2.zero; r.anchorMax = new Vector2(0f, 1f); r.pivot = new Vector2(0f, 0.5f);
-                r.anchoredPosition = new Vector2(i * wide + 4f, 0f); r.sizeDelta = new Vector2(wide - 8f, -8f);
+                r.anchoredPosition = new Vector2(i * ClipWide, 0f); r.sizeDelta = new Vector2(ClipWide, 0f);
                 key.gameObject.AddComponent<Button>().onClick.AddListener(() => WearClip(index));
-                clipKeys[i] = key;
-                RawImage face = PlayerCard.Picture(key.transform, "Face", 0.03f, 0.03f, 0.97f, 0.97f);
+                RawImage face = PlayerCard.Picture(key.transform, "Face", 0.12f, 0.12f, 0.88f, 0.88f);
                 face.texture = thumbs;
+                face.color = new Color(0.42f, 0.46f, 0.62f); // drawn in ink
                 face.uvRect = new Rect(i % 10 * 0.1f, 1f - (i / 10 + 1) / 3f, 0.1f, 1f / 3f);
                 face.GetComponent<AspectRatioFitter>().aspectRatio = 140f / 156f;
             }
+            clipRing = Drawn(row, "Ring", "ring", Ink);
+            Pin(clipRing.rectTransform, new Vector2(0f, 0.5f), Vector2.zero, new Vector2(136f, 146f));
         }
 
         // ------------------------------------------------------------------ a short tick under the finger

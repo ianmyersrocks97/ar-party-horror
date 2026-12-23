@@ -78,4 +78,18 @@ public sealed class BadgeTests
             foreach (Mesh m in parts) Object.DestroyImmediate(m);
         }
     }
+
+    [Test]
+    public void TheFormHasItsPaperPenAndTypeAndCleansUpAfterItself()
+    {
+        foreach (string art in new[] { "paper", "tear", "pen", "box", "check", "tick", "ring", "next", "skip", "rule", "stamp" }) Assert.That(Resources.Load<Texture2D>("Form/" + art), Is.Not.Null, art);
+        foreach (string font in new[] { "Handwriting", "Typewriter" }) Assert.That(Resources.Load<Font>("Form/" + font), Is.Not.Null, font);
+        var root = new GameObject("root", typeof(RectTransform));
+        var form = root.AddComponent<BadgeEditor>();
+        form.Build(root.transform);
+        Assert.That(form.IsOpen, Is.False);
+        form.Shut();
+        Assert.That(RecHudOverlay.FormOpen, Is.False, "the camera readings come back");
+        Object.DestroyImmediate(root);
+    }
 }

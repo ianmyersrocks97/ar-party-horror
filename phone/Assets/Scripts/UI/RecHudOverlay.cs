@@ -76,12 +76,16 @@ namespace ARPartyHorror.Haunt
         void OnResumed(MinotaurResumedEvent e) { RefreshBanner(); }
         void OnHostChanged(MinotaurHostChangedEvent e) { RefreshBanner(); }
 
+        /// <summary>The badge form covers the screen: the camera's own readings step aside, banners and ALL-STOP stay.</summary>
+        public static bool FormOpen;
+
         void Update()
         {
             float t = Time.realtimeSinceStartup - _startedAt;
 
             // REC dot: 1 Hz, 0.5 s on / 0.5 s off.
-            bool on = ((int)(t * 2f) & 1) == 0;
+            bool on = ((int)(t * 2f) & 1) == 0 && !FormOpen;
+            if (_recText.enabled == FormOpen) _recText.enabled = _mode.enabled = _battery.enabled = _timecode.enabled = !FormOpen;
             if (_recDot != null) _recDot.enabled = on;
 
             int fps = Mathf.Max(1, timecodeFps);

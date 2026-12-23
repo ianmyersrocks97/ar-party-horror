@@ -120,7 +120,8 @@ Shader "Hidden/Haunt/Badge"
                     o += Studio(r, 0.10) * (0.012 + graze * 0.2); // the laminate over the print
                     float2 d = abs(i.uv - _Pick.xy) - _Pick.zw;  // the part being changed
                     float edge = length(max(d * float2(15, 22), 0)) + min(max(d.x * 15, d.y * 22), 0);
-                    o = lerp(o, float3(0.95, 0.45, 0.06), _Glow * saturate(1 - smoothstep(0.04, 0.09, abs(edge)) + (edge > 0 ? 0.45 * exp(-edge * 4) : 0)));
+                    float wander = 0.04 * sin(i.uv.x * 17 + i.uv.y * 23) + 0.02 * sin(i.uv.y * 70 - i.uv.x * 29); // ruled round by hand
+                    o = lerp(o, float3(0.012, 0.03, 0.26), _Glow * (1 - smoothstep(0.035, 0.075, abs(edge + wander))));
                 }
                 return float4(Screen(o), 1);
             }
