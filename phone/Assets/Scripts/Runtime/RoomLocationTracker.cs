@@ -77,7 +77,9 @@ namespace ARPartyHorror
         private long clockOffset;
         private int generation, poseSequence, frameSequence;
         private bool localizing, sendingPose, hasIndex, loaderOwned, destroying;
-        private float nextFrame, nextPose, lastPoseSuccess;
+        private float nextFrame, nextPose, nextMarker, lastPoseSuccess;
+        private float alignmentHoldSeconds = RoomGameLocation.DefaultAlignmentHoldSeconds;
+        private RoomMarkerSource roomMarker;
         private GameObject rig;
         private Camera arCamera;
         private ARCameraManager cameraManager;
@@ -253,7 +255,7 @@ namespace ARPartyHorror
 
             clockOffset = ((long?)registration["serverTimeMs"] ?? Now()) - Now();
             hasIndex = (bool?)registration["localizationAvailable"] == true;
-            nextFrame = nextPose = Time.unscaledTime;
+            nextFrame = nextPose = nextMarker = Time.unscaledTime;
             lastPoseSuccess = Time.unscaledTime;
             cameraManager.frameReceived += OnCameraFrame;
             pairingAccepted?.Invoke();
@@ -278,6 +280,11 @@ namespace ARPartyHorror
             arCamera.backgroundColor = Color.black;
             cameraManager = cameraObject.AddComponent<ARCameraManager>();
             cameraObject.AddComponent<ARCameraBackground>();
+            // Real furniture and people hide what stands behind them. Phones without depth (or without people cut-outs, which
+            // ARCore never has) ignore the request.
+            var occlusion = cameraObject.AddComponent<AROcclusionManager>();
+            occlusion.requestedEnvironmentDepthMode = EnvironmentDepthMode.Medium;
+            occlusion.requestedHumanStencilMode = HumanSegmentationStencilMode.Fastest;
             cameraObject.AddComponent<UnityEngine.SpatialTracking.TrackedPoseDriver>();
             var origin = rig.AddComponent<XROrigin>();
             origin.Origin = rig;
@@ -291,6 +298,7 @@ namespace ARPartyHorror
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
             Application.onBeforeRender += OnBeforeRenderRecordPose;
             rig.SetActive(true);
+            roomMarker = rig.AddComponent<RoomMarkerSource>();
             RigBuilt?.Invoke(arCamera);
         }
 
@@ -335,18 +343,39 @@ namespace ARPartyHorror
                 if (poseFilter.Step(Time.unscaledDeltaTime) && ShouldApplyFilteredAlignment() &&
                     CoordinateFrameMath.TryInvertSimilarity(poseFilter.CurrentMatrix, out var arFromUnityRoom))
                 {
-                    if (gameLocation != null && gameLocation.SetRoomAlignment(frameId, arFromUnityRoom, latestUnityMarkers))
+                    if (gameLocation != null && gameLocation.SetRoomAlignment(frameId, arFromUnityRoom, latestUnityMarkers, alignmentHoldSeconds))
                     {
                         RecordAppliedFilterAlignment();
                     }
                 }
             }
 
+            PumpMarker();
+
             if (!sendingPose && Time.unscaledTime >= nextPose)
             {
                 nextPose = Time.unscaledTime + .2f;
                 StartCoroutine(SendPose(generation));
             }
+        }
+
+        /// <summary>
+        /// Shows the PC the room marker: fast until this phone is in the room, then now and then so a marker that moved is learned
+        /// again and drift is corrected.
+        /// </summary>
+        private void PumpMarker()
+        {
+            if (localizing || reportTrackingLoss || roomMarker == null || Time.unscaledTime < nextMarker ||
+                ARSession.state != ARSessionState.SessionTracking || !roomMarker.TryGetMarker(out var arFromMarker)) return;
+            // The PC wants three agreeing looks inside five seconds.
+            nextMarker = Time.unscaledTime + (hasAlignment && roomPositionFresh ? 1.5f : 0.35f);
+            localizing = true;
+            StartCoroutine(Localize(new MarkerRequest
+            {
+                frameId = frameId,
+                sampledAtMs = Now() + clockOffset,
+                arMarkerMatrix = RowMajor(arFromMarker)
+            }, generation, interruptionSerial, "/marker"));
         }
 
         private void LateUpdate()
@@ -654,13 +683,13 @@ namespace ARPartyHorror
             }
         }
 
-        private IEnumerator Localize(object sample, int run, int sampleInterruption)
+        private IEnumerator Localize(object sample, int run, int sampleInterruption, string route = "/localize")
         {
             try
             {
                 JObject result = null;
                 long code = 0;
-                yield return Send(TrackerUrl("/localize"), "POST", trackerToken, sample, (data, status) => { result = data; code = status; });
+                yield return Send(TrackerUrl(route), "POST", trackerToken, sample, (data, status) => { result = data; code = status; });
                 if (!Current(run)) yield break;
                 if (sampleInterruption != interruptionSerial || reportTrackingLoss || ARSession.state != ARSessionState.SessionTracking) yield break;
                 if (code == 401) { Fail("This location session expired. Reconnect to the room."); yield break; }
@@ -754,6 +783,7 @@ namespace ARPartyHorror
                         yield break;
                     }
 
+                    alignmentHoldSeconds = Mathf.Clamp(((float?)result["holdMs"] ?? 30000f) / 1000f, 5f, 300f);
                     latestUnityMarkers.Clear();
                     latestUnityMarkers.AddRange(parsedMarkers);
 
@@ -766,7 +796,7 @@ namespace ARPartyHorror
                         yield break;
                     }
 
-                    hasAlignment = gameLocation != null && gameLocation.SetRoomAlignment(frameId, arFromUnityRoom, latestUnityMarkers);
+                    hasAlignment = gameLocation != null && gameLocation.SetRoomAlignment(frameId, arFromUnityRoom, latestUnityMarkers, alignmentHoldSeconds);
                     if (!hasAlignment)
                     {
                         roomPositionFresh = false;
@@ -782,7 +812,8 @@ namespace ARPartyHorror
                     AlignmentUpdated?.Invoke(poseFilter.CurrentMatrix, confidence);
                 }
 
-                if (code == 200 && result != null && (bool?)result["localized"] != true)
+                // A phone already in the room does not need the marker's "hold steady" lines.
+                if (code == 200 && result != null && (bool?)result["localized"] != true && !(hasAlignment && route == "/marker"))
                 {
                     Status((string)result["reason"] ?? "Look toward a textured part of the room.");
                 }
@@ -1121,6 +1152,7 @@ namespace ARPartyHorror
             cameraManager = null;
             arCamera = null;
             session = null;
+            roomMarker = null;
             if (loaderOwned && xrManager != null) { xrManager.StopSubsystems(); xrManager.DeinitializeLoader(); }
             loaderOwned = false;
             xrManager = null;
@@ -1197,6 +1229,14 @@ namespace ARPartyHorror
 
             [JsonProperty("geo", NullValueHandling = NullValueHandling.Include)]
             public object geo;
+        }
+
+        [Serializable]
+        private sealed class MarkerRequest
+        {
+            [JsonProperty("frameId")] public string frameId;
+            [JsonProperty("sampledAtMs")] public long sampledAtMs;
+            [JsonProperty("arMarkerMatrix")] public float[] arMarkerMatrix;
         }
 
         [Serializable]

@@ -70,6 +70,12 @@ namespace ARPartyHorror.Haunt.Bodycam
         /// <summary>0..1 momentary signal dropout (scare hook). Decays by itself.</summary>
         public static float Dropout;
 
+        /// <summary>Room light from the host: 1 = as it is, lower = blackout or flicker. Set every frame by RoomLight.</summary>
+        public static float RoomLight = 1f;
+
+        /// <summary>0..1 steady static while the phone has lost its place. Unlike Dropout it does not decay.</summary>
+        public static float Interference;
+
         static float _chromaPulse;
         static float _chromaPulseDecayPerSec = 2.5f;
 

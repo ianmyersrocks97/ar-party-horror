@@ -31,7 +31,8 @@ namespace ARPartyHorror
     public sealed class RoomGameLocation : MonoBehaviour
     {
         const float PoseFreshSeconds = 3f;
-        const float AlignmentFreshSeconds = 30f;
+        /// <summary>How long the phone's own tracking may carry a room lock. The PC allows longer in a room with a marker.</summary>
+        public const float DefaultAlignmentHoldSeconds = 30f;
         const int MaxRememberedCues = 128;
         const float MarkerDiameterMeters = 0.08f;
 
@@ -45,7 +46,7 @@ namespace ARPartyHorror
         AudioClip cueTone;
         bool active, hasAlignment, hasRoomPose, hostTracking;
         Vector3 roomPosition;
-        float alignmentTimestamp, poseTimestamp;
+        float alignmentTimestamp, poseTimestamp, alignmentHoldSeconds = DefaultAlignmentHoldSeconds;
 
         public event Action<RoomLocationCue> CueReceived;
         public string RoomFrameId { get; private set; }
@@ -82,7 +83,8 @@ namespace ARPartyHorror
             return true;
         }
 
-        public bool SetRoomAlignment(string frameId, Matrix4x4 roomToWorldMatrix, IReadOnlyList<RoomLocationMarker> roomMarkers)
+        public bool SetRoomAlignment(string frameId, Matrix4x4 roomToWorldMatrix, IReadOnlyList<RoomLocationMarker> roomMarkers,
+            float holdSeconds = DefaultAlignmentHoldSeconds)
         {
             if (!active || string.IsNullOrWhiteSpace(frameId) || frameId.Length > 100 ||
                 (!string.IsNullOrEmpty(RoomFrameId) && !string.Equals(RoomFrameId, frameId, StringComparison.Ordinal)) ||
@@ -110,6 +112,7 @@ namespace ARPartyHorror
             worldToRoom = inverse;
             hasAlignment = true;
             alignmentTimestamp = Time.unscaledTime;
+            alignmentHoldSeconds = holdSeconds;
 
             var stale = new List<string>();
             foreach (var id in markerRoomPositions.Keys) if (!next.ContainsKey(id)) stale.Add(id);
@@ -208,7 +211,7 @@ namespace ARPartyHorror
         bool IsRoomLocationValidAt(float now)
         {
             return active && hasAlignment && hostTracking && hasRoomPose && IsFinite(now) &&
-                now - alignmentTimestamp >= 0 && now - alignmentTimestamp <= AlignmentFreshSeconds &&
+                now - alignmentTimestamp >= 0 && now - alignmentTimestamp <= alignmentHoldSeconds &&
                 now - poseTimestamp >= 0 && now - poseTimestamp <= PoseFreshSeconds;
         }
 

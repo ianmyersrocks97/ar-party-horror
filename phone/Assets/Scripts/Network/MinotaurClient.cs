@@ -30,6 +30,9 @@ namespace ARPartyHorror.Haunt
     [Serializable] public sealed class MinotaurResumedEvent { public string resumedBy; public int stopGeneration; public long timestamp; }
     [Serializable] public sealed class MinotaurHostChangedEvent { public string previousHost; public string hostId; public bool hostResumed; public long timestamp; }
     [Serializable] public sealed class MinotaurPackageAnnouncement { public string roomId; public string frameId; public int mapRevision; public int landmarkCount; public int nodeBindingCount; }
+    /// <summary>One room-wide light change, in host time, so every phone plays it from the same instant (host/src/atmosphere.ts).</summary>
+    [Serializable] public sealed class AtmosphereOverride { public int id; public string effect; public float flickerIntensity; public float blackoutFactor; public double startsAtMs; public double durationMs; public int seed; }
+    [Serializable] public sealed class AtmosphereMessage { public double serverTimeMs; public float roomBaseline; public float roomColorTempK; public float fogDensity; [JsonProperty("override")] public AtmosphereOverride effect; }
     [Serializable] public sealed class MinotaurForbiddenZone { public string nodeId; public long timestamp; }
     [Serializable] public sealed class MinotaurPoseError { public string code; public string message; public string sampleFrameId; public string expectedFrameId; }
     [Serializable] public sealed class MinotaurPeerPose { public string playerId; public float[] position; public float[] rotation; public string trackingState; public double timestampMs; }
@@ -273,6 +276,7 @@ namespace ARPartyHorror.Haunt
         public event Action<MinotaurHostChangedEvent> HostChanged;
         public event Action<MinotaurForbiddenZone> ForbiddenZoneWarning;
         public event Action<MinotaurPartyPoses> PartyPosesReceived;
+        public event Action<AtmosphereMessage> AtmosphereReceived;
         public event Action<string, MinotaurPackageHeader, bool> RoomPackageReady; // json, header, fromCache(304)
         public event Action<string> RoomPackageFailed;
         /// <summary>The accepted package was cleared or its authoritative scope changed.</summary>
@@ -427,6 +431,7 @@ namespace ARPartyHorror.Haunt
             _socket.OnUnityThread("unifiedHostChanged", r => { if (gen == _socketGeneration) HandleHostChanged(SafeGet<MinotaurHostChangedEvent>(r)); });
             _socket.OnUnityThread("roomPackageUpdated", r => { if (gen == _socketGeneration) HandlePackageAnnounced(SafeGet<MinotaurPackageAnnouncement>(r)); });
             _socket.OnUnityThread("partyPoses", r => { if (gen == _socketGeneration) { var p = SafeGet<MinotaurPartyPoses>(r); if (p != null) PartyPosesReceived?.Invoke(p); } });
+            _socket.OnUnityThread("atmosphere", r => { if (gen == _socketGeneration) { var a = SafeGet<AtmosphereMessage>(r); if (a != null) AtmosphereReceived?.Invoke(a); } });
             _socket.OnUnityThread("forbiddenZoneWarning", r => { if (gen == _socketGeneration) { var f = SafeGet<MinotaurForbiddenZone>(r); if (f != null) ForbiddenZoneWarning?.Invoke(f); } });
             _socket.OnUnityThread("poseError", r =>
             {
@@ -1591,6 +1596,13 @@ namespace ARPartyHorror.Haunt
                 trackingState = "tracking",
                 timestampMs = (double)SeatStore.NowMs(),
             });
+        }
+
+        /// <summary>What this phone's camera thinks of the room light. A separate event, so an older PC host just ignores it.</summary>
+        public void SendLight(float level, float colorTempK)
+        {
+            if (_link != HauntLinkState.Joined || _socket == null) return;
+            _socket.Emit("lightSample", new { level = Mathf.Clamp01(level), colorTempK = Mathf.Clamp(colorTempK, 1000f, 20000f) });
         }
 
         static bool IsFinite(Vector3 v) { return !(float.IsNaN(v.x) || float.IsInfinity(v.x) || float.IsNaN(v.y) || float.IsInfinity(v.y) || float.IsNaN(v.z) || float.IsInfinity(v.z)); }

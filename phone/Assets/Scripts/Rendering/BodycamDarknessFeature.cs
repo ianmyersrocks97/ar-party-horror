@@ -131,7 +131,7 @@ namespace ARPartyHorror.Haunt.Bodycam
                     BodycamDarknessSettings.BlackLift,
                     BodycamDarknessSettings.Saturation,
                     fxOn ? 1f : 0f,
-                    fxOn ? BodycamDarknessSettings.Dropout : 0f));
+                    fxOn ? Mathf.Max(BodycamDarknessSettings.Dropout, BodycamDarknessSettings.Interference) : 0f));
                 _mat.SetVector(P5, new Vector4(
                     BodycamDarknessSettings.AmbientFloor,
                     BodycamDarknessSettings.GrainSize,
@@ -139,7 +139,7 @@ namespace ARPartyHorror.Haunt.Bodycam
                     fxOn ? Mathf.Clamp(BodycamDarknessSettings.BarrelDistortionStrength, 0f, 0.25f) : 0f));
                 _mat.SetVector(P6, new Vector4(
                     fxOn ? Mathf.Clamp01(BodycamDarknessSettings.ChromaBleedStrength) : 0f,
-                    0f, 0f, 0f));
+                    1f - Mathf.Clamp(BodycamDarknessSettings.RoomLight, 0f, 1.5f), 0f, 0f));
                 _mat.SetColor(PTint, tint);
 
                 var cmd = CommandBufferPool.Get();

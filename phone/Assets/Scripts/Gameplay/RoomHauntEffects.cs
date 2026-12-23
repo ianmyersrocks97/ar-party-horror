@@ -211,7 +211,6 @@ namespace ARPartyHorror.Haunt
             cameraManager = cam.GetComponent<ARCameraManager>();
             if (cameraManager != null)
             {
-                cameraManager.requestedLightEstimation = LightEstimation.AmbientIntensity;
                 cameraManager.frameReceived += OnFrame;
             }
             var origin = cam.GetComponentInParent<XROrigin>();
@@ -224,8 +223,8 @@ namespace ARPartyHorror.Haunt
 
         private void OnFrame(ARCameraFrameEventArgs args)
         {
-            // Without a light estimate every seen direction ties, which still keeps the spirit out of view.
-            if (cam != null) dark.Observe(cam.transform.forward, args.lightEstimation.averageBrightness ?? 0.5f);
+            // RoomLight asks for the estimate. Without one every seen direction ties, which still keeps the spirit out of view.
+            if (cam != null) dark.Observe(cam.transform.forward, RoomLightLogic.Level(args.lightEstimation) ?? 0.5f);
         }
 
         /// <summary>One frame of play. Public so tests and the editor check can drive it without a phone.</summary>
