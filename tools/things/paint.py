@@ -7,7 +7,7 @@ for f in("table.txt","heads.txt"):
     for l in open(f"{R}/{f}"):
         if l[0] not in "#\n": k,i,s,g,p=l.strip().split(";"); P[g]=(k,p)
 for l in open(R+"/gear.txt"): n,s,g,slot,p=l.strip().split(";"); P[g]=("gear",p)
-END={"item":"game prop","gear":"game prop","head":"natural portrait photo, clean bare skin, neutral expression, same person in every view","wear":"clothing only, no head, no person"}
+END={"item":"game prop","gear":"game prop","head":"natural portrait photo, clean bare skin, neutral expression, bare neck in the same skin, same person in every view","wear":"clothing only, no head, no person"}
 for i in range(300):
     try: urllib.request.urlopen(U+"/system_stats",timeout=3); break
     except Exception: time.sleep(2)
@@ -18,7 +18,7 @@ def run(g,seed=7):
     s.save(f"{R}/in/{g}.png")
     G={"1":{"class_type":"CheckpointLoaderSimple","inputs":{"ckpt_name":"juggernautXL.safetensors"}},
     "2":{"class_type":"CLIPTextEncode","inputs":{"clip":["1",1],"text":f"{p}, {END[k]}, turnaround sheet of the same object from front, back, side and top, photorealistic, vivid true colours, detailed real material, flat even shadowless light, plain grey background"}},
-    "3":{"class_type":"CLIPTextEncode","inputs":{"clip":["1",1],"text":("wires, dots, face markers, electrodes, hat, glasses, jewellery, " if k=="head" else "human face, " if k=="wear" else "")+"text, letters, watermark, strong shadows, dramatic light, dark, monochrome, clay, unpainted, blurry, cartoon, frame"}},
+    "3":{"class_type":"CLIPTextEncode","inputs":{"clip":["1",1],"text":("shirt, collar, stripes, logo, tattoo, wires, dots, face markers, electrodes, hat, glasses, jewellery, " if k=="head" else "human face, " if k=="wear" else "")+"text, letters, watermark, strong shadows, dramatic light, dark, monochrome, clay, unpainted, blurry, cartoon, frame"}},
     "4":{"class_type":"EmptyLatentImage","inputs":{"width":1024,"height":1024,"batch_size":1}},
     "8":{"class_type":"ControlNetLoader","inputs":{"control_net_name":"union-promax.safetensors"}},
     "9":{"class_type":"SetUnionControlNetType","inputs":{"control_net":["8",0],"type":"depth"}},

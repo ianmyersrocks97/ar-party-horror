@@ -10,7 +10,7 @@ namespace ARPartyHorror.Haunt
     {
         public sealed class Entry { public string id, name, slug, belief, slot; }
         /// <summary>Measured on the model itself: x right, y up, z out of the face; the longest side is 1.</summary>
-        public sealed class Fit { public string slug; public float[] lo, hi; public float eye, w, front, back, cx, cz; }
+        public sealed class Fit { public string slug; public float[] lo, hi; public float eye, chin, w, front, back, cx, cz; }
 
         public Entry[] items, beliefs, professions;
         public string[] heads;

@@ -53,12 +53,13 @@ namespace ARPartyHorror.Haunt
     /// </summary>
     public static class CardRig
     {
-        public static readonly Vector3 Middle = new Vector3(0f, -0.30f, 0f);
-        public const float Span = 3.3f;
+        public static readonly Vector3 Middle = new Vector3(0f, -0.42f, 0f);
+        public const float Span = 3.6f;
 
-        public static float NeckOf(ThingRoster.Fit head) => (head.lo[1] - head.eye) / head.w;
+        /// <summary>Height of the collar: a good piece of neck shows under the chin, the cut edge of the neck stays inside the clothes.</summary>
+        public static float CollarOf(ThingRoster.Fit head) => Mathf.Max(head.chin - 0.02f * head.w, head.lo[1] + 0.06f * head.w) / head.w - head.eye / head.w;
 
-        public static void Build(Transform stage, CardLook look, float turn = 0f, bool showHead = true, bool showClothes = true, bool showGear = true, float? neck = null)
+        public static void Build(Transform stage, CardLook look, float turn = 0f, bool showHead = true, bool showClothes = true, bool showGear = true, float? collarAt = null)
         {
             ThingRoster roster = Things.Roster;
             var body = new GameObject("Card").transform;
@@ -70,8 +71,9 @@ namespace ARPartyHorror.Haunt
             if (showHead) Put(roster.heads[look.head], body, s, new Vector3(0f, -head.eye * s, -midZ * s));
 
             ThingRoster.Fit wear = Things.FitOf(roster.beliefs[look.belief].slug);
-            float ws = 2.9f / (wear.hi[0] - wear.lo[0]), collar = (neck ?? NeckOf(head)) + 0.20f, chest = (wear.front - wear.cz) * ws - 0.1f;
-            if (showClothes) Put(wear.slug, body, ws, new Vector3(-wear.cx * ws, collar - wear.hi[1] * ws, -wear.cz * ws - 0.1f));
+            float ws = 2.9f / (wear.hi[0] - wear.lo[0]), collar = collarAt ?? CollarOf(head);
+            float neckZ = (head.cz - midZ) * s, chest = (wear.front - wear.cz) * ws + neckZ;
+            if (showClothes) Put(wear.slug, body, ws, new Vector3(-wear.cx * ws, collar - wear.hi[1] * ws, neckZ - wear.cz * ws));
 
             if (!showGear) return;
             ThingRoster.Entry job = roster.professions[look.profession];

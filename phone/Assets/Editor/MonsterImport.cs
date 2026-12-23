@@ -23,7 +23,7 @@ public sealed class MonsterImport : AssetPostprocessor
     {
         if (!Ours) return;
         var picture = (TextureImporter)assetImporter;
-        int size = Thing ? 512 : 1024;
+        int size = Thing && !assetPath.Contains("/head-") ? 512 : 1024;
         picture.wrapMode = Thing ? TextureWrapMode.Clamp : TextureWrapMode.Mirror; // mirror hides the seam of a non-repeating photo
         picture.maxTextureSize = size;
         picture.anisoLevel = Thing ? 1 : 4;

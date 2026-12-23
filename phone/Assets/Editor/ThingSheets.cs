@@ -52,23 +52,39 @@ public static class ThingSheets
         Debug.Log("THINGSHEETS " + items.Count + " items");
     }
 
-    /// <summary>Straight-on layers: clothes are drawn for a neck at -1, the TV moves them to each head's own neck.</summary>
+    /// <summary>Straight-on pictures for the TV: per belief one sheet of every head in those clothes (10 a row), and the accessories, hung from a collar at -1.</summary>
     public static void TvLayers()
     {
         string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
         Directory.CreateDirectory(folder);
         ThingRoster r = Things.Roster;
-        var necks = new List<string>();
-        for (int i = 0; i < r.heads.Length; i++)
+        clear = true;
+        for (int b = 0; b < r.beliefs.Length; b++)
+        {
+            var looks = new List<Texture2D>();
+            for (int h = 0; h < r.heads.Length; h++) { int n = h, w = b; looks.Add(Things.Photo(s => CardRig.Build(s, new CardLook(n, w, 0), 0f, true, true, false), CardRig.Middle, CardRig.Span, size)); }
+            Sheet(folder + "/belief-" + (b + 1) + ".png", looks, 10);
+            foreach (Texture2D t in looks) UnityEngine.Object.DestroyImmediate(t);
+        }
+        Texture2D bare = Things.Photo(s => CardRig.Build(s, new CardLook(0, 0, 0), 0f, true, false, false, -1f), CardRig.Middle, CardRig.Span, size);
+        Color32[] face = bare.GetPixels32();
+        for (int i = 0; i < r.professions.Length; i++)
         {
             int n = i;
-            Save(folder + "/head-" + (i + 1), s => CardRig.Build(s, new CardLook(n, 0, 0), 0f, true, false, false));
-            necks.Add((CardRig.NeckOf(Things.FitOf(r.heads[i])) + 1f).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture));
+            bool worn = Array.IndexOf(new[] { "ears", "hat", "brow", "face" }, r.professions[i].slot) >= 0;
+            Texture2D t = Things.Photo(s => CardRig.Build(s, new CardLook(0, 0, n), 0f, worn, false, true, -1f), CardRig.Middle, CardRig.Span, size);
+            if (worn) // the head hides the far side of what it wears: keep only what differs from the bare head
+            {
+                Color32[] p = t.GetPixels32();
+                for (int k = 0; k < p.Length; k++) if (p[k].Equals(face[k])) p[k] = default;
+                t.SetPixels32(p);
+            }
+            File.WriteAllBytes(folder + "/profession-" + (i + 1) + ".png", t.EncodeToPNG());
+            UnityEngine.Object.DestroyImmediate(t);
         }
-        for (int i = 0; i < r.beliefs.Length; i++) { int n = i; Save(folder + "/belief-" + (i + 1), s => CardRig.Build(s, new CardLook(0, n, 0), 0f, false, true, false, -1f)); }
-        for (int i = 0; i < r.professions.Length; i++) { int n = i; Save(folder + "/profession-" + (i + 1), s => CardRig.Build(s, new CardLook(0, 0, n), 0f, false, false, true, -1f)); }
+        string drops = string.Join(",", Array.ConvertAll(r.heads, h => ((CardRig.CollarOf(Things.FitOf(h)) + 1f) / CardRig.Span).ToString("0.000", System.Globalization.CultureInfo.InvariantCulture)));
         string hangs = string.Join(",", Array.ConvertAll(r.professions, p => p.slot == "neck" || p.slot == "chest" || p.slot == "badge" ? "1" : "0"));
-        File.WriteAllText(folder + "/cards.json", "{\"necks\":[" + string.Join(",", necks) + "],\"hangs\":[" + hangs + "]}");
+        File.WriteAllText(folder + "/cards.json", "{\"rise\":[" + drops + "],\"hangs\":[" + hangs + "]}");
         Debug.Log("THINGSHEETS layers");
     }
 
@@ -139,27 +155,21 @@ public static class ThingSheets
     }
 
     private static int size = 192;
+    private static bool clear; // see-through ground
     private static Texture2D Card(CardLook look) => CardRig.Photo(look, size);
-
-    private static void Save(string path, Action<Transform> build)
-    {
-        Texture2D t = Things.Photo(build, CardRig.Middle, CardRig.Span, 192);
-        File.WriteAllBytes(path + ".png", t.EncodeToPNG());
-        UnityEngine.Object.DestroyImmediate(t);
-    }
 
     private static void Sheet(string path, List<Texture2D> pictures, int columns)
     {
         int rows = (pictures.Count + columns - 1) / columns;
         var sheet = new Texture2D(columns * size, rows * size, TextureFormat.RGBA32, false);
         var ground = new Color32[sheet.width * sheet.height];
-        for (int i = 0; i < ground.Length; i++) ground[i] = new Color32(46, 44, 52, 255);
+        for (int i = 0; i < ground.Length; i++) ground[i] = clear ? default : new Color32(46, 44, 52, 255);
         sheet.SetPixels32(ground);
         for (int n = 0; n < pictures.Count; n++)
         {
             int x = n % columns * size, y = (rows - 1 - n / columns) * size;
             Color[] over = pictures[n].GetPixels();
-            for (int i = 0; i < over.Length; i++) { float a = over[i].a; over[i] = over[i] * a + new Color(.18f, .17f, .2f) * (1f - a); over[i].a = 1f; }
+            if (!clear) for (int i = 0; i < over.Length; i++) { float a = over[i].a; over[i] = over[i] * a + new Color(.18f, .17f, .2f) * (1f - a); over[i].a = 1f; }
             sheet.SetPixels(x, y, size, size, over);
         }
         File.WriteAllBytes(path, sheet.EncodeToPNG());

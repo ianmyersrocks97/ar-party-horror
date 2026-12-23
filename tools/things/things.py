@@ -30,7 +30,7 @@ def BEL(i):
     return next((x["id"] for x in ro["beliefs"] if b and x["name"].lower().startswith(b)),"")
 items=[dict(id=i["id"],name=i["name"],belief=BEL(i),slug=ids[i["id"]]) for i in ro["items"] if i["id"] in ids]
 out=dict(items=items,beliefs=bel,professions=[dict(id=p["id"],name=p["name"],slug=gear[p["id"]][0],slot=gear[p["id"]][1]) for p in ro["professions"]],heads=heads,
-  fit=[dict(slug=g,**{k:r(v) for k,v in m.items() if k not in("kind","slot","chin")}) for g,m in M.items()])
+  fit=[dict(slug=g,**{k:r(v) for k,v in m.items() if k not in("kind","slot")}) for g,m in M.items()])
 import os
 miss=[x for x in {i['slug'] for i in items}|{b['slug'] for b in bel} if not os.path.exists(R+'fbx/'+x+'.fbx')]; assert not miss,miss
 print(len(items),"items with models; without:",[ (i["id"],i["name"]) for i in ro["items"] if i["id"] not in ids][:400])

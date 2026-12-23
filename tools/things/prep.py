@@ -42,21 +42,22 @@ def pieces(me,V):   # same grouping as parts.py, so the numbers on the picture s
             if ch: break
     B.sort(key=lambda b:-len(b[0])); return [b for b in B if len(b[0])>40][:20]
 def box(P): return Vector(min(p[i] for p in P) for i in range(3)),Vector(max(p[i] for p in P) for i in range(3))
-def neck(me,lo,hi,f0,f1):   # height of the narrowest slice
-    best=(9,0)
-    for n in range(41):
-        z=lo.z+(hi.z-lo.z)*(f0+(f1-f0)*n/40); b=(hi.z-lo.z)*.02
+def neck(me,lo,hi,f0,f1,flare=1.3):   # height of the foot of the neck
+    def wide(z):
         ys=[]
         for e in me.edges:
             p,q=(me.vertices[i].co for i in e.vertices)
             if (p.z-z)*(q.z-z)<=0 and p.z!=q.z: ys.append((p+(q-p)*((z-p.z)/(q.z-p.z))).y)
-        if len(ys)>5 and max(ys)-min(ys)<best[0]: best=(max(ys)-min(ys),z)
-    return best[1]
+        return max(ys)-min(ys) if len(ys)>5 else 9
+    H=hi.z-lo.z; w,z=min((wide(lo.z+H*(f0+(f1-f0)*n/40)),lo.z+H*(f0+(f1-f0)*n/40)) for n in range(41))
+    while z>lo.z+.02*H and wide(z)<flare*w: z-=.005*H   # down the neck until the shoulders begin
+    return z
 def cut(me,z,keepabove):
     bm=bmesh.new(); bm.from_mesh(me)
     r=bmesh.ops.bisect_plane(bm,geom=bm.verts[:]+bm.edges[:]+bm.faces[:],plane_co=(0,0,z),plane_no=(0,0,1),clear_inner=keepabove,clear_outer=not keepabove)
     bm.to_mesh(me); bm.free()
 HEADED={501:(.45,.75),500:(.5,.8),516:(.5,.8),518:(.45,.75),505:(.7,.93),519:(.85,.99)}
+SUNK={'head-05':.05,'head-18':.03,'head-48':.05,'head-54':.17}   # chins the profile cannot find, as a share of the height
 info={}
 for kind,src,g in rows:
     for o in list(bpy.data.objects): bpy.data.objects.remove(o)
@@ -79,16 +80,29 @@ for kind,src,g in rows:
     bm=bmesh.new(); bm.from_mesh(me); bmesh.ops.remove_doubles(bm,verts=bm.verts,dist=1e-5); bm.to_mesh(me); bm.free()
     lo,hi=box([v.co for v in me.vertices]); m={}
     if kind=="head":
-        z=neck(me,lo,hi,.12,.5); z-=(hi.z-lo.z)*.03; cut(me,z,True); lo,hi=box([v.co for v in me.vertices])
+        up=neck(me,lo,hi,.12,.5); cut(me,neck(me,lo,hi,.12,.5,1.75),True); lo,hi=box([v.co for v in me.vertices])
+        H=hi.z-lo.z; f=lambda z: max((v.co.x for v in me.vertices if abs(v.co.z-z)<.035*H and abs(v.co.y)<.09*H),default=-9)
+        P=[(f(lo.z+H*n/60),lo.z+H*n/60) for n in range(1,46)]; F=P[0][0]; chin=lo.z+H*SUNK[g] if g in SUNK else next(z for x,z in P if x>F+.6*(max(P)[0]-F))
+        cut(me,min(up,chin-.045*H),True); lo,hi=box([v.co for v in me.vertices])
+        # the cut edge becomes a column that runs half a head down inside the clothes, never wider than three quarters of the head
+        head=[v.co.y for v in me.vertices if abs(v.co.z-hi.z+.25*(hi.z-chin))<.06*H]; ring=[v for v in me.vertices if v.co.z<lo.z+1e-4]
+        k=min(1,.75*(max(head)-min(head))/max(1e-4,max(v.co.y for v in ring)-min(v.co.y for v in ring))); y=sum(v.co.y for v in ring)/len(ring)
+        for v in ring: v.co.z=chin-.5*(hi.z-chin); v.co.y=y+(v.co.y-y)*k
+        w=.38*(max(head)-min(head)); front=max(v.co.x for v in me.vertices if abs(v.co.z-chin)<.05*H and abs(v.co.y)<.09*H)-.3*H
+        for v in me.vertices:   # no shoulders left under the chin
+            if v.co.z<chin+.09*H and v.co.x<front: v.co.y=min(max(v.co.y,y-.8*w),y+.8*w)
+            if v.co.z<chin-.03*H: v.co.y=min(max(v.co.y,y-w),y+w); v.co.x=min(v.co.x,front)
+        lo,hi=box([v.co for v in me.vertices])
     if kind=="wear" and i in HEADED:
         z=neck(me,lo,hi,*HEADED[i]); cut(me,z,False); lo,hi=box([v.co for v in me.vertices])
-    n=len(me.polygons); want={"head":3500,"wear":5000}.get(kind,2600)
+    n=len(me.polygons); want={"head":4200,"wear":5000}.get(kind,2600)
     if n>want:
         d=o.modifiers.new("d","DECIMATE"); d.ratio=want/n; bpy.ops.object.modifier_apply(modifier="d"); me=o.data
     c=(lo+hi)/2; me.transform(Matrix.Translation(-c)); size=max(hi-lo); me.transform(Matrix.Scale(1/size,4)); half=(hi-lo)/size/2
     S=1.06   # sheet covers this much around the unit model
     P=[v.co for v in me.vertices]
     if kind=="head":
+        m["chin"]=(chin-c.z)/size
         nk=[p for p in P if p.z<-half.z+.03] or P; m["neck"]=[(min(p.x for p in nk)+max(p.x for p in nk))/2,(min(p.y for p in nk)+max(p.y for p in nk))/2,-half.z]
         up=[p for p in P if p.z>-half.z+.45*2*half.z and p.z<-half.z+.75*2*half.z]; m["eye"]=[max(p.x for p in up if abs(p.y)<.12),0,0]; m["w"]=max(p.y for p in up)-min(p.y for p in up); m["d"]=max(p.x for p in up)-min(p.x for p in up); m["xmid"]=(max(p.x for p in up)+min(p.x for p in up))/2
     if kind=="wear":
