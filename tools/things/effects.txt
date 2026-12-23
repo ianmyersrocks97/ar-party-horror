@@ -1,0 +1,211 @@
+D01|Hold it up straight for 2 seconds to drive out a ghost or demon. Banishes Dracula at the mirror.
+D02|Splash one spot to lift its curse. Purifies Dracula's mirror and seals the Spider Queen's vents.
+D03|Endless candlelight while you hold it. It goes out if you run.
+D04|Pray it to restore 20 Sanity. Costs 10.
+D05|The first dread or curse hit each haunt does half Sanity damage.
+D06|Finish your own timed tasks 50% faster for 15 seconds.
+D07|Seals a door against demons for one round.
+D08|Lifts one curse from a teammate.
+D09|Ring it to call everyone to you and show hidden items at your spot for 10 seconds.
+D10|Blesses your spot for one round: ghosts cannot cross and players there regain 10 Sanity every 10 seconds.
+D11|Clears curse, panic, fear and confusion from you.
+D12|Strike ghosts, demons and spirits others cannot touch for 20 damage.
+D13|A golden arrow that comes back: 20 damage and pins the monster for 10 seconds.
+D14|Walk calmly with it to restore 20 Sanity. Running breaks it.
+D15|Three-pronged strike: 20 damage and pins the monster for 3 seconds.
+D16|Frees a webbed, frozen or petrified teammate next to you, or heals them 20 Health.
+D17|Flip it to buy 30 seconds of peace: no monster may enter or attack in this room.
+D18|Chant to silence fake whispers for 20 seconds.
+D19|Sprinkle one spot to lift its curse.
+D20|A heavy swing: 25 damage and stuns the boss for 2 seconds.
+D21|Walk calmly with it to restore 20 Sanity. Running breaks it.
+D22|Unroll it to bless your spot for one round: ghosts cannot cross and players there regain Sanity.
+D23|Pour it on one spot to lift its curse. Also seals the Spider Queen's vents.
+D24|Its flame points to the monster and stops fake noises at one spot for one round.
+D25|Hang it on a door to keep demons out for one round.
+D26|Hides your noise for one move, then leaves a sweet trail the monster follows for 15 seconds.
+D27|Eat together at one spot: everyone gains 10 Health and 10 Sanity. Needs two players.
+D28|Points to the nearest safe spot when the party splits up.
+D29|Monsters cannot target or track you for 15 seconds.
+D30|Give it to buy 30 seconds of peace: no monster may enter or attack in this room.
+D31|Blocks one hit or one curse grab, then it is used up.
+D32|Cuts webs, breaks a signed bargain, or frees a teammate who is webbed, frozen or petrified.
+D33|Combs out one curse and clears garbled messages for 30 seconds.
+D34|Blocks fake visions on you for one round.
+D35|Your movement makes no noise for 15 seconds.
+D36|Become the protector for one round: monsters cannot target your teammates.
+D37|Share the meal while gathered calmly: the whole group gains 20 Health and 20 Sanity.
+D38|Shows you which claims are true, clears fake sights and sounds, and marks a safe doorway for 30 seconds.
+D39|Ring it to call everyone to you and show hidden items at your spot for 10 seconds.
+D40|Help a teammate next to you at no cost and gain 10 Sanity.
+D41|Play a riff: teammates with you gain 20 Sanity and your noise is covered for 20 seconds.
+D42|Sit still to stay hidden from monsters for 20 seconds. Moving breaks it.
+D43|Drink to clear sluggish hands and gain 10 Sanity.
+D44|Say one true thing into it to expose one lie, fake noise or false message.
+D45|Gives you one true clue about a safe spot or a hidden item.
+D46|Wrap a cursed spot or player to lift one curse.
+D47|Give it to buy 20 seconds of peace: monsters hold off this room.
+D48|Shows where the monster will go next.
+D49|Carry one extra item while you wear it.
+D50|Fills the room with fog that hides everyone inside for 20 seconds.
+D51|Opens one locked or sealed door for free this round.
+D52|Read it for one true hint and 10 Sanity.
+D53|Nothing can copy your face or voice for one round.
+D54|Shows which rooms the monster has visited and one clue left by the dead.
+D55|Refuses one monster bargain, cursed drink or Sanity trap for you at no cost.
+D57|Push through one blocked spot and bring your teammates along. Very loud.
+D58|Bind yourself to one teammate for one round: every hit is split between you.
+D59|Give it to a downed or panicked teammate: 30 Health or 20 Sanity.
+D60|Eat it to gain 20 Health and 10 Sanity.
+D61|Raise it at the Golem for 35 damage and to break its stare. On a door it stops golems and demons.
+D62|Guards a door against every monster for one round and blocks one curse grab on you.
+D63|Throw it: 10 damage, then it spins for 10 seconds and marks where the monster is.
+D64|Eat together in one room: everyone gains 10 Health and 10 Sanity.
+D65|Endless candlelight while you hold it. It goes out if you run.
+D66|Guards a door against every monster for one round and blocks one curse grab on you.
+D67|The first dread hit of the haunt does half Sanity damage.
+D68|Blow it to call everyone to you and stun monsters for 3 seconds.
+D69|Point at two doors to learn which one is true. Once per haunt.
+D70|Makes a circle of safe light for one round: players inside regain 10 Sanity every 10 seconds.
+D71|Count the beads while walking calmly to regain 10 Sanity every 10 seconds.
+D72|Ring it to calm the stunned Werewolf for 12 seconds. Also clears fake noise and calms a panicked player.
+D73|Lifts the curse on your spot, and players there regain 10 Sanity every 10 seconds for one round.
+D74|Clears one fake vision or confusion from you and restores 10 Sanity.
+D75|Hang it up: everyone in the room gains 10 Sanity and fake noises stop for one round.
+D76|Its smoke hides everyone in the room from monsters for 20 seconds.
+D78|Makes a calm place for one round: Sanity recovers and ghosts cannot enter.
+D79|Turn it to see where the monster will go next. Only you see it.
+D80|Sit still for 10 seconds to gain 20 Sanity.
+D81|Guards a door for 60 seconds, shows where monsters are and exposes the changeling.
+D82|Stick it on a monster to freeze it for 15 seconds. Bosses break free in 1.
+D83|The next hit on you is split evenly between Health and Sanity.
+D84|Blocks one hit or one curse grab, then it cracks.
+D85|Ask the Director one yes or no question and get a true answer. Once per haunt.
+D86|Calls the rain to wash one spot clean of its curse and put out fire.
+D87|Balances the elements to lift the curse from one spot.
+D88|Eat it for full Health and no curses. You glow and leave a scent for 30 seconds.
+D89|Calms a teammate next to you: 20 Sanity and no more panic.
+D90|Your melee hits do 10 more damage for one round.
+D91|Blocks one curse grab and makes your timed tasks 20% faster for one round.
+D92|Beat it to call everyone to one spot and calm one panicked player.
+D93|Washes one spot clean, or lifts one curse from a player standing there.
+D94|Throw them to see where the monster is for 10 seconds.
+D95|The ancestors watch one spot for one round: fake noises fail there.
+D96|Dread does half Sanity damage to you for one round.
+D98|Sweeps fog and false visions off one spot to show what is really there.
+D99|One burst of strength: break a grapple or push through one blocked spot.
+D101|Unroll it to mark an edge the monster cannot cross for one round.
+D102|Raises a wall of ice at a door that no monster can cross for one round.
+D103|Spins, then points at the real monster for 8 seconds. Only you see it.
+D104|Pour it on a spot: level water means it is real, ripples expose a fake.
+D105|Covers the room and hides everyone inside for 10 seconds.
+D106|Shows the monster's true form and where it goes next for 8 seconds. Only you see it.
+D107|Shows where the monster will go next. Only you see it.
+D108|Stamp one photo or piece of proof to learn if it is real or fake.
+D109|Its straight line exposes fake walls. A hit with it shows the group where the monster goes next.
+D110|Mark one spot as checked: fake sights and noises fail there for one round.
+D111|Claims a room so monsters outside cannot enter for one round. One already inside grows stronger.
+D113|Its flame bends toward the real monster for one round.
+D114|Stops a curse from spreading through a door for one round.
+D115|Read it to learn what kind of haunt this is. Once per haunt.
+D116|Blow it to lure monsters to your spot for 20 seconds.
+D117|Blocks one curse grab, then it burns out.
+D118|Offer it to a monster for safe passage or a clue. The Director may twist the deal.
+D119|Ask one question and get a true answer. It costs 20 Sanity.
+D120|Clears one fear or panic from you and gives +1 Knowledge for one round.
+D121|Spin it to learn which player the monster hunts next.
+D122|Shows the group one player's hidden trait. It may be a lie.
+D123|Shows where the monster is for 8 seconds.
+D125|Garbles the monster's whispers and fake messages for one round.
+D126|Draw a card to predict the monster's next move. It may be false: you judge.
+D127|Shows the rooms the monster has already visited, drawn as stars.
+D128|Dread does half Sanity damage to you for one round.
+D129|Claims one room as yours: the monster cannot enter for 30 seconds.
+D130|Makes the Director announce the next event one round early.
+D131|From the Starting Hall, see a hidden item or monster far away.
+D132|Hold it up to learn if one object or claim in the room is real.
+D133|Blocks one spit, acid or spray attack completely.
+D134|Challenges one false claim and exposes the lie to the whole group.
+D135|Shows the monster's weak point for 10 seconds: the next hit does double damage.
+D136|Works out exactly where the monster goes next. Once per haunt.
+D137|Shows one player's true identity and exposes a traitor or a copy.
+D138|Breaks a grab and blasts you to the next spot, where the monster cannot follow.
+D139|Cancels one taunt or whisper, so it does no Sanity damage.
+D140|A flash that shows every player and monster in the room for 10 seconds.
+D141|Hold both cans to get one true answer from the Director. You cannot move while holding them.
+D142|Makes the Director repeat its last statement and shows if it changed.
+D143|Links up to three players at your spot for one round: hits are split between you.
+D144|Shows how many rounds are left and which boss comes next.
+D145|Read a passage to clear one curse, panic, fear or confusion from you.
+D146|You cannot be panicked for one round.
+D147|Blocks one possession, whisper or taunt on you.
+D149|Clears one poison, infection or rot from you.
+D150|Blocks one possession attempt, then it burns out.
+D151|Blocks one mind-read or whisper, but you are louder and easier to spot.
+D152|Shows which rooms the monster has already visited.
+D153|Shows where the monster is from above for 8 seconds.
+D154|Watches one spot: if the monster passes, the whole group sees its true form.
+D155|Shows whether one clue or taunt is true or a plant.
+D156|Locks this room for 30 seconds: no monster can enter, and players inside gain 10 Sanity.
+D157|Makes the Director answer one question truthfully. You can keep moving.
+D158|Throw it at a monster to learn if it is real or a fake. Once per haunt.
+D159|Flash it to make one lesser monster stand down for 10 seconds.
+D160|Every player hears the same true clue at once.
+D161|Place it to draw the monster to that spot for one round and make it drop its target.
+D162|Take one extra item from the room, but the monster is faster for one round.
+D163|Set it at a door, mirror or window: no monster can pass for one round.
+D164|Calls lightning: 30 damage, a 6 second stun and the monster cannot hear you. Bosses: 1 second.
+D165|Buys 30 seconds of peace: no monster may enter or attack in this room.
+D166|The next hit on anyone is split evenly between all living players.
+D167|Weigh the monster to learn if it is real or a fake.
+D168|Predicts where the monster goes next and shows it for 10 seconds.
+D169|Sets everyone's Sanity to the party average.
+D170|Shows the whole party who the monster is hunting for 10 seconds.
+D171|The monster targets you and nobody else for one round.
+D172|Everyone at your spot gains 20 Sanity.
+D173|Monsters leave your spot and may not come back for one round.
+D174|Makes your spot a safe rally point for one round that no monster may enter.
+D175|Walls up a door so no monster can pass for one round.
+D176|Calls everyone to you, does 10 damage and stuns the monster for 10 seconds. Bosses: 1 second.
+D177|A blast the whole house hears: lures monsters to one spot for 20 seconds.
+D178|Stamps out one fake monster or wall and shows the true view for 10 seconds.
+D179|Drains one curse from the room you are in.
+D180|The next paid item a teammate uses costs no Sanity.
+D181|Plant it: no player in that room is targeted for one round.
+D182|Teammates can see where you are through walls for one round.
+D183|Gives a teammate next to you 20 Sanity.
+D184|Tie it on a teammate: their melee hits do 10 more damage for one round.
+D185|Throw it at a monster or a vision to learn if it is real or a fake.
+D186|Bind yourself to one teammate for one round: every hit is split between you.
+D187|Makes one room safe for one round: everyone inside slowly regains Sanity.
+D188|Changes how you look, so the monster mistakes you for another player for one round.
+D189|Read it aloud to see the hidden traitor's mark for 10 seconds. Only you see it.
+D190|Opens one locked door or blocked path for free.
+D191|Shake and drink: your next move makes no noise.
+D192|Your next timed task finishes at once, then you are 50% slower for a round.
+D193|Carry a downed teammate to safety without slowing down.
+D194|Carry one extra item for one round.
+D195|Take a selfie at a mirror to see the true reflection for 10 seconds.
+D196|Throw it: 15 damage and staggers the monster for 3 seconds. Loud.
+D197|Your item cannot be knocked or stolen from your hand for one round.
+D198|Eat it to restore 30 Health.
+D199|Prevents one deadly hit and leaves the player at 10 Health.
+D200|The pump: your melee hits do 10 more damage for one round.
+D203|Lights your spot for 30 seconds: ghosts cannot cross it.
+D205|Binds the monster to a deal for 10 seconds: it cannot attack you or cross.
+D207|The elder tells you one true thing about the haunt's weakness.
+D209|Throw it at a creature or the Minotaur nearby for 20 damage.
+D210|Drives the monster back one spot and holds it there for 3 seconds.
+D213|Breaks the monster's lock on you and makes it lose you for 10 seconds.
+D220|Hold it up to freeze the monster for 10 seconds. Bosses: 1 second.
+D230|Carry one extra item while you have it.
+D289|Swing it for 20 damage and lift the curse on your spot.
+D290|Throw them for 10 damage each.
+D291|Throw them for 10 damage each.
+D241|Your next failed hit or dodge is rolled again.
+D242|Chant to gain 20 Sanity and end fear early.
+D244|Your movement makes no noise for 30 seconds.
+D246|Restores 30 Health, and you cannot panic while eating.
+D250|Lights your way for 30 seconds and halves your Sanity loss.
+D255|Restores 20 Health to you or a teammate next to you.
+D259|Tapes a door shut against monsters for 30 seconds.

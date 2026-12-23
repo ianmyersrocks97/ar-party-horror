@@ -117,13 +117,15 @@ def items():
         if re.match(r'D\d+$', c[0]): table[c[0]] = c[-1]
     roster = json.load(open(ROOT + '/phone/Assets/Resources/Things/things.json', encoding='utf-8'))
     names = {i['id']: i for i in roster['items'] if i.get('belief')}
+    does = dict(l.rstrip('\n').split('|') for l in open(ROOT + '/tools/things/effects.txt', encoding='utf-8'))
+    assert set(does) == set(names), set(does) ^ set(names)
     out = []
     for i in list(OWN) + [i for i in names if i not in OWN]:
-        if i in OWN: out.append(dict(id=i, title=OWN[i][0], text=OWN[i][1])); continue
+        if i in OWN: out.append(dict(id=i, title=OWN[i][0], does=does[i], text=OWN[i][1])); continue
         t = LINES.get(i) or re.sub(r'^Everyone knows (that )?', '', table[i].split(', so ')[0])
         t = t[0].upper() + t[1:]
-        out.append(dict(id=i, text=t if t[-1] in '.!?' else t + '.'))
-    assert all(re.fullmatch(r'[\x20-\x7e]+', o['text']) for o in out), [o for o in out if not re.fullmatch(r'[\x20-\x7e]+', o['text'])]
+        out.append(dict(id=i, does=does[i], text=t if t[-1] in '.!?' else t + '.'))
+    assert all(re.fullmatch(r'[\x20-\x7e]+', o['does'] + o['text']) for o in out), [o for o in out if not re.fullmatch(r'[\x20-\x7e]+', o['text'])]
     json.dump(out, open(OUT + '/items.json', 'w', encoding='utf-8'), ensure_ascii=False, indent=0)
     print(len(out), 'items, longest', max(len(o['text']) for o in out))
 

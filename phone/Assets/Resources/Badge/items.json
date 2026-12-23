@@ -2,850 +2,1061 @@
 {
 "id": "D38",
 "title": "KHANDA ▪ SACRED EMBLEM",
+"does": "Shows you which claims are true, clears fake sights and sounds, and marks a safe doorway for 30 seconds.",
 "text": "A double-edged sword encircled by a chakkar (quoit) and flanked by two curved kirpans. Represents divine justice, spiritual sovereignty, and the eternal unity of spiritual and temporal authority."
 },
 {
 "id": "D32",
 "title": "KIRPAN ▪ CEREMONIAL BLADE",
+"does": "Cuts webs, breaks a signed bargain, or frees a teammate who is webbed, frozen or petrified.",
 "text": "A sacred ceremonial blade worn as a moral mandate to defend justice, protect the vulnerable, and stand against tyranny. Signifies courage, mercy, and honor."
 },
 {
 "id": "D31",
 "title": "KARA ▪ SACRED STEEL BRACELET",
+"does": "Blocks one hit or one curse grab, then it is used up.",
 "text": "An unbroken circular iron or steel bracelet symbolizing eternity, continuous connection to the divine, unwavering restraint, and communal solidarity."
 },
 {
 "id": "D33",
 "title": "KANGHA ▪ WOODEN COMB",
+"does": "Combs out one curse and clears garbled messages for 30 seconds.",
 "text": "A traditional wooden comb worn in the hair. Symbolizes cleanliness, personal discipline, mental order, and maintaining a dignified natural state."
 },
 {
 "id": "D36",
 "title": "DASTAR ▪ SACRED TURBAN",
+"does": "Become the protector for one round: monsters cannot target your teammates.",
 "text": "A hand-tied turban worn as an emblem of self-respect, honor, spiritual equality, and moral duty. Crowns and protects uncut hair (Kesh) with dignity."
 },
 {
 "id": "D01",
+"does": "Hold it up straight for 2 seconds to drive out a ghost or demon. Banishes Dracula at the mirror.",
 "text": "Catholics hold a crucifix up in prayer and exorcism."
 },
 {
 "id": "D02",
+"does": "Splash one spot to lift its curse. Purifies Dracula's mirror and seals the Spider Queen's vents.",
 "text": "Blessed water is sprinkled to bless and cleanse."
 },
 {
 "id": "D03",
+"does": "Endless candlelight while you hold it. It goes out if you run.",
 "text": "A votive candle is lit before Mary and kept burning as a prayer."
 },
 {
 "id": "D04",
+"does": "Pray it to restore 20 Sanity. Costs 10.",
 "text": "Catholics count Hail Marys on the beads to calm the mind."
 },
 {
 "id": "D05",
+"does": "The first dread or curse hit each haunt does half Sanity damage.",
 "text": "A scapular is worn over the shoulders for Mary's protection."
 },
 {
 "id": "D06",
+"does": "Finish your own timed tasks 50% faster for 15 seconds.",
 "text": "Christopher carried the Christ child across a river and is patron of travellers."
 },
 {
 "id": "D07",
+"does": "Seals a door against demons for one round.",
 "text": "The medal carries \"Vade retro satana\": get behind me, Satan."
 },
 {
 "id": "D08",
+"does": "Lifts one curse from a teammate.",
 "text": "In confession the priest's stole marks sins forgiven."
 },
 {
 "id": "D09",
+"does": "Ring it to call everyone to you and show hidden items at your spot for 10 seconds.",
 "text": "Church bells call the faithful to prayer at a set time."
 },
 {
 "id": "D10",
+"does": "Blesses your spot for one round: ghosts cannot cross and players there regain 10 Sanity every 10 seconds.",
 "text": "The host is Christ's body kept in the tabernacle, the most sacred thing in the church."
 },
 {
 "id": "D11",
+"does": "Clears curse, panic, fear and confusion from you.",
 "text": "Ganesha is the remover of obstacles invoked first."
 },
 {
 "id": "D12",
+"does": "Strike ghosts, demons and spirits others cannot touch for 20 damage.",
 "text": "Kali destroys demons no other god could stop."
 },
 {
 "id": "D13",
+"does": "A golden arrow that comes back: 20 damage and pins the monster for 10 seconds.",
 "text": "Rama is the righteous archer of the Ramayana."
 },
 {
 "id": "D14",
+"does": "Walk calmly with it to restore 20 Sanity. Running breaks it.",
 "text": "Hindus repeat mantras on mala beads to steady the mind."
 },
 {
 "id": "D15",
+"does": "Three-pronged strike: 20 damage and pins the monster for 3 seconds.",
 "text": "Shiva's trident holds creation, preservation and destruction in balance."
 },
 {
 "id": "D16",
+"does": "Frees a webbed, frozen or petrified teammate next to you, or heals them 20 Health.",
 "text": "Hanuman leaps any obstacle for Rama."
 },
 {
 "id": "D17",
+"does": "Flip it to buy 30 seconds of peace: no monster may enter or attack in this room.",
 "text": "Lakshmi is the goddess of fortune invoked for prosperity."
 },
 {
 "id": "D18",
+"does": "Chant to silence fake whispers for 20 seconds.",
 "text": "Om is the sacred sound chanted at the start of prayer."
 },
 {
 "id": "D19",
+"does": "Sprinkle one spot to lift its curse.",
 "text": "Holy basil is used in daily worship and healing."
 },
 {
 "id": "D20",
+"does": "A heavy swing: 25 damage and stuns the boss for 2 seconds.",
 "text": "Durga was created to defeat the demon no other god could stop."
 },
 {
 "id": "D21",
+"does": "Walk calmly with it to restore 20 Sanity. Running breaks it.",
 "text": "Tasbih beads count dhikr, remembrance of God after prayer."
 },
 {
 "id": "D22",
+"does": "Unroll it to bless your spot for one round: ghosts cannot cross and players there regain Sanity.",
 "text": "A prayer rug marks a clean space facing Mecca."
 },
 {
 "id": "D23",
+"does": "Pour it on one spot to lift its curse. Also seals the Spider Queen's vents.",
 "text": "Zamzam water is drunk and used for blessing from the well of Hagar and Ishmael."
 },
 {
 "id": "D24",
+"does": "Its flame points to the monster and stops fake noises at one spot for one round.",
 "text": "Lanterns mark Ramadan nights of prayer."
 },
 {
 "id": "D25",
+"does": "Hang it on a door to keep demons out for one round.",
 "text": "Calligraphy of God's names hangs in Muslim homes to honour the word."
 },
 {
 "id": "D26",
+"does": "Hides your noise for one move, then leaves a sweet trail the monster follows for 15 seconds.",
 "text": "Attar is worn for prayer and cleanliness."
 },
 {
 "id": "D27",
+"does": "Eat together at one spot: everyone gains 10 Health and 10 Sanity. Needs two players.",
 "text": "Dates break the Ramadan fast together at iftar."
 },
 {
 "id": "D28",
+"does": "Points to the nearest safe spot when the party splits up.",
 "text": "A qibla compass always points toward Mecca."
 },
 {
 "id": "D29",
+"does": "Monsters cannot target or track you for 15 seconds.",
 "text": "The hijab is worn as modesty and devotion."
 },
 {
 "id": "D30",
+"does": "Give it to buy 30 seconds of peace: no monster may enter or attack in this room.",
 "text": "Sadaqah is charity given freely to help others."
 },
 {
 "id": "D34",
+"does": "Blocks fake visions on you for one round.",
 "text": "Uncut hair is acceptance of God's will and the first mark of Sikh identity."
 },
 {
 "id": "D35",
+"does": "Your movement makes no noise for 15 seconds.",
 "text": "The kachera stands for self-control and readiness."
 },
 {
 "id": "D37",
+"does": "Share the meal while gathered calmly: the whole group gains 20 Health and 20 Sanity.",
 "text": "Langar serves everyone equally in the gurdwara kitchen."
 },
 {
 "id": "D39",
+"does": "Ring it to call everyone to you and show hidden items at your spot for 10 seconds.",
 "text": "The gurdwara gathers the community for kirtan."
 },
 {
 "id": "D40",
+"does": "Help a teammate next to you at no cost and gain 10 Sanity.",
 "text": "Seva is selfless service without reward."
 },
 {
 "id": "D41",
+"does": "Play a riff: teammates with you gain 20 Sanity and your noise is covered for 20 seconds.",
 "text": "A worship band swells the music and everyone sings along."
 },
 {
 "id": "D42",
+"does": "Sit still to stay hidden from monsters for 20 seconds. Moving breaks it.",
 "text": "A seat cushion is for sitting quietly through a long service."
 },
 {
 "id": "D43",
+"does": "Drink to clear sluggish hands and gain 10 Sanity.",
 "text": "Coffee is the lobby welcome that wakes you up before service."
 },
 {
 "id": "D44",
+"does": "Say one true thing into it to expose one lie, fake noise or false message.",
 "text": "A testimony is telling the truth out loud in front of everyone."
 },
 {
 "id": "D45",
+"does": "Gives you one true clue about a safe spot or a hidden item.",
 "text": "A life group notebook holds what the group already learned together."
 },
 {
 "id": "D46",
+"does": "Wrap a cursed spot or player to lift one curse.",
 "text": "Baptism washes you clean in front of everyone."
 },
 {
 "id": "D47",
+"does": "Give it to buy 20 seconds of peace: monsters hold off this room.",
 "text": "Tithing is giving money to the church and trusting God provides."
 },
 {
 "id": "D48",
+"does": "Shows where the monster will go next.",
 "text": "A sermon series teaches one theme for weeks until you know it by heart."
 },
 {
 "id": "D49",
+"does": "Carry one extra item while you wear it.",
 "text": "Volunteers wear lanyards because they are the ones carrying things and helping everyone else."
 },
 {
 "id": "D50",
+"does": "Fills the room with fog that hides everyone inside for 20 seconds.",
 "text": "Stage fog fills the room so the crowd sees the lights, not each other."
 },
 {
 "id": "D51",
+"does": "Opens one locked or sealed door for free this round.",
 "text": "A recommend is the card that gets you through the temple door."
 },
 {
 "id": "D52",
+"does": "Read it for one true hint and 10 Sanity.",
 "text": "Scripture is read for guidance and comfort."
 },
 {
 "id": "D53",
+"does": "Nothing can copy your face or voice for one round.",
 "text": "A name tag says exactly who you are."
 },
 {
 "id": "D54",
+"does": "Shows which rooms the monster has visited and one clue left by the dead.",
 "text": "Family history traces where your people have been."
 },
 {
 "id": "D55",
+"does": "Refuses one monster bargain, cursed drink or Sanity trap for you at no cost.",
 "text": "The Word of Wisdom is about refusing drinks you should not take."
 },
 {
 "id": "D57",
+"does": "Push through one blocked spot and bring your teammates along. Very loud.",
 "text": "Pioneers pushed handcarts across the plains when there was no road."
 },
 {
 "id": "D58",
+"does": "Bind yourself to one teammate for one round: every hit is split between you.",
 "text": "A sealing binds a family together for eternity."
 },
 {
 "id": "D59",
+"does": "Give it to a downed or panicked teammate: 30 Health or 20 Sanity.",
 "text": "A Relief Society basket is food and help carried to someone in need."
 },
 {
 "id": "D60",
+"does": "Eat it to gain 20 Health and 10 Sanity.",
 "text": "Honey is sweet food from the beehive that stands for hard work and community."
 },
 {
 "id": "D61",
+"does": "Raise it at the Golem for 35 damage and to break its stare. On a door it stops golems and demons.",
 "text": "A mezuzah marks the door of a Jewish home."
 },
 {
 "id": "D62",
+"does": "Guards a door against every monster for one round and blocks one curse grab on you.",
 "text": "The star marks who and what belongs."
 },
 {
 "id": "D63",
+"does": "Throw it: 10 damage, then it spins for 10 seconds and marks where the monster is.",
 "text": "A dreidel is a game of chance played at Hanukkah."
 },
 {
 "id": "D64",
+"does": "Eat together in one room: everyone gains 10 Health and 10 Sanity.",
 "text": "Challah is the bread shared at the Shabbat table."
 },
 {
 "id": "D65",
+"does": "Endless candlelight while you hold it. It goes out if you run.",
 "text": "A menorah is light that keeps burning."
 },
 {
 "id": "D66",
+"does": "Guards a door against every monster for one round and blocks one curse grab on you.",
 "text": "A hamsa is a hand that turns the evil eye away."
 },
 {
 "id": "D67",
+"does": "The first dread hit of the haunt does half Sanity damage.",
 "text": "A kippah is worn as a sign of reverence and humility before God."
 },
 {
 "id": "D68",
+"does": "Blow it to call everyone to you and stun monsters for 3 seconds.",
 "text": "A shofar is blown to call everyone to repentance and wake them up."
 },
 {
 "id": "D69",
+"does": "Point at two doors to learn which one is true. Once per haunt.",
 "text": "A yad follows the Torah text so hands never touch the scroll."
 },
 {
 "id": "D70",
+"does": "Makes a circle of safe light for one round: players inside regain 10 Sanity every 10 seconds.",
 "text": "Shabbat candles bring light and peace into the home on Friday evening."
 },
 {
 "id": "D71",
+"does": "Count the beads while walking calmly to regain 10 Sanity every 10 seconds.",
 "text": "Mala beads count mantras one by one to steady the mind."
 },
 {
 "id": "D72",
+"does": "Ring it to calm the stunned Werewolf for 12 seconds. Also clears fake noise and calms a panicked player.",
 "text": "A singing bowl is rung to begin meditation and clear the mind."
 },
 {
 "id": "D73",
+"does": "Lifts the curse on your spot, and players there regain 10 Sanity every 10 seconds for one round.",
 "text": "A lotus rises clean out of muddy water."
 },
 {
 "id": "D74",
+"does": "Clears one fake vision or confusion from you and restores 10 Sanity.",
 "text": "The Buddha found clarity under the Bodhi tree."
 },
 {
 "id": "D75",
+"does": "Hang it up: everyone in the room gains 10 Sanity and fake noises stop for one round.",
 "text": "Prayer flags carry blessings on the wind."
 },
 {
 "id": "D76",
+"does": "Its smoke hides everyone in the room from monsters for 20 seconds.",
 "text": "Incense smoke rises and fills the temple."
 },
 {
 "id": "D78",
+"does": "Makes a calm place for one round: Sanity recovers and ghosts cannot enter.",
 "text": "A Buddha statue reminds you of compassion and calm."
 },
 {
 "id": "D79",
+"does": "Turn it to see where the monster will go next. Only you see it.",
 "text": "The Dharma Wheel turns on the path to ending suffering."
 },
 {
 "id": "D80",
+"does": "Sit still for 10 seconds to gain 20 Sanity.",
 "text": "A meditation cushion is for sitting still and breathing."
 },
 {
 "id": "D81",
+"does": "Guards a door for 60 seconds, shows where monsters are and exposes the changeling.",
 "text": "A mirror hung over a door bounces bad energy back, and a mirror always shows what is really there."
 },
 {
 "id": "D82",
+"does": "Stick it on a monster to freeze it for 15 seconds. Bosses break free in 1.",
 "text": "The image of a paper talisman pasted on a spirit to hold it still."
 },
 {
 "id": "D83",
+"does": "The next hit on you is split evenly between Health and Sanity.",
 "text": "Yin and yang means balance."
 },
 {
 "id": "D84",
+"does": "Blocks one hit or one curse grab, then it cracks.",
 "text": "Jade is the protective stone everyone wears for luck and safety."
 },
 {
 "id": "D85",
+"does": "Ask the Director one yes or no question and get a true answer. Once per haunt.",
 "text": "Casting coins to consult the I Ching for guidance is the oldest divination anyone knows."
 },
 {
 "id": "D86",
+"does": "Calls the rain to wash one spot clean of its curse and put out fire.",
 "text": "Chinese dragons bring rain, not evil."
 },
 {
 "id": "D87",
+"does": "Balances the elements to lift the curse from one spot.",
 "text": "The five elements cycle and balance each other."
 },
 {
 "id": "D88",
+"does": "Eat it for full Health and no curses. You glow and leave a scent for 30 seconds.",
 "text": "Peaches from the Queen Mother's garden grant long life."
 },
 {
 "id": "D89",
+"does": "Calms a teammate next to you: 20 Sanity and no more panic.",
 "text": "Cranes mean longevity and calm wisdom."
 },
 {
 "id": "D90",
+"does": "Your melee hits do 10 more damage for one round.",
 "text": "Inner alchemy pills are taken for health and strength."
 },
 {
 "id": "D91",
+"does": "Blocks one curse grab and makes your timed tasks 20% faster for one round.",
 "text": "A small pouch of herbs carried for protection is the folk charm everyone knows."
 },
 {
 "id": "D92",
+"does": "Beat it to call everyone to one spot and calm one panicked player.",
 "text": "Drums call the community together."
 },
 {
 "id": "D93",
+"does": "Washes one spot clean, or lifts one curse from a player standing there.",
 "text": "Herbs are folk medicine for baths and floor washes."
 },
 {
 "id": "D94",
+"does": "Throw them to see where the monster is for 10 seconds.",
 "text": "Casting bones to read guidance is the diviner's trade."
 },
 {
 "id": "D95",
+"does": "The ancestors watch one spot for one round: fake noises fail there.",
 "text": "Candles are lit to honour ancestors and ask their guidance."
 },
 {
 "id": "D96",
+"does": "Dread does half Sanity damage to you for one round.",
 "text": "A smooth river stone is a grounding charm you hold to steady yourself."
 },
 {
 "id": "D98",
+"does": "Sweeps fog and false visions off one spot to show what is really there.",
 "text": "Burning herbs to smoke-cleanse a space is the folk purification everyone knows."
 },
 {
 "id": "D99",
+"does": "One burst of strength: break a grapple or push through one blocked spot.",
 "text": "Roots are folk medicine for strength and luck."
 },
 {
 "id": "D101",
+"does": "Unroll it to mark an edge the monster cannot cross for one round.",
 "text": "The flat disc map is the central flat-earth image."
 },
 {
 "id": "D102",
+"does": "Raises a wall of ice at a door that no monster can cross for one round.",
 "text": "The ice wall rings the edge of the disc world holding everything back."
 },
 {
 "id": "D103",
+"does": "Spins, then points at the real monster for 8 seconds. Only you see it.",
 "text": "A compass behaving oddly is the flat-earther's evidence."
 },
 {
 "id": "D104",
+"does": "Pour it on a spot: level water means it is real, ripples expose a fake.",
 "text": "Still water finding its level is the flat-earther's proof."
 },
 {
 "id": "D105",
+"does": "Covers the room and hides everyone inside for 10 seconds.",
 "text": "The dome holds the sun, moon and stars over the disc."
 },
 {
 "id": "D106",
+"does": "Shows the monster's true form and where it goes next for 8 seconds. Only you see it.",
 "text": "A telescope is used to question what is far away."
 },
 {
 "id": "D107",
+"does": "Shows where the monster will go next. Only you see it.",
 "text": "Flight paths look curved on a globe but straight on a flat map."
 },
 {
 "id": "D108",
+"does": "Stamp one photo or piece of proof to learn if it is real or fake.",
 "text": "Doubting space photos is the core flat-earth stance."
 },
 {
 "id": "D109",
+"does": "Its straight line exposes fake walls. A hit with it shows the group where the monster goes next.",
 "text": "A straight horizon is the everyday evidence."
 },
 {
 "id": "D110",
+"does": "Mark one spot as checked: fake sights and noises fail there for one round.",
 "text": "A notebook of alternative explanations is where you write down what is true."
 },
 {
 "id": "D111",
+"does": "Claims a room so monsters outside cannot enter for one round. One already inside grows stronger.",
 "text": "A sigil claims a space."
 },
 {
 "id": "D113",
+"does": "Its flame bends toward the real monster for one round.",
 "text": "A black candle's flame pointing at what is really there is the ritual image everyone knows."
 },
 {
 "id": "D114",
+"does": "Stops a curse from spreading through a door for one round.",
 "text": "The cross with infinity loops never ends."
 },
 {
 "id": "D115",
+"does": "Read it to learn what kind of haunt this is. Once per haunt.",
 "text": "A book of questioning authority exists to learn the truth."
 },
 {
 "id": "D116",
+"does": "Blow it to lure monsters to your spot for 20 seconds.",
 "text": "A horn call draws attention to the blower."
 },
 {
 "id": "D117",
+"does": "Blocks one curse grab, then it burns out.",
 "text": "A five-pointed star is the classic protection symbol."
 },
 {
 "id": "D118",
+"does": "Offer it to a monster for safe passage or a clue. The Director may twist the deal.",
 "text": "A chalice is offered up in ritual as a symbol of indulgence and self."
 },
 {
 "id": "D119",
+"does": "Ask one question and get a true answer. It costs 20 Sanity.",
 "text": "The serpent in Eden offered knowledge for a price."
 },
 {
 "id": "D120",
+"does": "Clears one fear or panic from you and gives +1 Knowledge for one round.",
 "text": "Modern Satanism is individualism and personal responsibility."
 },
 {
 "id": "D121",
+"does": "Spin it to learn which player the monster hunts next.",
 "text": "The zodiac is a wheel of twelve signs that says what is coming for you."
 },
 {
 "id": "D122",
+"does": "Shows the group one player's hidden trait. It may be a lie.",
 "text": "A birth chart is read to reveal who someone really is."
 },
 {
 "id": "D123",
+"does": "Shows where the monster is for 8 seconds.",
 "text": "A crystal ball is the classic fortune-telling tool for seeing what you cannot see."
 },
 {
 "id": "D125",
+"does": "Garbles the monster's whispers and fake messages for one round.",
 "text": "Mercury retrograde is blamed for communication breakdowns."
 },
 {
 "id": "D126",
+"does": "Draw a card to predict the monster's next move. It may be false: you judge.",
 "text": "Tarot is read for guidance through archetypal images."
 },
 {
 "id": "D127",
+"does": "Shows the rooms the monster has already visited, drawn as stars.",
 "text": "A star map links stars to signs and houses."
 },
 {
 "id": "D128",
+"does": "Dread does half Sanity damage to you for one round.",
 "text": "Amethyst is known as the calm-and-intuition crystal."
 },
 {
 "id": "D129",
+"does": "Claims one room as yours: the monster cannot enter for 30 seconds.",
 "text": "The twelve houses govern areas of life like home."
 },
 {
 "id": "D130",
+"does": "Makes the Director announce the next event one round early.",
 "text": "Comets are read as omens of change."
 },
 {
 "id": "D131",
+"does": "From the Starting Hall, see a hidden item or monster far away.",
 "text": "A telescope reveals distant things."
 },
 {
 "id": "D132",
+"does": "Hold it up to learn if one object or claim in the room is real.",
 "text": "The periodic table organizes elements by their properties."
 },
 {
 "id": "D133",
+"does": "Blocks one spit, acid or spray attack completely.",
 "text": "A lab coat is protective clothing in a laboratory."
 },
 {
 "id": "D134",
+"does": "Challenges one false claim and exposes the lie to the whole group.",
 "text": "Fossils are evidence of life long before humans."
 },
 {
 "id": "D135",
+"does": "Shows the monster's weak point for 10 seconds: the next hit does double damage.",
 "text": "A microscope reveals a world too small for the eye."
 },
 {
 "id": "D136",
+"does": "Works out exactly where the monster goes next. Once per haunt.",
 "text": "Written equations model how the world works."
 },
 {
 "id": "D137",
+"does": "Shows one player's true identity and exposes a traitor or a copy.",
 "text": "DNA is the code of life."
 },
 {
 "id": "D138",
+"does": "Breaks a grab and blasts you to the next spot, where the monster cannot follow.",
 "text": "Rockets carry people beyond Earth through engineering."
 },
 {
 "id": "D139",
+"does": "Cancels one taunt or whisper, so it does no Sanity damage.",
 "text": "Skepticism demands evidence before belief."
 },
 {
 "id": "D140",
+"does": "A flash that shows every player and monster in the room for 10 seconds.",
 "text": "The Big Bang is the universe expanding from a flash of light."
 },
 {
 "id": "D141",
+"does": "Hold both cans to get one true answer from the Director. You cannot move while holding them.",
 "text": "Auditing with cans is how a person is questioned about past experiences."
 },
 {
 "id": "D142",
+"does": "Makes the Director repeat its last statement and shows if it changed.",
 "text": "Auditing sessions record questions and responses."
 },
 {
 "id": "D143",
+"does": "Links up to three players at your spot for one round: hits are split between you.",
 "text": "Affinity, Reality, and Communication form a triangle of understanding."
 },
 {
 "id": "D144",
+"does": "Shows how many rounds are left and which boss comes next.",
 "text": "The Bridge maps levels toward spiritual freedom."
 },
 {
 "id": "D145",
+"does": "Read a passage to clear one curse, panic, fear or confusion from you.",
 "text": "Dianetics is the foundational text about clearing engrams that cause illness."
 },
 {
 "id": "D146",
+"does": "You cannot be panicked for one round.",
 "text": "A naval-style uniform marks a disciplined religious order."
 },
 {
 "id": "D147",
+"does": "Blocks one possession, whisper or taunt on you.",
 "text": "Clear means free from the reactive mind."
 },
 {
 "id": "D149",
+"does": "Clears one poison, infection or rot from you.",
 "text": "The Purification Rundown uses sauna and vitamins to purge the body."
 },
 {
 "id": "D150",
+"does": "Blocks one possession attempt, then it burns out.",
 "text": "The eight-pointed cross symbolizes the eight dynamics of existence."
 },
 {
 "id": "D151",
+"does": "Blocks one mind-read or whisper, but you are louder and easier to spot.",
 "text": "A foil hat is the famous joke image for blocking mind control."
 },
 {
 "id": "D152",
+"does": "Shows which rooms the monster has already visited.",
 "text": "A board linking photos with red string maps a hidden conspiracy."
 },
 {
 "id": "D153",
+"does": "Shows where the monster is from above for 8 seconds.",
 "text": "Black helicopters mean secret government surveillance from above."
 },
 {
 "id": "D154",
+"does": "Watches one spot: if the monster passes, the whole group sees its true form.",
 "text": "A hidden camera catches what is supposedly hidden."
 },
 {
 "id": "D155",
+"does": "Shows whether one clue or taunt is true or a plant.",
 "text": "Secret codes are read into ordinary messages."
 },
 {
 "id": "D156",
+"does": "Locks this room for 30 seconds: no monster can enter, and players inside gain 10 Sanity.",
 "text": "A bunker key means preparation for a hidden catastrophe."
 },
 {
 "id": "D157",
+"does": "Makes the Director answer one question truthfully. You can keep moving.",
 "text": "Leaked files are prized as proof."
 },
 {
 "id": "D158",
+"does": "Throw it at a monster to learn if it is real or a fake. Once per haunt.",
 "text": "A chemtrail sample is supposed residue of secret spraying."
 },
 {
 "id": "D159",
+"does": "Flash it to make one lesser monster stand down for 10 seconds.",
 "text": "A shadow government is supposed to give orders from behind the scenes."
 },
 {
 "id": "D160",
+"does": "Every player hears the same true clue at once.",
 "text": "Alternative radio spreads explanations outside the mainstream."
 },
 {
 "id": "D161",
+"does": "Place it to draw the monster to that spot for one round and make it drop its target.",
 "text": "An idol is an offering left out to draw a god's attention to itself instead of to you."
 },
 {
 "id": "D162",
+"does": "Take one extra item from the room, but the monster is faster for one round.",
 "text": "The golden calf story: worshipping wealth gets you the gold and gets you punished for it."
 },
 {
 "id": "D163",
+"does": "Set it at a door, mirror or window: no monster can pass for one round.",
 "text": "An altar marks a sacred spot nothing unholy crosses."
 },
 {
 "id": "D164",
+"does": "Calls lightning: 30 damage, a 6 second stun and the monster cannot hear you. Bosses: 1 second.",
 "text": "Baal the storm god threw lightning."
 },
 {
 "id": "D165",
+"does": "Buys 30 seconds of peace: no monster may enter or attack in this room.",
 "text": "Mammon is wealth as a master you can pay off, and a coin buys a little peace."
 },
 {
 "id": "D166",
+"does": "The next hit on anyone is split evenly between all living players.",
 "text": "A balanced ledger spreads the numbers so no single line takes the whole loss."
 },
 {
 "id": "D167",
+"does": "Weigh the monster to learn if it is real or a fake.",
 "text": "Scales weigh what is real against what is not."
 },
 {
 "id": "D168",
+"does": "Predicts where the monster goes next and shows it for 10 seconds.",
 "text": "An earnings report is a forecast of where things are heading."
 },
 {
 "id": "D169",
+"does": "Sets everyone's Sanity to the party average.",
 "text": "A spreadsheet evens out the columns."
 },
 {
 "id": "D170",
+"does": "Shows the whole party who the monster is hunting for 10 seconds.",
 "text": "A ticker tells you what the market is chasing."
 },
 {
 "id": "D171",
+"does": "The monster targets you and nobody else for one round.",
 "text": "The red cap is the most visible thing in a crowd."
 },
 {
 "id": "D172",
+"does": "Everyone at your spot gains 20 Sanity.",
 "text": "A rally flag is where the crowd gathers and steadies itself."
 },
 {
 "id": "D173",
+"does": "Monsters leave your spot and may not come back for one round.",
 "text": "A gold tower is wealth used to buy your way out of trouble."
 },
 {
 "id": "D174",
+"does": "Makes your spot a safe rally point for one round that no monster may enter.",
 "text": "A banner marks home ground."
 },
 {
 "id": "D175",
+"does": "Walls up a door so no monster can pass for one round.",
 "text": "A wall brick is for keeping something out."
 },
 {
 "id": "D176",
+"does": "Calls everyone to you, does 10 damage and stuns the monster for 10 seconds. Bosses: 1 second.",
 "text": "The eagle's screech is a call that gathers Americans."
 },
 {
 "id": "D177",
+"does": "A blast the whole house hears: lures monsters to one spot for 20 seconds.",
 "text": "An air horn is the loudest thing at a rally."
 },
 {
 "id": "D178",
+"does": "Stamps out one fake monster or wall and shows the true view for 10 seconds.",
 "text": "\"fake news\" means calling out something false."
 },
 {
 "id": "D179",
+"does": "Drains one curse from the room you are in.",
 "text": "Draining the swamp means clearing out what is rotten."
 },
 {
 "id": "D180",
+"does": "The next paid item a teammate uses costs no Sanity.",
 "text": "A tax cut means you pay less."
 },
 {
 "id": "D181",
+"does": "Plant it: no player in that room is targeted for one round.",
 "text": "The rainbow flag marks a place where you are safe to be yourself."
 },
 {
 "id": "D182",
+"does": "Teammates can see where you are through walls for one round.",
 "text": "A pride pin is worn to be seen."
 },
 {
 "id": "D183",
+"does": "Gives a teammate next to you 20 Sanity.",
 "text": "Chosen family is who steadies you when blood family does not."
 },
 {
 "id": "D184",
+"does": "Tie it on a teammate: their melee hits do 10 more damage for one round.",
 "text": "An ally ribbon means someone outside the community stands with you."
 },
 {
 "id": "D185",
+"does": "Throw it at a monster or a vision to learn if it is real or a fake.",
 "text": "The Stonewall brick was thrown back at what was attacking the community."
 },
 {
 "id": "D186",
+"does": "Bind yourself to one teammate for one round: every hit is split between you.",
 "text": "A ring binds two people together."
 },
 {
 "id": "D187",
+"does": "Makes one room safe for one round: everyone inside slowly regains Sanity.",
 "text": "A safe space sign means you can breathe here without judgment."
 },
 {
 "id": "D188",
+"does": "Changes how you look, so the monster mistakes you for another player for one round.",
 "text": "Drag is transformation and performance."
 },
 {
 "id": "D189",
+"does": "Read it aloud to see the hidden traitor's mark for 10 seconds. Only you see it.",
 "text": "Coming out is telling a hidden truth out loud."
 },
 {
 "id": "D190",
+"does": "Opens one locked door or blocked path for free.",
 "text": "A community center key opens the door to somewhere you belong."
 },
 {
 "id": "D191",
+"does": "Shake and drink: your next move makes no noise.",
 "text": "A protein shake is the post-workout refuel."
 },
 {
 "id": "D192",
+"does": "Your next timed task finishes at once, then you are 50% slower for a round.",
 "text": "Pre-workout gives you a burst and then a crash."
 },
 {
 "id": "D193",
+"does": "Carry a downed teammate to safety without slowing down.",
 "text": "A lifting belt is what lets you carry heavy weight."
 },
 {
 "id": "D194",
+"does": "Carry one extra item for one round.",
 "text": "A gym bag is the extra pocket you pack for the stuff that does not fit."
 },
 {
 "id": "D195",
+"does": "Take a selfie at a mirror to see the true reflection for 10 seconds.",
 "text": "A mirror selfie is how you check how you really look."
 },
 {
 "id": "D196",
+"does": "Throw it: 15 damage and staggers the monster for 3 seconds. Loud.",
 "text": "A PR plate is the heaviest thing you have ever lifted."
 },
 {
 "id": "D197",
+"does": "Your item cannot be knocked or stolen from your hand for one round.",
 "text": "Chalk is for grip."
 },
 {
 "id": "D198",
+"does": "Eat it to restore 30 Health.",
 "text": "A meal prep box is planned food for recovery."
 },
 {
 "id": "D199",
+"does": "Prevents one deadly hit and leaves the player at 10 Health.",
 "text": "A spotter is there to catch a failed lift."
 },
 {
 "id": "D200",
+"does": "The pump: your melee hits do 10 more damage for one round.",
 "text": "The pump is blood rushing to the muscle and feeling stronger."
 },
 {
 "id": "D203",
+"does": "Lights your spot for 30 seconds: ghosts cannot cross it.",
 "text": "A candle left burning on the corner for someone who did not make it home."
 },
 {
 "id": "D205",
+"does": "Binds the monster to a deal for 10 seconds: it cannot attack you or cross.",
 "text": "The handshake that says who you are with before you say a word."
 },
 {
 "id": "D207",
+"does": "The elder tells you one true thing about the haunt's weakness.",
 "text": "What the old head on the block says goes, because he has seen it all before."
 },
 {
 "id": "D209",
+"does": "Throw it at a creature or the Minotaur nearby for 20 damage.",
 "text": "A plain brick, kept close for when talking is over."
 },
 {
 "id": "D210",
+"does": "Drives the monster back one spot and holds it there for 3 seconds.",
 "text": "One whistle from the corner tells the whole block that trouble is coming."
 },
 {
 "id": "D213",
+"does": "Breaks the monster's lock on you and makes it lose you for 10 seconds.",
 "text": "A found flashlight whose batteries are always about to give out."
 },
 {
 "id": "D220",
+"does": "Hold it up to freeze the monster for 10 seconds. Bosses: 1 second.",
 "text": "A broken piece of mirror, good enough to look round a corner."
 },
 {
 "id": "D230",
+"does": "Carry one extra item while you have it.",
 "text": "The bag you bring yourself, so nothing gets thrown away."
 },
 {
 "id": "D289",
+"does": "Swing it for 20 damage and lift the curse on your spot.",
 "text": "Maccabee means hammer, the name of the fighters who won back the Temple."
 },
 {
 "id": "D290",
+"does": "Throw them for 10 damage each.",
 "text": "Pre-packed bread and juice, handed out to thousands of seats at once."
 },
 {
 "id": "D291",
+"does": "Throw them for 10 damage each.",
 "text": "The golden plates Joseph Smith said he translated the Book of Mormon from."
 },
 {
 "id": "D241",
+"does": "Your next failed hit or dodge is rolled again.",
 "text": "Leave it to the dice, man. The universe already knows how they land."
 },
 {
 "id": "D242",
+"does": "Chant to gain 20 Sanity and end fear early.",
 "text": "Beads to count while you breathe and say om."
 },
 {
 "id": "D244",
+"does": "Your movement makes no noise for 30 seconds.",
 "text": "Light it, breathe out, and everything starts to move by itself."
 },
 {
 "id": "D246",
+"does": "Restores 30 Health, and you cannot panic while eating.",
 "text": "Snacks bought ahead, because the munchies always come."
 },
 {
 "id": "D250",
+"does": "Lights your way for 30 seconds and halves your Sanity loss.",
 "text": "A soft lamp that turns any room into a good place to sit."
 },
 {
 "id": "D255",
+"does": "Restores 20 Health to you or a teammate next to you.",
 "text": "Goldfish and granola bars, always in the bag for when somebody is hungry."
 },
 {
 "id": "D259",
+"does": "Tapes a door shut against monsters for 30 seconds.",
 "text": "One roll fixes the toy, the shoe, the car seat and the costume."
 }
 ]

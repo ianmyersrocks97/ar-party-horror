@@ -46,7 +46,7 @@ public sealed class BadgeTests
     public void EveryBeliefItemHasItsSentenceAndEveryPageTurnsRound()
     {
         var known = new HashSet<string>();
-        foreach (var item in BadgePrint.Items) { known.Add(item.id); Assert.That(item.text.Length, Is.InRange(12, 200), item.id); }
+        foreach (var item in BadgePrint.Items) { known.Add(item.id); Assert.That(item.text.Length, Is.InRange(12, 200), item.id); Assert.That(item.does.Length, Is.InRange(12, 120), item.id); }
         foreach (var item in Things.Roster.items) if (!string.IsNullOrEmpty(item.belief)) Assert.That(known, Does.Contain(item.id), item.name);
         int shown = 0;
         foreach (var belief in Things.Roster.beliefs)
