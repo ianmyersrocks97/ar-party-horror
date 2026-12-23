@@ -103,6 +103,9 @@ function createBrain(options = {}) {
   const eligible = (p) => p.connected !== false && !p.downed && !isIgnored(p.id) &&
     nodes.has(p.nodeId) && !nodes.get(p.nodeId).forbidden;
 
+  const isBlocked = (nodeId) => Boolean(s.blocked && s.blocked[nodeId] > s.now); // a ward from the bag stands there
+  const isQuiet = (id) => Boolean(s.quiet && s.quiet[id] > s.now);
+
   function dist(a, b) {
     if (a === b) return 0;
     if (positions && positions[a] && positions[b]) {
@@ -159,14 +162,14 @@ function createBrain(options = {}) {
   }
   function move(nodeId) {
     const target = nodes.get(nodeId);
-    if (!target || target.forbidden || !nodes.get(s.nodeId).connections.includes(nodeId)) return false;
+    if (!target || target.forbidden || isBlocked(nodeId) || !nodes.get(s.nodeId).connections.includes(nodeId)) return false;
     s.prevNodeId = s.nodeId;
     s.nodeId = nodeId;
     emit('moved', { nodeId });
     return true;
   }
   function patrolStep() {
-    const opts = nodes.get(s.nodeId).connections.filter((id) => !nodes.get(id).forbidden);
+    const opts = nodes.get(s.nodeId).connections.filter((id) => !nodes.get(id).forbidden && !isBlocked(id));
     if (!opts.length) return;
     const nonBack = opts.filter((id) => id !== s.prevNodeId);
     const pool = nonBack.length ? nonBack : opts;
@@ -289,6 +292,7 @@ function createBrain(options = {}) {
     if (!node || node.forbidden) return { heard: false, reason: 'bad-node' };
     if (['Stopped', 'Stunned', 'Down', 'Attack'].includes(s.state)) return { heard: false, reason: 'busy' };
     if (src.sourcePlayerId && isIgnored(src.sourcePlayerId)) return { heard: false, reason: 'ignored' };
+    if (src.sourcePlayerId && isQuiet(src.sourcePlayerId)) return { heard: false, reason: 'quiet' };
     const r = radius === undefined ? NOISE_RADIUS_M : radius === null ? Infinity : radius;
     if (dist(s.nodeId, nodeId) > r) return { heard: false, reason: 'out-of-radius' };
     const real = src.realOrFake !== 'fake';
@@ -344,6 +348,27 @@ function createBrain(options = {}) {
   }
   function ignorePlayer(id, untilMs = null) { s.ignored[id] = untilMs; }
   function unignorePlayer(id) { delete s.ignored[id]; }
+  // ---- the bag (haunt-bag.js). Both maps are absent until an item is used, so old checkpoints read the same.
+  function block(nodeId, untilMs) { (s.blocked = s.blocked || {})[nodeId] = untilMs; }
+  function hush(id, untilMs) { (s.quiet = s.quiet || {})[id] = untilMs; }
+  /** Moves one step away from where it stands (never into a ward) and stays put for ms. */
+  function push(ms) {
+    if (s.state === 'Stopped') return null;
+    const to = nodes.get(s.nodeId).connections.filter((id) => !nodes.get(id).forbidden && !isBlocked(id))
+      .sort((a, b) => s.players.filter((p) => p.nodeId === a).length - s.players.filter((p) => p.nodeId === b).length)[0];
+    if (!to || !move(to)) return null;
+    stun(ms);
+    return to;
+  }
+  /** The true next place it goes if nobody does anything, or null if it stays for the next `ms`. Runs a copy, changes nothing. */
+  function foresee(ms = 20000) {
+    const twin = createBrain({ graph: nodes, positions, state: Object.assign(clone(s), { outbox: [] }) });
+    for (let t = s.now + 250; t <= s.now + ms; t += 250) {
+      twin.advanceTo(t);
+      if (twin.getNodeId() !== s.nodeId) return twin.getNodeId();
+    }
+    return null;
+  }
   function stop() {
     s.state = 'Stopped'; s.chase = null; s.attack = null; s.lastKnown = null;
     emit('stopped', {});
@@ -351,7 +376,7 @@ function createBrain(options = {}) {
 
   return {
     advanceTo, noise, setPlayers, drainEvents,
-    stun, fell, decoy, dropTarget, ignorePlayer, unignorePlayer, stop,
+    stun, fell, decoy, dropTarget, ignorePlayer, unignorePlayer, stop, block, hush, push, foresee,
     getState: () => clone(s),
     toJSON: () => clone(s),
     getNodeId: () => s.nodeId,

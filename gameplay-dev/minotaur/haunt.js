@@ -13,6 +13,7 @@
  *       -> (10 true tributes + thread at exit door) COMPLETE | (all downed) FAILED.
  */
 
+const { guard, force } = require('./haunt-guard.js');
 const { expireLegacySeats, legacyPartyWiped } = require('./legacy-seat-expiry.js');
 const { createEngine, MAX_SEEN } = require('./engine.js');
 const brainLib = require('./brain.js');
@@ -234,7 +235,7 @@ function createHaunt(options = {}) {
       log('damage-blocked-tracking-loss', { playerId: pid, amount, source });
       return false;
     }
-    let remaining = amount;
+    let remaining = guard(p, amount);
     let absorbed = 0;
     if (p.tattooPool > 0) {
       absorbed = Math.min(p.tattooPool, remaining);
@@ -748,12 +749,12 @@ function createHaunt(options = {}) {
         if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < CFG.STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
         S.strikeAt[pid] = S.vt;
         if (ph === 'R3') {
-          c.health = Math.max(0, c.health - CFG.STRIKE_DAMAGE);
+          c.health = Math.max(0, c.health - force(S, CFG.STRIKE_DAMAGE));
           if (c.health === 0) c.status = 'DEAD';
         } else {
-          TR.damageCreature(S.tr, c.id, CFG.STRIKE_DAMAGE, S.vt);
+          TR.damageCreature(S.tr, c.id, force(S, CFG.STRIKE_DAMAGE), S.vt);
         }
-        log('creature-struck', { playerId: pid, targetId: c.id, damage: CFG.STRIKE_DAMAGE, remainingHealth: c.health });
+        log('creature-struck', { playerId: pid, targetId: c.id, damage: force(S, CFG.STRIKE_DAMAGE), remainingHealth: c.health });
         if (c.status === 'DEAD') for (const a of S.attacks.filter((x) => x.creatureId === c.id)) dropAttack(a, 'creature-dead');
         return ok();
       }
@@ -810,7 +811,7 @@ function createHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const item = typeof cmd.itemId === 'string' ? SHOP_BY_ID.get(cmd.itemId) : null;
         if (!item) return fail('INVALID_ITEM', `unknown shop item ${String(cmd.itemId)}`);
-        const capacity = p.professionId === 'karen' ? 3 : 2;
+        const capacity = p.bagRoom ?? (p.professionId === 'karen' ? 3 : 2);
         if (p.items.length >= capacity) return fail('BAG_FULL', `bag capacity (${capacity}) reached`);
         if (p.coins < item.cost) return fail('INSUFFICIENT_COINS', `need ${item.cost} coins, have ${p.coins}`);
         p.coins -= item.cost;
@@ -1203,6 +1204,8 @@ function createHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _core: () => S, // haunt-bag.js only (it has its own shop, so no _live)
+    _drop: dropAttack,
     addPlayer, setConnected, setTrackingState, dispatch, forceAllStop, expireSeat, expireSeats, advanceTo, getSnapshot, checkpoint,
     restore: (cp) => restore(cp),
     reset: (opts) => { S = build(Object.assign({}, S.opts, opts || {})); return api; },

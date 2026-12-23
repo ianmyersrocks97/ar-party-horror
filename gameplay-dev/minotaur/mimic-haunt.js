@@ -19,7 +19,7 @@ const {
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS,
 } = require('./haunt-kit.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H10-02.third-call';
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -998,7 +998,7 @@ function createMimicHaunt(options = {}) {
         if (hops(p.nodeId, spark ? spark.nodeId : a.node) > 1) return fail('OUT_OF_RANGE', 'too far from the target');
         if (p.strikeAt !== null && S.vt - p.strikeAt < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
         const busy = busyFail(pid); if (busy) return busy;
-        const dmg = cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+        const dmg = force(S, cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
         if (boss && isStunned()) return fail('ANDROID_SUPPRESSED', 'it is suppressed; damage is rejected');
         p.strikeAt = S.vt;
         if (spark) {
@@ -1238,7 +1238,8 @@ function createMimicHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

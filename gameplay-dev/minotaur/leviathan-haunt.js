@@ -21,7 +21,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const CATALOG = require('../minotaur-scene/sandbox/content/catalog.cjs');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const {
   createHauntKit, damageWindow, freshNonce, mixSeed32, normalizeNonce, floorMs, clone, fail, ok,
@@ -934,7 +934,7 @@ function createLeviathanHaunt(options = {}) {
     if (bad) return bad;
     if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
     S.strikeAt[pid] = S.vt; // an accepted legal strike (even a dodged one) spends the cooldown
-    const amount = weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+    const amount = force(S, weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
     return tid === 'leviathan' ? strikeBoss(pid, amount) : strikeEnemy(pid, e, amount);
   }
 
@@ -1303,7 +1303,8 @@ function createLeviathanHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

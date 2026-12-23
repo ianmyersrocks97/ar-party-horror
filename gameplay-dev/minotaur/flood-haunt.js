@@ -26,7 +26,7 @@
 const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 const {
   createHauntKit, createMulberry32, freshNonce, normalizeNonce, validateLayout, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL,
@@ -789,13 +789,13 @@ function createFloodHaunt(options = {}) {
     if (!e.alive) return fail('TARGET_DEAD', 'that target is already dead');
     if (hops(p.nodeId, e.nodeId) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
     S.strikeAt.set(pid, S.vt);
-    e.health = Math.max(0, e.health - STRIKE_DAMAGE); // server-side damage only: any client amount is ignored
+    e.health = Math.max(0, e.health - force(S, STRIKE_DAMAGE)); // server-side damage only: any client amount is ignored
     if (e.health === 0) {
       e.alive = false;
       for (const a of S.attacks.filter((x) => x.enemyId === e.id)) dropAttack(a, 'enemy-dead');
     }
     log('enemy-struck', { playerId: pid, targetId: e.id, dead: !e.alive });
-    return ok({ targetId: e.id, damage: STRIKE_DAMAGE, remainingHealth: e.health, dead: !e.alive });
+    return ok({ targetId: e.id, damage: force(S, STRIKE_DAMAGE), remainingHealth: e.health, dead: !e.alive });
   }
 
   function sidestep(pid) {
@@ -1152,7 +1152,8 @@ function createFloodHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

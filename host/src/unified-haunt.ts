@@ -486,6 +486,16 @@ const ShopCommandSchema = z.discriminatedUnion('type', [
   // Only things from the shop bag: a haunt's own items keep that haunt's stricter command list.
   action('useItem').extend({ itemId: z.string().regex(/^(shop-item-\d{1,6}|brick|medkit|snack|shield)$/), targetId: entityId.optional() }),
 ]);
+// The bag is the same in every haunt too. haunt-bag.js checks who owns what; here only the shape.
+const BagCommandSchema = z.discriminatedUnion('type', [
+  action('bagHold').extend({ itemId: entityId }),
+  action('bagUse').extend({ itemId: entityId, targetId: entityId.optional() }),
+  action('bagTake').extend({ itemId: entityId }),
+  action('bagDrop').extend({ itemId: entityId }),
+  action('bagSay'),
+  action('bagJob').extend({ targetId: entityId.optional() }),
+  action('bagSos'),
+]);
 const LookSchema = z.object({
   type: lit('setLook'), ...kitEnvelope,
   head: z.number().int().min(1).max(67),
@@ -495,8 +505,10 @@ const LookSchema = z.object({
   tone: z.number().int().min(0).max(100).optional(),
   hair: z.number().int().min(0).max(12).optional(),
   hairColor: z.number().int().min(0).max(11).optional(),
+  // The thing circled on the back of the card. Private: it goes to the bag, never into the public look.
+  starter: z.string().regex(/^D\d{2,3}$/).optional(),
 }).strict();
-type Look = Omit<z.infer<typeof LookSchema>, 'type' | 'commandId' | 'stopGeneration'>;
+type Look = Omit<z.infer<typeof LookSchema>, 'type' | 'commandId' | 'stopGeneration' | 'starter'>;
 const LOOK_PHOTO_MAX_BYTES = 200 * 1024;
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
@@ -511,6 +523,7 @@ function publicSeat(p: any) {
   return {
     id: p.id, name: p.name, nodeId: p.nodeId, connected: Boolean(p.connected), downed: Boolean(p.downed),
     professionId: p.professionId,
+    bagHeld: p.bagHeld, // everyone sees what is in a hand
     stone: p.stone, role: p.role, roles: p.roles,
     // Hunter: a freeze id is public so a teammate at the same node can thaw (undefined, so absent, for every other haunt).
     frozen: p.frozen,
@@ -875,6 +888,7 @@ interface SessionEntry {
   trackingState: 'tracking' | 'limited' | 'lost';
   micStatus?: MicStatus;
   look?: Look;
+  starter?: string;
   lookAt?: number;
   photo?: { id: string; png: Buffer };
   micAt?: number;
@@ -911,7 +925,7 @@ export function registerUnifiedHaunt(
 ): UnifiedHauntHandle {
   const repoRoot = findRepoRoot(options.appRoot);
   const { createHaunt, ATTACK_CONFIG: minotaurAttack } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
-  const { withShop } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-shop.js'));
+  const { withBag } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-bag.js'));
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
   const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
@@ -988,8 +1002,12 @@ export function registerUnifiedHaunt(
     ? activePackage.roomId
     : defaultLayout.roomId;
 
-  // Minotaur and Demon have their own shop; every other engine gets the shared one.
-  const createHauntInstance = (type: HauntType) => withShop(createBareHaunt(type));
+  // The bag brings the shop with it: Minotaur and Demon have their own, every other engine gets the shared one.
+  const createHauntInstance = (type: HauntType) =>
+    withBag(createBareHaunt(type), type, { seed: Number.isInteger(options.seed) ? options.seed : crypto.randomInt(1, 2 ** 31) });
+  // Belief, job and starting item from the card, told to the engine whenever a seat or a card is new.
+  const packBag = (target: any, s: SessionEntry) =>
+    s.look && target.setLoadout(s.playerId, { belief: s.look.belief, profession: s.look.profession, starter: s.starter });
   function createBareHaunt(type: HauntType) {
     const baseOpts = {
       roomId: hauntRoomId,
@@ -1285,14 +1303,18 @@ export function registerUnifiedHaunt(
     if (!session) return;
     const { head, belief, profession, tone, hair, hairColor } = parsed.data;
     const look: Look = { head, belief, profession, tone, hair, hairColor };
-    if (JSON.stringify(session.look) === JSON.stringify(look)) return;
+    const starter = parsed.data.starter;
+    const worn = JSON.stringify(session.look) === JSON.stringify(look);
+    if (worn && session.starter === starter) return;
     const t = now();
     if (session.lookAt !== undefined && t - session.lookAt < LOOK_MIN_MS) {
       return sendError(socket, 'TOO_FAST', 'wait before changing your card again', parsed.data.commandId);
     }
     session.lookAt = t;
     session.look = look;
-    session.photo = undefined; // the old picture shows the old look
+    session.starter = starter;
+    if (!worn) session.photo = undefined; // the old picture shows the old look
+    packBag(haunt, session);
     broadcastSnapshots(false);
   }
 
@@ -2005,6 +2027,7 @@ export function registerUnifiedHaunt(
           res.status(500).json({ error: `Failed to transfer player ${session.playerId} to ${nextType}` });
           return;
         }
+        packBag(nextHaunt, session);
         const isConnected = Boolean(session.socket && session.socket.connected);
         if (!isConnected) {
           nextHaunt.setConnected(session.playerId, false, t);
@@ -2372,7 +2395,7 @@ export function registerUnifiedHaunt(
       const st = entry;
       if (parsed?.type === 'micStatus') return handleMicStatus(socket, st, parsed);
       if (parsed?.type === 'setLook') return handleLook(socket, st, parsed);
-      const schema = isWave13(hauntType) ? WAVE13_COMMANDS[hauntType].or(ShopCommandSchema) : LegacyCommandSchema;
+      const schema = (isWave13(hauntType) ? WAVE13_COMMANDS[hauntType].or(ShopCommandSchema) : LegacyCommandSchema).or(BagCommandSchema);
       const parsedCmd = schema.safeParse(parsed);
       if (!parsedCmd.success) {
         // Echo a well-formed envelope commandId even when the payload fails, so concurrent commands stay correlatable.

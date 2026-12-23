@@ -36,7 +36,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES_WAVE2 = require('../minotaur-scene/sandbox/content/haunt-finales-wave2.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const CLOWN_SCENARIO = HAUNT_FINALES_WAVE2.scenarios.find((s) => s.id === 'H0-03.humming-clown');
 
@@ -1558,7 +1558,7 @@ function createClownHaunt(options = {}) {
         const tid = cmd.targetId.trim();
         const sledge = findCarriedItem(pid, 'SLEDGE_PROP');
         const sledgeBonus = sledge && !sledge.spent && sledge.uses > 0 ? SLEDGE_PROP_BONUS : 0;
-        const dmg = CFG.STRIKE_DAMAGE + sledgeBonus;
+        const dmg = force(S, CFG.STRIKE_DAMAGE) + sledgeBonus;
 
         if (tid === 'clown') {
           if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'the Clown can only be struck in R2/R3');
@@ -2064,7 +2064,8 @@ function createClownHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

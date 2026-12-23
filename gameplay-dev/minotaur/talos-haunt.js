@@ -26,7 +26,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const ROBOT_CONFIG = require('../minotaur-scene/sandbox/content/robot-haunt-definitions.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const TALOS_SCENARIO = ROBOT_CONFIG.scenarios.find((s) => s.id === 'finale:H10-01');
 const MECH_SCENARIO = ROBOT_CONFIG.scenarios.find((s) => s.id === 'finale:H10-03');
@@ -1266,13 +1266,13 @@ function createTalosHaunt(options = {}) {
           return fail('COOLDOWN', 'strike is cooling down');
         }
         S.strikeAt[pid] = S.vt;
-        target.health = Math.max(0, target.health - CFG.STRIKE_DAMAGE);
+        target.health = Math.max(0, target.health - force(S, CFG.STRIKE_DAMAGE));
         if (target.health === 0) target.status = 'DEAD';
         log('enemy-struck', {
           playerId: pid,
           targetId: target.id,
           kind: target.kind,
-          damage: CFG.STRIKE_DAMAGE,
+          damage: force(S, CFG.STRIKE_DAMAGE),
           remainingHealth: target.health,
           dead: target.status === 'DEAD',
         });
@@ -1767,7 +1767,8 @@ function createTalosHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

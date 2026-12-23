@@ -18,7 +18,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const {
   createHauntKit, createMulberry32, normalizeNonce, freshNonce, damageWindow, floorMs, clone, fail, ok,
@@ -1288,7 +1288,7 @@ function createStarSpawnHaunt(options = {}) {
         if (cmd.weapon !== undefined && cmd.weapon !== 'sword' && cmd.weapon !== 'punch') return fail('INVALID_COMMAND', 'weapon must be sword or punch');
         const bz = busy(); if (bz) return bz;
         if (p.strikeAt !== null && S.vt - p.strikeAt < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
-        const dmg = cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+        const dmg = force(S, cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
         const tid = cmd.targetId.trim();
         return tid === BOSS_ID ? strikeElder(pid, p, dmg) : strikeHusk(pid, p, tid, dmg);
       }
@@ -1462,7 +1462,8 @@ function createStarSpawnHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

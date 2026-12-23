@@ -18,7 +18,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 const {
   createHauntKit, freshNonce, normalizeNonce, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES, BREATHER_MS, DISCONNECT_GRACE_MS,
@@ -771,7 +771,7 @@ function createSpitterHaunt(options = {}) {
     if (S.vt - (S.strikeAt.get(pid) ?? -Infinity) < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
     if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already reviving');
     S.strikeAt.set(pid, S.vt);
-    const damage = cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+    const damage = force(S, cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
     z.hp = Math.max(0, z.hp - damage);
     if (z.hp === 0) {
       z.status = 'DEAD';
@@ -992,7 +992,8 @@ function createSpitterHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

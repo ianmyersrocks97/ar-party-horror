@@ -36,6 +36,7 @@
  * the Demon gains a Reaper Hunt mark on the weakest living player.
  */
 
+const { guard, force } = require('./haunt-guard.js');
 const { buildGraph } = require('./engine.js');
 const brainLib = require('./brain.js');
 const fixture = require('./fixture.js');
@@ -955,7 +956,7 @@ function createDemonHaunt(options = {}) {
       log('hit-blocked', { playerId: pid, amount, source });
       return false;
     }
-    let remaining = amount;
+    let remaining = guard(p, amount);
     let absorbed = 0;
     if (p.tattooPool > 0) {
       absorbed = Math.min(p.tattooPool, remaining);
@@ -1761,7 +1762,7 @@ function createDemonHaunt(options = {}) {
         const d = needUp(); if (d) return d;
         const item = typeof cmd.itemId === 'string' ? SHOP_BY_ID.get(cmd.itemId) : null;
         if (!item) return fail('INVALID_ITEM', `unknown shop item ${String(cmd.itemId)}`);
-        const capacity = p.professionId === 'karen' ? 3 : 2;
+        const capacity = p.bagRoom ?? (p.professionId === 'karen' ? 3 : 2);
         if (p.items.length >= capacity) return fail('BAG_FULL', `bag capacity (${capacity}) reached`);
         if (p.coins < item.cost) return fail('INSUFFICIENT_COINS', `need ${item.cost} coins, have ${p.coins}`);
         p.coins -= item.cost;
@@ -1894,7 +1895,7 @@ function createDemonHaunt(options = {}) {
         if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < CFG.STRIKE_COOLDOWN_MS) {
           return fail('COOLDOWN', 'strike is cooling down');
         }
-        const res = strikeEnemyOrDemon(pid, p, cmd.targetId.trim(), CFG.STRIKE_DAMAGE, 'strike');
+        const res = strikeEnemyOrDemon(pid, p, cmd.targetId.trim(), force(S, CFG.STRIKE_DAMAGE), 'strike');
         if (res.ok) S.strikeAt[pid] = S.vt;
         return res;
       }
@@ -2305,6 +2306,8 @@ function createDemonHaunt(options = {}) {
 
   S = build(options);
   const api = {
+    _core: () => S, // haunt-bag.js only (it has its own shop, so no _live)
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

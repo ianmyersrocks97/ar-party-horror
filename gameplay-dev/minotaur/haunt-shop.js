@@ -9,6 +9,7 @@
  */
 
 const { SHOP_CATALOG, HAUNT_PROFESSIONS } = require('./haunt.js');
+const { guard, force } = require('./haunt-guard.js');
 
 const ITEM = new Map(SHOP_CATALOG.map((i) => [i.id, i]));
 const PROFESSION = new Map(HAUNT_PROFESSIONS.map((p) => [p.id, p]));
@@ -26,6 +27,7 @@ const freshSeat = () => ({ professionId: null, coins: 0, items: [], spotterArmed
 
 /** HP damage that really lands on seat `p`. Uses up the tattoo pool first, then an armed Spotter Handshake on a lethal hit. */
 function soak(p, amount) {
+  amount = guard(p, amount);
   const s = p && p.shop;
   if (!s || !(amount > 0)) return amount;
   const inked = Math.min(s.tattoo, amount);
@@ -92,7 +94,7 @@ function withShop(api) {
     if (p.downed) return fail('PLAYER_DOWNED', 'you are down');
     const item = typeof cmd.itemId === 'string' ? ITEM.get(cmd.itemId) : null;
     if (!item) return fail('INVALID_ITEM', `unknown shop item ${String(cmd.itemId)}`);
-    const capacity = PROFESSION.get(s.professionId)?.capacity || 2;
+    const capacity = p.bagRoom ?? (PROFESSION.get(s.professionId)?.capacity || 2); // haunt-bag.js counts both kinds of things
     if (s.items.length >= capacity) return fail('BAG_FULL', `bag capacity (${capacity}) reached`);
     if (s.coins < item.cost) return fail('INSUFFICIENT_COINS', `need ${item.cost} coins, have ${s.coins}`);
     s.coins -= item.cost;
@@ -222,4 +224,4 @@ function withShop(api) {
   return api;
 }
 
-module.exports = { withShop, soak, ROUND_COINS };
+module.exports = { withShop, soak, force, ROUND_COINS };

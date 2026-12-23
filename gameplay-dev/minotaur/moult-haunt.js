@@ -28,7 +28,7 @@ const {
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H3-03.the-moult';
 const SOLO_SCENARIO_ID = 'H3-03.the-moult.solo-no-traitor';
@@ -985,21 +985,21 @@ function createMoultHaunt(options = {}) {
     // A traitor can exist in every party, so one hero's hits alone never stun (else they could force MOULT_RECOVERED_X3). Public
     // rule: it depends on the party size only, never on who the Taken is.
     const lone = !S.solo && prior.every((x) => x.by === pid);
-    S.boss.damageTaken += STRIKE_DAMAGE; // vestigial HP: tracked, never lethal, never the win
-    S.boss.hp = Math.max(0, S.boss.hp - STRIKE_DAMAGE);
-    const { crossed: suppressedNow } = damageWindow.record(S.boss, S.vt, pid, STRIKE_DAMAGE, {
+    S.boss.damageTaken += force(S, STRIKE_DAMAGE); // vestigial HP: tracked, never lethal, never the win
+    S.boss.hp = Math.max(0, S.boss.hp - force(S, STRIKE_DAMAGE));
+    const { crossed: suppressedNow } = damageWindow.record(S.boss, S.vt, pid, force(S, STRIKE_DAMAGE), {
       threshold: lone ? Infinity : SUPPRESS_DAMAGE, windowMs: SUPPRESS_WINDOW_MS, durationMs: SUPPRESSED_DURATION_MS,
     });
     if (suppressedNow) {
       const contrib = {};
       for (const x of prior) contrib[x.by] = (contrib[x.by] || 0) + x.amount;
-      contrib[pid] = (contrib[pid] || 0) + STRIKE_DAMAGE;
+      contrib[pid] = (contrib[pid] || 0) + force(S, STRIKE_DAMAGE);
       S.boss.contrib = contrib; // everything dealt inside the window that opened this stun
       suppressBeast(pid);
     }
     p.strikeAt = S.vt;
     log('beast-struck', { playerId: pid, suppressed: isSuppressed() });
-    return ok({ targetId: 'beast', damage: STRIKE_DAMAGE, suppressedNow, suppressed: isSuppressed() });
+    return ok({ targetId: 'beast', damage: force(S, STRIKE_DAMAGE), suppressedNow, suppressed: isSuppressed() });
   }
 
   function strikeGrey(pid, p, tid) {
@@ -1009,7 +1009,7 @@ function createMoultHaunt(options = {}) {
     if (!e) return fail('NOT_FOUND', 'that target is not here');
     if (hops(p.nodeId, e.nodeId) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
     p.strikeAt = S.vt;
-    e.health = Math.max(0, e.health - STRIKE_DAMAGE);
+    e.health = Math.max(0, e.health - force(S, STRIKE_DAMAGE));
     const dead = e.health === 0;
     log('enemy-struck', { playerId: pid, targetId: e.id, dead });
     if (dead) {
@@ -1017,7 +1017,7 @@ function createMoultHaunt(options = {}) {
       for (const a of S.attacks.filter((x) => x.creatureId === e.id)) dropAttack(a, 'enemy-dead');
       if (ph === 'R1' && !S.rd.tutorialStarted) { S.rd.tutorialStarted = true; startBeam(true); } // first greyling death = tutorial beam
     }
-    return ok({ targetId: e.id, damage: STRIKE_DAMAGE, remainingHealth: e.health, dead });
+    return ok({ targetId: e.id, damage: force(S, STRIKE_DAMAGE), remainingHealth: e.health, dead });
   }
 
   // Only the caller receives the correlation id. Keep it out of the event stream and viewer snapshots.
@@ -1511,7 +1511,9 @@ function createMoultHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
+    _free: (p) => p.frozen && (unfreeze(p, 'item'), true),
     addPlayer,
     join: addPlayer,
     setConnected,

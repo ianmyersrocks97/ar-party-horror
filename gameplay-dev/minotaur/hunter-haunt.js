@@ -22,7 +22,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const EXTRA = require('../minotaur-scene/sandbox/content/extra-haunts.cjs');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const {
   createHauntKit, createMulberry32, damageWindow, freshNonce, normalizeNonce, floorMs, clone, fail, ok,
@@ -931,11 +931,11 @@ function createHunterHaunt(options = {}) {
 
   function hunterHit(pid) {
     const h = S.hunter;
-    const hit = damageWindow.record(S.damage, S.vt, pid, STRIKE_DAMAGE, {
+    const hit = damageWindow.record(S.damage, S.vt, pid, force(S, STRIKE_DAMAGE), {
       threshold: SUPPRESS_DAMAGE, windowMs: SUPPRESS_WINDOW_MS, durationMs: SUPPRESSED_DURATION_MS,
     });
-    h.hp = Math.max(1, h.hp - STRIKE_DAMAGE); // active boss HP never reaches 0: no HP-only fall or win
-    log('hunter-struck', { playerId: pid, damage: STRIKE_DAMAGE });
+    h.hp = Math.max(1, h.hp - force(S, STRIKE_DAMAGE)); // active boss HP never reaches 0: no HP-only fall or win
+    log('hunter-struck', { playerId: pid, damage: force(S, STRIKE_DAMAGE) });
     if (hit.crossed) triggerFall(hit);
     return hit.total;
   }
@@ -958,7 +958,7 @@ function createHunterHaunt(options = {}) {
       S.strikeAt.set(pid, S.vt);
       registerNoise(pid);
       const sum = hunterHit(pid);
-      return ok({ targetId: 'hunter', damage: STRIKE_DAMAGE, pinned: Boolean(S.fall), windowDamage: S.fall ? SUPPRESS_DAMAGE : sum });
+      return ok({ targetId: 'hunter', damage: force(S, STRIKE_DAMAGE), pinned: Boolean(S.fall), windowDamage: S.fall ? SUPPRESS_DAMAGE : sum });
     }
     const e = hatchlingById(tid);
     if (!e) return fail('NOT_IN_WAVE', 'that target is not here');
@@ -966,9 +966,9 @@ function createHunterHaunt(options = {}) {
     if (hops(p.nodeId, e.nodeId) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
     S.strikeAt.set(pid, S.vt);
     registerNoise(pid);
-    e.hp = Math.max(0, e.hp - STRIKE_DAMAGE);
+    e.hp = Math.max(0, e.hp - force(S, STRIKE_DAMAGE));
     if (e.hp === 0) killHatchling(e, pid);
-    return ok({ targetId: e.id, damage: STRIKE_DAMAGE, remainingHealth: e.hp, dead: e.status === 'DEAD' });
+    return ok({ targetId: e.id, damage: force(S, STRIKE_DAMAGE), remainingHealth: e.hp, dead: e.status === 'DEAD' });
   }
 
   function runTag(pid, p, cmd) {
@@ -1403,7 +1403,9 @@ function createHunterHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
+    _free: (p) => Boolean(p.frozen) && ((p.frozen = null), true),
     addPlayer,
     join: addPlayer,
     setConnected,

@@ -29,7 +29,7 @@ const {
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const SLICE = ((FINALES && FINALES.scenarios) || []).find((s) => s.id === 'H7-02.kraken-head');
 const roleNode = (name, fallback) => (SLICE && SLICE.roles && SLICE.roles[name]) || fallback;
@@ -1085,7 +1085,7 @@ function createKrakenHaunt(options = {}) {
     if (bad) return bad;
     if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
     S.strikeAt[pid] = S.vt; // an accepted legal strike (even a dodged one) spends the cooldown
-    const amount = weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+    const amount = force(S, weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
     return tid === BOSS_ID ? strikeBoss(pid, amount) : strikeEnemy(pid, e, amount);
   }
 
@@ -1516,7 +1516,8 @@ function createKrakenHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

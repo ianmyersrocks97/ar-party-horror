@@ -32,7 +32,7 @@ const {
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H2-02.shoggoth-banish'; // SOURCE: slice id
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -1438,7 +1438,7 @@ function createShoggothHaunt(options = {}) {
         if (cmd.weapon !== undefined && cmd.weapon !== 'sword' && cmd.weapon !== 'punch') return fail('INVALID_COMMAND', 'weapon must be sword or punch');
         if (isBusy(pid)) return fail('ALREADY_CHANNELLING', 'already performing a hold or revive');
         if (p.strikeAt !== null && S.vt - p.strikeAt < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
-        const dmg = cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+        const dmg = force(S, cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
         const tid = cmd.targetId.trim();
         return tid === 'shoggoth' ? strikeGhost(pid, p, dmg) : strikeShadow(pid, p, tid, dmg);
       }
@@ -1677,7 +1677,8 @@ function createShoggothHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

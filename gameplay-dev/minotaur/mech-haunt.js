@@ -30,7 +30,7 @@ const {
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const SCENARIO = ROBOT_CONFIG.scenarios.find((s) => s.id === 'finale:H10-03');
 const role = (name, fallback) => (SCENARIO && SCENARIO.roles && SCENARIO.roles[name]) || fallback;
@@ -1007,7 +1007,7 @@ function createMechHaunt(options = {}) {
     if (bad) return bad;
     if (S.vt - (S.strikeAt[pid] === undefined ? -Infinity : S.strikeAt[pid]) < STRIKE_COOLDOWN_MS) return fail('COOLDOWN', 'strike is cooling down');
     S.strikeAt[pid] = S.vt;
-    const amount = WEAPON_DAMAGE.get(weapon);
+    const amount = force(S, WEAPON_DAMAGE.get(weapon));
     return tid === 'mech' ? strikeMech(pid, amount) : strikeEnemy(pid, e, amount);
   }
 
@@ -1368,7 +1368,8 @@ function createMechHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

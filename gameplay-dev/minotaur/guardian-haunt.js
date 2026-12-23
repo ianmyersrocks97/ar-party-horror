@@ -24,7 +24,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const {
   createHauntKit, damageWindow, freshNonce, mixSeed32, normalizeNonce, floorMs, clone, fail, ok,
@@ -942,10 +942,10 @@ function createGuardianHaunt(options = {}) {
       log('strike-dodged', { playerId: pid, targetId: e.id });
       return ok({ targetId: e.id, damage: 0, dodged: true, dead: false });
     }
-    e.hp = Math.max(0, e.hp - STRIKE_DAMAGE);
-    log('enemy-struck', { playerId: pid, targetId: e.id, damage: STRIKE_DAMAGE, dead: e.hp === 0 });
+    e.hp = Math.max(0, e.hp - force(S, STRIKE_DAMAGE));
+    log('enemy-struck', { playerId: pid, targetId: e.id, damage: force(S, STRIKE_DAMAGE), dead: e.hp === 0 });
     if (e.hp === 0) killEnemy(e);
-    return ok({ targetId: e.id, damage: STRIKE_DAMAGE, dodged: false, dead: e.dead, remainingHealth: e.hp });
+    return ok({ targetId: e.id, damage: force(S, STRIKE_DAMAGE), dodged: false, dead: e.dead, remainingHealth: e.hp });
   }
 
   function talosStrikeError(p) {
@@ -962,9 +962,9 @@ function createGuardianHaunt(options = {}) {
       log('strike-dodged', { playerId: pid, targetId: 'talos' });
       return ok({ targetId: 'talos', damage: 0, dodged: true, fell: false });
     }
-    const r = applyBossDamage(pid, STRIKE_DAMAGE);
-    log('guardian-struck', { playerId: pid, damage: STRIKE_DAMAGE, fell: r.fell });
-    return ok({ targetId: 'talos', damage: STRIKE_DAMAGE, dodged: false, fell: r.fell, windowDamage: r.fell ? SUPPRESS_DAMAGE : r.windowDamage });
+    const r = applyBossDamage(pid, force(S, STRIKE_DAMAGE));
+    log('guardian-struck', { playerId: pid, damage: force(S, STRIKE_DAMAGE), fell: r.fell });
+    return ok({ targetId: 'talos', damage: force(S, STRIKE_DAMAGE), dodged: false, fell: r.fell, windowDamage: r.fell ? SUPPRESS_DAMAGE : r.windowDamage });
   }
 
   function runSidestep(pid) {
@@ -1364,7 +1364,8 @@ function createGuardianHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

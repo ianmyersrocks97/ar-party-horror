@@ -36,7 +36,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const FINALES_CONFIG = require('../minotaur-scene/sandbox/content/haunt-finales.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const DROWNED_SCENARIO = FINALES_CONFIG.scenarios.find((s) => s.id === 'H4-03.drowned-seal');
 
@@ -1678,7 +1678,7 @@ function createDrownedHaunt(options = {}) {
           }
           S.strikeAt[pid] = S.vt;
           const bell = findCarriedItem(pid, 'SILVER_BELL');
-          const amount = bell ? DROWNED_STUN_DAMAGE : CFG.STRIKE_DAMAGE;
+          const amount = bell ? DROWNED_STUN_DAMAGE : force(S, CFG.STRIKE_DAMAGE);
           const { stunned, windowDamage } = applyDrownedHit(pid, amount, bell ? 'silver-bell-strike' : 'strike');
           log('drowned-hit', {
             playerId: pid,
@@ -1708,7 +1708,7 @@ function createDrownedHaunt(options = {}) {
         }
         S.strikeAt[pid] = S.vt;
         const bell = findCarriedItem(pid, 'SILVER_BELL');
-        target.health = Math.max(0, target.health - CFG.STRIKE_DAMAGE);
+        target.health = Math.max(0, target.health - force(S, CFG.STRIKE_DAMAGE));
         if (target.health === 0) {
           target.status = 'DEAD';
         } else if (bell) {
@@ -1719,7 +1719,7 @@ function createDrownedHaunt(options = {}) {
           playerId: pid,
           targetId: target.id,
           kind: target.kind,
-          damage: CFG.STRIKE_DAMAGE,
+          damage: force(S, CFG.STRIKE_DAMAGE),
           bellUsed: Boolean(bell),
           remainingHealth: target.health,
           dead: target.status === 'DEAD',
@@ -2192,7 +2192,8 @@ function createDrownedHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

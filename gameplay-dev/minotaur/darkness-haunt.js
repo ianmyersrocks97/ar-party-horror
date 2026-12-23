@@ -28,7 +28,7 @@ const {
   PLAY, MOVING, TERMINAL,
   HOLD_LEASE_MS, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS, MAX_CATCHUP_MS,
 } = require('./haunt-kit.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const SCENARIO_ID = 'H1-01.burn-the-darkness'; // SOURCE slice id (extra-haunts.cjs:7)
 const DEFINITION_ID = 'campaign.tribute-is-due.draft';
@@ -752,9 +752,9 @@ function createDarknessHaunt(options = {}) {
     if (e.status === 'DEAD') return fail('TARGET_DEAD', 'that target is already dead');
     if (hops(p.nodeId, e.nodeId) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
     S.strikeAt.set(pid, S.vt);
-    e.hp = Math.max(0, e.hp - STRIKE_DAMAGE);
+    e.hp = Math.max(0, e.hp - force(S, STRIKE_DAMAGE));
     if (e.hp === 0) killShambler(e, pid);
-    return ok({ targetId: e.id, damage: STRIKE_DAMAGE, remainingHealth: e.hp, dead: e.status === 'DEAD' });
+    return ok({ targetId: e.id, damage: force(S, STRIKE_DAMAGE), remainingHealth: e.hp, dead: e.status === 'DEAD' });
   }
 
   function runSidestep(pid) {
@@ -1050,7 +1050,8 @@ function createDarknessHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

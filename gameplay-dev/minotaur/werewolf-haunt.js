@@ -41,7 +41,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const WEREWOLF_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H6-03.werewolf-restraint');
 
@@ -1566,7 +1566,7 @@ function createWerewolfHaunt(options = {}) {
         const tid = cmd.targetId.trim();
         const blade = findCarriedItem(pid, 'SILVER_BLADE');
         const bladeBonus = blade && !blade.spent && blade.uses > 0 ? SILVER_BLADE_BONUS : 0;
-        const dmg = CFG.STRIKE_DAMAGE + bladeBonus;
+        const dmg = force(S, CFG.STRIKE_DAMAGE) + bladeBonus;
 
         if (tid === 'werewolf') {
           if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'the Werewolf can only be struck in R2/R3');
@@ -2133,7 +2133,8 @@ function createWerewolfHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

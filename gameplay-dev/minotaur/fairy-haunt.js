@@ -38,7 +38,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const FAIRY_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H9-02.fairy-vote');
 
@@ -1688,7 +1688,7 @@ function createFairyHaunt(options = {}) {
         const tid = cmd.targetId.trim();
         const iron = findCarriedItem(pid, 'COLD_IRON');
         const ironBonus = iron && !iron.spent && iron.uses > 0 ? COLD_IRON_BONUS : 0;
-        const dmg = CFG.STRIKE_DAMAGE + ironBonus;
+        const dmg = force(S, CFG.STRIKE_DAMAGE) + ironBonus;
 
         if (tid === 'fairy-queen') {
           if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'the Fairy Queen can only be struck in R2/R3');
@@ -2375,7 +2375,8 @@ function createFairyHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

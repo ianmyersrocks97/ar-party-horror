@@ -27,7 +27,7 @@ const { buildGraph } = require('./engine.js');
 const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const {
   createHauntKit, createMulberry32, normalizeNonce, freshNonce, damageWindow, floorMs, clone, fail, ok,
@@ -847,16 +847,16 @@ function createSageHaunt(options = {}) {
     if (isBossDone()) return fail('ALREADY_COMPLETED', 'the sage is already banished');
     if (hops(p.nodeId, SAGE_NODE) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the sage');
     if (isSuppressed()) return fail('SAGE_SUPPRESSED', 'the sage is suppressed; damage is rejected');
-    S.boss.damageTaken += STRIKE_DAMAGE; // vestigial HP: tracked, never lethal, never the win
-    S.boss.hp = Math.max(0, S.boss.hp - STRIKE_DAMAGE);
-    const { crossed: suppressedNow } = damageWindow.record(S.boss, S.vt, pid, STRIKE_DAMAGE, {
+    S.boss.damageTaken += force(S, STRIKE_DAMAGE); // vestigial HP: tracked, never lethal, never the win
+    S.boss.hp = Math.max(0, S.boss.hp - force(S, STRIKE_DAMAGE));
+    const { crossed: suppressedNow } = damageWindow.record(S.boss, S.vt, pid, force(S, STRIKE_DAMAGE), {
       threshold: SUPPRESS_DAMAGE, windowMs: SUPPRESS_WINDOW_MS, durationMs: SUPPRESSED_DURATION_MS,
     });
     if (suppressedNow) suppressSage(pid);
     noteNoise(p);
     p.strikeAt = S.vt;
     log('sage-struck', { playerId: pid, suppressed: isSuppressed() });
-    return ok({ targetId: 'sage', damage: STRIKE_DAMAGE, suppressedNow, suppressed: isSuppressed() });
+    return ok({ targetId: 'sage', damage: force(S, STRIKE_DAMAGE), suppressedNow, suppressed: isSuppressed() });
   }
 
   function strikeImp(pid, p, tid) {
@@ -867,7 +867,7 @@ function createSageHaunt(options = {}) {
     if (hops(p.nodeId, e.nodeId) > STRIKE_RANGE_HOPS) return fail('OUT_OF_RANGE', 'too far from the target');
     noteNoise(p);
     p.strikeAt = S.vt;
-    e.health = Math.max(0, e.health - STRIKE_DAMAGE);
+    e.health = Math.max(0, e.health - force(S, STRIKE_DAMAGE));
     const dead = e.health === 0;
     log('enemy-struck', { playerId: pid, targetId: e.id, dead });
     if (dead) {
@@ -875,7 +875,7 @@ function createSageHaunt(options = {}) {
       for (const a of S.attacks.filter((x) => x.creatureId === e.id)) dropAttack(a, 'enemy-dead');
       if (ph === 'R1' && !S.rd.tutorialStarted) { S.rd.tutorialStarted = true; startCast(true); } // first imp death = tutorial cast
     }
-    return ok({ targetId: e.id, damage: STRIKE_DAMAGE, remainingHealth: e.health, dead });
+    return ok({ targetId: e.id, damage: force(S, STRIKE_DAMAGE), remainingHealth: e.health, dead });
   }
 
   function speakFragment(pid, p, cmd) {
@@ -1415,7 +1415,9 @@ function createSageHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
+    _free: (p) => p.stone && (unstone(p, 'item'), true),
     addPlayer,
     join: addPlayer,
     setConnected,

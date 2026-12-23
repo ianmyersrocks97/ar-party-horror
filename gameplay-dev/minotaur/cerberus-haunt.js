@@ -44,7 +44,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES_WAVE2 = require('../minotaur-scene/sandbox/content/haunt-finales-wave2.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const CERBERUS_SCENARIO = HAUNT_FINALES_WAVE2.scenarios.find((s) => s.id === 'H5-03.cerberus-gate');
 
@@ -1799,7 +1799,7 @@ function createCerberusHaunt(options = {}) {
         const tid = cmd.targetId.trim();
         const mirror = findCarriedItem(pid, 'OBSIDIAN_MIRROR');
         const mirrorBonus = mirror && !mirror.spent && mirror.uses > 0 ? OBSIDIAN_MIRROR_BONUS : 0;
-        const dmg = CFG.STRIKE_DAMAGE + mirrorBonus;
+        const dmg = force(S, CFG.STRIKE_DAMAGE) + mirrorBonus;
 
         if (tid === 'cerberus') {
           if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'Cerberus can only be struck in R2/R3');
@@ -2426,7 +2426,8 @@ function createCerberusHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

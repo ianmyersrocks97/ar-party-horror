@@ -16,7 +16,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const { positionsFromLayout } = require('./brain.js');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 const {
   createHauntKit, normalizeNonce, freshNonce, floorMs, clone, fail, ok,
   PLAY, MOVING, TERMINAL, PLAYABLE_NODES, BREATHER_MS, DISCONNECT_GRACE_MS, MAX_PLAYERS,
@@ -923,7 +923,7 @@ function createScarecrowHaunt(options = {}) {
         if (!c) return fail('NOT_FOUND', 'that target is not here');
         if (hops(p.nodeId, crowNode(c)) > 1) return fail('OUT_OF_RANGE', 'too far from the crow');
         p.strikeAt = S.vt;
-        const dmg = cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE;
+        const dmg = force(S, cmd.weapon === 'punch' ? PUNCH_DAMAGE : STRIKE_DAMAGE);
         c.health = Math.max(0, c.health - dmg);
         const dead = c.health === 0;
         log('enemy-struck', { playerId: pid, targetId: c.id, dead });
@@ -1076,7 +1076,8 @@ function createScarecrowHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     join: addPlayer,
     setConnected,

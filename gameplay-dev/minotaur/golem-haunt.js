@@ -33,7 +33,7 @@ const fixture = require('./fixture.js');
 const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const GOLEM_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H8-01.golem-wipe');
 
@@ -1479,7 +1479,7 @@ function createGolemHaunt(options = {}) {
         const tid = cmd.targetId.trim();
         const mallet = findCarriedItem(pid, 'CLAY_MALLET');
         const malletBonus = mallet && !mallet.spent && mallet.uses > 0 ? CLAY_MALLET_BONUS : 0;
-        const dmg = CFG.STRIKE_DAMAGE + malletBonus;
+        const dmg = force(S, CFG.STRIKE_DAMAGE) + malletBonus;
 
         if (tid === 'golem') {
           if (ph !== 'R2' && ph !== 'R3') return fail('WRONG_PHASE', 'the Golem can only be struck in R2/R3');
@@ -2091,7 +2091,8 @@ function createGolemHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
     addPlayer,
     setConnected,
     setTrackingState,

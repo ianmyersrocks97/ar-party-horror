@@ -66,7 +66,7 @@ const contract = require('../minotaur-scene/sandbox/contract.cjs');
 const CAMP = require('../minotaur-scene/sandbox/content/campaign-lifecycle.cjs');
 const HAUNT_FINALES = require('../minotaur-scene/sandbox/content/haunt-finales.json');
 const RIDDLE_BANK = require('../minotaur-scene/sandbox/content/haunt-finales-troll-riddles.json');
-const { soak } = require('./haunt-shop.js');
+const { soak, force } = require('./haunt-shop.js');
 
 const TROLL_SCENARIO = HAUNT_FINALES.scenarios.find((s) => s.id === 'H9-03.troll-toll');
 const roleNode = (role, fallback) => (
@@ -1934,11 +1934,11 @@ function createTrollHaunt(options = {}) {
             return fail('COOLDOWN', 'strike is cooling down');
           }
           S.strikeAt[pid] = S.vt;
-          const { damageCounted, stunned, suppressedNow } = applyTrollDamage(pid, CFG.STRIKE_DAMAGE, 'strike-troll');
-          log('troll-struck', { playerId: pid, damage: CFG.STRIKE_DAMAGE, stunned, suppressed: isSuppressed(), suppressedNow });
+          const { damageCounted, stunned, suppressedNow } = applyTrollDamage(pid, force(S, CFG.STRIKE_DAMAGE), 'strike-troll');
+          log('troll-struck', { playerId: pid, damage: force(S, CFG.STRIKE_DAMAGE), stunned, suppressed: isSuppressed(), suppressedNow });
           return ok({
             targetId: 'troll',
-            damage: CFG.STRIKE_DAMAGE,
+            damage: force(S, CFG.STRIKE_DAMAGE),
             damageCounted,
             hpVestigial: true,
             stunned,
@@ -1960,7 +1960,7 @@ function createTrollHaunt(options = {}) {
         S.strikeAt[pid] = S.vt;
         // A stumbled gnome (just dodged) is exposed: backstab kills it in 1 hit; otherwise 2 hits.
         const exposed = S.vt < (target.stumbledUntil || 0);
-        const dmg = exposed ? CFG.GNOME_BACKSTAB_DAMAGE : CFG.STRIKE_DAMAGE;
+        const dmg = exposed ? force(S, CFG.GNOME_BACKSTAB_DAMAGE) : force(S, CFG.STRIKE_DAMAGE);
         target.health = Math.max(0, target.health - dmg);
         if (target.health === 0) target.status = 'DEAD';
         log('enemy-struck', {
@@ -2555,7 +2555,9 @@ function createTrollHaunt(options = {}) {
 
   S = build(options);
   const api = {
-    _live: () => S, // haunt-shop.js only
+    _live: () => S, // haunt-shop.js and haunt-bag.js only
+    _drop: dropAttack,
+    _free: (p) => p.stone && ((p.stone = false), (p.stoneAt = null), (p.thawAt = null), syncBrainPlayers(), true),
     addPlayer,
     setConnected,
     setTrackingState,
