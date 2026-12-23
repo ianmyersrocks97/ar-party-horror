@@ -2160,7 +2160,7 @@ export function mountUnifiedPanel(
     return n;
   };
   const badge = (text, kind) => el('span', text, 'ub ub-' + kind);
-  // The player's card: clothes, head and accessory are flat pictures stacked on each other; clothes hang from each head's own neck.
+  // The player's card: one picture out of the sheet of all heads in these clothes, with the accessory laid over it; neckwear hangs from each head's own collar.
   let cardFit = null;
   const playerCard = (look) => {
     if (!look || !Number.isInteger(look.head) || !/^belief-\d+$/.test(look.belief) || !/^profession-\d+$/.test(look.profession)) return null;
@@ -2168,15 +2168,18 @@ export function mountUnifiedPanel(
       cardFit = {};
       if (typeof fetch === 'function') fetch('/assets/cards/cards.json').then((r) => r.json()).then((f) => { cardFit = f; }, () => { cardFit = null; });
     }
-    const drop = -100 * (cardFit.necks?.[look.head - 1] ?? 0) / 3.3;
     const box = el('div');
     box.setAttribute('data-role', 'player-card');
     box.style.cssText = 'position:relative;display:inline-block;width:96px;height:96px;overflow:hidden;vertical-align:middle;margin-right:8px';
-    for (const [name, moved] of [[look.belief, true], ['head-' + look.head, false], [look.profession, cardFit.hangs?.[Number(look.profession.slice(11)) - 1] === 1]]) {
+    const n = look.head - 1, hangs = cardFit.hangs?.[Number(look.profession.slice(11)) - 1] === 1;
+    for (const [name, style] of [
+      [look.belief, 'width:1000%;height:700%;left:' + -100 * (n % 10) + '%;top:' + -100 * Math.floor(n / 10) + '%'],
+      [look.profession, 'width:100%;height:100%;left:0;top:' + (hangs ? -100 * (cardFit.rise?.[n] ?? 0) : 0).toFixed(1) + '%'],
+    ]) {
       const img = el('img');
       img.setAttribute('src', '/assets/cards/' + name + '.webp');
       img.setAttribute('alt', '');
-      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%' + (moved ? ';transform:translateY(' + drop.toFixed(1) + '%)' : '');
+      img.style.cssText = 'position:absolute;max-width:none;' + style;
       box.appendChild(img);
     }
     return box;
