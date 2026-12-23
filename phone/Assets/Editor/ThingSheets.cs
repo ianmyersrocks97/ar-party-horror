@@ -31,6 +31,17 @@ public static class ThingSheets
         Debug.Log("THINGSHEETS fitting");
     }
 
+    /// <summary>Everyone who holds something, on several outfits.</summary>
+    public static void Held()
+    {
+        ThingRoster r = Things.Roster;
+        size = 320;
+        var cards = new List<Texture2D>();
+        for (int i = 0; i < r.professions.Length; i++) if (r.professions[i].slot == "side") cards.Add(Card(new CardLook((i * 7 + 3) % r.heads.Length, i % r.beliefs.Length, i)));
+        Sheet(Environment.GetEnvironmentVariable("HAUNT_SHEETS") + "/held.png", cards, 7);
+        Debug.Log("THINGSHEETS held");
+    }
+
     public static void Render()
     {
         string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS") ?? "Sheets";

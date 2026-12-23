@@ -207,8 +207,8 @@ namespace ARPartyHorror.Haunt
             {
                 case "finger": return ("hand-finger", new Vector3(-1f, 0.05f, 0f), new Vector3(0.04f, 1f, 0f)); // back of the hand
                 case "thumb": return ("hand-thumb", new Vector3(-0.35f, 1f, 0.1f), new Vector3(0.55f, 0.35f, 0.75f));
-                case "rod": return ("hand-grip", new Vector3(-0.05f, 1f, -0.3f), new Vector3(0.35f, 0.55f, 0.75f));
-                case "bag": return ("hand-fist", new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, 0.15f));
+                case "rod": return ("hand-grip", new Vector3(-0.35f, 1f, -0.2f), new Vector3(0.46f, 0.62f, 0.62f));
+                case "bag": return ("hand-fist", new Vector3(1f, -0.1f, -0.3f), new Vector3(0.45f, 0.5f, 0.74f));
                 case "shaka": return ("hand-shaka", new Vector3(1f, -0.35f, 0f), new Vector3(0.35f, 1f, 0f));
                 default: return ("hand-" + hand, new Vector3(1f, -0.08f, 0f), new Vector3(0.08f, 1f, 0f));
             }
@@ -222,7 +222,9 @@ namespace ARPartyHorror.Haunt
             thumb = (thumb - Vector3.Dot(thumb, fingers) * fingers).normalized;
             var palm = new Vector3(thumb.y * fingers.z - thumb.z * fingers.y, thumb.z * fingers.x - thumb.x * fingers.z, thumb.x * fingers.y - thumb.y * fingers.x);
             Quaternion pose = Quaternion.LookRotation(Flip(palm), Flip(fingers));
-            Vector3 wrist = new Vector3(HandX, HandY, 1.6f) - fingers * (0.42f * HandSize);
+            // a sign is raised beside the head; whoever holds something holds it in front of the chest
+            Vector2 place = job.hand == "rod" ? new Vector2(-0.5f, -1.66f) : job.hand == "bag" ? new Vector2(-0.35f, -1.32f) : new Vector2(HandX, HandY);
+            Vector3 wrist = new Vector3(place.x, place.y, 1.6f) - fingers * (0.42f * HandSize);
             Transform hand = Put(model, root, HandSize, Flip(wrist), Skin("hand", skin));
             if (hand != null) hand.localRotation = pose;
             if (clothes?.sleeve != null)
