@@ -678,6 +678,8 @@ export function registerDesktopRoutes(
     addNoStoreHeaders(res);
     res.type('application/javascript').sendFile(join(resolvedAppRoot,'host','src','room-location-panel.mjs'));
   });
+  // Flat layers of the player cards (ThingSheets.TvLayers): head-N, belief-N, profession-N and cards.json.
+  app.use('/assets/cards', express.static(join(resolvedAppRoot, 'host', 'assets', 'cards'), { index: false, maxAge: '1h' }));
   app.get('/assets/gaussian-splats-3d.module.js', (_req, res) => {
     res.type('application/javascript').sendFile(join(resolvedAppRoot, 'host', 'assets', 'gaussian-splats-3d.module.js'));
   });

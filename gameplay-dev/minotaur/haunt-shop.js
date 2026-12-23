@@ -176,8 +176,8 @@ function withShop(api) {
     if (r) return r;
     if (cmd.type === 'selectProfession') {
       if (api.getPhase() !== 'LOBBY') r = fail('WRONG_PHASE', `cannot select profession from ${api.getPhase()}`);
-      else if (!PROFESSION.has(cmd.professionId)) r = fail('INVALID_PROFESSION', `unknown profession ${String(cmd.professionId)}`);
-      else { s.professionId = cmd.professionId; r = ok({ professionId: cmd.professionId }); }
+      else if (cmd.professionId !== 'none' && !PROFESSION.has(cmd.professionId)) r = fail('INVALID_PROFESSION', `unknown profession ${String(cmd.professionId)}`);
+      else { s.professionId = cmd.professionId === 'none' ? null : cmd.professionId; r = ok({ professionId: cmd.professionId }); }
     } else if (cmd.type === 'shopBuy') r = shopBuy(p, s, cmd);
     else { const at = find(); r = at < 0 ? fail('ITEM_NOT_OWNED', `you do not have item ${cmd.itemId}`) : useItem(pid, p, s, cmd, at); }
     s.seen.push([cmd.commandId, clone(r)]);
