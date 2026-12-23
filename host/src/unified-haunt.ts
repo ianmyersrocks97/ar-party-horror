@@ -491,8 +491,14 @@ const LookSchema = z.object({
   head: z.number().int().min(1).max(67),
   belief: z.string().regex(/^belief-([1-9]|1\d|2[0-6])$/),
   profession: z.string().regex(/^profession-([1-9]|[1-9]\d|10[0-5])$/),
+  // Phones since v14: skin slider, hair style and hair colour. 0 or absent is "as painted".
+  tone: z.number().int().min(0).max(100).optional(),
+  hair: z.number().int().min(0).max(12).optional(),
+  hairColor: z.number().int().min(0).max(11).optional(),
 }).strict();
-type Look = Pick<z.infer<typeof LookSchema>, 'head' | 'belief' | 'profession'>;
+type Look = Omit<z.infer<typeof LookSchema>, 'type' | 'commandId' | 'stopGeneration'>;
+const LOOK_PHOTO_MAX_BYTES = 200 * 1024;
+const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const WAVE13_REJOIN_TTL_MS = 60_000;
 const WAVE13_EVENT_KEYS = [
@@ -870,6 +876,7 @@ interface SessionEntry {
   micStatus?: MicStatus;
   look?: Look;
   lookAt?: number;
+  photo?: { id: string; png: Buffer };
   micAt?: number;
 }
 
@@ -1276,14 +1283,16 @@ export function registerUnifiedHaunt(
     if (!parsed.success) return sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
     const session = sessions.get(entry.playerId);
     if (!session) return;
-    const { head, belief, profession } = parsed.data;
-    if (JSON.stringify(session.look) === JSON.stringify({ head, belief, profession })) return;
+    const { head, belief, profession, tone, hair, hairColor } = parsed.data;
+    const look: Look = { head, belief, profession, tone, hair, hairColor };
+    if (JSON.stringify(session.look) === JSON.stringify(look)) return;
     const t = now();
     if (session.lookAt !== undefined && t - session.lookAt < LOOK_MIN_MS) {
       return sendError(socket, 'TOO_FAST', 'wait before changing your card again', parsed.data.commandId);
     }
     session.lookAt = t;
-    session.look = { head, belief, profession };
+    session.look = look;
+    session.photo = undefined; // the old picture shows the old look
     broadcastSnapshots(false);
   }
 
@@ -1298,7 +1307,9 @@ export function registerUnifiedHaunt(
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
         look: sessions.get(p.id)?.look,
+        lookPhoto: sessions.get(p.id)?.photo?.id,
       })),
+      lookVersion: 2, // tells a phone it may send skin, hair and its own picture of the card
       haunt: rawSnap.haunt
         ? {
             ...rawSnap.haunt,
@@ -1870,6 +1881,40 @@ export function registerUnifiedHaunt(
       players,
       serverTimeMs: t,
     });
+  });
+
+  // The phone's own picture of its card, so the TV shows exactly what the player dressed. Only for the seat whose secret comes along.
+  app.post('/api/unified/look-photo/:playerId', (req: Request, res: Response, next) => {
+    const session = sessions.get(String(req.params.playerId));
+    const secret = req.headers['x-haunt-player-secret'];
+    if (!session?.look || typeof secret !== 'string' || !secretMatches(session.secret, secret)) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    next();
+  }, express.raw({ type: 'image/png', limit: LOOK_PHOTO_MAX_BYTES }), (req: Request, res: Response) => {
+    const session = sessions.get(String(req.params.playerId));
+    const png = req.body;
+    if (!session || !Buffer.isBuffer(png) || png.length < 100 || !png.subarray(0, 8).equals(PNG_MAGIC)) {
+      res.status(400).json({ error: 'a PNG is needed' });
+      return;
+    }
+    const id = crypto.createHash('sha256').update(png).digest('hex').slice(0, 24);
+    if (session.photo?.id !== id) {
+      session.photo = { id, png };
+      broadcastSnapshots(false);
+    }
+    res.json({ id });
+  });
+  app.get('/api/unified/look-photo/:id', (req: Request, res: Response) => {
+    const photo = [...sessions.values()].find((x) => x.photo?.id === req.params.id)?.photo;
+    if (!photo) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=86400, immutable');
+    res.type('image/png').send(photo.png);
   });
 
   app.post('/api/unified/switch-haunt', (req: Request, res: Response) => {

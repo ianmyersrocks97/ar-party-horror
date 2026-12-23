@@ -2162,7 +2162,7 @@ export function mountUnifiedPanel(
   const badge = (text, kind) => el('span', text, 'ub ub-' + kind);
   // The player's card: one picture out of the sheet of all heads in these clothes, with the accessory laid over it; neckwear hangs from each head's own collar.
   let cardFit = null;
-  const playerCard = (look) => {
+  const playerCard = (look, photo) => {
     if (!look || !Number.isInteger(look.head) || !/^belief-\d+$/.test(look.belief) || !/^profession-\d+$/.test(look.profession)) return null;
     if (!cardFit) {
       cardFit = {};
@@ -2171,6 +2171,14 @@ export function mountUnifiedPanel(
     const box = el('div');
     box.setAttribute('data-role', 'player-card');
     box.style.cssText = 'position:relative;display:inline-block;width:96px;height:96px;overflow:hidden;vertical-align:middle;margin-right:8px';
+    if (typeof photo === 'string' && /^[0-9a-f]{24}$/.test(photo)) { // the phone's own picture; the flat sheets below serve older phones
+      const img = el('img');
+      img.setAttribute('src', '/api/unified/look-photo/' + photo);
+      img.setAttribute('alt', '');
+      img.style.cssText = 'width:100%;height:100%;display:block';
+      box.appendChild(img);
+      return box;
+    }
     const n = look.head - 1, hangs = cardFit.hangs?.[Number(look.profession.slice(11)) - 1] === 1;
     for (const [name, style] of [
       [look.belief, 'width:1000%;height:700%;left:' + -100 * (n % 10) + '%;top:' + -100 * Math.floor(n / 10) + '%'],
@@ -5022,7 +5030,7 @@ export function mountUnifiedPanel(
       ...s.players.map((p) => {
         const d = el('div');
         const pid = typeof p.id === 'string' ? p.id : '';
-        const card = playerCard(p.look);
+        const card = playerCard(p.look, p.lookPhoto);
         if (card) d.appendChild(card);
         d.appendChild(el('strong', String(p.name || p.id) + ' '));
         if (p.isHost === true) {
