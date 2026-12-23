@@ -165,6 +165,9 @@ namespace ARPartyHorror.Haunt
         public bool SpiritShowing => spirit != null && spirit.activeSelf;
         public bool SpiritScattering => SpiritShowing && scatterAge >= 0f;
         public Vector3 SpiritFeet => spirit.transform.position;
+        public ARPlaneManager Planes => planes;
+        /// <summary>When this phone last whispered (unscaled time), so its own microphone can ignore it.</summary>
+        public float WhisperedAt { get; private set; } = -100f;
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, AmbientLaneMixer m)
         {
@@ -387,7 +390,7 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>Standing room in that direction: on the detected floor, in front of a detected wall.</summary>
-        private Vector3 FeetTowards(Vector3 eye, Vector3 direction)
+        public Vector3 FeetTowards(Vector3 eye, Vector3 direction)
         {
             float reach = SpiritMeters, floor = eye.y - FloorBelowEye;
             if (planes != null)
@@ -409,7 +412,7 @@ namespace ARPartyHorror.Haunt
             return at;
         }
 
-        private void Whisper(Vector3 at, float volume)
+        public void Whisper(Vector3 at, float volume)
         {
             if (mixer == null || !RoomHauntLogic.MayWhisper(client != null ? client.View : null)) return;
             if (whisper == null)
@@ -420,6 +423,7 @@ namespace ARPartyHorror.Haunt
                 whisper.SetData(samples, 0);
                 mixer.FillEmptyLane("whispers", whisper);
             }
+            WhisperedAt = Time.unscaledTime;
             mixer.PlayAt("whispers", at, volume);
         }
 
@@ -443,7 +447,7 @@ namespace ARPartyHorror.Haunt
             if (cam != null) cam.GetUniversalAdditionalCameraData().requiresColorTexture = on;
         }
 
-        private static Material NewMaterial(string shaderName)
+        internal static Material NewMaterial(string shaderName)
         {
             var shader = Shader.Find(shaderName);
             if (shader != null) return new Material(shader);
@@ -451,7 +455,7 @@ namespace ARPartyHorror.Haunt
             return null;
         }
 
-        private static void Dress(MeshRenderer renderer, Material material)
+        internal static void Dress(MeshRenderer renderer, Material material)
         {
             renderer.sharedMaterial = material;
             renderer.shadowCastingMode = ShadowCastingMode.Off;
@@ -518,7 +522,7 @@ namespace ARPartyHorror.Haunt
             return mesh;
         }
 
-        private static void Release(UnityEngine.Object target)
+        internal static void Release(UnityEngine.Object target)
         {
             if (target == null) return;
             if (Application.isPlaying) Destroy(target);

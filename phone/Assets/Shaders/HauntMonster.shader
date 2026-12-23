@@ -42,7 +42,10 @@ Shader "Hidden/Haunt/Monster"
             float _Form;     // 0 gone .. 1 solid
             float _Slump;    // 0 upright .. 1 stunned
             float _Alert;    // 0..1 "can be struck now"
+            float _Veiled;   // 1: only visible through the warding lens
             CBUFFER_END
+
+            float _HauntLens;      // lens radius as a share of the screen's short side, set by RoomScares.cs
 
             // The real room, set for every monster by RoomLight.cs. All zero (editor pictures, no AR) means "as painted".
             float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
@@ -112,6 +115,8 @@ Shader "Hidden/Haunt/Monster"
 
             half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
             {
+                if (_Veiled > 0.5)
+                    clip(_HauntLens - length(i.hcs.xy - 0.5 * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
                 float3 w = pow(abs(normalize(i.nOS)), 4.0);
                 w /= w.x + w.y + w.z;
                 half3 base = skin(i.os * _Tile + _Seed, w);

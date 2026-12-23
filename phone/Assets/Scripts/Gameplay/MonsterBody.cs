@@ -79,12 +79,17 @@ namespace ARPartyHorror.Haunt
             ["m-spiderbot"] = new Look("rust", .5f, C(1.1f, .9f, .7f), Red, tile: 2.5f, gore: .3f),
             ["m-gnome"] = new Look("dead", .7f, C(1f, .85f, .7f), Sick, tile: 2f, gore: .7f),
             ["m-grey"] = new Look("dead", 1.3f, C(.9f, .95f, 1f), C(.1f, .1f, .12f), wet: .9f, gore: .3f),
+            // Decorations of RoomScares, never a real enemy.
+            ["s-hidden"] = new Look("dead", 1.9f, C(1.2f, 1.15f, 1.1f), Milk, wet: .8f, gore: .7f, writhe: .6f),
+            ["s-statue"] = new Look("stone", 1.8f, C(.85f, .85f, .82f), C(.05f, .05f, .05f), wet: .05f, gore: .12f, writhe: 0f),
+            ["s-peeker"] = new Look("dead", 1.85f, C(1.1f, 1.05f, 1f), Milk, wet: .5f, gore: .35f),
             ["m-cultist"] = new Look("slime", 1.7f, C(.8f, .75f, .7f), Sick, wet: .6f, writhe: .5f),
         };
 
         // Same sculpt, another skin.
         private static readonly Dictionary<string, string> Sculpts = new Dictionary<string, string>(StringComparer.Ordinal)
-            { ["m-mummy"] = "m-zombie", ["m-shade"] = "m-wraith", ["m-wisp"] = "fairy" };
+            { ["m-mummy"] = "m-zombie", ["m-shade"] = "m-wraith", ["m-wisp"] = "fairy",
+                ["s-hidden"] = "llorona", ["s-statue"] = "m-cultist", ["s-peeker"] = "m-grey" };
 
         public static IEnumerable<string> Keys => Looks.Keys;
 
@@ -108,6 +113,23 @@ namespace ARPartyHorror.Haunt
             if (body.asked == key) return body.model != null ? body : null;
             body.asked = key;
             return body.Build(key) ? body : null;
+        }
+
+        /// <summary>Drawn only inside the warding lens (see RoomScares).</summary>
+        public bool Veiled { set { if (material != null) material.SetFloat("_Veiled", value ? 1f : 0f); } }
+
+        /// <summary>A statue: no breath, no sway. <see cref="Pose"/> moves it.</summary>
+        public bool Still { get; set; }
+
+        /// <summary>Puts it somewhere at once, facing the player, at another moment of its movement. Unlike Stand it may come close.</summary>
+        public void Pose(Vector3 eye, Vector3 floor, float moment)
+        {
+            if (model == null) return;
+            Vector3 look = eye - floor;
+            look.y = 0f;
+            model.SetPositionAndRotation(floor, look.sqrMagnitude < 0.0001f ? model.rotation : Quaternion.LookRotation(look, Vector3.up));
+            age = moment;
+            Apply();
         }
 
         private string asked;
@@ -186,7 +208,7 @@ namespace ARPartyHorror.Haunt
         public void Advance(float dt)
         {
             if (material == null) return;
-            age += dt * (Stunned ? 0.35f : 1f);
+            if (!Still) age += dt * (Stunned ? 0.35f : 1f);
             form = Mathf.MoveTowards(form, 1f, dt / 0.9f);
             slump = Mathf.MoveTowards(slump, Stunned ? 1f : 0f, dt * 2.5f);
             Apply();
