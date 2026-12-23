@@ -103,7 +103,7 @@ public static class HorrorApkBuild
     public static void BuildP3()
     {
         EnsureUrpReadinessForP3();
-        const int version = 11;
+        const int version = 12;
         var root = RepoRoot();
         string sha = Git(root, "rev-parse --short HEAD");
         string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
