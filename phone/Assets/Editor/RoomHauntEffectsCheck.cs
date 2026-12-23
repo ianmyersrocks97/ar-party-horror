@@ -98,7 +98,7 @@ public static class RoomHauntEffectsCheck
             BodycamDarknessSettings.Interference = 0f;
         }
 
-        foreach (string name in new[] { RoomHauntEffects.SurfaceShader, RoomHauntEffects.SpiritShader, MonsterBody.ShaderName, "Hidden/Haunt/Thing", "Hidden/Haunt/BodycamDarkness" })
+        foreach (string name in new[] { RoomHauntEffects.SurfaceShader, RoomHauntEffects.SpiritShader, MonsterBody.ShaderName, "Hidden/Haunt/Thing", BadgeStage.ShaderName, "Hidden/Haunt/BodycamDarkness" })
             Require(!ShaderUtil.ShaderHasError(Shader.Find(name)), name + " has compile errors");
         Debug.Log("ROOM_EFFECTS_CHECK_PASS graphics=" + SystemInfo.graphicsDeviceType + " folder=" + folder);
         UnityEngine.Object.DestroyImmediate(wall);
