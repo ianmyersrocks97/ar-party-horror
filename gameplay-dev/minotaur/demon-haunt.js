@@ -1749,10 +1749,10 @@ function createDemonHaunt(options = {}) {
       case 'skipBreather': return kit.skipBreather(pid);
       case 'selectProfession': {
         if (ph !== 'LOBBY') return fail('WRONG_PHASE', `cannot select profession from ${ph}`);
-        if (typeof cmd.professionId !== 'string' || !PROFESSION_BY_ID.has(cmd.professionId)) {
+        if (cmd.professionId !== 'none' && !PROFESSION_BY_ID.has(cmd.professionId)) { // 'none' = one of the 100 professions without a power
           return fail('INVALID_PROFESSION', `unknown profession ${String(cmd.professionId)}`);
         }
-        p.professionId = cmd.professionId;
+        p.professionId = cmd.professionId === 'none' ? null : cmd.professionId;
         log('profession-selected', { playerId: pid, professionId: cmd.professionId });
         return ok({ professionId: cmd.professionId });
       }

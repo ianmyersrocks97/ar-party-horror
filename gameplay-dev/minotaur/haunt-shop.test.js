@@ -21,6 +21,19 @@ function start(file, professions) {
   return g;
 }
 
+test("choosing 'none' takes the power off again, in every kind of engine", () => {
+  for (const file of ['haunt.js', 'demon-haunt.js', 'dracula-haunt.js']) {
+    const h = withShop(require(path.join(__dirname, file)).createHaunt({ roomId: 'minotaur-room-a', seed: 4, matchNonce: 9, startAt: 0 }));
+    h.addPlayer({ id: 'p1', name: 'p1' });
+    const pick = (professionId, n) => h.dispatch('p1', { type: 'selectProfession', commandId: `n${n}`, stopGeneration: h.getStopGeneration?.() ?? h.getSnapshot('p1').haunt.stopGeneration ?? 0, professionId }, 0);
+    assert.equal(pick('karen', 1).ok, true, file);
+    assert.equal(h.getSnapshot('p1').you.professionId, 'karen');
+    assert.equal(pick('none', 2).ok, true, file);
+    assert.equal(h.getSnapshot('p1').you.professionId ?? null, null);
+    assert.equal(pick('toString', 3).error.code, 'INVALID_PROFESSION');
+  }
+});
+
 test('covers the 32 engines without a built-in shop', () => assert.equal(ENGINES.length, 32));
 
 for (const file of ENGINES) {

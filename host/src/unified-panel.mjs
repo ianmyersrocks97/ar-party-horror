@@ -2160,6 +2160,27 @@ export function mountUnifiedPanel(
     return n;
   };
   const badge = (text, kind) => el('span', text, 'ub ub-' + kind);
+  // The player's card: clothes, head and accessory are flat pictures stacked on each other; clothes hang from each head's own neck.
+  let cardFit = null;
+  const playerCard = (look) => {
+    if (!look || !Number.isInteger(look.head) || !/^belief-\d+$/.test(look.belief) || !/^profession-\d+$/.test(look.profession)) return null;
+    if (!cardFit) {
+      cardFit = {};
+      if (typeof fetch === 'function') fetch('/assets/cards/cards.json').then((r) => r.json()).then((f) => { cardFit = f; }, () => { cardFit = null; });
+    }
+    const drop = -100 * (cardFit.necks?.[look.head - 1] ?? 0) / 3.3;
+    const box = el('div');
+    box.setAttribute('data-role', 'player-card');
+    box.style.cssText = 'position:relative;display:inline-block;width:96px;height:96px;overflow:hidden;vertical-align:middle;margin-right:8px';
+    for (const [name, moved] of [[look.belief, true], ['head-' + look.head, false], [look.profession, cardFit.hangs?.[Number(look.profession.slice(11)) - 1] === 1]]) {
+      const img = el('img');
+      img.setAttribute('src', '/assets/cards/' + name + '.webp');
+      img.setAttribute('alt', '');
+      img.style.cssText = 'position:absolute;inset:0;width:100%;height:100%' + (moved ? ';transform:translateY(' + drop.toFixed(1) + '%)' : '');
+      box.appendChild(img);
+    }
+    return box;
+  };
   const hasSvgNs = typeof documentRef.createElementNS === 'function';
   const svgEl = (tag, attrs, text) => {
     const n = hasSvgNs ? documentRef.createElementNS(SVG_NS, tag) : documentRef.createElement(tag);
@@ -4980,6 +5001,8 @@ export function mountUnifiedPanel(
       ...s.players.map((p) => {
         const d = el('div');
         const pid = typeof p.id === 'string' ? p.id : '';
+        const card = playerCard(p.look);
+        if (card) d.appendChild(card);
         d.appendChild(el('strong', String(p.name || p.id) + ' '));
         if (p.isHost === true) {
           const hb = badge('[HOST]', 'meta');
