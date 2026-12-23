@@ -1,0 +1,851 @@
+[
+{
+"id": "D38",
+"title": "KHANDA ▪ SACRED EMBLEM",
+"text": "A double-edged sword encircled by a chakkar (quoit) and flanked by two curved kirpans. Represents divine justice, spiritual sovereignty, and the eternal unity of spiritual and temporal authority."
+},
+{
+"id": "D32",
+"title": "KIRPAN ▪ CEREMONIAL BLADE",
+"text": "A sacred ceremonial blade worn as a moral mandate to defend justice, protect the vulnerable, and stand against tyranny. Signifies courage, mercy, and honor."
+},
+{
+"id": "D31",
+"title": "KARA ▪ SACRED STEEL BRACELET",
+"text": "An unbroken circular iron or steel bracelet symbolizing eternity, continuous connection to the divine, unwavering restraint, and communal solidarity."
+},
+{
+"id": "D33",
+"title": "KANGHA ▪ WOODEN COMB",
+"text": "A traditional wooden comb worn in the hair. Symbolizes cleanliness, personal discipline, mental order, and maintaining a dignified natural state."
+},
+{
+"id": "D36",
+"title": "DASTAR ▪ SACRED TURBAN",
+"text": "A hand-tied turban worn as an emblem of self-respect, honor, spiritual equality, and moral duty. Crowns and protects uncut hair (Kesh) with dignity."
+},
+{
+"id": "D01",
+"text": "Catholics hold a crucifix up in prayer and exorcism."
+},
+{
+"id": "D02",
+"text": "Blessed water is sprinkled to bless and cleanse."
+},
+{
+"id": "D03",
+"text": "A votive candle is lit before Mary and kept burning as a prayer."
+},
+{
+"id": "D04",
+"text": "Catholics count Hail Marys on the beads to calm the mind."
+},
+{
+"id": "D05",
+"text": "A scapular is worn over the shoulders for Mary's protection."
+},
+{
+"id": "D06",
+"text": "Christopher carried the Christ child across a river and is patron of travellers."
+},
+{
+"id": "D07",
+"text": "The medal carries \"Vade retro satana\": get behind me, Satan."
+},
+{
+"id": "D08",
+"text": "In confession the priest's stole marks sins forgiven."
+},
+{
+"id": "D09",
+"text": "Church bells call the faithful to prayer at a set time."
+},
+{
+"id": "D10",
+"text": "The host is Christ's body kept in the tabernacle, the most sacred thing in the church."
+},
+{
+"id": "D11",
+"text": "Ganesha is the remover of obstacles invoked first."
+},
+{
+"id": "D12",
+"text": "Kali destroys demons no other god could stop."
+},
+{
+"id": "D13",
+"text": "Rama is the righteous archer of the Ramayana."
+},
+{
+"id": "D14",
+"text": "Hindus repeat mantras on mala beads to steady the mind."
+},
+{
+"id": "D15",
+"text": "Shiva's trident holds creation, preservation and destruction in balance."
+},
+{
+"id": "D16",
+"text": "Hanuman leaps any obstacle for Rama."
+},
+{
+"id": "D17",
+"text": "Lakshmi is the goddess of fortune invoked for prosperity."
+},
+{
+"id": "D18",
+"text": "Om is the sacred sound chanted at the start of prayer."
+},
+{
+"id": "D19",
+"text": "Holy basil is used in daily worship and healing."
+},
+{
+"id": "D20",
+"text": "Durga was created to defeat the demon no other god could stop."
+},
+{
+"id": "D21",
+"text": "Tasbih beads count dhikr, remembrance of God after prayer."
+},
+{
+"id": "D22",
+"text": "A prayer rug marks a clean space facing Mecca."
+},
+{
+"id": "D23",
+"text": "Zamzam water is drunk and used for blessing from the well of Hagar and Ishmael."
+},
+{
+"id": "D24",
+"text": "Lanterns mark Ramadan nights of prayer."
+},
+{
+"id": "D25",
+"text": "Calligraphy of God's names hangs in Muslim homes to honour the word."
+},
+{
+"id": "D26",
+"text": "Attar is worn for prayer and cleanliness."
+},
+{
+"id": "D27",
+"text": "Dates break the Ramadan fast together at iftar."
+},
+{
+"id": "D28",
+"text": "A qibla compass always points toward Mecca."
+},
+{
+"id": "D29",
+"text": "The hijab is worn as modesty and devotion."
+},
+{
+"id": "D30",
+"text": "Sadaqah is charity given freely to help others."
+},
+{
+"id": "D34",
+"text": "Uncut hair is acceptance of God's will and the first mark of Sikh identity."
+},
+{
+"id": "D35",
+"text": "The kachera stands for self-control and readiness."
+},
+{
+"id": "D37",
+"text": "Langar serves everyone equally in the gurdwara kitchen."
+},
+{
+"id": "D39",
+"text": "The gurdwara gathers the community for kirtan."
+},
+{
+"id": "D40",
+"text": "Seva is selfless service without reward."
+},
+{
+"id": "D41",
+"text": "A worship band swells the music and everyone sings along."
+},
+{
+"id": "D42",
+"text": "A seat cushion is for sitting quietly through a long service."
+},
+{
+"id": "D43",
+"text": "Coffee is the lobby welcome that wakes you up before service."
+},
+{
+"id": "D44",
+"text": "A testimony is telling the truth out loud in front of everyone."
+},
+{
+"id": "D45",
+"text": "A life group notebook holds what the group already learned together."
+},
+{
+"id": "D46",
+"text": "Baptism washes you clean in front of everyone."
+},
+{
+"id": "D47",
+"text": "Tithing is giving money to the church and trusting God provides."
+},
+{
+"id": "D48",
+"text": "A sermon series teaches one theme for weeks until you know it by heart."
+},
+{
+"id": "D49",
+"text": "Volunteers wear lanyards because they are the ones carrying things and helping everyone else."
+},
+{
+"id": "D50",
+"text": "Stage fog fills the room so the crowd sees the lights, not each other."
+},
+{
+"id": "D51",
+"text": "A recommend is the card that gets you through the temple door."
+},
+{
+"id": "D52",
+"text": "Scripture is read for guidance and comfort."
+},
+{
+"id": "D53",
+"text": "A name tag says exactly who you are."
+},
+{
+"id": "D54",
+"text": "Family history traces where your people have been."
+},
+{
+"id": "D55",
+"text": "The Word of Wisdom is about refusing drinks you should not take."
+},
+{
+"id": "D57",
+"text": "Pioneers pushed handcarts across the plains when there was no road."
+},
+{
+"id": "D58",
+"text": "A sealing binds a family together for eternity."
+},
+{
+"id": "D59",
+"text": "A Relief Society basket is food and help carried to someone in need."
+},
+{
+"id": "D60",
+"text": "Honey is sweet food from the beehive that stands for hard work and community."
+},
+{
+"id": "D61",
+"text": "A mezuzah marks the door of a Jewish home."
+},
+{
+"id": "D62",
+"text": "The star marks who and what belongs."
+},
+{
+"id": "D63",
+"text": "A dreidel is a game of chance played at Hanukkah."
+},
+{
+"id": "D64",
+"text": "Challah is the bread shared at the Shabbat table."
+},
+{
+"id": "D65",
+"text": "A menorah is light that keeps burning."
+},
+{
+"id": "D66",
+"text": "A hamsa is a hand that turns the evil eye away."
+},
+{
+"id": "D67",
+"text": "A kippah is worn as a sign of reverence and humility before God."
+},
+{
+"id": "D68",
+"text": "A shofar is blown to call everyone to repentance and wake them up."
+},
+{
+"id": "D69",
+"text": "A yad follows the Torah text so hands never touch the scroll."
+},
+{
+"id": "D70",
+"text": "Shabbat candles bring light and peace into the home on Friday evening."
+},
+{
+"id": "D71",
+"text": "Mala beads count mantras one by one to steady the mind."
+},
+{
+"id": "D72",
+"text": "A singing bowl is rung to begin meditation and clear the mind."
+},
+{
+"id": "D73",
+"text": "A lotus rises clean out of muddy water."
+},
+{
+"id": "D74",
+"text": "The Buddha found clarity under the Bodhi tree."
+},
+{
+"id": "D75",
+"text": "Prayer flags carry blessings on the wind."
+},
+{
+"id": "D76",
+"text": "Incense smoke rises and fills the temple."
+},
+{
+"id": "D78",
+"text": "A Buddha statue reminds you of compassion and calm."
+},
+{
+"id": "D79",
+"text": "The Dharma Wheel turns on the path to ending suffering."
+},
+{
+"id": "D80",
+"text": "A meditation cushion is for sitting still and breathing."
+},
+{
+"id": "D81",
+"text": "A mirror hung over a door bounces bad energy back, and a mirror always shows what is really there."
+},
+{
+"id": "D82",
+"text": "The image of a paper talisman pasted on a spirit to hold it still."
+},
+{
+"id": "D83",
+"text": "Yin and yang means balance."
+},
+{
+"id": "D84",
+"text": "Jade is the protective stone everyone wears for luck and safety."
+},
+{
+"id": "D85",
+"text": "Casting coins to consult the I Ching for guidance is the oldest divination anyone knows."
+},
+{
+"id": "D86",
+"text": "Chinese dragons bring rain, not evil."
+},
+{
+"id": "D87",
+"text": "The five elements cycle and balance each other."
+},
+{
+"id": "D88",
+"text": "Peaches from the Queen Mother's garden grant long life."
+},
+{
+"id": "D89",
+"text": "Cranes mean longevity and calm wisdom."
+},
+{
+"id": "D90",
+"text": "Inner alchemy pills are taken for health and strength."
+},
+{
+"id": "D91",
+"text": "A small pouch of herbs carried for protection is the folk charm everyone knows."
+},
+{
+"id": "D92",
+"text": "Drums call the community together."
+},
+{
+"id": "D93",
+"text": "Herbs are folk medicine for baths and floor washes."
+},
+{
+"id": "D94",
+"text": "Casting bones to read guidance is the diviner's trade."
+},
+{
+"id": "D95",
+"text": "Candles are lit to honour ancestors and ask their guidance."
+},
+{
+"id": "D96",
+"text": "A smooth river stone is a grounding charm you hold to steady yourself."
+},
+{
+"id": "D98",
+"text": "Burning herbs to smoke-cleanse a space is the folk purification everyone knows."
+},
+{
+"id": "D99",
+"text": "Roots are folk medicine for strength and luck."
+},
+{
+"id": "D101",
+"text": "The flat disc map is the central flat-earth image."
+},
+{
+"id": "D102",
+"text": "The ice wall rings the edge of the disc world holding everything back."
+},
+{
+"id": "D103",
+"text": "A compass behaving oddly is the flat-earther's evidence."
+},
+{
+"id": "D104",
+"text": "Still water finding its level is the flat-earther's proof."
+},
+{
+"id": "D105",
+"text": "The dome holds the sun, moon and stars over the disc."
+},
+{
+"id": "D106",
+"text": "A telescope is used to question what is far away."
+},
+{
+"id": "D107",
+"text": "Flight paths look curved on a globe but straight on a flat map."
+},
+{
+"id": "D108",
+"text": "Doubting space photos is the core flat-earth stance."
+},
+{
+"id": "D109",
+"text": "A straight horizon is the everyday evidence."
+},
+{
+"id": "D110",
+"text": "A notebook of alternative explanations is where you write down what is true."
+},
+{
+"id": "D111",
+"text": "A sigil claims a space."
+},
+{
+"id": "D113",
+"text": "A black candle's flame pointing at what is really there is the ritual image everyone knows."
+},
+{
+"id": "D114",
+"text": "The cross with infinity loops never ends."
+},
+{
+"id": "D115",
+"text": "A book of questioning authority exists to learn the truth."
+},
+{
+"id": "D116",
+"text": "A horn call draws attention to the blower."
+},
+{
+"id": "D117",
+"text": "A five-pointed star is the classic protection symbol."
+},
+{
+"id": "D118",
+"text": "A chalice is offered up in ritual as a symbol of indulgence and self."
+},
+{
+"id": "D119",
+"text": "The serpent in Eden offered knowledge for a price."
+},
+{
+"id": "D120",
+"text": "Modern Satanism is individualism and personal responsibility."
+},
+{
+"id": "D121",
+"text": "The zodiac is a wheel of twelve signs that says what is coming for you."
+},
+{
+"id": "D122",
+"text": "A birth chart is read to reveal who someone really is."
+},
+{
+"id": "D123",
+"text": "A crystal ball is the classic fortune-telling tool for seeing what you cannot see."
+},
+{
+"id": "D125",
+"text": "Mercury retrograde is blamed for communication breakdowns."
+},
+{
+"id": "D126",
+"text": "Tarot is read for guidance through archetypal images."
+},
+{
+"id": "D127",
+"text": "A star map links stars to signs and houses."
+},
+{
+"id": "D128",
+"text": "Amethyst is known as the calm-and-intuition crystal."
+},
+{
+"id": "D129",
+"text": "The twelve houses govern areas of life like home."
+},
+{
+"id": "D130",
+"text": "Comets are read as omens of change."
+},
+{
+"id": "D131",
+"text": "A telescope reveals distant things."
+},
+{
+"id": "D132",
+"text": "The periodic table organizes elements by their properties."
+},
+{
+"id": "D133",
+"text": "A lab coat is protective clothing in a laboratory."
+},
+{
+"id": "D134",
+"text": "Fossils are evidence of life long before humans."
+},
+{
+"id": "D135",
+"text": "A microscope reveals a world too small for the eye."
+},
+{
+"id": "D136",
+"text": "Written equations model how the world works."
+},
+{
+"id": "D137",
+"text": "DNA is the code of life."
+},
+{
+"id": "D138",
+"text": "Rockets carry people beyond Earth through engineering."
+},
+{
+"id": "D139",
+"text": "Skepticism demands evidence before belief."
+},
+{
+"id": "D140",
+"text": "The Big Bang is the universe expanding from a flash of light."
+},
+{
+"id": "D141",
+"text": "Auditing with cans is how a person is questioned about past experiences."
+},
+{
+"id": "D142",
+"text": "Auditing sessions record questions and responses."
+},
+{
+"id": "D143",
+"text": "Affinity, Reality, and Communication form a triangle of understanding."
+},
+{
+"id": "D144",
+"text": "The Bridge maps levels toward spiritual freedom."
+},
+{
+"id": "D145",
+"text": "Dianetics is the foundational text about clearing engrams that cause illness."
+},
+{
+"id": "D146",
+"text": "A naval-style uniform marks a disciplined religious order."
+},
+{
+"id": "D147",
+"text": "Clear means free from the reactive mind."
+},
+{
+"id": "D149",
+"text": "The Purification Rundown uses sauna and vitamins to purge the body."
+},
+{
+"id": "D150",
+"text": "The eight-pointed cross symbolizes the eight dynamics of existence."
+},
+{
+"id": "D151",
+"text": "A foil hat is the famous joke image for blocking mind control."
+},
+{
+"id": "D152",
+"text": "A board linking photos with red string maps a hidden conspiracy."
+},
+{
+"id": "D153",
+"text": "Black helicopters mean secret government surveillance from above."
+},
+{
+"id": "D154",
+"text": "A hidden camera catches what is supposedly hidden."
+},
+{
+"id": "D155",
+"text": "Secret codes are read into ordinary messages."
+},
+{
+"id": "D156",
+"text": "A bunker key means preparation for a hidden catastrophe."
+},
+{
+"id": "D157",
+"text": "Leaked files are prized as proof."
+},
+{
+"id": "D158",
+"text": "A chemtrail sample is supposed residue of secret spraying."
+},
+{
+"id": "D159",
+"text": "A shadow government is supposed to give orders from behind the scenes."
+},
+{
+"id": "D160",
+"text": "Alternative radio spreads explanations outside the mainstream."
+},
+{
+"id": "D161",
+"text": "An idol is an offering left out to draw a god's attention to itself instead of to you."
+},
+{
+"id": "D162",
+"text": "The golden calf story: worshipping wealth gets you the gold and gets you punished for it."
+},
+{
+"id": "D163",
+"text": "An altar marks a sacred spot nothing unholy crosses."
+},
+{
+"id": "D164",
+"text": "Baal the storm god threw lightning."
+},
+{
+"id": "D165",
+"text": "Mammon is wealth as a master you can pay off, and a coin buys a little peace."
+},
+{
+"id": "D166",
+"text": "A balanced ledger spreads the numbers so no single line takes the whole loss."
+},
+{
+"id": "D167",
+"text": "Scales weigh what is real against what is not."
+},
+{
+"id": "D168",
+"text": "An earnings report is a forecast of where things are heading."
+},
+{
+"id": "D169",
+"text": "A spreadsheet evens out the columns."
+},
+{
+"id": "D170",
+"text": "A ticker tells you what the market is chasing."
+},
+{
+"id": "D171",
+"text": "The red cap is the most visible thing in a crowd."
+},
+{
+"id": "D172",
+"text": "A rally flag is where the crowd gathers and steadies itself."
+},
+{
+"id": "D173",
+"text": "A gold tower is wealth used to buy your way out of trouble."
+},
+{
+"id": "D174",
+"text": "A banner marks home ground."
+},
+{
+"id": "D175",
+"text": "A wall brick is for keeping something out."
+},
+{
+"id": "D176",
+"text": "The eagle's screech is a call that gathers Americans."
+},
+{
+"id": "D177",
+"text": "An air horn is the loudest thing at a rally."
+},
+{
+"id": "D178",
+"text": "\"fake news\" means calling out something false."
+},
+{
+"id": "D179",
+"text": "Draining the swamp means clearing out what is rotten."
+},
+{
+"id": "D180",
+"text": "A tax cut means you pay less."
+},
+{
+"id": "D181",
+"text": "The rainbow flag marks a place where you are safe to be yourself."
+},
+{
+"id": "D182",
+"text": "A pride pin is worn to be seen."
+},
+{
+"id": "D183",
+"text": "Chosen family is who steadies you when blood family does not."
+},
+{
+"id": "D184",
+"text": "An ally ribbon means someone outside the community stands with you."
+},
+{
+"id": "D185",
+"text": "The Stonewall brick was thrown back at what was attacking the community."
+},
+{
+"id": "D186",
+"text": "A ring binds two people together."
+},
+{
+"id": "D187",
+"text": "A safe space sign means you can breathe here without judgment."
+},
+{
+"id": "D188",
+"text": "Drag is transformation and performance."
+},
+{
+"id": "D189",
+"text": "Coming out is telling a hidden truth out loud."
+},
+{
+"id": "D190",
+"text": "A community center key opens the door to somewhere you belong."
+},
+{
+"id": "D191",
+"text": "A protein shake is the post-workout refuel."
+},
+{
+"id": "D192",
+"text": "Pre-workout gives you a burst and then a crash."
+},
+{
+"id": "D193",
+"text": "A lifting belt is what lets you carry heavy weight."
+},
+{
+"id": "D194",
+"text": "A gym bag is the extra pocket you pack for the stuff that does not fit."
+},
+{
+"id": "D195",
+"text": "A mirror selfie is how you check how you really look."
+},
+{
+"id": "D196",
+"text": "A PR plate is the heaviest thing you have ever lifted."
+},
+{
+"id": "D197",
+"text": "Chalk is for grip."
+},
+{
+"id": "D198",
+"text": "A meal prep box is planned food for recovery."
+},
+{
+"id": "D199",
+"text": "A spotter is there to catch a failed lift."
+},
+{
+"id": "D200",
+"text": "The pump is blood rushing to the muscle and feeling stronger."
+},
+{
+"id": "D203",
+"text": "A candle left burning on the corner for someone who did not make it home."
+},
+{
+"id": "D205",
+"text": "The handshake that says who you are with before you say a word."
+},
+{
+"id": "D207",
+"text": "What the old head on the block says goes, because he has seen it all before."
+},
+{
+"id": "D209",
+"text": "A plain brick, kept close for when talking is over."
+},
+{
+"id": "D210",
+"text": "One whistle from the corner tells the whole block that trouble is coming."
+},
+{
+"id": "D213",
+"text": "A found flashlight whose batteries are always about to give out."
+},
+{
+"id": "D220",
+"text": "A broken piece of mirror, good enough to look round a corner."
+},
+{
+"id": "D230",
+"text": "The bag you bring yourself, so nothing gets thrown away."
+},
+{
+"id": "D289",
+"text": "Maccabee means hammer, the name of the fighters who won back the Temple."
+},
+{
+"id": "D290",
+"text": "Pre-packed bread and juice, handed out to thousands of seats at once."
+},
+{
+"id": "D291",
+"text": "The golden plates Joseph Smith said he translated the Book of Mormon from."
+},
+{
+"id": "D241",
+"text": "Leave it to the dice, man. The universe already knows how they land."
+},
+{
+"id": "D242",
+"text": "Beads to count while you breathe and say om."
+},
+{
+"id": "D244",
+"text": "Light it, breathe out, and everything starts to move by itself."
+},
+{
+"id": "D246",
+"text": "Snacks bought ahead, because the munchies always come."
+},
+{
+"id": "D250",
+"text": "A soft lamp that turns any room into a good place to sit."
+},
+{
+"id": "D255",
+"text": "Goldfish and granola bars, always in the bag for when somebody is hungry."
+},
+{
+"id": "D259",
+"text": "One roll fixes the toy, the shoe, the car seat and the costume."
+}
+]

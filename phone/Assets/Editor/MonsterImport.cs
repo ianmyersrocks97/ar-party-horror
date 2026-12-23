@@ -21,6 +21,7 @@ public sealed class MonsterImport : AssetPostprocessor
 
     private void OnPreprocessTexture()
     {
+        if (assetPath.StartsWith("Assets/Resources/Badge/")) { Badge((TextureImporter)assetImporter); return; }
         if (!Ours) return;
         var picture = (TextureImporter)assetImporter;
         int size = Thing && !assetPath.Contains("/head-") ? 512 : 1024;
@@ -29,6 +30,20 @@ public sealed class MonsterImport : AssetPostprocessor
         picture.anisoLevel = Thing ? 1 : 4;
         picture.SetPlatformTextureSettings(new TextureImporterPlatformSettings
             { name = "Android", overridden = true, maxTextureSize = size, format = TextureImporterFormat.ASTC_6x6 });
+    }
+
+    /// <summary>Card art stays sharp enough to read; the carabiners' own pictures are small grey reliefs.</summary>
+    private void Badge(TextureImporter picture)
+    {
+        bool face = assetPath.EndsWith("/front.jpg") || assetPath.EndsWith("/back.jpg"), flat = assetPath.EndsWith(".png");
+        picture.npotScale = TextureImporterNPOTScale.None;
+        picture.wrapMode = TextureWrapMode.Clamp;
+        picture.maxTextureSize = 2048;
+        picture.mipmapEnabled = !flat;
+        picture.alphaIsTransparency = flat;
+        picture.anisoLevel = 4;
+        picture.SetPlatformTextureSettings(new TextureImporterPlatformSettings
+            { name = "Android", overridden = true, maxTextureSize = 2048, format = face || flat ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.ASTC_6x6 });
     }
 }
 #endif

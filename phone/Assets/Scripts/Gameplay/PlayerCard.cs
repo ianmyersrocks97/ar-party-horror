@@ -96,6 +96,14 @@ namespace ARPartyHorror.Haunt
             return Color.Lerp(Skins[i], Skins[i + 1], t - i);
         }
 
+        public static Color SkinOf(CardLook look) => look.tone > 0 ? SkinAt(look.tone) : Rgb(Things.FitOf(Things.Roster.heads[look.head]).tone);
+
+        public static Color HairOf(CardLook look)
+        {
+            float[] own = Things.FitOf(Things.Roster.heads[look.head]).hairTone;
+            return look.hairColor > 0 ? HairColors[look.hairColor].color : own != null ? Rgb(own) : HairColors[2].color;
+        }
+
         /// <summary>The slider place closest to the skin a head was painted with.</summary>
         public static int ToneOf(int head)
         {
@@ -124,8 +132,7 @@ namespace ARPartyHorror.Haunt
             ThingRoster.Entry job = roster.professions[look.profession];
             string style = roster.hairs[look.hair].slug;
             float s = 1f / head.w, midZ = (head.front + head.back) * 0.5f, face = (head.front - midZ) * s;
-            Color skin = look.tone > 0 ? SkinAt(look.tone) : Rgb(head.tone);
-            Color hair = look.hairColor > 0 ? HairColors[look.hairColor].color : head.hairTone != null ? Rgb(head.hairTone) : HairColors[2].color;
+            Color skin = SkinOf(look), hair = HairOf(look);
 
             // a hat sits halfway up the skull; head and hair end inside it
             bool clip = job.slug == "flower-clip" || job.slug == "music-clip", cap = job.slug == "nurse-cap", hat = showGear && job.slot == "hat" && !clip, helmet = showGear && job.slot == "face";
@@ -275,18 +282,18 @@ namespace ARPartyHorror.Haunt
             return thing.transform;
         }
 
-        public static Texture2D Photo(CardLook look, int pixels)
+        public static Texture2D Photo(CardLook look, int pixels, float span = Span)
         {
-            Texture2D photo = Things.Photo(stage => Build(stage, look, 14f), Middle, Span, pixels);
-            if (Things.Roster.professions[look.profession].hand == "finger") Censor(photo);
+            Texture2D photo = Things.Photo(stage => Build(stage, look, 14f), Middle, span, pixels);
+            if (Things.Roster.professions[look.profession].hand == "finger") Censor(photo, span);
             return photo;
         }
 
         /// <summary>The middle finger is never drawn sharp: big blocks are painted into the picture itself.</summary>
-        private static void Censor(Texture2D photo)
+        private static void Censor(Texture2D photo, float span)
         {
-            int n = photo.width, block = Mathf.Max(3, Mathf.RoundToInt(n * 0.042f));
-            int Px(float unit, float middle) => Mathf.RoundToInt(((unit - middle) / Span + 0.5f) * n);
+            int n = photo.width, block = Mathf.Max(3, Mathf.RoundToInt(n * 0.042f * Span / span));
+            int Px(float unit, float middle) => Mathf.RoundToInt(((unit - middle) / span + 0.5f) * n);
             int x0 = Mathf.Max(0, Px(HandX - 0.30f, 0f)), x1 = Px(HandX + 0.36f, 0f), y0 = Px(HandY + 0.12f, Middle.y), y1 = Mathf.Min(n, Px(HandY + 0.78f, Middle.y));
             Color[] p = photo.GetPixels();
             for (int by = y0; by < y1; by += block)
@@ -304,45 +311,32 @@ namespace ARPartyHorror.Haunt
     }
 
     /// <summary>
-    /// The player card. In the lobby a strip shows everyone in the party; tapping your own card opens the wardrobe. The look is kept on
+    /// The player card. In the lobby a strip shows everyone in the party; tapping your own card opens the badge editor. The look is kept on
     /// this phone, sent to the host whenever the host shows something else, and five professions also switch on their power.
     /// </summary>
     public sealed class PlayerCard : MonoBehaviour
     {
         private const string PrefKey = "haunt.card.look";
-        private const int StripSeats = 6, GallerySlots = 12;
+        private const int StripSeats = 6;
 
         [SerializeField] private MinotaurClient client;
 
         private sealed class Seat { public GameObject root; public RawImage face; public Text name; }
-        private sealed class Row { public Text title, value, note; }
 
-        private static readonly Color Panel = new Color(0.06f, 0.05f, 0.07f, 0.97f), Key = new Color(0.36f, 0.09f, 0.10f, 0.98f),
+        private static readonly Color Key = new Color(0.36f, 0.09f, 0.10f, 0.98f),
             Quiet = new Color(0.16f, 0.15f, 0.19f, 0.98f), Bone = new Color(0.93f, 0.89f, 0.80f);
 
         private readonly Dictionary<CardLook, Texture2D> photos = new Dictionary<CardLook, Texture2D>();
         private readonly List<Seat> seats = new List<Seat>();
-        private readonly Row[] rows = new Row[5]; // same order as CardLook.Stepped
-        private readonly GameObject[] pages = new GameObject[2];
-        private readonly Image[] tabs = new Image[2];
-        private Slider skin;
-        private Text skinNote;
-        private bool skinMoved;
-        private float nextMirrorAt;
-        private readonly RawImage[] gallery = new RawImage[GallerySlots];
-        private readonly string[] galleryNames = new string[GallerySlots], gallerySlugs = new string[GallerySlots];
         private Canvas canvas;
-        private GameObject strip, wardrobe;
-        private RawImage mirror;
-        private Text galleryCaption;
-        private Texture2D mirrorPhoto;
-        private int galleryNext = GallerySlots;
+        private GameObject strip;
+        private BadgeEditor editor;
         private float nextSendAt, nextPhotoAt, settledAt;
         private object drawnFrom;
         private bool introduced;
 
         public CardLook Look { get; private set; }
-        public bool WardrobeOpen => wardrobe != null && wardrobe.activeSelf;
+        public bool EditorOpen => editor != null && editor.IsOpen;
 
         private void Awake()
         {
@@ -356,7 +350,6 @@ namespace ARPartyHorror.Haunt
         private void OnDestroy()
         {
             foreach (var photo in photos.Values) Things.Kill(photo);
-            Things.Kill(mirrorPhoto);
         }
 
         public static CardLook Parse(string saved)
@@ -366,7 +359,7 @@ namespace ARPartyHorror.Haunt
             return new CardLook(At(0), At(1), At(2), At(3), At(4), At(5)).Tidy();
         }
 
-        private static CardLook Surprise() => new CardLook(UnityEngine.Random.Range(0, Things.Roster.heads.Length),
+        internal static CardLook Surprise() => new CardLook(UnityEngine.Random.Range(0, Things.Roster.heads.Length),
             UnityEngine.Random.Range(0, Things.Roster.beliefs.Length), UnityEngine.Random.Range(0, Things.Roster.professions.Length),
             0, UnityEngine.Random.Range(0, Things.Roster.hairs.Length), UnityEngine.Random.value < 0.6f ? 0 : UnityEngine.Random.Range(1, CardRig.HairColors.Length));
 
@@ -374,13 +367,11 @@ namespace ARPartyHorror.Haunt
         {
             MinotaurView view = client != null ? client.View : null;
             bool lobby = view != null && SharedSessionControls.IsCurrent(client, view) && !client.Stopped && BreatherShopLogic.IsLobbyPhase(view.phase);
-            if (!lobby && WardrobeOpen) Close();
-            bool showStrip = lobby && !WardrobeOpen;
+            if (!lobby && EditorOpen) Close();
+            bool showStrip = lobby && !EditorOpen;
             if (strip.activeSelf != showStrip) { strip.SetActive(showStrip); drawnFrom = null; }
             if (lobby && !introduced) { introduced = true; Open(); }
             if (showStrip && !ReferenceEquals(drawnFrom, view)) { drawnFrom = view; DrawStrip(view); }
-            if (WardrobeOpen && galleryNext < GallerySlots) DrawNextIcon();
-            if (skinMoved && Time.unscaledTime >= nextMirrorAt) { nextMirrorAt = Time.unscaledTime + 0.08f; Wear(Look); }
             if (view != null && Time.unscaledTime >= nextSendAt && Time.unscaledTime >= settledAt) Tell(view, lobby);
         }
 
@@ -466,73 +457,25 @@ namespace ARPartyHorror.Haunt
             return photos[look] = CardRig.Photo(look, 256);
         }
 
-        // ------------------------------------------------------------------ wardrobe
+        // ------------------------------------------------------------------ the editor
 
         public void Open()
         {
-            wardrobe.SetActive(true);
             strip.SetActive(false);
-            Wear(Look);
+            editor.Open(Look);
         }
 
         private void Close()
         {
-            wardrobe.SetActive(false);
-            Save();
+            editor.Shut();
+            PlayerPrefs.SetString(PrefKey, string.Join(",", Look.head, Look.belief, Look.profession, Look.tone, Look.hair, Look.hairColor));
+            PlayerPrefs.Save();
         }
-
-        private void Save() { PlayerPrefs.SetString(PrefKey, string.Join(",", Look.head, Look.belief, Look.profession, Look.tone, Look.hair, Look.hairColor)); PlayerPrefs.Save(); }
 
         private void Wear(CardLook look)
         {
-            bool newBelief = look.belief != Look.belief || gallerySlugs[0] == null;
             Look = look;
-            skinMoved = false;
             settledAt = Time.unscaledTime + 0.5f;
-            Things.Kill(mirrorPhoto);
-            mirror.texture = mirrorPhoto = CardRig.Photo(look, 512);
-
-            ThingRoster roster = Things.Roster;
-            rows[0].value.text = "Head " + (look.head + 1) + " of " + roster.heads.Length;
-            rows[1].value.text = roster.beliefs[look.belief].name;
-            rows[3].value.text = roster.hairs[look.hair].name;
-            rows[4].value.text = CardRig.HairColors[look.hairColor].name;
-            rows[4].note.text = look.hair == 0 && Things.FitOf(roster.heads[look.head]).hairTone == null ? "Pick a hair style to see it" : "";
-            skin.SetValueWithoutNotify(look.tone > 0 ? look.tone : CardRig.ToneOf(look.head));
-            skinNote.text = look.tone > 0 ? "" : "As painted";
-            ThingRoster.Entry job = roster.professions[look.profession];
-            rows[2].value.text = job.name;
-            string power = PowerText(client != null ? client.View?.raw : null, job.id);
-            rows[2].note.text = power != null ? "POWER: " + power : "Look only";
-            if (newBelief) StartGallery(roster.beliefs[look.belief].id);
-        }
-
-        private void StartGallery(string beliefId)
-        {
-            int used = 0;
-            foreach (ThingRoster.Entry item in Things.Roster.items)
-            {
-                if (used == GallerySlots) break;
-                if (item.belief != beliefId) continue;
-                gallerySlugs[used] = item.slug;
-                galleryNames[used++] = item.name;
-            }
-            galleryCaption.text = used > 0 ? "Items of this belief  ·  tap one for its name" : "";
-            for (int i = 0; i < GallerySlots; i++)
-            {
-                if (i >= used) gallerySlugs[i] = galleryNames[i] = null;
-                gallery[i].enabled = false;
-            }
-            galleryNext = 0;
-        }
-
-        /// <summary>One icon a frame, so opening a belief never stalls the camera.</summary>
-        private void DrawNextIcon()
-        {
-            int i = galleryNext++;
-            if (gallerySlugs[i] == null) { galleryNext = GallerySlots; return; }
-            gallery[i].texture = Things.Icon(gallerySlugs[i]);
-            gallery[i].enabled = true;
         }
 
         private void BuildUi()
@@ -563,106 +506,15 @@ namespace ARPartyHorror.Haunt
                 seats.Add(seat);
             }
 
-            wardrobe = Box(root, "Wardrobe", Panel, 0.03f, 0.165f, 0.97f, 0.86f).gameObject;
-            Transform w = wardrobe.transform;
-            Text title = B4Ui.MakeText(w, "Title", "WHO ARE YOU?", 46, font, TextAnchor.MiddleLeft, Bone);
-            B4Ui.Anchor(title.rectTransform, 0.04f, 0.93f, 0.6f, 0.99f);
-            B4Ui.MakeButton(w, "Surprise", "SURPRISE ME", font, Quiet, 0.62f, 0.935f, 0.97f, 0.985f).onClick.AddListener(() => Wear(Surprise()));
-            mirror = Picture(w, "Mirror", 0.14f, 0.53f, 0.86f, 0.93f);
-            string[] names = { "HEAD", "BELIEF", "PROFESSION", "HAIR", "HAIR COLOUR" }, tabNames = { "LOOK", "ROLE" };
-            for (int i = 0; i < 2; i++)
-            {
-                int page = i;
-                Button tab = B4Ui.MakeButton(w, tabNames[i], tabNames[i], font, Quiet, 0.03f + i * 0.475f, 0.472f, 0.495f + i * 0.475f, 0.522f);
-                tab.onClick.AddListener(() => Turn(page));
-                tabs[i] = tab.GetComponent<Image>();
-                pages[i] = new GameObject(tabNames[i] + " Page", typeof(RectTransform));
-                pages[i].transform.SetParent(w, false);
-                B4Ui.Anchor((RectTransform)pages[i].transform, 0f, 0f, 1f, 1f);
-            }
-            int[] order = { 0, 3, 4, 1, 2 }; // head, hair, hair colour on the first page; belief, profession on the second
-            for (int i = 0; i < 5; i++)
-            {
-                int row = order[i];
-                float y = 0.385f - (i < 3 ? i : i - 3) * 0.085f;
-                Transform line = Box(pages[i < 3 ? 0 : 1].transform, names[row], new Color(1f, 1f, 1f, 0.05f), 0.03f, y, 0.97f, y + 0.078f);
-                Step(line, "<<", 0.005f, row, -10, font);
-                Step(line, "<", 0.115f, row, -1, font);
-                Step(line, ">", 0.785f, row, 1, font);
-                Step(line, ">>", 0.895f, row, 10, font);
-                var r = rows[row] = new Row();
-                r.title = B4Ui.MakeText(line, "Title", names[row], 22, font, TextAnchor.MiddleCenter, new Color(0.85f, 0.35f, 0.32f));
-                B4Ui.Anchor(r.title.rectTransform, 0.23f, 0.70f, 0.77f, 0.98f);
-                r.value = B4Ui.MakeText(line, "Value", "", 34, font, TextAnchor.MiddleCenter, Color.white);
-                Fit(r.value, 18);
-                B4Ui.Anchor(r.value.rectTransform, 0.23f, 0.26f, 0.77f, 0.72f);
-                r.note = B4Ui.MakeText(line, "Note", "", 20, font, TextAnchor.MiddleCenter, new Color(0.65f, 0.9f, 0.7f));
-                Fit(r.note, 12);
-                B4Ui.Anchor(r.note.rectTransform, 0.23f, 0.01f, 0.77f, 0.27f);
-            }
-            BuildSkinRow(pages[0].transform, font);
-            Transform role = pages[1].transform;
-            galleryCaption = B4Ui.MakeText(role, "GalleryCaption", "", 24, font, TextAnchor.MiddleCenter, Bone);
-            B4Ui.Anchor(galleryCaption.rectTransform, 0.03f, 0.262f, 0.97f, 0.294f);
-            for (int i = 0; i < GallerySlots; i++)
-            {
-                int slot = i;
-                float x = 0.03f + i % 6 * 0.157f, y = i < 6 ? 0.174f : 0.088f;
-                gallery[i] = Picture(role, "Item " + i, x, y, x + 0.155f, y + 0.082f);
-                gallery[i].raycastTarget = true;
-                gallery[i].gameObject.AddComponent<Button>().onClick.AddListener(() => galleryCaption.text = galleryNames[slot]);
-            }
-            Turn(0);
-            B4Ui.MakeButton(w, "Done", "DONE", font, Key, 0.25f, 0.012f, 0.75f, 0.072f).onClick.AddListener(Close);
             strip.SetActive(false);
-            wardrobe.SetActive(false);
+            editor = gameObject.AddComponent<BadgeEditor>();
+            editor.Build(root);
+            editor.Changed += Wear;
+            editor.Done += Close;
+            editor.PowerOf = id => PowerText(client != null ? client.View?.raw : null, id);
         }
 
-        private void Turn(int page)
-        {
-            for (int i = 0; i < 2; i++)
-            {
-                pages[i].SetActive(i == page);
-                tabs[i].color = i == page ? Key : Quiet;
-            }
-        }
-
-        private void BuildSkinRow(Transform page, Font font)
-        {
-            Transform line = Box(page, "SKIN", new Color(1f, 1f, 1f, 0.05f), 0.03f, 0.1f, 0.97f, 0.208f);
-            Text title = B4Ui.MakeText(line, "Title", "SKIN", 22, font, TextAnchor.MiddleCenter, new Color(0.85f, 0.35f, 0.32f));
-            B4Ui.Anchor(title.rectTransform, 0.30f, 0.74f, 0.70f, 0.98f);
-            skinNote = B4Ui.MakeText(line, "Note", "", 22, font, TextAnchor.MiddleLeft, Color.white);
-            B4Ui.Anchor(skinNote.rectTransform, 0.03f, 0.74f, 0.30f, 0.98f);
-            Button painted = B4Ui.MakeButton(line, "AsPainted", "AS PAINTED", font, Quiet, 0.72f, 0.68f, 0.99f, 0.98f);
-            Fit(painted.GetComponentInChildren<Text>(), 12);
-            painted.onClick.AddListener(() => { CardLook look = Look; look.tone = 0; Wear(look); });
-
-            var ramp = new Texture2D(100, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
-            for (int i = 0; i < 100; i++) ramp.SetPixel(i, 0, CardRig.SkinAt(i + 1));
-            ramp.Apply();
-            var bar = new GameObject("Skin Bar").AddComponent<RawImage>(); // the whole bar takes the finger, not only the knob
-            bar.transform.SetParent(line, false);
-            bar.texture = ramp;
-            B4Ui.Anchor(bar.rectTransform, 0.03f, 0.10f, 0.97f, 0.62f);
-            var track = new GameObject("Track", typeof(RectTransform));
-            track.transform.SetParent(bar.transform, false);
-            B4Ui.Anchor((RectTransform)track.transform, 0.02f, 0f, 0.98f, 1f);
-            var knob = new GameObject("Knob").AddComponent<Image>();
-            knob.transform.SetParent(track.transform, false);
-            knob.color = Color.white;
-            knob.rectTransform.sizeDelta = new Vector2(22f, 18f);
-            skin = bar.gameObject.AddComponent<Slider>();
-            skin.targetGraphic = knob;
-            skin.handleRect = knob.rectTransform;
-            skin.minValue = 1f; skin.maxValue = 100f; skin.wholeNumbers = true;
-            skin.onValueChanged.AddListener(value => { CardLook look = Look; look.tone = (int)value; Look = look; skinMoved = true; });
-        }
-
-        private void Step(Transform line, string label, float x, int row, int by, Font font) =>
-            B4Ui.MakeButton(line, label, label, font, Quiet, x, 0.06f, x + 0.10f, 0.94f).onClick.AddListener(() => Wear(Look.Stepped(row, by)));
-
-        private static void Fit(Text text, int smallest)
+        internal static void Fit(Text text, int smallest)
         {
             text.resizeTextForBestFit = true;
             text.resizeTextMinSize = smallest;
@@ -670,7 +522,7 @@ namespace ARPartyHorror.Haunt
             text.verticalOverflow = VerticalWrapMode.Truncate;
         }
 
-        private static Transform Box(Transform parent, string name, Color color, float x0, float y0, float x1, float y1)
+        internal static Transform Box(Transform parent, string name, Color color, float x0, float y0, float x1, float y1)
         {
             var image = new GameObject(name).AddComponent<Image>();
             image.transform.SetParent(parent, false);

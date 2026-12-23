@@ -110,13 +110,30 @@ public static class ThingSheets
         string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
         var card = new GameObject("card").AddComponent<PlayerCard>();
         Call(card, "Awake");
-        Call(card, "Wear", new CardLook(4, 24, 1, 62, 7, 9));
-        ((GameObject)Get(card, "wardrobe")).SetActive(true);
-        for (int i = 0; i < 12; i++) if ((int)Get(card, "galleryNext") < 12) Call(card, "DrawNextIcon");
-        Shot(card.GetComponentInChildren<Canvas>(true), folder + "/screen-wardrobe.png");
-        Call(card, "Turn", 1);
-        Shot(card.GetComponentInChildren<Canvas>(true), folder + "/screen-wardrobe-role.png");
-        ((GameObject)Get(card, "wardrobe")).SetActive(false);
+        var badge = card.GetComponent<BadgeEditor>();
+        Canvas board = card.GetComponentInChildren<Canvas>(true);
+        void Badge(string name, CardLook look, BadgeEditor.Part part, int clip, float yaw = 0f, float roll = 0f, int pageNumber = 0)
+        {
+            badge.Open(look);
+            var stage = (BadgeStage)Get(badge, "stage");
+            stage.SetClip(clip);
+            Call(badge, "Edit", part);
+            if (yaw != 0f) Call(badge, "Flip", 1);
+            stage.tilt = new Vector2(roll, roll * 0.5f);
+            for (int i = 0; i < 1200; i++) stage.Step(1f / 60f);
+            if (yaw > 0f && yaw < 3f) typeof(BadgeStage).GetField("yaw", Hidden).SetValue(stage, yaw);
+            typeof(BadgeEditor).GetField("page", Hidden).SetValue(badge, pageNumber);
+            for (int i = 0; i < 8; i++) Call(badge, "Refresh", 100f + i);
+            Call(badge, "Draw", 1080, 2400);
+            Shot(board, folder + "/badge-" + name + ".png");
+        }
+        Badge("front", new CardLook(46, 24, 1, 62, 7, 9), BadgeEditor.Part.HairColor, 13);
+        Badge("back", new CardLook(46, 3, 1, 62, 7, 9), BadgeEditor.Part.Belief, 0, 9f);
+        Badge("back2", new CardLook(4, 0, 1), BadgeEditor.Part.Belief, 29, 9f, 0f, 1);
+        Badge("turning", new CardLook(20, 8, 40, 0, 3, 5), BadgeEditor.Part.Clip, 19, 0.9f, 0.2f);
+        Badge("skin", new CardLook(12, 17, 90, 80, 2, 1), BadgeEditor.Part.Skin, 7, 0f, -0.3f);
+        Badge("job", new CardLook(33, 13, 77, 0, 5, 10), BadgeEditor.Part.Profession, 24);
+        badge.Shut();
         var strip = (GameObject)Get(card, "strip");
         strip.SetActive(true);
         var seats = (System.Collections.IList)Get(card, "seats");
