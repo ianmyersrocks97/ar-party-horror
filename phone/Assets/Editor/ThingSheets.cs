@@ -125,6 +125,9 @@ public static class ThingSheets
             typeof(BadgeEditor).GetField("page", Hidden).SetValue(badge, pageNumber);
             for (int i = 0; i < 8; i++) Call(badge, "Refresh", 100f + i);
             Call(badge, "Draw", 1080, 2400);
+            Canvas.ForceUpdateCanvases();
+            Call(badge, "Write", Time.unscaledTime + (name == "job" ? 0.25f : 10f));
+            if (name == "back2") { ((RectTransform)Get(badge, "stamp")).gameObject.SetActive(true); }
             Shot(board, folder + "/badge-" + name + ".png");
         }
         Badge("front", new CardLook(46, 24, 1, 62, 7, 9), BadgeEditor.Part.HairColor, 13);

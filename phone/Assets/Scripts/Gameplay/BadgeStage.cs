@@ -255,7 +255,7 @@ namespace ARPartyHorror.Haunt
             paint.SetVector("_Shade", new Vector4(middle.x + 0.5f + off * 0.5f, middle.y - 0.8f - off, z[2], Mathf.Abs(Mathf.Cos(turned))));
             paint.SetFloat("_ShadeDark", 0.42f - off * 0.16f);
             frontLook.SetVector("_Pick", new Vector4(pick.center.x / 1500f, 1f - pick.center.y / 2200f, pick.width / 3000f, pick.height / 4400f));
-            frontLook.SetFloat("_Glow", pick.width > 0f ? 0.75f + 0.25f * Mathf.Sin(time * 4f) : 0f);
+            frontLook.SetFloat("_Glow", pick.width > 0f ? 0.9f : 0f);
 
             draw.Clear();
             draw.SetRenderTarget(sunMap);

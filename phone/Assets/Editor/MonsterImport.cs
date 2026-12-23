@@ -21,7 +21,7 @@ public sealed class MonsterImport : AssetPostprocessor
 
     private void OnPreprocessTexture()
     {
-        if (assetPath.StartsWith("Assets/Resources/Badge/")) { Badge((TextureImporter)assetImporter); return; }
+        if (assetPath.StartsWith("Assets/Resources/Badge/") || assetPath.StartsWith("Assets/Resources/Form/")) { Badge((TextureImporter)assetImporter); return; }
         if (!Ours) return;
         var picture = (TextureImporter)assetImporter;
         int size = Thing && !assetPath.Contains("/head-") ? 512 : 1024;

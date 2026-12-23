@@ -46,7 +46,7 @@ public sealed class BadgeTests
     public void EveryBeliefItemHasItsSentenceAndEveryPageTurnsRound()
     {
         var known = new HashSet<string>();
-        foreach (var item in BadgePrint.Items) { known.Add(item.id); Assert.That(item.text.Length, Is.InRange(12, 200), item.id); }
+        foreach (var item in BadgePrint.Items) { known.Add(item.id); Assert.That(item.text.Length, Is.InRange(12, 200), item.id); Assert.That(item.does.Length, Is.InRange(12, 120), item.id); }
         foreach (var item in Things.Roster.items) if (!string.IsNullOrEmpty(item.belief)) Assert.That(known, Does.Contain(item.id), item.name);
         int shown = 0;
         foreach (var belief in Things.Roster.beliefs)
@@ -77,5 +77,19 @@ public sealed class BadgeTests
             Assert.That(all.min.y, Is.LessThan(-3f), name);
             foreach (Mesh m in parts) Object.DestroyImmediate(m);
         }
+    }
+
+    [Test]
+    public void TheFormHasItsPaperPenAndTypeAndCleansUpAfterItself()
+    {
+        foreach (string art in new[] { "paper", "tear", "pen", "box", "check", "tick", "ring", "next", "skip", "rule", "stamp" }) Assert.That(Resources.Load<Texture2D>("Form/" + art), Is.Not.Null, art);
+        foreach (string font in new[] { "Handwriting", "Typewriter" }) Assert.That(Resources.Load<Font>("Form/" + font), Is.Not.Null, font);
+        var root = new GameObject("root", typeof(RectTransform));
+        var form = root.AddComponent<BadgeEditor>();
+        form.Build(root.transform);
+        Assert.That(form.IsOpen, Is.False);
+        form.Shut();
+        Assert.That(RecHudOverlay.FormOpen, Is.False, "the camera readings come back");
+        Object.DestroyImmediate(root);
     }
 }
