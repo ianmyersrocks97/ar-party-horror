@@ -42,6 +42,60 @@ public sealed class ThingsTests
     }
 
     [Test]
+    public void SkinAndHairAreOptionalAndStayInRange()
+    {
+        CardLook read;
+        Assert.That(CardLook.TryRead(Json("{'head':1,'belief':'belief-1','profession':'profession-1','tone':100,'hair':12,'hairColor':11}"), out read), Is.True);
+        Assert.That(read.Equals(new CardLook(0, 0, 0, 100, 12, 11)), Is.True);
+        Assert.That(CardLook.TryRead(Json("{'head':1,'belief':'belief-1','profession':'profession-1','tone':99999999999,'hair':-4,'hairColor':'x'}"), out read), Is.True);
+        Assert.That(read.Equals(new CardLook(0, 0, 0, 100, 0, 0)), Is.True);
+        Assert.That(PlayerCard.Parse("3,4,5").Equals(new CardLook(3, 4, 5)), Is.True, "a card saved before v14");
+        Assert.That(PlayerCard.Parse("3,4,5,60,2,9").Equals(new CardLook(3, 4, 5, 60, 2, 9)), Is.True);
+        Assert.That(new[] { Things.Roster.hairs.Length, CardRig.HairColors.Length }, Is.EqualTo(new[] { 13, 12 }), "the host refuses more");
+    }
+
+    [Test]
+    public void EveryProfessionRaisesAHandAndEveryBodyPartHasItsModel()
+    {
+        ThingRoster r = Things.Roster;
+        foreach (var job in r.professions)
+        {
+            bool held = job.slot == "side";
+            Assert.That(held ? new[] { "rod", "bag" } : new[] { "peace", "finger", "thumb", "ok", "rock", "ily", "shaka" }, Does.Contain(job.hand), job.name);
+            Assert.That(job.grip?.Length ?? 0, Is.EqualTo(held ? 6 : 0), job.name);
+        }
+        foreach (string slug in new[] { "arm", "sleeve", "hand-fist", "hand-grip", "hand-peace", "hand-finger", "hand-thumb", "hand-ok", "hand-rock", "hand-ily", "hand-shaka" }) Has(slug, slug);
+        for (int i = 1; i < r.hairs.Length; i++) Has(r.hairs[i].slug, r.hairs[i].name);
+        foreach (string head in r.heads)
+        {
+            ThingRoster.Fit fit = Things.FitOf(head);
+            Assert.That(fit.tone?.Length == 3 && fit.wide?.Length == 8 && fit.crown > 0.4f, Is.True, head);
+            Assert.That(Resources.Load<Texture2D>("Things/" + head + "-mask"), Is.Not.Null, head);
+        }
+        foreach (var wear in r.beliefs) // short sleeves show arms, long ones cover the raised arm, only the gym outfit brings its own arms
+            Assert.That(wear.slug == "gymbro" ? wear.arms == null && wear.sleeve == null : (wear.arms != null) != (wear.sleeve != null), Is.True, wear.name);
+    }
+
+    [Test]
+    public void TheScreenIsWipedUntilARealCameraRuns()
+    {
+        var holder = new GameObject("wipe").AddComponent<ScreenWipe>();
+        typeof(ScreenWipe).GetMethod("Awake", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance).Invoke(holder, null);
+        var others = new List<Camera>();
+        foreach (Camera c in Camera.allCameras) if (c != holder.Wipe && c.targetTexture == null) { others.Add(c); c.enabled = false; }
+        holder.Refresh();
+        Assert.That(holder.Wipe.enabled, Is.True);
+        var ar = new GameObject("ar").AddComponent<Camera>();
+        holder.Refresh();
+        Assert.That(holder.Wipe.enabled, Is.False);
+        Object.DestroyImmediate(ar.gameObject);
+        holder.Refresh();
+        Assert.That(holder.Wipe.enabled, Is.True);
+        Object.DestroyImmediate(holder.gameObject);
+        foreach (Camera c in others) c.enabled = true;
+    }
+
+    [Test]
     public void OnlyTheFivePowersReachTheEngine()
     {
         JObject snapshot = Json("{'haunt':{'professions':[{'id':'karen','sourceId':'profession-1'}]}}");

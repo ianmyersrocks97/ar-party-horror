@@ -6,17 +6,23 @@ using UnityEngine.UI;
 
 namespace ARPartyHorror.Haunt
 {
-    /// <summary>What a player wears on their card: one head, one belief's clothes, one profession's accessory. Indexes into the roster.</summary>
+    /// <summary>What a player wears on their card. Indexes into the roster; the last three are 0 for "as painted".</summary>
     [Serializable]
     public struct CardLook : IEquatable<CardLook>
     {
         public int head, belief, profession; // from 0
+        public int tone, hair, hairColor;    // tone 1 (light) to 100 (deep)
 
-        public CardLook(int head, int belief, int profession) { this.head = head; this.belief = belief; this.profession = profession; }
+        public CardLook(int head, int belief, int profession, int tone = 0, int hair = 0, int hairColor = 0)
+        {
+            this.head = head; this.belief = belief; this.profession = profession;
+            this.tone = tone; this.hair = hair; this.hairColor = hairColor;
+        }
 
-        public bool Equals(CardLook o) => head == o.head && belief == o.belief && profession == o.profession;
+        public bool Equals(CardLook o) => SameBase(o) && tone == o.tone && hair == o.hair && hairColor == o.hairColor;
+        public bool SameBase(CardLook o) => head == o.head && belief == o.belief && profession == o.profession;
         public override bool Equals(object o) => o is CardLook look && Equals(look);
-        public override int GetHashCode() => (head * 26 + belief) * 105 + profession;
+        public override int GetHashCode() => ((((head * 26 + belief) * 105 + profession) * 101 + tone) * 13 + hair) * 12 + hairColor;
 
         public string BeliefId => "belief-" + (belief + 1);
         public string ProfessionId => "profession-" + (profession + 1);
@@ -26,7 +32,17 @@ namespace ARPartyHorror.Haunt
             CardLook next = this;
             if (row == 0) next.head = Wrap(head + by, Things.Roster.heads.Length);
             else if (row == 1) next.belief = Wrap(belief + by, Things.Roster.beliefs.Length);
-            else next.profession = Wrap(profession + by, Things.Roster.professions.Length);
+            else if (row == 2) next.profession = Wrap(profession + by, Things.Roster.professions.Length);
+            else if (row == 3) next.hair = Wrap(hair + by, Things.Roster.hairs.Length);
+            else next.hairColor = Wrap(hairColor + by, CardRig.HairColors.Length);
+            return next;
+        }
+
+        /// <summary>Pulls stale or foreign numbers into range.</summary>
+        public CardLook Tidy()
+        {
+            CardLook next = Stepped(0, 0).Stepped(1, 0).Stepped(2, 0).Stepped(3, 0).Stepped(4, 0);
+            next.tone = Mathf.Clamp(tone, 0, 100);
             return next;
         }
 
@@ -37,10 +53,14 @@ namespace ARPartyHorror.Haunt
         {
             look = default;
             if (!(token is JObject o) || !(o["head"] is JValue h) || h.Type != JTokenType.Integer) return false;
-            look = new CardLook((int)h - 1, Number(o["belief"], "belief-"), Number(o["profession"], "profession-"));
-            return look.head >= 0 && look.head < Things.Roster.heads.Length && look.belief >= 0 && look.belief < Things.Roster.beliefs.Length &&
-                   look.profession >= 0 && look.profession < Things.Roster.professions.Length;
+            look = new CardLook((int)h - 1, Number(o["belief"], "belief-"), Number(o["profession"], "profession-"), Whole(o["tone"]), Whole(o["hair"]), Whole(o["hairColor"]));
+            if (look.head < 0 || look.head >= Things.Roster.heads.Length || look.belief < 0 || look.belief >= Things.Roster.beliefs.Length ||
+                look.profession < 0 || look.profession >= Things.Roster.professions.Length) return false;
+            look = look.Tidy();
+            return true;
         }
+
+        private static int Whole(JToken token) => token is JValue v && v.Type == JTokenType.Integer ? (int)Math.Min(1000L, Math.Max(0L, (long)v)) : 0;
 
         private static int Number(JToken token, string prefix) =>
             token is JValue v && v.Type == JTokenType.String && ((string)v).StartsWith(prefix, StringComparison.Ordinal) &&
@@ -48,13 +68,47 @@ namespace ARPartyHorror.Haunt
     }
 
     /// <summary>
-    /// Dresses a head. Everything is measured in temple widths with the eyes at the origin, so every hat, pair of glasses and shirt
-    /// fits every head.
+    /// Dresses a head. Everything is measured in temple widths with the eyes at the origin. The worn models are stored in those units
+    /// with their origin where they hang from (tools/things/refit.py). The lens is flat, so a piece can be pulled toward it without
+    /// moving in the picture: that is how glasses stay over hair and the raised hand over everything.
     /// </summary>
     public static class CardRig
     {
-        public static readonly Vector3 Middle = new Vector3(0f, -0.42f, 0f);
-        public const float Span = 3.6f;
+        public static readonly Vector3 Middle = new Vector3(0f, -0.52f, 0f);
+        public const float Span = 3.9f;
+
+        public static readonly (string name, Color color)[] HairColors =
+        {
+            ("Natural", default), ("Black", Rgb(28, 25, 26)), ("Dark brown", Rgb(56, 38, 28)), ("Brown", Rgb(98, 65, 42)), ("Auburn", Rgb(118, 52, 30)),
+            ("Ginger", Rgb(188, 92, 36)), ("Blonde", Rgb(206, 168, 104)), ("Platinum", Rgb(232, 222, 200)), ("Grey", Rgb(150, 150, 152)),
+            ("Blue", Rgb(38, 82, 190)), ("Pink", Rgb(224, 92, 156)), ("Green", Rgb(58, 158, 80)),
+        };
+        private static readonly Color[] Skins = { Rgb(232, 192, 168), Rgb(222, 178, 148), Rgb(206, 154, 118), Rgb(184, 128, 92), Rgb(142, 92, 62), Rgb(100, 63, 43), Rgb(62, 40, 30) };
+
+        private static Color Rgb(int r, int g, int b) => new Color(r / 255f, g / 255f, b / 255f, 1f);
+        private static Color Rgb(float[] c) => new Color(c[0], c[1], c[2], 1f);
+
+        /// <summary>Slider place 1 (light) to 100 (deep) as a colour.</summary>
+        public static Color SkinAt(int tone)
+        {
+            float t = Mathf.Clamp01((tone - 1) / 99f) * (Skins.Length - 1);
+            int i = Mathf.Min((int)t, Skins.Length - 2);
+            return Color.Lerp(Skins[i], Skins[i + 1], t - i);
+        }
+
+        /// <summary>The slider place closest to the skin a head was painted with.</summary>
+        public static int ToneOf(int head)
+        {
+            Color was = Rgb(Things.FitOf(Things.Roster.heads[head]).tone);
+            int best = 1;
+            float least = float.MaxValue;
+            for (int i = 1; i <= 100; i++)
+            {
+                float off = ((Vector4)(SkinAt(i) - was)).sqrMagnitude;
+                if (off < least) { least = off; best = i; }
+            }
+            return best;
+        }
 
         /// <summary>Height of the collar: a good piece of neck shows under the chin, the cut edge of the neck stays inside the clothes.</summary>
         public static float CollarOf(ThingRoster.Fit head) => Mathf.Max(head.chin - 0.02f * head.w, head.lo[1] + 0.06f * head.w) / head.w - head.eye / head.w;
@@ -62,57 +116,189 @@ namespace ARPartyHorror.Haunt
         public static void Build(Transform stage, CardLook look, float turn = 0f, bool showHead = true, bool showClothes = true, bool showGear = true, float? collarAt = null)
         {
             ThingRoster roster = Things.Roster;
-            var body = new GameObject("Card").transform;
-            body.SetParent(stage, false);
-            body.localRotation = Quaternion.Euler(0f, 180f + turn, 0f); // models look along +z, the lens stands at -z
+            Transform body = Root(stage, 180f + turn); // models look along +z, the lens stands at -z
+            Vector3 lens = Quaternion.Euler(0f, -turn, 0f) * Vector3.forward;
 
-            ThingRoster.Fit head = Things.FitOf(roster.heads[look.head]);
+            string headSlug = roster.heads[look.head];
+            ThingRoster.Fit head = Things.FitOf(headSlug);
+            ThingRoster.Entry job = roster.professions[look.profession];
+            string style = roster.hairs[look.hair].slug;
             float s = 1f / head.w, midZ = (head.front + head.back) * 0.5f, face = (head.front - midZ) * s;
-            if (showHead) Put(roster.heads[look.head], body, s, new Vector3(0f, -head.eye * s, -midZ * s));
+            Color skin = look.tone > 0 ? SkinAt(look.tone) : Rgb(head.tone);
+            Color hair = look.hairColor > 0 ? HairColors[look.hairColor].color : head.hairTone != null ? Rgb(head.hairTone) : HairColors[2].color;
 
-            ThingRoster.Fit wear = Things.FitOf(roster.beliefs[look.belief].slug);
-            float ws = 2.9f / (wear.hi[0] - wear.lo[0]), collar = collarAt ?? CollarOf(head);
+            // a hat sits halfway up the skull; head and hair end inside it
+            bool clip = job.slug == "flower-clip" || job.slug == "music-clip", cap = job.slug == "nurse-cap", hat = showGear && job.slot == "hat" && !clip, helmet = showGear && job.slot == "face";
+            float line = head.crown * (cap ? 0.6f : 0.42f), wide = head.Wide(line), deep = head.Front(line) - head.Back(line), middle = (head.Front(line) + head.Back(line)) * 0.5f;
+            float cut = hat && !cap ? stage.position.y + line + 0.05f : helmet ? stage.position.y + 0.42f : 100000f;
+
+            if (showHead)
+            {
+                Dress block = new Dress { cut = cut };
+                if (look.tone > 0) { block.tone = skin; block.toneWas = Rgb(head.tone); }
+                if (head.hairTone != null && (style != null || look.hairColor > 0)) { block.hair = hair; block.hairWas = Rgb(head.hairTone); }
+                Put(headSlug, body, s, new Vector3(0f, -head.eye * s, -midZ * s), block);
+                if (style != null)
+                    Put(style, body, new Vector3(Mathf.Max(0.86f, head.Wide(0.2f)) * 1.03f, head.crown / 0.8025f, (head.Front(0.1f) - head.Back(0.1f)) / 1.2817f * 1.04f),
+                        new Vector3(0f, 0.02f, (head.Front(0.1f) + head.Back(0.1f)) * 0.5f) + lens * 0.04f, new Dress { tone = hair, toneWas = new Color(0.5f, 0.5f, 0.5f), cut = cut });
+            }
+
+            ThingRoster.Entry clothes = roster.beliefs[look.belief];
+            ThingRoster.Fit wear = Things.FitOf(clothes.slug);
+            float ws = clothes.width / (wear.hi[0] - wear.lo[0]), collar = collarAt ?? CollarOf(head);
             float neckZ = (head.cz - midZ) * s, chest = (wear.front - wear.cz) * ws + neckZ;
-            if (showClothes) Put(wear.slug, body, ws, new Vector3(-wear.cx * ws, collar - wear.hi[1] * ws, neckZ - wear.cz * ws));
+            if (showClothes)
+            {
+                var at = new Vector3(-wear.cx * ws, collar - wear.hi[1] * ws, neckZ - wear.cz * ws);
+                Put(clothes.slug, body, ws, at, wear.tone != null ? new Dress { tone = skin, toneWas = Rgb(wear.tone) } : default);
+                if (clothes.arms != null)
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float[] a = clothes.arms;
+                        var shoulder = new Vector3(side * a[0], a[1], a[4]) * ws;
+                        Transform arm = Put("arm", body, new Vector3(side, 1f, 1f) * 0.9f, at + shoulder - lens * 0.3f, Skin("arm", skin));
+                        if (arm != null) arm.localRotation = Quaternion.FromToRotation(Vector3.down, new Vector3(side * 0.75f * (a[2] - a[0]), a[3] - a[1], 0f));
+                    }
+            }
 
             if (!showGear) return;
-            ThingRoster.Entry job = roster.professions[look.profession];
-            ThingRoster.Fit gear = Things.FitOf(job.slug);
-            bool sideways = job.slot == "ears" && gear.hi[2] > gear.hi[0]; // two headsets were sculpted turned 50 degrees
-            float gw = sideways ? 1.15f : gear.hi[0] - gear.lo[0], gh = gear.hi[1] - gear.lo[1];
-            float width; Vector3 at; // where the middle of the piece goes
+            Hand(stage, job, skin, showClothes ? clothes : null);
+            if (job.slot == "side") return;
+            float puff = !showHead || style == null ? 1f : style == "hair-afro01" ? 1.22f : 1.1f; // room for the hair underneath
+            Vector3 size = Vector3.one, spot;
             switch (job.slot)
             {
                 case "hat":
-                    width = gw > 0.95f && gh < 0.55f ? 1.75f : 1.25f; // a wide brim is mostly brim
-                    at = new Vector3(0f, 0.24f + gh * width / gw * 0.5f, 0.02f);
+                    if (clip) { size *= 1f; spot = new Vector3(0f, (head.crown - 0.62f) * 0.6f, 0f) + lens * 0.75f; break; }
+                    size *= Mathf.Max(wide * 1.1f, deep * 0.94f) * (style != null ? 1.05f : 1f);
+                    spot = new Vector3(0f, line, middle) + lens * 0.08f;
                     break;
-                case "eyes": width = 1.06f; at = new Vector3(0f, 0f, face + 0.05f - gear.hi[2] * width / gw); break;
-                case "ears": width = 1.35f; at = new Vector3(0f, 0.10f, 0f); break;
-                case "brow": width = 1.10f; at = new Vector3(0f, 0.34f, 0.02f); break;
-                case "face": width = 1.20f; at = new Vector3(0f, 0f, 0.12f); break;
-                case "mouth": width = 1.0f; at = new Vector3(0f, -0.26f, face + 0.10f - gear.hi[2] * width / gw); break;
-                case "neck": // a bow is wide, a tie or a stethoscope is long
-                    width = gh > gw ? gw / gh * 1.2f : 0.62f;
-                    at = new Vector3(0f, collar - 0.22f - (gh > gw ? 0.42f : 0f), chest + 0.05f);
+                case "eyes": spot = new Vector3(0f, 0f, face + 0.02f) + lens * 0.3f; break;
+                case "ears":
+                    size = new Vector3(1f, (head.crown * puff + 0.12f) / Things.FitOf(job.slug).hi[1], 1f);
+                    spot = new Vector3(0f, -0.06f, 0f) + lens * 0.2f;
                     break;
-                case "chest": width = gw / Mathf.Max(gw, gh) * 1.7f; at = new Vector3(0f, collar - 0.35f - gh * width / gw * 0.5f, chest + 0.16f); break;
-                case "badge": width = gw / Mathf.Max(gw, gh) * 0.42f; at = new Vector3(0.52f, collar - 0.62f, chest + 0.06f); break;
-                default: width = gw * 0.95f; at = new Vector3(1.02f, -1.18f, chest + 0.35f); break; // held up beside the shoulder
+                case "brow":
+                    size = new Vector3(wide * 1.07f, 1f, deep * 1.07f) * (puff > 1.2f ? 1.12f : puff);
+                    size.y = 1.5f;
+                    spot = new Vector3(0f, line, middle) + lens * 0.1f;
+                    break;
+                case "face": spot = new Vector3(0f, 0f, face + 0.35f) + lens * 0.4f; break;
+                case "mouth": spot = new Vector3(0f, -0.42f, face - 0.05f) + lens * 0.4f; break;
+                case "neck": spot = new Vector3(0f, collar, chest + 0.06f) + lens * (job.slug == "stethoscope" ? 0.05f : 0.3f); break;
+                case "chest": spot = new Vector3(0f, collar, chest + 0.14f); break;
+                default: // badge
+                    ThingRoster.Fit pin = Things.FitOf(job.slug);
+                    size *= 0.42f / Mathf.Max(pin.hi[0] - pin.lo[0], pin.hi[1] - pin.lo[1]);
+                    spot = new Vector3(0.52f, collar - 0.62f, chest + 0.06f) + lens * 0.35f;
+                    break;
             }
-            Put(job.slug, body, width / gw, at, sideways ? 50f : 0f);
+            Put(job.slug, body, size, spot);
         }
 
-        private static void Put(string slug, Transform body, float scale, Vector3 at, float yaw = 0f)
+        // ------------------------------------------------------------------ the raised hand
+
+        // Seen from the lens: x to the right, y up, z toward it. Hand models: wrist at the origin, length 1.
+        private const float HandSize = 1.12f, HandX = -1.48f, HandY = -0.72f;
+
+        private static (string model, Vector3 thumb, Vector3 fingers) Sign(string hand)
+        {
+            switch (hand)
+            {
+                case "finger": return ("hand-finger", new Vector3(-1f, 0.05f, 0f), new Vector3(0.04f, 1f, 0f)); // back of the hand
+                case "thumb": return ("hand-thumb", new Vector3(-0.35f, 1f, 0.1f), new Vector3(0.55f, 0.35f, 0.75f));
+                case "rod": return ("hand-grip", new Vector3(-0.05f, 1f, -0.3f), new Vector3(0.35f, 0.55f, 0.75f));
+                case "bag": return ("hand-fist", new Vector3(1f, 0f, 0f), new Vector3(0f, 1f, 0.15f));
+                case "shaka": return ("hand-shaka", new Vector3(1f, -0.35f, 0f), new Vector3(0.35f, 1f, 0f));
+                default: return ("hand-" + hand, new Vector3(1f, -0.08f, 0f), new Vector3(0.08f, 1f, 0f));
+            }
+        }
+
+        private static void Hand(Transform stage, ThingRoster.Entry job, Color skin, ThingRoster.Entry clothes)
+        {
+            Transform root = Root(stage, 180f); // never turned with the body: signs are read from the front
+            (string model, Vector3 thumb, Vector3 fingers) = Sign(job.hand);
+            fingers.Normalize();
+            thumb = (thumb - Vector3.Dot(thumb, fingers) * fingers).normalized;
+            var palm = new Vector3(thumb.y * fingers.z - thumb.z * fingers.y, thumb.z * fingers.x - thumb.x * fingers.z, thumb.x * fingers.y - thumb.y * fingers.x);
+            Quaternion pose = Quaternion.LookRotation(Flip(palm), Flip(fingers));
+            Vector3 wrist = new Vector3(HandX, HandY, 1.6f) - fingers * (0.42f * HandSize);
+            Transform hand = Put(model, root, HandSize, Flip(wrist), Skin("hand", skin));
+            if (hand != null) hand.localRotation = pose;
+            if (clothes?.sleeve != null)
+            {
+                Transform sleeve = Put("sleeve", root, HandSize, Flip(wrist), new Dress { tone = Rgb(clothes.sleeve), toneWas = Color.white });
+                if (sleeve != null) sleeve.localRotation = pose;
+            }
+            if (job.grip == null) return;
+            float[] g = job.grip;
+            Quaternion roll = Quaternion.Euler(0f, 0f, -g[4]);
+            Vector3 hollow = wrist + (fingers * 0.45f + palm * 0.16f) * HandSize;
+            Transform item = Put(job.slug, root, g[0], Flip(hollow - Vector3.forward * g[5]) - roll * new Vector3(-g[1], g[2], 0f) * g[0]);
+            if (item != null) item.localRotation = roll * Quaternion.Euler(0f, -g[3], 0f);
+        }
+
+        private static Vector3 Flip(Vector3 seen) => new Vector3(-seen.x, seen.y, seen.z);
+
+        // ------------------------------------------------------------------ pieces
+
+        private struct Dress { public Color tone, toneWas, hair, hairWas; public float cut; }
+
+        private static Dress Skin(string slug, Color skin) => new Dress { tone = skin, toneWas = Rgb(Things.FitOf(slug).tone) };
+
+        private static Transform Root(Transform stage, float yaw)
+        {
+            var root = new GameObject("Card").transform;
+            root.SetParent(stage, false);
+            root.localRotation = Quaternion.Euler(0f, yaw, 0f);
+            return root;
+        }
+
+        private static Transform Put(string slug, Transform body, float scale, Vector3 at, Dress dress = default) => Put(slug, body, Vector3.one * scale, at, dress);
+
+        private static Transform Put(string slug, Transform body, Vector3 scale, Vector3 at, Dress dress = default)
         {
             GameObject thing = Things.Make(slug, body);
-            if (thing == null) return;
+            if (thing == null) return null;
             thing.transform.localPosition = at;
-            thing.transform.localRotation = Quaternion.Euler(0f, yaw, 0f);
-            thing.transform.localScale = Vector3.one * scale;
+            thing.transform.localScale = scale;
+            if (dress.tone.a > 0f || dress.hair.a > 0f || dress.cut != 0f)
+            {
+                var block = new MaterialPropertyBlock();
+                block.SetVector("_Tone", dress.tone); block.SetVector("_ToneWas", dress.toneWas);
+                block.SetVector("_Hair", dress.hair); block.SetVector("_HairWas", dress.hairWas);
+                block.SetFloat("_Cut", dress.cut != 0f ? dress.cut : 100000f);
+                foreach (var part in thing.GetComponentsInChildren<MeshRenderer>()) part.SetPropertyBlock(block);
+            }
+            return thing.transform;
         }
 
-        public static Texture2D Photo(CardLook look, int pixels) => Things.Photo(stage => Build(stage, look, 14f), Middle, Span, pixels);
+        public static Texture2D Photo(CardLook look, int pixels)
+        {
+            Texture2D photo = Things.Photo(stage => Build(stage, look, 14f), Middle, Span, pixels);
+            if (Things.Roster.professions[look.profession].hand == "finger") Censor(photo);
+            return photo;
+        }
+
+        /// <summary>The middle finger is never drawn sharp: big blocks are painted into the picture itself.</summary>
+        private static void Censor(Texture2D photo)
+        {
+            int n = photo.width, block = Mathf.Max(3, Mathf.RoundToInt(n * 0.042f));
+            int Px(float unit, float middle) => Mathf.RoundToInt(((unit - middle) / Span + 0.5f) * n);
+            int x0 = Mathf.Max(0, Px(HandX - 0.30f, 0f)), x1 = Px(HandX + 0.36f, 0f), y0 = Px(HandY + 0.12f, Middle.y), y1 = Mathf.Min(n, Px(HandY + 0.78f, Middle.y));
+            Color[] p = photo.GetPixels();
+            for (int by = y0; by < y1; by += block)
+                for (int bx = x0; bx < x1; bx += block)
+                {
+                    Color sum = default;
+                    int count = 0, ex = Mathf.Min(bx + block, n), ey = Mathf.Min(by + block, n);
+                    for (int y = by; y < ey; y++) for (int x = bx; x < ex; x++) { Color c = p[y * n + x]; sum += new Color(c.r * c.a, c.g * c.a, c.b * c.a, c.a); count++; }
+                    Color mean = sum.a > 0f ? new Color(sum.r / sum.a, sum.g / sum.a, sum.b / sum.a, sum.a / count) : default;
+                    for (int y = by; y < ey; y++) for (int x = bx; x < ex; x++) p[y * n + x] = mean;
+                }
+            photo.SetPixels(p);
+            photo.Apply(false, false);
+        }
     }
 
     /// <summary>
@@ -134,7 +320,13 @@ namespace ARPartyHorror.Haunt
 
         private readonly Dictionary<CardLook, Texture2D> photos = new Dictionary<CardLook, Texture2D>();
         private readonly List<Seat> seats = new List<Seat>();
-        private readonly Row[] rows = new Row[3];
+        private readonly Row[] rows = new Row[5]; // same order as CardLook.Stepped
+        private readonly GameObject[] pages = new GameObject[2];
+        private readonly Image[] tabs = new Image[2];
+        private Slider skin;
+        private Text skinNote;
+        private bool skinMoved;
+        private float nextMirrorAt;
         private readonly RawImage[] gallery = new RawImage[GallerySlots];
         private readonly string[] galleryNames = new string[GallerySlots], gallerySlugs = new string[GallerySlots];
         private Canvas canvas;
@@ -143,7 +335,7 @@ namespace ARPartyHorror.Haunt
         private Text galleryCaption;
         private Texture2D mirrorPhoto;
         private int galleryNext = GallerySlots;
-        private float nextSendAt, settledAt;
+        private float nextSendAt, nextPhotoAt, settledAt;
         private object drawnFrom;
         private bool introduced;
 
@@ -169,11 +361,12 @@ namespace ARPartyHorror.Haunt
         {
             string[] part = (saved ?? "").Split(',');
             int At(int i) => part.Length > i && int.TryParse(part[i], out int n) ? n : 0;
-            return new CardLook(At(0), At(1), At(2)).Stepped(0, 0).Stepped(1, 0).Stepped(2, 0); // steps of 0 pull a stale number into range
+            return new CardLook(At(0), At(1), At(2), At(3), At(4), At(5)).Tidy();
         }
 
         private static CardLook Surprise() => new CardLook(UnityEngine.Random.Range(0, Things.Roster.heads.Length),
-            UnityEngine.Random.Range(0, Things.Roster.beliefs.Length), UnityEngine.Random.Range(0, Things.Roster.professions.Length));
+            UnityEngine.Random.Range(0, Things.Roster.beliefs.Length), UnityEngine.Random.Range(0, Things.Roster.professions.Length),
+            0, UnityEngine.Random.Range(0, Things.Roster.hairs.Length), UnityEngine.Random.value < 0.6f ? 0 : UnityEngine.Random.Range(1, CardRig.HairColors.Length));
 
         private void Update()
         {
@@ -185,6 +378,7 @@ namespace ARPartyHorror.Haunt
             if (lobby && !introduced) { introduced = true; Open(); }
             if (showStrip && !ReferenceEquals(drawnFrom, view)) { drawnFrom = view; DrawStrip(view); }
             if (WardrobeOpen && galleryNext < GallerySlots) DrawNextIcon();
+            if (skinMoved && Time.unscaledTime >= nextMirrorAt) { nextMirrorAt = Time.unscaledTime + 0.08f; Wear(Look); }
             if (view != null && Time.unscaledTime >= nextSendAt && Time.unscaledTime >= settledAt) Tell(view, lobby);
         }
 
@@ -193,8 +387,17 @@ namespace ARPartyHorror.Haunt
         {
             nextSendAt = Time.unscaledTime + 1f;
             if (!client.IsJoined || client.HostPaused || client.Stopped) return;
-            bool known = CardLook.TryRead(PlayerIn(view.raw, client.PlayerId)?["look"], out CardLook shown);
-            if (!known || !shown.Equals(Look)) client.SetLook(Look.head + 1, Look.BeliefId, Look.ProfessionId);
+            JObject me = PlayerIn(view.raw, client.PlayerId);
+            bool known = CardLook.TryRead(me?["look"], out CardLook shown), newHost = view.raw?["lookVersion"] is JValue v && v.Type == JTokenType.Integer && (int)v >= 2;
+            if (!newHost) { if (!known || !shown.SameBase(Look)) client.SetLook(Look.head + 1, Look.BeliefId, Look.ProfessionId); }
+            else if (!known || !shown.Equals(Look)) client.SetLook(Look.head + 1, Look.BeliefId, Look.ProfessionId, Look.tone, Look.hair, Look.hairColor);
+            else if (me["lookPhoto"] == null && Time.unscaledTime >= nextPhotoAt)
+            {
+                nextPhotoAt = Time.unscaledTime + 5f;
+                Texture2D photo = CardRig.Photo(Look, 256);
+                client.SendLookPhoto(photo.EncodeToPNG());
+                Things.Kill(photo);
+            }
             if (!lobby || client.LocalTracking != HauntTracking.Tracking) return;
             string power = PowerId(view.raw, Look.ProfessionId);
             var mine = (view.raw?["you"] as JObject)?["professionId"] as JValue;
@@ -276,12 +479,13 @@ namespace ARPartyHorror.Haunt
             Save();
         }
 
-        private void Save() { PlayerPrefs.SetString(PrefKey, Look.head + "," + Look.belief + "," + Look.profession); PlayerPrefs.Save(); }
+        private void Save() { PlayerPrefs.SetString(PrefKey, string.Join(",", Look.head, Look.belief, Look.profession, Look.tone, Look.hair, Look.hairColor)); PlayerPrefs.Save(); }
 
         private void Wear(CardLook look)
         {
             bool newBelief = look.belief != Look.belief || gallerySlugs[0] == null;
             Look = look;
+            skinMoved = false;
             settledAt = Time.unscaledTime + 0.5f;
             Things.Kill(mirrorPhoto);
             mirror.texture = mirrorPhoto = CardRig.Photo(look, 512);
@@ -289,6 +493,11 @@ namespace ARPartyHorror.Haunt
             ThingRoster roster = Things.Roster;
             rows[0].value.text = "Head " + (look.head + 1) + " of " + roster.heads.Length;
             rows[1].value.text = roster.beliefs[look.belief].name;
+            rows[3].value.text = roster.hairs[look.hair].name;
+            rows[4].value.text = CardRig.HairColors[look.hairColor].name;
+            rows[4].note.text = look.hair == 0 && Things.FitOf(roster.heads[look.head]).hairTone == null ? "Pick a hair style to see it" : "";
+            skin.SetValueWithoutNotify(look.tone > 0 ? look.tone : CardRig.ToneOf(look.head));
+            skinNote.text = look.tone > 0 ? "" : "As painted";
             ThingRoster.Entry job = roster.professions[look.profession];
             rows[2].value.text = job.name;
             string power = PowerText(client != null ? client.View?.raw : null, job.id);
@@ -344,7 +553,7 @@ namespace ARPartyHorror.Haunt
                 }
                 else seat.root = Box(strip.transform, "Seat " + i, Quiet, x, 0.03f, x + 0.158f, 0.97f).gameObject;
                 seat.face = Picture(seat.root.transform, "Face", 0.02f, 0.24f, 0.98f, 0.99f);
-                seat.face.uvRect = new Rect(0.15f, 0f, 0.7f, 1f); // seats are tall: cut the empty sides
+                seat.face.uvRect = new Rect(0.03f, 0f, 0.7f, 1f); // seats are tall: keep the raised hand and the head
                 seat.face.GetComponent<AspectRatioFitter>().aspectRatio = 0.7f;
                 seat.name = B4Ui.MakeText(seat.root.transform, "Name", "", 22, font, TextAnchor.MiddleCenter, Bone);
                 Fit(seat.name, 12);
@@ -358,18 +567,29 @@ namespace ARPartyHorror.Haunt
             B4Ui.Anchor(title.rectTransform, 0.04f, 0.93f, 0.6f, 0.99f);
             B4Ui.MakeButton(w, "Surprise", "SURPRISE ME", font, Quiet, 0.62f, 0.935f, 0.97f, 0.985f).onClick.AddListener(() => Wear(Surprise()));
             mirror = Picture(w, "Mirror", 0.14f, 0.53f, 0.86f, 0.93f);
-            string[] names = { "HEAD", "BELIEF", "PROFESSION" };
-            for (int i = 0; i < 3; i++)
+            string[] names = { "HEAD", "BELIEF", "PROFESSION", "HAIR", "HAIR COLOUR" }, tabNames = { "LOOK", "ROLE" };
+            for (int i = 0; i < 2; i++)
             {
-                int row = i;
-                float y = 0.445f - i * 0.085f;
-                Transform line = Box(w, names[i], new Color(1f, 1f, 1f, 0.05f), 0.03f, y, 0.97f, y + 0.078f);
+                int page = i;
+                Button tab = B4Ui.MakeButton(w, tabNames[i], tabNames[i], font, Quiet, 0.03f + i * 0.475f, 0.472f, 0.495f + i * 0.475f, 0.522f);
+                tab.onClick.AddListener(() => Turn(page));
+                tabs[i] = tab.GetComponent<Image>();
+                pages[i] = new GameObject(tabNames[i] + " Page", typeof(RectTransform));
+                pages[i].transform.SetParent(w, false);
+                B4Ui.Anchor((RectTransform)pages[i].transform, 0f, 0f, 1f, 1f);
+            }
+            int[] order = { 0, 3, 4, 1, 2 }; // head, hair, hair colour on the first page; belief, profession on the second
+            for (int i = 0; i < 5; i++)
+            {
+                int row = order[i];
+                float y = 0.385f - (i < 3 ? i : i - 3) * 0.085f;
+                Transform line = Box(pages[i < 3 ? 0 : 1].transform, names[row], new Color(1f, 1f, 1f, 0.05f), 0.03f, y, 0.97f, y + 0.078f);
                 Step(line, "<<", 0.005f, row, -10, font);
                 Step(line, "<", 0.115f, row, -1, font);
                 Step(line, ">", 0.785f, row, 1, font);
                 Step(line, ">>", 0.895f, row, 10, font);
-                var r = rows[i] = new Row();
-                r.title = B4Ui.MakeText(line, "Title", names[i], 22, font, TextAnchor.MiddleCenter, new Color(0.85f, 0.35f, 0.32f));
+                var r = rows[row] = new Row();
+                r.title = B4Ui.MakeText(line, "Title", names[row], 22, font, TextAnchor.MiddleCenter, new Color(0.85f, 0.35f, 0.32f));
                 B4Ui.Anchor(r.title.rectTransform, 0.23f, 0.70f, 0.77f, 0.98f);
                 r.value = B4Ui.MakeText(line, "Value", "", 34, font, TextAnchor.MiddleCenter, Color.white);
                 Fit(r.value, 18);
@@ -378,19 +598,63 @@ namespace ARPartyHorror.Haunt
                 Fit(r.note, 12);
                 B4Ui.Anchor(r.note.rectTransform, 0.23f, 0.01f, 0.77f, 0.27f);
             }
-            galleryCaption = B4Ui.MakeText(w, "GalleryCaption", "", 24, font, TextAnchor.MiddleCenter, Bone);
-            B4Ui.Anchor(galleryCaption.rectTransform, 0.03f, 0.238f, 0.97f, 0.27f);
+            BuildSkinRow(pages[0].transform, font);
+            Transform role = pages[1].transform;
+            galleryCaption = B4Ui.MakeText(role, "GalleryCaption", "", 24, font, TextAnchor.MiddleCenter, Bone);
+            B4Ui.Anchor(galleryCaption.rectTransform, 0.03f, 0.262f, 0.97f, 0.294f);
             for (int i = 0; i < GallerySlots; i++)
             {
                 int slot = i;
-                float x = 0.03f + i % 6 * 0.157f, y = i < 6 ? 0.16f : 0.082f;
-                gallery[i] = Picture(w, "Item " + i, x, y, x + 0.155f, y + 0.076f);
+                float x = 0.03f + i % 6 * 0.157f, y = i < 6 ? 0.174f : 0.088f;
+                gallery[i] = Picture(role, "Item " + i, x, y, x + 0.155f, y + 0.082f);
                 gallery[i].raycastTarget = true;
                 gallery[i].gameObject.AddComponent<Button>().onClick.AddListener(() => galleryCaption.text = galleryNames[slot]);
             }
+            Turn(0);
             B4Ui.MakeButton(w, "Done", "DONE", font, Key, 0.25f, 0.012f, 0.75f, 0.072f).onClick.AddListener(Close);
             strip.SetActive(false);
             wardrobe.SetActive(false);
+        }
+
+        private void Turn(int page)
+        {
+            for (int i = 0; i < 2; i++)
+            {
+                pages[i].SetActive(i == page);
+                tabs[i].color = i == page ? Key : Quiet;
+            }
+        }
+
+        private void BuildSkinRow(Transform page, Font font)
+        {
+            Transform line = Box(page, "SKIN", new Color(1f, 1f, 1f, 0.05f), 0.03f, 0.1f, 0.97f, 0.208f);
+            Text title = B4Ui.MakeText(line, "Title", "SKIN", 22, font, TextAnchor.MiddleCenter, new Color(0.85f, 0.35f, 0.32f));
+            B4Ui.Anchor(title.rectTransform, 0.30f, 0.74f, 0.70f, 0.98f);
+            skinNote = B4Ui.MakeText(line, "Note", "", 22, font, TextAnchor.MiddleLeft, Color.white);
+            B4Ui.Anchor(skinNote.rectTransform, 0.03f, 0.74f, 0.30f, 0.98f);
+            Button painted = B4Ui.MakeButton(line, "AsPainted", "AS PAINTED", font, Quiet, 0.72f, 0.68f, 0.99f, 0.98f);
+            Fit(painted.GetComponentInChildren<Text>(), 12);
+            painted.onClick.AddListener(() => { CardLook look = Look; look.tone = 0; Wear(look); });
+
+            var ramp = new Texture2D(100, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.DontSave };
+            for (int i = 0; i < 100; i++) ramp.SetPixel(i, 0, CardRig.SkinAt(i + 1));
+            ramp.Apply();
+            var bar = new GameObject("Skin Bar").AddComponent<RawImage>(); // the whole bar takes the finger, not only the knob
+            bar.transform.SetParent(line, false);
+            bar.texture = ramp;
+            B4Ui.Anchor(bar.rectTransform, 0.03f, 0.10f, 0.97f, 0.62f);
+            var track = new GameObject("Track", typeof(RectTransform));
+            track.transform.SetParent(bar.transform, false);
+            B4Ui.Anchor((RectTransform)track.transform, 0.02f, 0f, 0.98f, 1f);
+            var knob = new GameObject("Knob").AddComponent<Image>();
+            knob.transform.SetParent(track.transform, false);
+            knob.color = Color.white;
+            knob.rectTransform.sizeDelta = new Vector2(22f, 18f);
+            skin = bar.gameObject.AddComponent<Slider>();
+            skin.targetGraphic = knob;
+            skin.handleRect = knob.rectTransform;
+            skin.minValue = 1f; skin.maxValue = 100f; skin.wholeNumbers = true;
+            skin.onValueChanged.AddListener(value => { CardLook look = Look; look.tone = (int)value; Look = look; skinMoved = true; });
         }
 
         private void Step(Transform line, string label, float x, int row, int by, Font font) =>

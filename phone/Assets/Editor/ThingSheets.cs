@@ -11,19 +11,24 @@ using UnityEngine;
 /// </summary>
 public static class ThingSheets
 {
-    /// <summary>Only heads, clothes and gear that are already in the build, for tuning the fit.</summary>
+    /// <summary>Cards only, for tuning the fit: every profession; every hair with every kind of hat and glasses; three skins on every outfit.</summary>
     public static void Fitting()
     {
+        string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
         ThingRoster r = Things.Roster;
-        bool Has(string slug) => Resources.Load<GameObject>("Things/" + slug) != null;
-        var h = new List<int>(); var b = new List<int>(); var p = new List<int>();
-        for (int i = 0; i < r.heads.Length; i++) if (Has(r.heads[i])) h.Add(i);
-        for (int i = 0; i < r.beliefs.Length; i++) if (Has(r.beliefs[i].slug)) b.Add(i);
-        for (int i = 0; i < r.professions.Length; i++) if (Has(r.professions[i].slug)) p.Add(i);
-        size = 384;
-        var cards = new List<Texture2D>();
-        for (int i = 0; i < Math.Max(p.Count, Math.Max(h.Count, b.Count)); i++) cards.Add(Card(new CardLook(h[i % h.Count], b[i % b.Count], p[i % p.Count])));
-        Sheet(Environment.GetEnvironmentVariable("HAUNT_SHEETS") + "/fit.png", cards, 8);
+        size = 320;
+        var jobs = new List<Texture2D>();
+        for (int i = 0; i < r.professions.Length; i++) jobs.Add(Card(new CardLook((i * 7 + 3) % r.heads.Length, i % r.beliefs.Length, i, i % 3 == 0 ? 0 : i * 37 % 100 + 1)));
+        for (int half = 0; half < 105; half += 35) Sheet(folder + "/jobs-" + (half / 35 + 1) + ".png", jobs.GetRange(half, 35), 7);
+        var skins = new List<Texture2D>();
+        for (int i = 0; i < r.beliefs.Length; i++) foreach (int tone in new[] { 0, 1, 50, 100 }) skins.Add(Card(new CardLook(i * 5 % r.heads.Length, i, new[] { 11, 7, 55, 37 }[i % 4], tone)));
+        Sheet(folder + "/skins.png", skins, 12);
+        var hairs = new List<Texture2D>();
+        int[] over = { 4, 24, 39, 86, 1, 94, 80, 34 }; // bare, glasses, cap, top hat..., headset, headband, music clip, welding mask
+        size = 240;
+        for (int h = 0; h < r.hairs.Length; h++) for (int k = 0; k < over.Length; k++) hairs.Add(Card(new CardLook((h * 11 + k * 5) % r.heads.Length, 14, over[k], 0, h, (h + k) % CardRig.HairColors.Length)));
+        Sheet(folder + "/hairs.png", hairs, 8);
+        Debug.Log("THINGSHEETS fitting");
     }
 
     public static void Render()
@@ -94,15 +99,17 @@ public static class ThingSheets
         string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
         var card = new GameObject("card").AddComponent<PlayerCard>();
         Call(card, "Awake");
-        Call(card, "Wear", new CardLook(4, 0, 20));
+        Call(card, "Wear", new CardLook(4, 24, 1, 62, 7, 9));
         ((GameObject)Get(card, "wardrobe")).SetActive(true);
         for (int i = 0; i < 12; i++) if ((int)Get(card, "galleryNext") < 12) Call(card, "DrawNextIcon");
         Shot(card.GetComponentInChildren<Canvas>(true), folder + "/screen-wardrobe.png");
+        Call(card, "Turn", 1);
+        Shot(card.GetComponentInChildren<Canvas>(true), folder + "/screen-wardrobe-role.png");
         ((GameObject)Get(card, "wardrobe")).SetActive(false);
         var strip = (GameObject)Get(card, "strip");
         strip.SetActive(true);
         var seats = (System.Collections.IList)Get(card, "seats");
-        for (int i = 0; i < seats.Count; i++) Call(card, "Fill", seats[i], new CardLook(i * 9 % 67, i * 7 % 26, i * 13 % 105), i == 0 ? "YOU  ·  CHANGE" : "Player " + i);
+        for (int i = 0; i < seats.Count; i++) Call(card, "Fill", seats[i], new CardLook(i * 9 % 67, i * 7 % 26, i * 13 % 105, i * 17, i * 2, i), i == 0 ? "YOU  ·  CHANGE" : "Player " + i);
         Shot(card.GetComponentInChildren<Canvas>(true), folder + "/screen-party.png");
 
         card.gameObject.SetActive(false);

@@ -179,6 +179,7 @@ namespace ARPartyHorror
 
             EnsureComponents();
             WireStaticBindings();
+            if (GetComponent<ScreenWipe>() == null) gameObject.AddComponent<ScreenWipe>();
         }
 
         private void OnEnable()

@@ -8,11 +8,34 @@ namespace ARPartyHorror.Haunt
     /// <summary>Resources/Things/things.json: which model belongs to which roster entry, and where heads, collars and gear sit.</summary>
     public sealed class ThingRoster
     {
-        public sealed class Entry { public string id, name, slug, belief, slot; }
+        public sealed class Entry
+        {
+            public string id, name, slug, belief, slot;
+            public string hand;                  // profession: the raised hand's sign, or "rod" / "bag" for a fist round the item
+            public float[] grip;                 // size, grip point x y on the item, yaw, roll, push away from the lens
+            public float width;                  // clothes: how wide on the card
+            public float[] arms, sleeve;         // clothes: bare arms (shoulder x y, way out x y, forward), or the colour of the long sleeve
+        }
         /// <summary>Measured on the model itself: x right, y up, z out of the face; the longest side is 1.</summary>
-        public sealed class Fit { public string slug; public float[] lo, hi; public float eye, chin, w, front, back, cx, cz; }
+        public sealed class Fit { public string slug; public float[] lo, hi; public float eye, chin, w, front, back, cx, cz;
+            /// <summary>Heads, in card units: top of the skull, and its width, front and back at the heights in <see cref="At"/>.</summary>
+            public float crown; public float[] wide, deepF, deepB;
+            /// <summary>Average painted colour of the skin and of real painted hair.</summary>
+            public float[] tone, hairTone;
 
-        public Entry[] items, beliefs, professions;
+            private static readonly float[] At = { -.2f, -.05f, .1f, .2f, .3f, .4f, .5f, .6f };
+            public float Wide(float y) => Read(wide, y);
+            public float Front(float y) => Read(deepF, y);
+            public float Back(float y) => Read(deepB, y);
+            private static float Read(float[] row, float y)
+            {
+                int i = 0;
+                while (i < At.Length - 2 && y > At[i + 1]) i++;
+                return Mathf.Lerp(row[i], row[i + 1], Mathf.InverseLerp(At[i], At[i + 1], y));
+            }
+        }
+
+        public Entry[] items, beliefs, professions, hairs;
         public string[] heads;
         public Fit[] fit;
     }
@@ -60,7 +83,8 @@ namespace ARPartyHorror.Haunt
             if (!Materials.TryGetValue(slug, out Material material) || material == null)
             {
                 material = new Material(Shader.Find(ShaderName)) { name = "Thing " + slug };
-                material.SetTexture("_Skin", Resources.Load<Texture2D>("Things/" + slug + "-skin"));
+                material.SetTexture("_Skin", Resources.Load<Texture2D>("Things/" + slug + "-skin") ?? Texture2D.whiteTexture);
+                material.SetTexture("_Mask", Resources.Load<Texture2D>("Things/" + slug + "-mask") ?? Texture2D.whiteTexture);
                 Materials[slug] = material;
             }
             var root = new GameObject("Thing " + slug);

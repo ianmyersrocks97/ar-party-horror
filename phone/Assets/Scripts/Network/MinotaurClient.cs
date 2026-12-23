@@ -802,9 +802,33 @@ namespace ARPartyHorror.Haunt
             return Send("selectProfession", o => o["professionId"] = professionId);
         }
 
-        /// <summary>The player card everyone sees. head 1..67, belief-1..26, profession-1..105.</summary>
-        public bool SetLook(int head, string beliefId, string professionId) =>
-            Send("setLook", o => { o["head"] = head; o["belief"] = beliefId; o["profession"] = professionId; });
+        /// <summary>The player card everyone sees. head 1..67, belief-1..26, profession-1..105; skin and hair only for hosts that know them (lookVersion 2).</summary>
+        public bool SetLook(int head, string beliefId, string professionId, int? tone = null, int? hair = null, int? hairColor = null) =>
+            Send("setLook", o =>
+            {
+                o["head"] = head; o["belief"] = beliefId; o["profession"] = professionId;
+                if (tone != null) o["tone"] = tone;
+                if (hair != null) o["hair"] = hair;
+                if (hairColor != null) o["hairColor"] = hairColor;
+            });
+
+        /// <summary>This phone's own picture of its card, for the TV. Fire and forget: the snapshot shows when the host has it.</summary>
+        public void SendLookPhoto(byte[] png)
+        {
+            if (png != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostLookPhoto(png));
+        }
+
+        IEnumerator PostLookPhoto(byte[] png)
+        {
+            using (var req = new UnityWebRequest(_baseUrl + "/api/unified/look-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(png) { contentType = "image/png" };
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) Debug.LogWarning("[MinotaurClient] card picture not taken: " + req.error);
+            }
+        }
 
         public bool ShopBuy(string itemId)
         {
