@@ -95,7 +95,7 @@ namespace ARPartyHorror.Haunt
             o?[name] is JValue v && v.Type == JTokenType.Boolean && (bool)v == wanted;
     }
 
-    /// <summary>Draws the small enemies of every haunt, and the bosses that have no presenter marker, on their server nodes.</summary>
+    /// <summary>Draws the small enemies of every haunt, the bosses that have no presenter marker, and the objects lying about, on their server nodes.</summary>
     public sealed class HauntMonsters : MonoBehaviour
     {
         public const int MaxMonsters = 12;
@@ -117,6 +117,8 @@ namespace ARPartyHorror.Haunt
         private readonly List<MonsterSighting> seen = new List<MonsterSighting>();
         private readonly List<Slot> slots = new List<Slot>();
         private readonly Dictionary<string, int> crowd = new Dictionary<string, int>(StringComparer.Ordinal);
+        private readonly List<PropSighting> props = new List<PropSighting>();
+        private readonly List<ThingBody> propBodies = new List<ThingBody>();
         private object readFrom;
 
         private void OnEnable()
@@ -129,6 +131,7 @@ namespace ARPartyHorror.Haunt
         private void OnDisable()
         {
             foreach (Slot slot in slots) Hide(slot);
+            HideProps(0);
         }
 
         private void LateUpdate()
@@ -139,14 +142,19 @@ namespace ARPartyHorror.Haunt
             {
                 readFrom = view;
                 // ALL-STOP freezes what is there; it does not clear the room.
-                if (view == null || view.phase != "STOPPED") HauntMonstersLogic.Read(view?.raw, view?.phase, seen);
+                if (view == null || view.phase != "STOPPED")
+                {
+                    HauntMonstersLogic.Read(view?.raw, view?.phase, seen);
+                    HauntPropsLogic.Read(view?.raw, view?.phase, props);
+                }
             }
 
             Camera camera = tracker != null ? tracker.TrackedCamera : null;
             bool show = camera != null && Located();
             foreach (Slot slot in slots)
                 if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
-            if (!show) return;
+            if (!show) { HideProps(0); return; }
+            PlaceProps();
 
             crowd.Clear();
             float step = MonsterBody.Paused ? 0f : WalkSpeed * Time.unscaledDeltaTime;
@@ -171,6 +179,35 @@ namespace ARPartyHorror.Haunt
                 slot.body.Alert = m.alert;
                 slot.body.Stand(slot.at, camera.transform.position, camera.transform.forward);
             }
+        }
+
+        private void PlaceProps()
+        {
+            crowd.Clear();
+            int used = 0;
+            foreach (PropSighting prop in props)
+            {
+                if (!TryLocate(prop.nodeId, out Vector3 floor)) continue;
+                crowd.TryGetValue(prop.nodeId, out int n);
+                crowd[prop.nodeId] = n + 1;
+                if (used == propBodies.Count)
+                {
+                    propBodies.Add(new GameObject("Haunt Prop").AddComponent<ThingBody>());
+                    propBodies[used].transform.SetParent(transform, false);
+                }
+                ThingBody body = propBodies[used++];
+                if (!body.gameObject.activeSelf) body.gameObject.SetActive(true);
+                body.Show(prop.slug, 0.32f);
+                // A ring round the spot, knee to waist high, so nothing hides inside a monster or another object.
+                body.Place(floor + Quaternion.Euler(0f, 60f + n * 137.5f, 0f) * Vector3.forward * (0.32f + 0.05f * n) + Vector3.up * (0.55f + 0.09f * (n % 3)));
+            }
+            HideProps(used);
+        }
+
+        private void HideProps(int from)
+        {
+            for (int i = from; i < propBodies.Count; i++)
+                if (propBodies[i] != null && propBodies[i].gameObject.activeSelf) propBodies[i].gameObject.SetActive(false);
         }
 
         private bool Seen(string id)

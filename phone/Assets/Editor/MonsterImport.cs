@@ -2,10 +2,11 @@
 using UnityEditor;
 using UnityEngine;
 
-/// <summary>Import rules for Resources/Monsters: bare meshes (the game builds the material) and mirrored, phone-compressed skins.</summary>
+/// <summary>Import rules for Resources/Monsters and Resources/Things: bare meshes (the game builds the material) and phone-compressed skins.</summary>
 public sealed class MonsterImport : AssetPostprocessor
 {
-    private bool Ours => assetPath.StartsWith("Assets/Resources/Monsters/");
+    private bool Thing => assetPath.StartsWith("Assets/Resources/Things/");
+    private bool Ours => Thing || assetPath.StartsWith("Assets/Resources/Monsters/");
 
     private void OnPreprocessModel()
     {
@@ -22,11 +23,12 @@ public sealed class MonsterImport : AssetPostprocessor
     {
         if (!Ours) return;
         var picture = (TextureImporter)assetImporter;
-        picture.wrapMode = TextureWrapMode.Mirror; // hides the seam of a non-repeating photo
-        picture.maxTextureSize = 1024;
-        picture.anisoLevel = 4;
+        int size = Thing ? 512 : 1024;
+        picture.wrapMode = Thing ? TextureWrapMode.Clamp : TextureWrapMode.Mirror; // mirror hides the seam of a non-repeating photo
+        picture.maxTextureSize = size;
+        picture.anisoLevel = Thing ? 1 : 4;
         picture.SetPlatformTextureSettings(new TextureImporterPlatformSettings
-            { name = "Android", overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_6x6 });
+            { name = "Android", overridden = true, maxTextureSize = size, format = TextureImporterFormat.ASTC_6x6 });
     }
 }
 #endif

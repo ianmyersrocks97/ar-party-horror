@@ -237,7 +237,7 @@ namespace ARPartyHorror.Haunt
         public const long RejoinTtlMs = 10 * 60 * 1000;
         public const string DefaultTributeDoorNodeId = "tribute-door"; // gameplay-dev/minotaur/haunt.js round.doorNodeId
 
-        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "micStatus", "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
+        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "setLook", "micStatus", "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
         static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState" };
         static readonly HashSet<string> StoppedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
 
@@ -796,6 +796,10 @@ namespace ARPartyHorror.Haunt
             if (string.IsNullOrEmpty(professionId)) return false;
             return Send("selectProfession", o => o["professionId"] = professionId);
         }
+
+        /// <summary>The player card everyone sees. head 1..67, belief-1..26, profession-1..105.</summary>
+        public bool SetLook(int head, string beliefId, string professionId) =>
+            Send("setLook", o => { o["head"] = head; o["belief"] = beliefId; o["profession"] = professionId; });
 
         public bool ShopBuy(string itemId)
         {

@@ -1,0 +1,53 @@
+// Items, clothes, heads and gear: one baked picture, lit by the phone's torch like the monsters, but brighter so colours read.
+Shader "Hidden/Haunt/Thing"
+{
+    Properties { _Skin ("Skin", 2D) = "grey" {} }
+    SubShader
+    {
+        Tags { "RenderType" = "Opaque" "Queue" = "Geometry" "RenderPipeline" = "UniversalPipeline" }
+        Pass
+        {
+            Tags { "LightMode" = "UniversalForward" }
+            Cull Off
+
+            HLSLPROGRAM
+            #pragma vertex vert
+            #pragma fragment frag
+            #pragma target 3.5
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+
+            TEXTURE2D(_Skin); SAMPLER(sampler_Skin);
+            CBUFFER_START(UnityPerMaterial)
+            float4 _Skin_ST;
+            CBUFFER_END
+
+            struct Attributes { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
+            struct Varyings { float4 hcs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; };
+
+            Varyings vert(Attributes i)
+            {
+                Varyings o;
+                o.ws = TransformObjectToWorld(i.p);
+                o.hcs = TransformWorldToHClip(o.ws);
+                o.n = TransformObjectToWorldNormal(i.n);
+                o.uv = i.uv;
+                return o;
+            }
+
+            half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+            {
+                half3 base = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.uv).rgb;
+                float3 n = normalize(i.n) * (front ? 1.0 : -1.0);
+                float3 view = normalize(GetCameraPositionWS() - i.ws);
+                if (unity_OrthoParams.w > 0.5) view = UNITY_MATRIX_V[2].xyz;
+                float3 torch = normalize(view + UNITY_MATRIX_V[1].xyz * 0.6 - UNITY_MATRIX_V[0].xyz * 0.5);
+                half lit = saturate(dot(n, torch));
+                half3 col = base * (0.42 + 0.78 * lit);
+                col += pow(saturate(dot(n, normalize(torch + view))), 40.0) * 0.12;
+                col += pow(1.0 - saturate(dot(n, view)), 4.0) * half3(0.10, 0.12, 0.15);
+                return half4(col, 1.0);
+            }
+            ENDHLSL
+        }
+    }
+}
