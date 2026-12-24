@@ -133,8 +133,13 @@ function withBag(bare, type, options = {}) {
   const party = () => [...S().players.values()].filter((q) => q.connected);
   const nodes = () => base.getSnapshot().nodes || [];
   const open = () => nodes().filter((n) => !n.forbidden);
-  /** Boxes hang on walls between two spots, so the next spot is close enough as well. */
-  const reach = (p, nodeId) => { const at = nodeOf(p); return at === nodeId || Boolean(nodes().find((n) => n.id === at)?.connections?.includes(nodeId)); };
+  /** Boxes hang on walls, up to a few steps from their spot, and in one small room all spots are close: two spots on still counts. The phone
+   *  itself measures the metres. */
+  const reach = (p, nodeId) => {
+    const ways = new Map(nodes().map((n) => [n.id, n.connections || []]));
+    const at = nodeOf(p);
+    return at === nodeId || (ways.get(at) || []).some((n) => n === nodeId || (ways.get(n) || []).includes(nodeId));
+  };
   /** Everything there is to find: lying open, or dealt to a box that nobody opened. */
   const hidden = () => [...bag.found, ...bag.boxes.filter((b) => b.state === 'UNOPENED' && b.t)];
   const label = (id) => { const n = nodes().find((x) => x.id === id); return n ? `the ${n.label.replace(/\s*\(.*\)$/, '')}` : 'nowhere'; };
@@ -1001,9 +1006,9 @@ function withBag(bare, type, options = {}) {
       }
       case 'bagOpen': {
         const b = bag.boxes.find((x) => x.id === cmd.itemId);
-        if (!b || !reach(p, b.nodeId)) return fail('NOT_HERE', 'It is too far away.');
-        if (b.state === 'UNOPENED' && on(s, 'stuck')) return fail('STUCK', 'Your hands are tied.');
-        unbox(p, b);
+        if (!b) return fail('NOT_HERE', 'It is not here any more.');
+        // The phone asks by itself, so a no is no error: the box simply stays shut.
+        if (reach(p, b.nodeId) && !on(s, 'stuck')) unbox(p, b);
         return ok({ boxId: b.id, state: b.state });
       }
       case 'bagTake': {
@@ -1160,6 +1165,7 @@ function withBag(bare, type, options = {}) {
       };
     });
     const lying = p.downed ? [] : bag.found.filter((f) => (f.box ? reach(p, f.nodeId) : f.nodeId === nodeOf(p))).map((f) => Object.assign({ id: f.id, typeId: f.t, name: DATA.items[f.t].name }, f.box ? { boxId: f.box } : {}));
+    lying.sort((x, y) => Boolean(x.boxId) - Boolean(y.boxId)); // what lies at your feet first
     if (on(s, 'sight') && !p.downed) lying.push({ id: 'found-0', typeId: s.fx.sight.fake, name: DATA.items[s.fx.sight.fake].name });
     const v = DATA.phrases[s.belief];
     const j = job(s);

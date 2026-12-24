@@ -221,8 +221,11 @@ test('boxes: nothing is told before one is opened, one result for everybody, and
     assert.deepEqual(new Set(open().map((b) => b.nodeId)), new Set(g.h.getSnapshot('p1').nodes.filter((n) => !n.forbidden).map((n) => n.id)), 'a box at every open spot');
     assert.ok(open().every((b) => b.state === 'UNOPENED' && Object.keys(b).length === 3), 'an unopened box says nothing');
     assert.equal(g.bag('p1').here.length, 0);
-    const far = open().find((b) => b.nodeId !== g.node('p1') && !g.h.getSnapshot('p1').nodes.find((n) => n.id === g.node('p1')).connections.includes(b.nodeId));
-    assert.equal(g.send('p1', 'bagOpen', { itemId: far.id }).error.code, 'NOT_HERE');
+    const ways = (id) => g.h.getSnapshot('p1').nodes.find((n) => n.id === id).connections;
+    const near = new Set([g.node('p1'), ...ways(g.node('p1')), ...ways(g.node('p1')).flatMap(ways)]);
+    const far = open().find((b) => !near.has(b.nodeId));
+    assert.ok(far, 'some box is far away');
+    assert.equal(g.send('p1', 'bagOpen', { itemId: far.id }).state, 'UNOPENED', 'too far: it stays shut');
     let misses = 0, things = 0;
     for (const { id, nodeId } of open()) {
       for (const p of ['p1', 'p2']) { g.put(p, nodeId); g.st(p).items = []; g.st(p).fx = {}; }
