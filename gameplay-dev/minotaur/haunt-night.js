@@ -262,18 +262,33 @@ function withNight(bare, type, options = {}) {
       w.haunted = b.now();
       const s = b.seat(q);
       if (b.warded(s, ['whisper'])) b.note(q, 'Something tried to whisper to you. Your ward held.');
-      else if (act === 'knock') b.note(q, 'Knock. Knock. Knock. Nobody is there.', 'whisper');
-      else { b.note(q, b.pick(night.kid ? KID_LINES : GHOST_LINES), 'whisper'); if (!night.kid) b.addSanity(q, -GHOST_SANITY, true); }
+      else if (act === 'knock') {
+        b.note(q, 'Knock. Knock. Knock. Nobody is there.', 'whisper');
+        b.cue(q, 'ghost_knock', { fromId: p.id, fromName: p.name, intensity: 0.9 });
+      } else {
+        const line = b.pick(night.kid ? KID_LINES : GHOST_LINES);
+        b.note(q, line, 'whisper');
+        b.cue(q, 'ghost_whisper', { fromId: p.id, fromName: p.name, text: line, intensity: 0.85 });
+        if (!night.kid) b.addSanity(q, -GHOST_SANITY, true);
+      }
     } else if (act === 'lights') {
       if (options.onLights && options.onLights() === false) return fail('NO_EFFECT', 'The lights do not listen right now.');
       b.tell(prey(), 'The lights flicker.', 'whisper');
+      b.cueAll(prey(), 'ghost_lights', { fromId: p.id, fromName: p.name, intensity: 0.9 });
     } else {
       const spots = empty();
       if (act === 'jam' && b.phase() === 'R3') return fail('WRONG_PHASE', 'Not in the last round.');
       if (!spots.length) return fail('NO_EFFECT', 'There is no empty spot.');
       const n = b.pick(spots);
-      if (act === 'jam') { b.place(n.id, 'jam', b.now() + 15000); b.tell(b.party(), `The door to ${b.label(n.id)} is jammed.`, 'bad'); }
-      else { b.place(n.id, 'cursed', b.now() + 30000); b.tell(b.party(), `It turns cold in ${b.label(n.id)}.`, 'bad'); }
+      if (act === 'jam') {
+        b.place(n.id, 'jam', b.now() + 15000);
+        b.tell(b.party(), `The door to ${b.label(n.id)} is jammed.`, 'bad');
+        b.cueAll(b.party(), 'ghost_jam', { fromId: p.id, fromName: p.name, nodeId: n.id, intensity: 0.8 });
+      } else {
+        b.place(n.id, 'cursed', b.now() + 30000);
+        b.tell(b.party(), `It turns cold in ${b.label(n.id)}.`, 'bad');
+        b.cueAll(b.party(), 'ghost_cold', { fromId: p.id, fromName: p.name, nodeId: n.id, intensity: 0.85 });
+      }
     }
     who(p.id).nextAct = b.now() + GHOST_COOLDOWN_MS;
     earn(p, 'ghost');

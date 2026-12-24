@@ -84,8 +84,11 @@ const MOM = { // spec, persona file: at most 4 words, warm first, then she crack
 const PLANS = {
   whisper: 'whisper to you', taunt: 'scare you', curse: 'curse you', fear: 'frighten you', panic: 'make you panic', confused: 'confuse you', garbled: 'scramble your messages',
   sluggish: 'slow your hands', sight: 'show you a false thing', poison: 'poison you', stuck: 'web you', spot: 'curse a spot', jam: 'jam a door', snatch: 'knock a thing from your hand',
+  behind_friend: 'stand behind your friend',
 };
-const DECK = ['whisper', 'whisper', 'whisper', 'whisper', 'whisper', 'taunt', 'taunt', 'curse', 'fear', 'panic', 'confused', 'garbled', 'sluggish', 'sight', 'poison', 'stuck', 'spot', 'jam', 'snatch'];
+const DECK = ['whisper', 'whisper', 'whisper', 'whisper', 'whisper', 'taunt', 'taunt', 'behind_friend', 'behind_friend', 'curse', 'fear', 'panic', 'confused', 'garbled', 'sluggish', 'sight', 'sight', 'poison', 'stuck', 'spot', 'jam', 'snatch'];
+const CUE_TTL_MS = 15000;
+const MAX_CUES = 8;
 
 const clone = (o) => JSON.parse(JSON.stringify(o));
 const ok = (extra) => Object.assign({ ok: true }, extra);
@@ -98,7 +101,7 @@ const parse = (does) => {
 };
 const PASSIVE = (item) => item.does.startsWith('passive:');
 const freshSeat = () => ({
-  belief: null, job: null, starter: null, items: [], heldId: null, heldAt: 0, fx: {}, notes: [], san: SANITY, lastSan: null, seen: [],
+  belief: null, job: null, starter: null, items: [], heldId: null, heldAt: 0, fx: {}, notes: [], cues: [], fear: null, san: SANITY, lastSan: null, seen: [],
   node: null, movedAt: -1e9, movedBefore: -1e9, tick: 0, claim: null, told: 0, nextAt: null, plan: null, said: 0, jobAt: null, once: {}, down: false,
   level: 1, panic: false, scares: 0, hack: null, hackAt: 0,
 });
@@ -213,6 +216,19 @@ function withBag(bare, type, options = {}) {
     return true;
   }
   const tell = (list, text, kind) => { for (const p of list) note(p, text, kind); return true; };
+
+  /** Ephemeral structured AR/audio cue for one phone's DreadDirector. Never leaks to other seats. */
+  function cue(p, kind, extra = {}) {
+    if (!p || !bag.seats[p.id]) return false;
+    const s = seat(p);
+    if (!Array.isArray(s.cues)) s.cues = [];
+    const t = now();
+    s.cues = s.cues.filter((c) => t - c.at < CUE_TTL_MS);
+    s.cues.push(Object.assign({ id: ++bag.n, kind, at: t }, extra));
+    if (s.cues.length > MAX_CUES) s.cues.shift();
+    return true;
+  }
+  const cueAll = (list, kind, extra = {}) => { for (const p of list) cue(p, kind, extra); return true; };
 
   // ------------------------------------------------------------ the monster, whatever the engine calls it
   const mobs = (snap) => [snap.haunt?.enemies, snap.haunt?.creatures, snap.enemies, snap.creatures].find((l) => Array.isArray(l) && l.length) || [];
@@ -740,10 +756,21 @@ function withBag(bare, type, options = {}) {
   };
 
   // ------------------------------------------------------------ the Director
+  function pickPlan(s) {
+    if (kid()) return pick(KID_DECK);
+    const f = s.fear;
+    if (!f) return pick(DECK);
+    const weighted = [...DECK];
+    if (f.audio > 0.55) weighted.push('taunt', 'whisper', 'whisper');
+    if (f.peripheral > 0.55) weighted.push('behind_friend', 'behind_friend', 'sight');
+    if (f.darkness > 0.55) weighted.push('spot', 'panic', 'fear');
+    if (f.gaze > 0.55) weighted.push('sight', 'behind_friend', 'taunt');
+    return pick(weighted);
+  }
   function schedule(s) {
     const shaken = (s.lastSan ?? SANITY) <= FLOOR + 5 ? 0.5 : 1; // low Sanity: it finds you twice as often
     s.nextAt = now() + Math.round((EVENT_MS[0] + rand() * (EVENT_MS[1] - EVENT_MS[0])) * shaken * (kid() ? 1.5 : 1));
-    s.plan = pick(kid() ? KID_DECK : DECK);
+    s.plan = pickPlan(s);
   }
   function whisper(p, s) {
     const mon = monsterNode();
@@ -753,12 +780,17 @@ function withBag(bare, type, options = {}) {
     const prey = hunted();
     const real = Boolean(zone(nodeOf(p), 'truth')) || rand() < 0.5;
     const lines = [];
-    if (mon) lines.push([`${cap(haunt.name)} is in ${label(real ? mon : spot)}.`, real || spot === mon]);
-    if (f) lines.push([`Something useful lies in ${label(real ? f.nodeId : spot)}.`, real || hidden().some((x) => x.nodeId === spot)]);
-    if (mate && !kid()) lines.push([`${mate.name}: I am in ${label(real ? nodeOf(mate) : spot)}. Come.`, real || nodeOf(mate) === spot]);
-    if (prey && !kid()) lines.push([real === (prey === p) ? 'It is coming for you.' : 'It does not want you now.', real]);
-    const [text, truth] = lines.length ? pick(lines) : ['You are not alone in here.', true];
+    if (mon) lines.push([`${cap(haunt.name)} is in ${label(real ? mon : spot)}.`, real || spot === mon, 'monster', real ? mon : spot]);
+    if (f) lines.push([`Something useful lies in ${label(real ? f.nodeId : spot)}.`, real || hidden().some((x) => x.nodeId === spot), 'item', real ? f.nodeId : spot]);
+    if (mate && !kid()) lines.push([`${mate.name}: I am in ${label(real ? nodeOf(mate) : spot)}. Come.`, real || nodeOf(mate) === spot, 'friend', real ? nodeOf(mate) : spot]);
+    if (prey && !kid()) lines.push([real === (prey === p) ? 'It is coming for you.' : 'It does not want you now.', real, 'prey', mon || spot]);
+    const [text, truth, kind, cueNode] = lines.length ? pick(lines) : ['You are not alone in here.', true, 'ambient', spot];
     if (!truth && warded(s, ['sight'])) return note(p, 'A false voice broke on your ward.');
+    if (kind === 'friend' && !truth && mate && !kid()) {
+      cue(p, 'doppelganger', { targetId: mate.id, targetName: mate.name, nodeId: cueNode, text, intensity: 0.85 });
+    } else {
+      cue(p, 'whisper', { nodeId: cueNode, text, truth, intensity: truth ? 0.55 : 0.75 });
+    }
     return note(p, text, 'whisper', truth);
   }
   function direct(p, s) {
@@ -766,18 +798,36 @@ function withBag(bare, type, options = {}) {
     schedule(s);
     s.scares += 1;
     const at = nodeOf(p);
+    if (plan === 'behind_friend') {
+      const mates = party().filter((q) => q !== p && !q.downed);
+      if (!kid() && mates.length && !warded(s, ['sight'])) {
+        const mate = pick(mates);
+        cue(p, 'behind_friend', { targetId: mate.id, targetName: mate.name, nodeId: nodeOf(mate), intensity: 0.95 });
+        return note(p, `Something is standing right behind ${mate.name}.`, 'whisper', false);
+      }
+      return whisper(p, s);
+    }
     if (plan === 'whisper' || plan === 'taunt') {
       if (warded(s, ['whisper'])) return note(p, 'Something tried to whisper to you. Your ward held.');
       if (plan === 'whisper') return whisper(p, s);
       addSanity(p, -10, true);
-      return note(p, pick([`I can hear you breathe, ${p.name}.`, 'They already left you.', 'Look behind you.', `${p.name}. ${p.name}. ${p.name}.`]), 'bad');
+      const line = pick([`I can hear you breathe, ${p.name}.`, 'They already left you.', 'Look behind you.', `${p.name}. ${p.name}. ${p.name}.`]);
+      cue(p, 'taunt', { text: line, intensity: 0.9 });
+      return note(p, line, 'bad');
     }
-    if (plan === 'spot') { const n = pick(open()); return !zone(n.id, 'clean') && place(n.id, 'cursed', now() + 90000); }
+    if (plan === 'spot') {
+      const n = pick(open());
+      if (zone(n.id, 'clean')) return false;
+      place(n.id, 'cursed', now() + 90000);
+      cueAll(party(), 'cold', { nodeId: n.id, intensity: 0.65 });
+      return true;
+    }
     if (plan === 'jam') {
       const free = open().filter((n) => !party().some((q) => nodeOf(q) === n.id));
       if (phase() === 'R3' || !free.length) return false; // never in the last round
       const n = pick(free);
       place(n.id, 'jam', now() + 25000);
+      cueAll(party(), 'jam', { nodeId: n.id, intensity: 0.75 });
       return tell(party(), `The door to ${label(n.id)} is jammed.`, 'bad');
     }
     if (plan === 'snatch') {
@@ -786,9 +836,18 @@ function withBag(bare, type, options = {}) {
       s.items.splice(s.items.indexOf(it), 1);
       s.heldId = null;
       lay(it.t, at, it);
+      cue(p, 'snatch', { itemName: DATA.items[it.t].name, intensity: 0.85 });
       return note(p, `Something knocks ${DATA.items[it.t].name} out of your hand. It lies at your feet.`, 'bad');
     }
-    return afflict(p, plan);
+    const okAfflict = afflict(p, plan);
+    if (okAfflict && plan === 'sight' && !kid()) {
+      const mates = party().filter((q) => q !== p && !q.downed);
+      const mate = mates.length ? pick(mates) : null;
+      cue(p, mate ? 'doppelganger' : 'hallucination', {
+        targetId: mate?.id, targetName: mate?.name, nodeId: pick(open()).id, intensity: 0.85,
+      });
+    }
+    return okAfflict;
   }
 
   // ------------------------------------------------------------ keeping up with the engine
@@ -818,7 +877,12 @@ function withBag(bare, type, options = {}) {
     bag.reached = Math.max(bag.reached, at);
     if (PLAY.includes(ph)) for (const p of party()) { const c = perk(seat(p), 'coins'); if (c) pay(p, c); schedule(seat(p)); }
     if (ph.startsWith('BREATHER')) for (const p of party()) { addSanity(p, 30); if (perk(seat(p), 'breather', 2)) for (const q of here(p)) addSanity(q, 10); }
-    if (MOM[ph]) tell(party(), `Mom: ${pick(MOM[kid() ? 'PREP' : ph])}`); // for children she stays Mom
+    if (MOM[ph]) {
+      const momLine = pick(MOM[kid() ? 'PREP' : ph]);
+      const stage = ph === 'R3' || ph === 'FAILED' || ph === 'COMPLETE' ? 3 : ph === 'R2' || ph === 'BREATHER_2' ? 2 : 1;
+      tell(party(), `Mom: ${momLine}`);
+      cueAll(party(), 'mom', { text: momLine, phase: ph, stage, intensity: stage === 3 ? 0.9 : stage === 2 ? 0.6 : 0.3 });
+    } // for children she stays Mom
     if (ph === 'COMPLETE') tell(party(), `You beat ${haunt.name}.`, 'truth');
     if (ph === 'FAILED') tell(party(), `It won. Next time: ${haunt.win}`, 'truth');
   }
@@ -845,6 +909,7 @@ function withBag(bare, type, options = {}) {
       s.panic = true;
       if (on(s, 'hide')) { delete s.fx.hide; if (brain()) brain().unignorePlayer(p.id); }
       if (!on(s, 'sight') && !warded(s, ['sight'])) s.fx.sight = { until: now() + BAD.sight[1] * 1000, fake: pick(Object.keys(DATA.items)) };
+      cue(p, 'panic', { intensity: 1.0 });
       note(p, 'You panic. You are loud and cannot hide. Find light, or a calm spot.', 'bad');
     } else if (s.panic && san >= PANIC_END) { s.panic = false; note(p, 'You breathe again. The panic is over.'); }
   }
@@ -1180,6 +1245,7 @@ function withBag(bare, type, options = {}) {
       })),
       spot: ['peace', 'bar', 'calm', 'truth', 'cursed'].filter((k) => zone(nodeOf(p), k)),
       notes: s.notes.slice(),
+      cues: (s.cues || []).filter((c) => now() - c.at < CUE_TTL_MS && phase() !== 'STOPPED'),
       panic: s.panic,
       shop: { open: shopOpen(s), midRound: shopOpen(s) && !phase().startsWith('BREATHER'), hack: HACKERS.includes(s.job) ? { active: Boolean(s.hack), percent: hackPct(s), max: HACK_CAP, usable: !s.hack && !hackBlocked(s), why: s.hack ? '' : hackBlocked(s) || '' } : null },
       phrase: v ? { text: v.phrase, effect: v.text, cost: v.cost, usable: !sayBlocked(p, s), why: sayBlocked(p, s) || '' } : null,
@@ -1222,8 +1288,21 @@ function withBag(bare, type, options = {}) {
   };
   /** Room light 0..1 from the phones; null while nobody has measured it. */
   api.setLight = (level) => { light = Number.isFinite(level) ? level : null; };
+  /** Live per-player fear telemetry vector (numbers 0..1 only) to bias the Director deck. */
+  api.setFearProfile = (pid, profile) => {
+    tie();
+    const s = bag.seats[pid];
+    if (!s || !profile || typeof profile !== 'object') return;
+    const clamp01 = (v) => (Number.isFinite(v) ? Math.max(0, Math.min(1, v)) : 0.5);
+    s.fear = {
+      audio: clamp01(profile.audio),
+      peripheral: clamp01(profile.peripheral),
+      darkness: clamp01(profile.darkness),
+      gaze: clamp01(profile.gaze),
+    };
+  };
   /** For haunt-night.js only. */
-  api._bag = { carry, S, now, phase, player, party, seat, nodeOf, open, label, pick, on, warded, note, tell, addSanity, pay, purse, place, refuse, sync, claims: () => bag.claims };
+  api._bag = { carry, S, now, phase, player, party, seat, nodeOf, open, label, pick, on, warded, note, tell, cue, cueAll, addSanity, pay, purse, place, refuse, sync, claims: () => bag.claims };
   sync();
   return api;
 }

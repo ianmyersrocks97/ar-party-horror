@@ -527,6 +527,14 @@ const LookSchema = z.object({
 }).strict();
 type Look = Omit<z.infer<typeof LookSchema>, 'type' | 'commandId' | 'stopGeneration' | 'starter'>;
 const LOOK_PHOTO_MAX_BYTES = 200 * 1024;
+const FACE_PHOTO_MAX_BYTES = 128 * 1024;
+const JPEG_MAGIC = Buffer.from([0xff, 0xd8, 0xff]);
+const FearProfileSchema = z.object({
+  audio: z.number().finite().min(0).max(1),
+  peripheral: z.number().finite().min(0).max(1),
+  darkness: z.number().finite().min(0).max(1),
+  gaze: z.number().finite().min(0).max(1),
+}).strict();
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const WAVE13_REJOIN_TTL_MS = 60_000;
@@ -910,6 +918,7 @@ interface SessionEntry {
   starter?: string;
   lookAt?: number;
   photo?: { id: string; png: Buffer };
+  face?: { id: string; jpg: Buffer };
   micAt?: number;
 }
 
@@ -1363,6 +1372,7 @@ export function registerUnifiedHaunt(
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
         look: sessions.get(p.id)?.look,
         lookPhoto: sessions.get(p.id)?.photo?.id,
+        facePhoto: sessions.get(p.id)?.face?.id,
       })),
       lookVersion: 2, // tells a phone it may send skin, hair and its own picture of the card
       haunt: rawSnap.haunt
@@ -1437,7 +1447,7 @@ export function registerUnifiedHaunt(
       serverTimeMs: t,
     };
     if (isWave13(hauntType)) {
-      // Only the authenticated seat sees its own raw AR pose. Shared nodes are in players[].
+      // Only the authenticated seat sees its own raw AR pose on partyPoses. Shared nodes are in players[].
       for (const entry of clients.values()) {
         if (!entry.joined || !entry.socket.connected || !entry.posePending) continue;
         entry.posePending = false;
@@ -1445,6 +1455,26 @@ export function registerUnifiedHaunt(
       }
     } else {
       io.emit('partyPoses', event);
+    }
+    // Linked-phone 3D bobble-heads: every joined phone knows where teammates are in the shared room & which face texture to paint.
+    const heads = poses.map((pose) => {
+      const pid = String(pose.playerId);
+      const sess = sessions.get(pid);
+      return {
+        ...pose,
+        name: sess?.name ?? pid,
+        facePhoto: sess?.face?.id ?? null,
+      };
+    });
+    for (const entry of clients.values()) {
+      if (!entry.joined || !entry.socket.connected) continue;
+      entry.socket.emit('peerHeads', {
+        roomId: activePackage.roomId,
+        frameId: activePackage.frameId,
+        mapRevision: activePackage.mapRevision,
+        serverTimeMs: t,
+        heads,
+      });
     }
   }
 
@@ -2078,7 +2108,7 @@ export function registerUnifiedHaunt(
       landmarkCount: activePackage.landmarks.length,
       nodeBindingCount: activePackage.nodeBindings.length,
       connectedClients: joinedClientsCount(),
-      players: players.map((p: any) => ({ ...p, look: sessions.get(p.id)?.look, lookPhoto: sessions.get(p.id)?.photo?.id })),
+      players: players.map((p: any) => ({ ...p, look: sessions.get(p.id)?.look, lookPhoto: sessions.get(p.id)?.photo?.id, facePhoto: sessions.get(p.id)?.face?.id })),
       serverTimeMs: t,
     });
   });
@@ -2115,6 +2145,53 @@ export function registerUnifiedHaunt(
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('Cache-Control', 'private, max-age=86400, immutable');
     res.type('image/png').send(photo.png);
+  });
+
+  // Aligned selfie face texture (session-ephemeral RAM only on the LAN host) so linked phones paint each player's 3D head.
+  app.post('/api/unified/face-photo/:playerId', (req: Request, res: Response, next) => {
+    const session = sessions.get(String(req.params.playerId));
+    const secret = req.headers['x-haunt-player-secret'];
+    if (!session || typeof secret !== 'string' || !secretMatches(session.secret, secret)) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    next();
+  }, express.raw({ type: 'image/jpeg', limit: FACE_PHOTO_MAX_BYTES }), (req: Request, res: Response) => {
+    const session = sessions.get(String(req.params.playerId));
+    const jpg = req.body;
+    if (!session || !Buffer.isBuffer(jpg) || jpg.length < 100 || !jpg.subarray(0, 3).equals(JPEG_MAGIC)) {
+      res.status(400).json({ error: 'a JPEG is needed' });
+      return;
+    }
+    const id = crypto.createHash('sha256').update(jpg).digest('hex').slice(0, 24);
+    if (session.face?.id !== id) {
+      session.face = { id, jpg };
+      broadcastSnapshots(false);
+    }
+    res.json({ id });
+  });
+  app.delete('/api/unified/face-photo/:playerId', (req: Request, res: Response) => {
+    const session = sessions.get(String(req.params.playerId));
+    const secret = req.headers['x-haunt-player-secret'];
+    if (!session || typeof secret !== 'string' || !secretMatches(session.secret, secret)) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    if (session.face) {
+      session.face = undefined;
+      broadcastSnapshots(false);
+    }
+    res.json({ ok: true });
+  });
+  app.get('/api/unified/face-photo/:id', (req: Request, res: Response) => {
+    const face = [...sessions.values()].find((x) => x.face?.id === req.params.id)?.face;
+    if (!face) {
+      res.status(404).end();
+      return;
+    }
+    res.setHeader('X-Content-Type-Options', 'nosniff');
+    res.setHeader('Cache-Control', 'private, max-age=86400, immutable');
+    res.type('image/jpeg').send(face.jpg);
   });
 
   /** Puts the chosen haunt and game type in place. Everyone keeps their seat. Returns a sentence when it failed. */
@@ -2807,6 +2884,13 @@ export function registerUnifiedHaunt(
     socket.on('lightSample', (raw: unknown) => {
       const sample = LightSampleSchema.safeParse(raw);
       if (entry?.joined && !entry.superseded && sample.success) atmosphere.report(entry.playerId, sample.data, now());
+    });
+
+    socket.on('fearProfile', (raw: unknown) => {
+      const profile = FearProfileSchema.safeParse(raw);
+      if (entry?.joined && !entry.superseded && profile.success && typeof haunt.setFearProfile === 'function') {
+        haunt.setFearProfile(entry.playerId, profile.data);
+      }
     });
 
     socket.on('poseUpdate', (raw: unknown) => {
