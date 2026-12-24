@@ -209,3 +209,44 @@ test('the Director speaks, never goes below the Sanity floor and never takes Hea
     assert.ok(seen.size >= 5, `${file}: ${[...seen]}`);
   }
 });
+
+test('boxes: nothing is told before one is opened, one result for everybody, and never empty for long', () => {
+  let scares = 0;
+  for (let seed = 1; seed <= 40; seed++) {
+    const g = start('queen-haunt.js', { seed });
+    const open = () => g.bag('p1').boxes;
+    const dealt = g.h.checkpoint();
+    const cp = typeof dealt === 'string' ? JSON.parse(dealt) : dealt;
+    assert.equal(cp.bag.boxes.filter((b) => b.t).length, 8, 'two sure things per player');
+    assert.deepEqual(new Set(open().map((b) => b.nodeId)), new Set(g.h.getSnapshot('p1').nodes.filter((n) => !n.forbidden).map((n) => n.id)), 'a box at every open spot');
+    assert.ok(open().every((b) => b.state === 'UNOPENED' && Object.keys(b).length === 3), 'an unopened box says nothing');
+    assert.equal(g.bag('p1').here.length, 0);
+    const far = open().find((b) => b.nodeId !== g.node('p1') && !g.h.getSnapshot('p1').nodes.find((n) => n.id === g.node('p1')).connections.includes(b.nodeId));
+    assert.equal(g.send('p1', 'bagOpen', { itemId: far.id }).error.code, 'NOT_HERE');
+    let misses = 0, things = 0;
+    for (const { id, nodeId } of open()) {
+      for (const p of ['p1', 'p2']) { g.put(p, nodeId); g.st(p).items = []; g.st(p).fx = {}; }
+      g.h.getSnapshot('p1');
+      const first = g.send('p1', 'bagOpen', { itemId: id });
+      assert.equal(first.ok, true, JSON.stringify(first));
+      assert.equal(g.send('p2', 'bagOpen', { itemId: id }).state, first.state, 'the second hand finds the same');
+      const inside = g.bag('p2').here.filter((x) => x.boxId === id);
+      assert.equal(inside.length, first.state === 'SPAWNED' ? 1 : 0);
+      if (first.state === 'EMPTY') { misses += 1; if (open().find((b) => b.id === id).scare) scares += 1; assert.ok(misses <= 3, 'a fourth empty box in a row'); continue; }
+      misses = 0; things += 1;
+      assert.equal(g.send('p2', 'bagTake', { itemId: inside[0].id }).ok, true);
+      assert.equal(g.send('p1', 'bagOpen', { itemId: id }).state, 'LOOTED', 'a looted box stays looted');
+      assert.equal(g.bag('p1').here.filter((x) => x.boxId === id).length, 0);
+    }
+    assert.ok(things >= 8, 'every sure thing can be reached');
+    g.phase('R2');
+    assert.equal(open().filter((b) => b.state === 'UNOPENED').length, 4, 'one filled again per player');
+  }
+  const g = start('queen-haunt.js', { round: null });
+  assert.equal(g.send('p1', 'begin').ok, true);
+  const before = g.bag('p1').boxes;
+  g.h.restore(g.h.checkpoint());
+  assert.equal(before.length, 10);
+  assert.deepEqual(g.bag('p1').boxes, before);
+  assert.ok(scares > 0);
+});

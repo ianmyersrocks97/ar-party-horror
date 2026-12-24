@@ -492,7 +492,7 @@ const ShopCommandSchema = z.discriminatedUnion('type', [
 const BagCommandSchema = z.discriminatedUnion('type', [
   action('bagHold').extend({ itemId: entityId }),
   action('bagUse').extend({ itemId: entityId, targetId: entityId.optional() }),
-  action('bagTake').extend({ itemId: entityId }),
+  action('bagOpen').extend({ itemId: entityId }), action('bagTake').extend({ itemId: entityId }),
   action('bagDrop').extend({ itemId: entityId }),
   action('bagSay'),
   action('bagJob').extend({ targetId: entityId.optional() }),

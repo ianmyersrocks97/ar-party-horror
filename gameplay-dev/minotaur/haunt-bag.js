@@ -6,7 +6,9 @@
  *   things      bag-items.json: 211 belief items and the ordinary found things. Column `does` is a short list of verbs
  *               ("hit:20:3" = 20 damage and hold it 3 s; what follows a "!" is the price you pay). The verbs are VERBS below.
  *   starter     picked on the back of the badge, put in the bag in the lobby
- *   found       players x 3 + 2 things lie at spots of the house; only the player standing there sees them
+ *   boxes       cabinets at spots of the house (stock, unbox). Two things per player are dealt to them before round 1, the rest is
+ *               rolled when one is opened; everybody sees where they hang, only players near by learn what is inside
+ *   found       what lies open: a thing in an opened box, or one that was dropped
  *   shout, job  one shout per belief and one power or passive per profession, written in the same verbs
  *   light       dark rooms take Sanity, bright ones give it back; at the floor a player panics (setLight, panic)
  *   mid-round   BAAL-lance buys at full price, Programmer and Scientist hack a discount first (bagHack)
@@ -38,8 +40,12 @@ const BOSS_HOLD_MS = 1000;   // LOCKED: a boss shakes off a long freeze after 1 
 const EVENT_MS = [30000, 55000]; // OPEN: Director pace per player
 const MAX_NOTES = 6;
 const MAX_REPLAYS = 32;
-const COMMANDS = ['bagHold', 'bagUse', 'bagTake', 'bagDrop', 'bagSay', 'bagJob', 'bagSos', 'bagHack'];
+const COMMANDS = ['bagHold', 'bagUse', 'bagOpen', 'bagTake', 'bagDrop', 'bagSay', 'bagJob', 'bagSos', 'bagHack'];
 const LIGHT = { dark: 0.25, bright: 0.55, step: 2 };  // DRAFT: room light 0..1, and the Sanity it takes or gives every 10 s
+const BOXES_MAX = 10;        // DRAFT, all four: more cabinets than this do not fit on the walls of one room
+const FILL = 0.55;           // chance of a thing in a box nobody dealt one to
+const PITY = 3;              // after this many empty boxes in a row the next one is full
+const SCARE = 0.4;           // chance that an empty box is not quite empty
 const PANIC_END = 50;        // DRAFT: panic starts at the floor (30, the spec's 0 is out of reach) and ends here (the spec's floor + 20)
 const LANCE = 'belief-17';   // LOCKED: BAAL-lance shops during a round at full price
 const HACKERS = ['profession-56', 'profession-54']; // DRAFT: Programmer and Scientist are the spec's "Hacker"
@@ -106,7 +112,7 @@ function withBag(bare, type, options = {}) {
   };
   const haunt = DATA.haunts[type] || { name: 'the monster', win: 'Do what the round asks.', danger: 'It hunts you.' };
   const seed = (Number.isInteger(options.seed) ? options.seed : 1) >>> 0;
-  const fresh = () => ({ seats: {}, n: 0, rng: (seed ^ 0x9e3779b9) >>> 0, reached: 0, phase: 'LOBBY', found: [], zones: [], stunUntil: 0, lure: null, taunt: null, stuck: {}, trail: [], claims: [] });
+  const fresh = () => ({ seats: {}, n: 0, rng: (seed ^ 0x9e3779b9) >>> 0, reached: 0, phase: 'LOBBY', found: [], boxes: [], misses: 0, zones: [], stunUntil: 0, lure: null, taunt: null, stuck: {}, trail: [], claims: [] });
   let bag = fresh();
   let light = null; // 0..1 once a phone has measured the room
   const kid = () => Boolean(options.night?.kid);
@@ -127,6 +133,10 @@ function withBag(bare, type, options = {}) {
   const party = () => [...S().players.values()].filter((q) => q.connected);
   const nodes = () => base.getSnapshot().nodes || [];
   const open = () => nodes().filter((n) => !n.forbidden);
+  /** Boxes hang on walls between two spots, so the next spot is close enough as well. */
+  const reach = (p, nodeId) => { const at = nodeOf(p); return at === nodeId || Boolean(nodes().find((n) => n.id === at)?.connections?.includes(nodeId)); };
+  /** Everything there is to find: lying open, or dealt to a box that nobody opened. */
+  const hidden = () => [...bag.found, ...bag.boxes.filter((b) => b.state === 'UNOPENED' && b.t)];
   const label = (id) => { const n = nodes().find((x) => x.id === id); return n ? `the ${n.label.replace(/\s*\(.*\)$/, '')}` : 'nowhere'; };
   const on = (s, name) => Boolean(s.fx[name] && s.fx[name].until > now());
   const job = (s) => (s.job && DATA.jobs[s.job]) || null;
@@ -398,7 +408,7 @@ function withBag(bare, type, options = {}) {
   function clueList(p, only) {
     const at = nodeOf(p);
     const list = [];
-    const lying = bag.found.filter((f) => f.nodeId !== at);
+    const lying = hidden().filter((f) => f.nodeId !== at);
     if (lying.length) { const f = lying[seat(p).told % lying.length]; list.push(`${DATA.items[f.t].name} lies in ${label(f.nodeId)}.`); }
     if (only === 'item') return list;
     const mon = monsterNode();
@@ -517,7 +527,7 @@ function withBag(bare, type, options = {}) {
       return tell(list, `Everyone is at ${mean} Sanity now.`);
     },
     call: (c) => tell(party(), `${c.p.name} calls you to ${label(nodeOf(c.p))}.`),
-    show: (c) => { const list = bag.found.slice(0, 2); if (list.length) tell(here(c.p), list.map((f) => `${DATA.items[f.t].name}: ${label(f.nodeId)}.`).join(' '), 'truth'); return list.length > 0 || 'Nothing is hidden any more.'; },
+    show: (c) => { const list = hidden().slice(0, 2); if (list.length) tell(here(c.p), list.map((f) => `${DATA.items[f.t].name}: ${label(f.nodeId)}.`).join(' '), 'truth'); return list.length > 0 || 'Nothing is hidden any more.'; },
     find: (c) => { const f = lay(pick(Object.keys(DATA.items)), nodeOf(c.p)); return note(c.p, `You find ${DATA.items[f.t].name}. It lies at your feet.`, 'truth'); },
     where: (c, secs, w) => {
       const at = monsterNode();
@@ -526,7 +536,7 @@ function withBag(bare, type, options = {}) {
       tell(list, `${cap(haunt.name)} is in ${label(at)}.`, 'truth');
       return put(c, list, 'where', secs);
     },
-    far: (c) => { const f = bag.found.find((x) => x.nodeId !== nodeOf(c.p)); return f ? note(c.p, `Far away you see ${DATA.items[f.t].name}, in ${label(f.nodeId)}.`, 'truth') : false; },
+    far: (c) => { const f = hidden().find((x) => x.nodeId !== nodeOf(c.p)); return f ? note(c.p, `Far away you see ${DATA.items[f.t].name}, in ${label(f.nodeId)}.`, 'truth') : false; },
     next: (c, w) => {
       const at = monsterNode();
       if (!at) return NO_MONSTER;
@@ -660,10 +670,30 @@ function withBag(bare, type, options = {}) {
     return { id: `bag-${++bag.n}`, t, uses: d.uses < 0 ? -1 : d.uses + own(s, t), readyAt: 0, from };
   }
   function lay(t, nodeId, item) { const f = { id: `found-${++bag.n}`, t, nodeId, item: item || null }; bag.found.push(f); return f; }
-  function scatter(count) {
-    const spots = open().map((n) => n.id);
-    const all = Object.keys(DATA.items);
-    for (let i = 0; i < count; i++) lay(pick(all), pick(spots));
+  const anything = () => pick(Object.keys(DATA.items));
+  const shuffled = (list) => { const l = [...list]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
+  /** Before round 1: one box at every spot, then second ones, and the sure things dealt out among them. */
+  function stock() {
+    const spots = shuffled(open().map((n) => n.id));
+    if (!spots.length) return;
+    const count = Math.max(spots.length, Math.min(BOXES_MAX, party().length * 4 + 4));
+    bag.boxes = Array.from({ length: count }, (_, i) => ({ id: `box-${i + 1}`, nodeId: spots[i % spots.length], t: null, state: 'UNOPENED' }));
+    for (const b of shuffled(bag.boxes).slice(0, party().length * 2)) b.t = anything();
+  }
+  /** Between rounds some boxes that were emptied are filled and shut again; without enough of those the rest goes to unopened ones. */
+  function restock(count) {
+    const done = bag.boxes.filter((b) => b.state === 'LOOTED' || b.state === 'EMPTY');
+    const blank = bag.boxes.filter((b) => b.state === 'UNOPENED' && !b.t);
+    for (const b of [...shuffled(done), ...shuffled(blank)].slice(0, count)) { b.t = anything(); b.state = 'UNOPENED'; delete b.scare; }
+  }
+  /** The first hand on a box decides for everybody what is in it. */
+  function unbox(p, b) {
+    if (b.state !== 'UNOPENED') return;
+    if (!b.t && (bag.misses >= PITY || rand() < FILL)) b.t = anything();
+    if (b.t) { bag.misses = 0; b.state = 'SPAWNED'; lay(b.t, b.nodeId).box = b.id; b.t = null; return; }
+    bag.misses += 1;
+    b.state = 'EMPTY';
+    if (!kid() && rand() < SCARE) { b.scare = true; addSanity(p, -5, true); note(p, 'Something in there looked back at you.', 'bad'); }
   }
   function giveStarter(s) {
     s.items = s.items.filter((i) => i.from !== 'starter');
@@ -712,12 +742,12 @@ function withBag(bare, type, options = {}) {
     const mon = monsterNode();
     const spot = pick(open()).id;
     const mate = pick(party().filter((q) => q !== p));
-    const f = bag.found.length ? pick(bag.found) : null;
+    const f = hidden().length ? pick(hidden()) : null;
     const prey = hunted();
     const real = Boolean(zone(nodeOf(p), 'truth')) || rand() < 0.5;
     const lines = [];
     if (mon) lines.push([`${cap(haunt.name)} is in ${label(real ? mon : spot)}.`, real || spot === mon]);
-    if (f) lines.push([`Something useful lies in ${label(real ? f.nodeId : spot)}.`, real || bag.found.some((x) => x.nodeId === spot)]);
+    if (f) lines.push([`Something useful lies in ${label(real ? f.nodeId : spot)}.`, real || hidden().some((x) => x.nodeId === spot)]);
     if (mate && !kid()) lines.push([`${mate.name}: I am in ${label(real ? nodeOf(mate) : spot)}. Come.`, real || nodeOf(mate) === spot]);
     if (prey && !kid()) lines.push([real === (prey === p) ? 'It is coming for you.' : 'It does not want you now.', real]);
     const [text, truth] = lines.length ? pick(lines) : ['You are not alone in here.', true];
@@ -776,8 +806,8 @@ function withBag(bare, type, options = {}) {
     if (brain()) for (const n of nodes()) brain().block(n.id, 0);
     bag.stuck = {};
     bag.lure = bag.taunt = null;
-    if (at === 1) scatter(party().length * 3 + 2);
-    if (at === 4 || at === 6) scatter(party().length);
+    if (at === 1) stock();
+    if (at === 4 || at === 6) restock(party().length);
     bag.reached = Math.max(bag.reached, at);
     if (PLAY.includes(ph)) for (const p of party()) { const c = perk(seat(p), 'coins'); if (c) pay(p, c); schedule(seat(p)); }
     if (ph.startsWith('BREATHER')) for (const p of party()) { addSanity(p, 30); if (perk(seat(p), 'breather', 2)) for (const q of here(p)) addSanity(q, 10); }
@@ -969,14 +999,23 @@ function withBag(bare, type, options = {}) {
         if (it.uses <= 0) { s.items.splice(s.items.indexOf(it), 1); s.heldId = null; }
         return Object.assign(r, { typeId: it.t, remainingUses: it.uses });
       }
+      case 'bagOpen': {
+        const b = bag.boxes.find((x) => x.id === cmd.itemId);
+        if (!b || !reach(p, b.nodeId)) return fail('NOT_HERE', 'It is too far away.');
+        if (b.state === 'UNOPENED' && on(s, 'stuck')) return fail('STUCK', 'Your hands are tied.');
+        unbox(p, b);
+        return ok({ boxId: b.id, state: b.state });
+      }
       case 'bagTake': {
         if (on(s, 'sight') && cmd.itemId === 'found-0') { delete s.fx.sight; addSanity(p, -5, true); note(p, 'Your hand goes right through it. It was never there.', 'bad'); return ok({ fake: true }); }
         const f = bag.found.find((x) => x.id === cmd.itemId);
-        if (!f || f.nodeId !== nodeOf(p)) return fail('NOT_HERE', 'It is not here any more.');
+        if (!f || !(f.box ? reach(p, f.nodeId) : f.nodeId === nodeOf(p))) return fail('NOT_HERE', 'It is not here any more.');
         if (on(s, 'stuck')) return fail('STUCK', 'Your hands are tied.');
         if (zone(f.nodeId, 'cursed')) return fail('CURSED', 'This spot is cursed. Clean it first, or wait.');
         if (all.length >= slots(p)) return fail('BAG_FULL', perk(s, 'nodrop') ? 'Your bag is full, and you never put anything down.' : 'Your bag is full. Put something down first.');
         bag.found.splice(bag.found.indexOf(f), 1);
+        const from = bag.boxes.find((b) => b.id === f.box);
+        if (from) from.state = 'LOOTED';
         const got = f.item || make(s, f.t, 'found');
         s.items.push(got);
         if (!f.item && perk(s, 'finder')) pay(p, perk(s, 'finder'));
@@ -1120,12 +1159,14 @@ function withBag(bare, type, options = {}) {
         readyInMs: left(i.readyAt), passive: PASSIVE(d), target: d.target, targets: list, usable: !why, why, from: i.from,
       };
     });
-    const lying = p.downed ? [] : bag.found.filter((f) => f.nodeId === nodeOf(p)).map((f) => ({ id: f.id, typeId: f.t, name: DATA.items[f.t].name }));
+    const lying = p.downed ? [] : bag.found.filter((f) => (f.box ? reach(p, f.nodeId) : f.nodeId === nodeOf(p))).map((f) => Object.assign({ id: f.id, typeId: f.t, name: DATA.items[f.t].name }, f.box ? { boxId: f.box } : {}));
     if (on(s, 'sight') && !p.downed) lying.push({ id: 'found-0', typeId: s.fx.sight.fake, name: DATA.items[s.fx.sight.fake].name });
     const v = DATA.phrases[s.belief];
     const j = job(s);
     return {
       slots: slots(p), heldId: s.heldId, equipInMs: Math.ceil(equipLeft(s) / 250) * 250, sanity: Math.round(sanity(p)), sanityMax: SANITY, items, here: lying,
+      // where every box hangs is no secret; what is in it is, until somebody near by looks (here)
+      boxes: bag.boxes.map((b) => Object.assign({ id: b.id, nodeId: b.nodeId, state: b.state }, b.scare && reach(p, b.nodeId) ? { scare: true } : {})),
       effects: Object.entries(s.fx).filter(([, f]) => f.until > now()).map(([id, f]) => ({
         id, label: BAD[id] ? BAD[id][0] : id === 'where' && mon ? `${cap(haunt.name)}: ${label(mon).slice(4)}` : f.label || GOOD[id] || id, msLeft: left(f.until), good: !BAD[id],
       })),
@@ -1167,7 +1208,7 @@ function withBag(bare, type, options = {}) {
   api.restore = (cp, ...a) => {
     base.restore(cp, ...a);
     const c = typeof cp === 'string' ? JSON.parse(cp) : cp;
-    if (c.bag) bag = clone(c.bag);
+    if (c.bag) bag = Object.assign({ boxes: [], misses: 0 }, clone(c.bag));
     sync();
     return api;
   };
