@@ -21,6 +21,7 @@ import type { RoomGeometryProvider, ScannedSpace, Space, Spot, XZ } from './play
 import { resolveSpatialNode } from './spatial-node-resolver.js';
 import { createRoomEyes, EyesBusy, type RoomEyes } from './room-eyes.js';
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from './lan-discovery.js';
+import { MotionBricksBridge, type MonsterMotionInput } from './motionbricks-bridge.js';
 
 const require = createRequire(import.meta.url);
 
@@ -910,6 +911,8 @@ export interface UnifiedHauntOptions {
   rejoinTtlMs?: number;
   trackingImmunityDelayMs?: number;
   r3SupportCreatures?: boolean;
+  motionBricks?: boolean;
+  motionBricksRoot?: string;
   poseBroadcastIntervalMs?: number;
   dedupeSnapshots?: boolean;
   maxClients?: number;
@@ -1135,6 +1138,85 @@ export function registerUnifiedHaunt(
   let haunt = createHauntInstance(hauntType);
   // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
   let hauntRevision = 1;
+
+  function currentPhase(): string {
+    const hostId = haunt.getHost?.() ?? null;
+    const snap = isWave13(hauntType) ? haunt.getSnapshot?.(null) : (hostId ? haunt.getSnapshot?.(hostId) : haunt.getSnapshot?.(null));
+    return String(snap?.phase ?? snap?.haunt?.phase ?? '');
+  }
+
+  const motionBricks = new MotionBricksBridge({
+    enabled: options.motionBricks,
+    motionBricksRoot: options.motionBricksRoot,
+    onPacket: (packet) => {
+      if (haunt.isHostPaused() || currentPhase() === 'STOPPED') return;
+      io.emit('monsterPoses', packet);
+    },
+  });
+
+  function collectActiveMonstersForMotionBricks(): MonsterMotionInput[] {
+    const hostId = haunt.getHost?.() ?? null;
+    const snap = isWave13(hauntType) ? haunt.getSnapshot?.(null) : (hostId ? haunt.getSnapshot?.(hostId) : haunt.getSnapshot?.(null));
+    const phase = String(snap?.phase ?? snap?.haunt?.phase ?? '');
+    if (!snap || phase === 'STOPPED' || phase === 'LOBBY' || phase === 'END') return [];
+    const nodePos = new Map<string, [number, number, number]>();
+    for (const nb of activePackage.nodeBindings) nodePos.set(nb.nodeId, nb.position);
+
+    // Choose target focus from nearest player node (safe across Wave 13+ raw-pose privacy too).
+    const playerSpots: Array<[number, number, number]> = [];
+    const snapPlayers: Array<{ id?: string; nodeId?: string }> = Array.isArray(snap.players) ? snap.players : [];
+    for (const sp of snapPlayers) {
+      if (sp?.nodeId && nodePos.has(sp.nodeId)) playerSpots.push(nodePos.get(sp.nodeId)!);
+    }
+    const nearestPlayer = (p: [number, number, number]): [number, number, number] => {
+      if (playerSpots.length === 0) return [p[0], p[1], p[2] + 1.5];
+      let best = playerSpots[0]!;
+      let bestD = Infinity;
+      for (const s of playerSpots) {
+        const dx = s[0] - p[0], dz = s[2] - p[2];
+        const d = dx * dx + dz * dz;
+        if (d < bestD) { bestD = d; best = s; }
+      }
+      return best;
+    };
+
+    const out: MonsterMotionInput[] = [];
+    const h = snap.haunt ?? {};
+    const boss = h.boss ?? h[hauntType] ?? h.android ?? h.scarecrow ?? h.jack ?? h.spirit ?? h.monster ?? snap.creature ?? null;
+    const bossNode = boss?.nodeId;
+    if (typeof bossNode === 'string' && nodePos.has(bossNode)) {
+      const pos = nodePos.get(bossNode)!;
+      const stunned = Boolean(boss.suppressed || boss.fallen || boss.silverStunned || boss.empShutdown || boss.frozen || boss.fall || (typeof boss.suppressedRemainingMs === 'number' && boss.suppressedRemainingMs > 0));
+      const alert = Boolean(boss.charging || boss.chargingAt || boss.state === 'CHARGE' || boss.state === 'STRIKE' || boss.state === 'HUNT');
+      out.push({
+        id: 'boss',
+        key: hauntType,
+        position: pos,
+        targetPosition: nearestPlayer(pos),
+        stunned,
+        alert,
+        style: stunned ? 'stunned' : alert ? 'lunge' : 'stalk',
+      });
+    }
+    const enemies = Array.isArray(h.enemies) ? h.enemies : (Array.isArray(h.creatures) ? h.creatures : []);
+    for (const e of enemies) {
+      if (out.length >= 6) break;
+      if (!e || e.alive === false || typeof e.id !== 'string' || typeof e.nodeId !== 'string') continue;
+      const pos = nodePos.get(e.nodeId);
+      if (!pos) continue;
+      const stunned = typeof e.stunnedMs === 'number' && e.stunnedMs > 0;
+      out.push({
+        id: e.id,
+        key: typeof e.kind === 'string' && e.kind ? e.kind : 'm-zombie',
+        position: pos,
+        targetPosition: nearestPlayer(pos),
+        stunned,
+        alert: false,
+        style: stunned ? 'stunned' : 'shamble',
+      });
+    }
+    return out;
+  }
 
   let requestedGameType: string =
     typeof options.gameType === 'string' && options.gameType.trim()
@@ -2155,6 +2237,10 @@ export function registerUnifiedHaunt(
       players: players.map((p: any) => ({ ...p, look: sessions.get(p.id)?.look, lookPhoto: sessions.get(p.id)?.photo?.id, facePhoto: sessions.get(p.id)?.face?.id })),
       serverTimeMs: t,
     });
+  });
+
+  app.get('/api/unified/motionbricks/status', (_req: Request, res: Response) => {
+    res.json(motionBricks.getStatus());
   });
 
   // The phone's own picture of its card, so the TV shows exactly what the player dressed. Only for the seat whose secret comes along.
@@ -3277,6 +3363,8 @@ export function registerUnifiedHaunt(
       advanceOverlay(t);
       broadcastSnapshots(false);
       pumpAtmosphere(t);
+      const mbPaused = Boolean(haunt.isHostPaused()) || currentPhase() === 'STOPPED';
+      motionBricks.step(activePackage.roomId, t, mbPaused, mbPaused ? [] : collectActiveMonstersForMotionBricks());
     } catch (err) {
       console.error('[UnifiedHaunt] tick error:', err);
     }
@@ -3301,6 +3389,7 @@ export function registerUnifiedHaunt(
         clearTimeout(poseBroadcastTimer);
         poseBroadcastTimer = null;
       }
+      motionBricks.close();
       clients.clear();
       sessions.clear();
     },

@@ -1,0 +1,189 @@
+"""
+Option A: Real-time LAN Host NVIDIA MotionBricks Sidecar.
+
+Spawned on-demand by host/src/motionbricks-bridge.ts when HAUNT_MOTIONBRICKS=1.
+Reads JSON-line `step` requests from stdin containing active monsters + target spots,
+chains real NVIDIA MotionBricks SOMA neural generations per monster on the host GPU,
+and writes compact 188-byte base64 23-bone frames to stdout at 20-30 Hz.
+"""
+
+from __future__ import annotations
+
+import argparse
+import json
+import math
+import sys
+import time
+from dataclasses import dataclass, field
+from pathlib import Path
+from typing import Dict, List, Tuple
+
+import numpy as np
+
+from soma_motionbricks import SAMPLE_RATE, SomaMotionBricksEngine, horror_style_recipe
+
+
+@dataclass
+class MonsterTrack:
+    monster_id: str
+    key: str
+    style: str = "idle"
+    seq: int = 0
+    phase: float = 0.0
+    history: List[Tuple[np.ndarray, np.ndarray]] = field(default_factory=list)
+    queue_pos: List[np.ndarray] = field(default_factory=list)
+    queue_rot: List[np.ndarray] = field(default_factory=list)
+    queue_foot: List[np.ndarray] = field(default_factory=list)
+    cursor: int = 0
+    last_gen_style: str = ""
+    last_seen_ms: float = 0.0
+
+
+def _build_target_window(
+    engine: SomaMotionBricksEngine,
+    last_pos: np.ndarray,
+    heading: float,
+    style: str,
+    phase: float,
+) -> List[Tuple[np.ndarray, np.ndarray]]:
+    speed, hip_dy, deltas = horror_style_recipe(style, phase)
+    lead_sec = 0.75
+    dist = speed * lead_sec
+    fx, fz = math.sin(heading), math.cos(heading)
+    base_x = float(last_pos[0, 0]) + fx * dist
+    base_z = float(last_pos[0, 2]) + fz * dist
+
+    poses = []
+    for k in range(4):
+        dt = k / SAMPLE_RATE
+        step_speed, step_hip, step_deltas = horror_style_recipe(style, phase + dt * 3.8)
+        px = base_x + fx * step_speed * dt
+        pz = base_z + fz * step_speed * dt
+        poses.append(engine.make_pose((px, pz), heading, step_hip, step_deltas))
+    return poses
+
+
+def run_sidecar(mb_root: Path, hz: int) -> None:
+    try:
+        engine = SomaMotionBricksEngine(mb_root, prefer_cuda=True)
+    except Exception as exc:
+        sys.stdout.write(json.dumps({"type": "error", "message": str(exc)}) + "\n")
+        sys.stdout.flush()
+        return
+
+    sys.stdout.write(json.dumps({"type": "ready", "engine": engine.engine_label}) + "\n")
+    sys.stdout.flush()
+
+    tracks: Dict[str, MonsterTrack] = {}
+    step_frames = max(1, round(SAMPLE_RATE / max(5, min(30, hz))))
+
+    for raw_line in sys.stdin:
+        line = raw_line.strip()
+        if not line:
+            continue
+        try:
+            msg = json.loads(line)
+        except Exception:
+            continue
+        if msg.get("type") != "step":
+            continue
+
+        now_ms = float(msg.get("nowMs") or time.time() * 1000.0)
+        monsters = msg.get("monsters") or []
+        out_list = []
+        total_gen_ms = 0.0
+        gens = 0
+
+        active_ids = set()
+        for m in monsters[:6]:
+            mid = str(m.get("id") or "")
+            mkey = str(m.get("key") or "m-zombie")
+            style = str(m.get("style") or "idle")
+            if not mid:
+                continue
+            active_ids.add(mid)
+
+            pos_arr = m.get("position") or [0.0, 0.0, 0.0]
+            tgt_arr = m.get("targetPosition") or [0.0, 0.0, 1.5]
+            dx = float(tgt_arr[0]) - float(pos_arr[0])
+            dz = float(tgt_arr[2]) - float(pos_arr[2])
+            heading = math.atan2(dx, dz) if (dx * dx + dz * dz) > 1e-4 else 0.0
+
+            tr = tracks.get(mid)
+            if tr is None:
+                tr = MonsterTrack(monster_id=mid, key=mkey, style=style, last_seen_ms=now_ms)
+                _, hip0, d0 = horror_style_recipe(style, 0.0)
+                seed = engine.make_pose((0.0, 0.0), heading, hip0, d0)
+                tr.history = [seed, seed, seed, seed]
+                tracks[mid] = tr
+
+            tr.key = mkey
+            tr.style = style
+            tr.last_seen_ms = now_ms
+
+            remaining = len(tr.queue_pos) - tr.cursor
+            need_gen = remaining <= 6 or tr.last_gen_style != style
+            if need_gen:
+                tr.phase += 1.65
+                targets = _build_target_window(engine, tr.history[-1][0], heading, style, tr.phase)
+                try:
+                    g_pos, g_rot, g_foot, gen_ms = engine.generate(tr.history[-4:], targets, allowed_tokens=(8, 9, 10))
+                    tr.queue_pos = [g_pos[i] for i in range(len(g_pos))]
+                    tr.queue_rot = [g_rot[i] for i in range(len(g_rot))]
+                    tr.queue_foot = [g_foot[i] for i in range(len(g_foot))]
+                    tr.cursor = 0
+                    tr.last_gen_style = style
+                    total_gen_ms += gen_ms
+                    gens += 1
+                except Exception as exc:
+                    sys.stderr.write(f"generate error for {mid}: {exc}\n")
+                    continue
+
+            if not tr.queue_pos:
+                continue
+
+            idx = min(tr.cursor, len(tr.queue_pos) - 1)
+            cur_p = tr.queue_pos[idx]
+            cur_r = tr.queue_rot[idx]
+            cur_f = tr.queue_foot[idx]
+            tr.cursor = min(len(tr.queue_pos), tr.cursor + step_frames)
+
+            # Record played frames into rolling 4-pose context history.
+            tr.history.append((cur_p, cur_r))
+            if len(tr.history) > 8:
+                tr.history = tr.history[-4:]
+
+            tr.seq += 1
+            out_list.append({
+                "id": tr.monster_id,
+                "key": tr.key,
+                "style": tr.style,
+                "seq": tr.seq,
+                "b64": engine.pack_frame_b64(cur_p, cur_r, cur_f),
+            })
+
+        # Prune stale monster tracks
+        for old_id in [k for k, v in tracks.items() if k not in active_ids and (now_ms - v.last_seen_ms) > 15000.0]:
+            del tracks[old_id]
+
+        if out_list:
+            payload = {
+                "type": "poses",
+                "serverTimeMs": now_ms,
+                "genMs": round(total_gen_ms / gens, 2) if gens else 0.0,
+                "monsters": out_list,
+            }
+            sys.stdout.write(json.dumps(payload) + "\n")
+            sys.stdout.flush()
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser()
+    parser.add_argument("--mb-root", default=r"D:\External Tools\motionbricks")
+    parser.add_argument("--hz", type=int, default=20)
+    args = parser.parse_args()
+    run_sidecar(Path(args.mb_root), args.hz)
+
+
+if __name__ == "__main__":
+    main()

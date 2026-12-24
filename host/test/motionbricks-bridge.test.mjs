@@ -1,0 +1,64 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import fs from 'node:fs';
+import { openRoom, start } from './support/wave13-room.mjs';
+
+const MB_ROOT = process.env.HAUNT_MOTIONBRICKS_ROOT || 'D:\\External Tools\\motionbricks';
+const HAS_REAL_MB =
+  fs.existsSync(`${MB_ROOT}\\.venv\\Scripts\\python.exe`) &&
+  fs.existsSync(`${MB_ROOT}\\motionbricks\\assets\\onnx\\soma\\mmm_v6_soma_fp16.onnx`) &&
+  fs.statSync(`${MB_ROOT}\\motionbricks\\assets\\onnx\\soma\\mmm_v6_soma_fp16.onnx`).size > 10_000_000;
+
+test('MotionBricks bridge defaults safely to offline fallback without GPU dependency', async (t) => {
+  const room = await openRoom(t, 'minotaur', { motionBricks: false });
+  const res = await fetch(`http://127.0.0.1:${room.port}/api/unified/motionbricks/status`);
+  assert.equal(res.status, 200);
+  const status = await res.json();
+  assert.equal(status.enabled, false);
+  assert.equal(status.ready, false);
+  assert.equal(status.engine, 'offline-fallback');
+});
+
+test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO and halts on ALL-STOP', { skip: !HAS_REAL_MB }, async (t) => {
+  const room = await openRoom(t, 'minotaur', {
+    motionBricks: true,
+    motionBricksRoot: MB_ROOT,
+    tickMs: 50,
+    now: () => Date.now(),
+  });
+
+  // Wait for real ONNX model to finish loading in sidecar (up to 45s).
+  const deadline = Date.now() + 45_000;
+  let status = null;
+  while (Date.now() < deadline) {
+    const res = await fetch(`http://127.0.0.1:${room.port}/api/unified/motionbricks/status`);
+    status = await res.json();
+    if (status.ready) break;
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  assert.ok(status && status.ready, `sidecar failed to become ready: ${JSON.stringify(status)}`);
+  assert.match(status.engine, /^motionbricks-soma-fp16:/);
+
+  const host = await room.join('Alex');
+  await host.phase('begin', 'PREP');
+
+  const poseDeadline = Date.now() + 15_000;
+  const poseEvents = () => host.events.filter((e) => e.event === 'monsterPoses');
+  while (Date.now() < poseDeadline && poseEvents().length === 0) {
+    await new Promise((r) => setTimeout(r, 150));
+  }
+  assert.ok(poseEvents().length > 0, 'expected live monsterPoses packet from MotionBricks sidecar');
+  const pkt = poseEvents()[0].body;
+  assert.ok(Array.isArray(pkt.monsters) && pkt.monsters.length >= 1);
+  const boss = pkt.monsters.find((m) => m.id === 'boss');
+  assert.ok(boss, 'expected boss pose in monsterPoses');
+  const raw = Buffer.from(boss.b64, 'base64');
+  assert.equal(raw.length, 188, 'expected compact 188-byte SOMA 23-bone pose frame');
+
+  // ALL-STOP must immediately halt further monster pose broadcasts.
+  room.server.unified.triggerUnifiedAllStop('test', 'safety-check');
+  await new Promise((r) => setTimeout(r, 250));
+  const countAfterStop = poseEvents().length;
+  await new Promise((r) => setTimeout(r, 400));
+  assert.equal(poseEvents().length, countAfterStop, 'monsterPoses must stop during ALL-STOP');
+});
