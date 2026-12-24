@@ -3,6 +3,7 @@ using ARPartyHorror.Haunt.Bodycam;
 using ARPartyHorror.Rendering;
 using UnityEngine;
 using UnityEngine.UI;
+using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
 
 namespace ARPartyHorror.Haunt
@@ -147,7 +148,7 @@ namespace ARPartyHorror.Haunt
     {
         public const string LensShader = "Hidden/Haunt/Lens";
         public const string HiddenKey = "s-hidden", StatueKey = "s-statue", PeekerKey = "s-peeker";
-        private const string AskedPref = "haunt.ear.asked";
+        internal const string AskedPref = "haunt.ear.asked";
         private static readonly int LensId = Shader.PropertyToID("_HauntLens"), ChargeId = Shader.PropertyToID("_Charge"),
             OpenId = Shader.PropertyToID("_Open"), AgeId = Shader.PropertyToID("_Age");
 
@@ -175,6 +176,9 @@ namespace ARPartyHorror.Haunt
         private RectTransform photoCard;
         private RawImage photo;
         private RenderTexture picture;
+
+        /// <summary>Stretches the wait between scares. Set from the onboarding profile.</summary>
+        public static float Pace = 1f;
 
         public RoomScare Active { get; private set; }
         public bool Lunging => Active == RoomScare.Lens && lunge >= 0f;
@@ -281,7 +285,8 @@ namespace ARPartyHorror.Haunt
                 feet = Beside(eye, forward, 100f, 160f);
                 return RoomScareLogic.StatueFits(view) && Appear(scare, StatueKey, eye, forward, false, true);
             }
-            ReadWalls();
+            walls.Clear();
+            if (room != null && room.Planes != null) ReadWalls(room.Planes, walls);
             return DoorwayFinder.TryFind(walls, eye, forward, out Doorway opening) && BeginDoorway(opening, eye, forward);
         }
 
@@ -444,11 +449,8 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private void ReadWalls()
+        internal static void ReadWalls(ARPlaneManager planes, List<WallPanel> walls)
         {
-            walls.Clear();
-            var planes = room != null ? room.Planes : null;
-            if (planes == null) return;
             foreach (var plane in planes.trackables)
             {
                 if (plane.alignment != PlaneAlignment.Vertical || plane.trackingState != TrackingState.Tracking || plane.subsumedBy != null) continue;
@@ -488,7 +490,7 @@ namespace ARPartyHorror.Haunt
             if (figure != null) figure.SetActive(false);
             if (jambs != null) jambs.SetActive(false);
             heardFor = 0f;
-            next = clock + RoomScareLogic.GapSeconds + RoomScareLogic.GapSpreadSeconds * (float)random.NextDouble();
+            next = clock + (RoomScareLogic.GapSeconds + RoomScareLogic.GapSpreadSeconds * (float)random.NextDouble()) * Pace;
         }
 
         /// <summary>ALL-STOP, a pause, lost tracking, the end of a round: everything is gone at once, the photo too.</summary>

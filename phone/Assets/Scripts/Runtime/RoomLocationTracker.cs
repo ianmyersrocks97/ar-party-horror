@@ -42,6 +42,8 @@ namespace ARPartyHorror
         public bool IsActive { get; private set; }
         public bool IsConfigured => !string.IsNullOrEmpty(mapBase);
         public bool ResumePending { get; private set; }
+        /// <summary>AR runs on this phone alone: no PC, no room frame, nothing is sent.</summary>
+        public bool Solo { get; private set; }
         public bool ShareSiteLocation = false;
 
         /// <summary>Maximum allowed timestamp delta (ms) between XRCpuImage and matched AR camera pose.</summary>
@@ -187,6 +189,20 @@ namespace ARPartyHorror
             if (IsActive || !isActiveAndEnabled) return;
             ResumePending = false;
             if (string.IsNullOrEmpty(mapBase)) { Status("Connect to a completed PC room map first."); return; }
+            Launch(registration, acceptsFrame, pairingAccepted);
+        }
+
+        /// <summary>Camera, planes and depth without a paired PC, for the onboarding.</summary>
+        public void BeginSolo()
+        {
+            if (IsActive || !isActiveAndEnabled) return;
+            ResumePending = false;
+            Solo = true;
+            Launch(null, null, null);
+        }
+
+        private void Launch(JObject registration, Func<string, bool> acceptsFrame, Action pairingAccepted)
+        {
             BeforeTrackingStarts?.Invoke();
             IsActive = true;
             generation++;
@@ -239,6 +255,7 @@ namespace ARPartyHorror
             if (ARSession.state == ARSessionState.NeedsInstall) yield return ARSession.Install();
             if (ARSession.state == ARSessionState.Unsupported || ARSession.state == ARSessionState.NeedsInstall)
             { Fail("Install or update Google Play Services for AR, then try again."); yield break; }
+            if (Solo) yield break;
 
             if (registration == null)
                 yield return RequestRegistration(mapBase, uploadToken, data => registration = data);
@@ -1137,7 +1154,7 @@ namespace ARPartyHorror
             bool wasActive = IsActive;
             string oldUrl = string.IsNullOrEmpty(trackerId) ? null : TrackerUrl("");
             string oldToken = trackerToken;
-            IsActive = false;
+            IsActive = Solo = false;
             generation++;
             gameLocation?.SetRoomActive(false);
             foreach (var request in new List<UnityWebRequest>(requests)) request.Abort();
