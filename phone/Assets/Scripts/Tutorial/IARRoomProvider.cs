@@ -18,12 +18,14 @@ namespace ARPartyHorror.Haunt.Tutorial
         public readonly List<Vector3[]> floors = new List<Vector3[]>(), tops = new List<Vector3[]>();
         /// <summary>Above the floor; 0 when nobody looked up.</summary>
         public float ceiling;
+        /// <summary>Seconds of tracking so far, to tell what was seen lately.</summary>
+        public float clock;
         /// <summary>Windows, doors, shelves, vents: seen at least twice in the camera picture.</summary>
         public readonly List<RoomFeature> features = new List<RoomFeature>();
         /// <summary>Where two walls really meet, from inside the room. y is the floor's business.</summary>
         public readonly List<Vector3> corners = new List<Vector3>();
 
-        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); floors.Clear(); tops.Clear(); ceiling = 0f; features.Clear(); corners.Clear(); }
+        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); floors.Clear(); tops.Clear(); ceiling = clock = 0f; features.Clear(); corners.Clear(); }
 
         public void Copy(RoomScan from)
         {
@@ -36,6 +38,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             floors.AddRange(from.floors);
             tops.AddRange(from.tops);
             ceiling = from.ceiling;
+            clock = from.clock;
             features.AddRange(from.features);
             corners.AddRange(from.corners);
         }

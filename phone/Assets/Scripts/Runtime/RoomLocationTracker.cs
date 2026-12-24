@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
 using ARPartyHorror.Haunt;
+using ARPartyHorror.Haunt.Tutorial;
 using ARPartyHorror.Spatial;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -47,9 +48,13 @@ namespace ARPartyHorror
         public bool Solo { get; private set; }
         /// <summary>The room frame this phone lined itself up with, without a PC map; null when it did not.</summary>
         public string LocalFrame { get; private set; }
-        private ARAnchor doorAnchor;
+        /// <summary>Everything that tells where the walked room is, at the same time.</summary>
+        public RoomLayers Layers { get; } = new RoomLayers();
+        /// <summary>What this phone knows of the walls and things around it.</summary>
+        public Func<RoomScan> Seen;
+        private readonly Dictionary<RoomLayers.Tie, ARAnchor> anchors = new Dictionary<RoomLayers.Tie, ARAnchor>();
         private Matrix4x4 localRoomToAr;
-        private float nextLocal, pictureAge;
+        private float nextLocal, nextShown, nextLayers, pictureAge;
         private bool pictureSeen;
         private const float PictureLostSeconds = 6f;
         public bool ShareSiteLocation = false;
@@ -213,15 +218,19 @@ namespace ARPartyHorror
         /// The player stood at the doorway and tapped START: from now on this phone knows where the scanned room is, on its own.
         /// ARCore carries it; when tracking comes back after a gap the same alignment holds again.
         /// </summary>
-        public bool SetLocalRoom(string frame, Matrix4x4 arFromUnityRoom)
+        /// <param name="offMeters">How far off that may be: nothing for the phone that scanned, a step for one that stood in "the same" doorway.</param>
+        public bool SetLocalRoom(string frame, Matrix4x4 arFromUnityRoom, float offMeters = 0.02f, float offDegrees = 0.5f)
         {
             if (!IsActive || !Solo || arCamera == null || gameLocation == null || !gameLocation.SetSessionFrame(frame)) return false;
             LocalFrame = frameId = frame;
             localRoomToAr = arFromUnityRoom;
-            PinDoor();
+            DropAnchors();
+            Layers.Begin(arFromUnityRoom, offMeters, offDegrees);
+            Anchor(localRoomToAr.GetColumn(3), localRoomToAr.rotation);   // the doorway
             lastConvention = RoomFrameConvention.RoomRhYUp;
             hasExplicitFrameConvention = true;
             nextLocal = 0f;
+            nextLayers = Time.unscaledTime + 1f;
             PumpLocal();
             AlignmentUpdated?.Invoke(arFromUnityRoom, 1f);
             return true;
@@ -236,16 +245,28 @@ namespace ARPartyHorror
             return true;
         }
 
-        /// <summary>One real anchor at the doorway carries the whole room, so all its things move together when ARCore corrects itself.</summary>
-        private void PinDoor()
+        /// <summary>Where the mark on another phone's screen is in this phone's world, while the camera sees it.</summary>
+        public bool TrySeeScreenMark(out Matrix4x4 arFromMark)
         {
-            if (doorAnchor != null) Destroy(doorAnchor.gameObject);
-            doorAnchor = null;
+            arFromMark = Matrix4x4.identity;
+            return ARSession.state == ARSessionState.SessionTracking && roomMarker != null && roomMarker.TryGetMarker(RoomMarkerSource.OnScreen, out arFromMark);
+        }
+
+        private void DropAnchors()
+        {
+            foreach (ARAnchor anchor in anchors.Values) if (anchor != null) Destroy(anchor.gameObject);
+            anchors.Clear();
+        }
+
+        /// <summary>Real anchors carry the room, the first at the doorway and more along the way: near things then move with what is near them.</summary>
+        private void Anchor(Vector3 place, Quaternion turned)
+        {
             if (rig == null || rig.GetComponent<ARAnchorManager>() == null || ARSession.state != ARSessionState.SessionTracking) return;
-            var at = new GameObject("Haunt doorway anchor");
-            at.transform.SetPositionAndRotation(localRoomToAr.GetColumn(3), localRoomToAr.rotation);
-            doorAnchor = at.AddComponent<ARAnchor>();
-            doorAnchor.destroyOnRemoval = false;
+            var at = new GameObject("Haunt room anchor");
+            at.transform.SetPositionAndRotation(place, turned);
+            ARAnchor anchor = at.AddComponent<ARAnchor>();
+            anchor.destroyOnRemoval = false;
+            anchors[Layers.Add(place, turned)] = anchor;
         }
 
         /// <summary>Level, whatever the anchor says: a tilt of one degree lifts the far end of the room off its floor.</summary>
@@ -261,11 +282,36 @@ namespace ARPartyHorror
         private void PumpLocal()
         {
             bool tracking = ARSession.state == ARSessionState.SessionTracking;
-            if (tracking && doorAnchor != null && !doorAnchor.pending && doorAnchor.trackingState == TrackingState.Tracking &&
-                TryLevel(doorAnchor.transform.position, doorAnchor.transform.rotation, out Matrix4x4 now)) localRoomToAr = now;
-            if (tracking && Time.unscaledTime >= nextLocal)
+            if (tracking)
+            {
+                Vector3 eye = arCamera.transform.position;
+                foreach (KeyValuePair<RoomLayers.Tie, ARAnchor> pair in anchors)
+                {
+                    ARAnchor anchor = pair.Value;
+                    RoomLayers.Tie tie = pair.Key;
+                    Matrix4x4 level = default;
+                    tie.seen = anchor != null && !anchor.pending && anchor.trackingState == TrackingState.Tracking &&
+                        TryLevel(anchor.transform.position, anchor.transform.rotation, out level);
+                    if (!tie.seen) continue;
+                    tie.arAt = level.GetColumn(3);
+                    tie.arTurn = Mathf.Atan2(level.m02, level.m22);
+                }
+                Layers.Carry(eye, Time.unscaledDeltaTime);
+                if (Time.unscaledTime >= nextLayers)
+                {
+                    nextLayers = Time.unscaledTime + 1f;
+                    if (Layers.Solve(Seen?.Invoke(), eye, 1f)) AlignmentUpdated?.Invoke(Layers.ArFromRoom, 1f);
+                    if (Layers.WantsTie(eye)) Anchor(eye, Quaternion.LookRotation(RoomWalk.Ahead(arCamera.transform)));
+                }
+            }
+            Matrix4x4 shown = Layers.Shown;
+            bool moved = Vector3.Distance(shown.GetColumn(3), localRoomToAr.GetColumn(3)) > AlignmentApplyPositionEpsilonMeters ||
+                Quaternion.Angle(shown.rotation, localRoomToAr.rotation) > AlignmentApplyRotationEpsilonDegrees;
+            if (tracking && (Time.unscaledTime >= nextLocal || moved && Time.unscaledTime >= nextShown))
             {
                 nextLocal = Time.unscaledTime + 1f;
+                nextShown = Time.unscaledTime + 0.1f;
+                localRoomToAr = shown;
                 hasAlignment = gameLocation.SetRoomAlignment(LocalFrame, localRoomToAr, latestUnityMarkers);
             }
             roomPositionFresh = tracking && hasAlignment;
@@ -468,7 +514,7 @@ namespace ARPartyHorror
         private void PumpMarker()
         {
             if (localizing || reportTrackingLoss || roomMarker == null || Time.unscaledTime < nextMarker ||
-                ARSession.state != ARSessionState.SessionTracking || !roomMarker.TryGetMarker(out var arFromMarker)) return;
+                ARSession.state != ARSessionState.SessionTracking || !roomMarker.TryGetMarker(RoomMarkerSource.Printed, out var arFromMarker)) return;
             // The PC wants three agreeing looks inside five seconds.
             nextMarker = Time.unscaledTime + (hasAlignment && roomPositionFresh ? 1.5f : 0.35f);
             localizing = true;
@@ -1248,8 +1294,7 @@ namespace ARPartyHorror
             if (cameraManager != null) { cameraManager.frameReceived -= OnCameraFrame; cameraManager.frameReceived -= OnPicture; }
             ARSession.stateChanged -= OnTrackingStateChanged;
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
-            if (doorAnchor != null) Destroy(doorAnchor.gameObject);
-            doorAnchor = null;
+            DropAnchors();
             if (session != null) session.enabled = false;
             if (rig != null) { rig.SetActive(false); Destroy(rig); }
             rig = null;

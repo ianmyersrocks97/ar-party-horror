@@ -162,6 +162,7 @@ namespace ARPartyHorror.Haunt
         /// </summary>
         public void Spot(RoomFeature seen)
         {
+            seen.seen = clock;
             // The biggest overlap wins, whatever it was called: a door is not also a cabinet.
             RoomFeature known = features.Find(f => Vector3.Dot(f.inward, seen.inward) > 0.8f && Overlap(f, seen) > 0.4f);
             if (known == null) { if (features.Count < 64) features.Add(seen); return; }
@@ -171,6 +172,7 @@ namespace ARPartyHorror.Haunt
                 return;
             }
             known.hits = Mathf.Min(known.hits + 1, 8);
+            known.seen = clock;
             if (seen.partial)
             {
                 if (known.partial) Join(known, seen);
@@ -228,6 +230,7 @@ namespace ARPartyHorror.Haunt
         public void Settle(float dt)
         {
             clock += dt;
+            Scan.clock = clock;
             gone.Clear();
             settled.Clear();
             Scan.walls.Clear();

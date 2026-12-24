@@ -24,6 +24,8 @@ namespace ARPartyHorror.Haunt
         public int hits;
         /// <summary>Its end was outside the picture so far: it is at least this wide.</summary>
         public bool partial;
+        /// <summary>When it was last seen, on the clock of the room's memory.</summary>
+        public float seen;
         /// <summary>One picture may be wrong; two from different moments that agree are believed.</summary>
         public bool Sure => hits >= 2;
         public Vector3 Right => Vector3.Cross(Vector3.up, -inward);

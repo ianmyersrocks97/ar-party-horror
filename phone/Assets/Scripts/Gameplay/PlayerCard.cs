@@ -223,16 +223,18 @@ namespace ARPartyHorror.Haunt
         // Seen from the lens: x to the right, y up, z toward it. Hand models: wrist at the origin, length 1.
         private const float HandSize = 1.12f, HandX = -0.14f, HandY = -1.46f, FingerY = -1.7f; // every sign comes up in front of the chest
 
+        /// <summary>The way every raised forearm points. The open signs have this bend baked into their wrist (hand.py, FORE and SIGN).</summary>
+        private static readonly Vector3 Forearm = new Vector3(0.42f, 0.5f, 0.76f), Raised = new Vector3(0.22f, 1f, 0.2f);
+
         private static (string model, Vector3 thumb, Vector3 fingers) Sign(string hand)
         {
             switch (hand)
             {
-                case "finger": return ("hand-finger", new Vector3(-1f, 0.05f, 0f), new Vector3(0.04f, 1f, 0f)); // back of the hand
-                case "thumb": return ("hand-thumb", new Vector3(-0.2f, 1f, 0.05f), new Vector3(0.42f, 0.5f, 0.76f));
+                case "finger": return ("hand-finger", new Vector3(-1f, 0.22f, 0f), Raised); // back of the hand
+                case "thumb": return ("hand-thumb", new Vector3(-0.2f, 1f, 0.05f), Forearm);
                 case "rod": return ("hand-grip", new Vector3(-0.35f, 1f, -0.2f), new Vector3(0.46f, 0.62f, 0.62f));
                 case "bag": return ("hand-fist", new Vector3(1f, -0.1f, -0.3f), new Vector3(0.45f, 0.5f, 0.74f));
-                case "shaka": return ("hand-shaka", new Vector3(1f, -0.25f, 0f), new Vector3(0.25f, 1f, 0f));
-                default: return ("hand-" + hand, new Vector3(1f, -0.14f, 0f), new Vector3(0.14f, 1f, 0f));
+                default: return ("hand-" + hand, new Vector3(1f, -0.22f, 0f), Raised);
             }
         }
 
@@ -252,7 +254,7 @@ namespace ARPartyHorror.Haunt
             if (clothes?.sleeve != null)
             {
                 Transform sleeve = Put("sleeve", root, HandSize, Flip(wrist), new Dress { tone = Rgb(clothes.sleeve), toneWas = Color.white });
-                if (sleeve != null) sleeve.localRotation = pose;
+                if (sleeve != null) sleeve.localRotation = fingers == Raised.normalized ? Quaternion.FromToRotation(Flip(fingers), Flip(Forearm)) * pose : pose;
             }
             if (job.grip == null) return;
             float[] g = job.grip;

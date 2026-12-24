@@ -84,7 +84,7 @@ namespace ARPartyHorror.Haunt
             var walls = new JArray(seen.walls.Where(w => !w.fresh).Take(64).Select(w => new JArray(Point(w.a).Concat(Point(w.b)))));
             var openings = new JArray(seen.features.Select(f => (f.centre, f.width)).Concat(seen.doors.Select(d => (d.centre, d.width))).Take(64)
                 .Select(o => new JArray(Point(o.centre).Concat(new JArray(Mathf.Clamp(o.width, 0f, 10f))))));
-            var space = new JObject { ["floors"] = Shapes(seen.floors, 12, 60), ["tables"] = Shapes(seen.tops, 24, 30), ["walls"] = walls, ["openings"] = openings };
+            var space = new JObject { ["floors"] = Shapes(seen.floors, 12, 60), ["tables"] = Shapes(seen.tops, 24, 30), ["walls"] = walls, ["openings"] = openings, ["marks"] = RoomMap.Of(seen, toRoom).ToJson() };
             if (seen.ceiling > 0.5f && seen.ceiling < 20f) space["ceiling"] = seen.ceiling;
             if (compact) space["compact"] = true;
             return space;
@@ -98,12 +98,13 @@ namespace ARPartyHorror.Haunt
     /// <summary>
     /// SCAN ROOM in the lobby: stand in the doorway, walk the floor, FINISH. No PC map. A room that is too small says what is missing
     /// and can be played small all the same: never a dead end.
-    /// The first player walks the room; everybody else stands in the same doorway and taps once.
+    /// The first player walks the room; everybody else stands in the same doorway and taps once, or looks at the mark on the screen of
+    /// a phone that is in the room already. From then on every layer of <see cref="RoomLayers"/> keeps the room in its place.
     /// </summary>
     public sealed class RoomSetup : MonoBehaviour
     {
         public const float LostSeconds = 25f;
-        private enum Step { Closed, Doorway, Walking, Sending }
+        private enum Step { Closed, Ready, Doorway, Walking, Sending }
 
         private static readonly Color Paper = new Color(0.96f, 0.955f, 0.93f), Ink = new Color(0.09f, 0.13f, 0.22f),
             Violet = new Color(0.36f, 0.22f, 0.56f), Green = new Color(0.1f, 0.45f, 0.25f), Faint = new Color(0.27f, 0.3f, 0.36f);
@@ -120,19 +121,27 @@ namespace ARPartyHorror.Haunt
         private RoomHauntEffects room;
         private Step step;
         private bool joining;      // a scan exists: line up only
+        private const float MarkDown = 0.045f, LensDown = 0.02f, Thick = 0.009f, StillSeconds = 0.3f;   // metres from the top of a phone
+        private float nextMap, nextMark, stillFor, bright;
+        private Vector3 stillAt;
+        private Quaternion stillTurn;
+        private string markWords;
         private bool refused;      // chose to play without the camera
         private Camera walkedWith;
         private float opened, darkness, lost, away;
         private string trouble;
 
         private Canvas canvas;
-        private GameObject sheet;
-        private Button launcher, go, again, rescan, small;
+        private GameObject sheet, page;
+        private RawImage mark;
+        private Text pageHint;
+        private Button launcher, go, again, rescan, small, off, done, anew;
         private bool tooSmall;
         private Text title, words, hint, goLabel, launcherLabel;
         private LineRenderer outline;
 
         public bool Open => step != Step.Closed;
+        private bool Showing => page != null && page.activeSelf;
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, RoomHauntEffects effects, TutorialStateMachine intro, PlayerCard playerCard)
         {
@@ -143,6 +152,7 @@ namespace ARPartyHorror.Haunt
             card = playerCard;
             provider = new ArFoundationRoomProvider(t, effects);
             room = effects;
+            t.Seen = () => room != null ? room.Memory.Scan : null;
             if (canvas == null) Build();
         }
 
@@ -178,6 +188,99 @@ namespace ARPartyHorror.Haunt
             Show(sheet, Open);
             if (room != null && room.Eyes != null) room.Eyes.Scanning = Open;
             if (Open) Advance();
+            if (Showing) HoldMark();
+            else LookForMark(joined);
+            // What the scanning phone saw, so this one can recognise it.
+            if (joined && LinedUp && tracker.Layers.Map == null && Time.unscaledTime >= nextMap)
+            {
+                nextMap = Time.unscaledTime + 5f;
+                string frame = tracker.LocalFrame;
+                client.GetPlaySpace((code, json) =>
+                {
+                    if (tracker.LocalFrame == frame && (code == 200 || code == 404)) tracker.Layers.Map = code == 200 ? RoomMap.Read(json, frame) : new RoomMap();
+                });
+            }
+        }
+
+        // ------------------------------------------------------------------ the mark on a screen
+
+        private void ShowPage(bool on)
+        {
+            if (page == null || on == page.activeSelf) return;
+            page.SetActive(on);
+            markWords = null;
+            stillFor = 0f;
+            if (!on) { Screen.brightness = bright; return; }
+            bright = Screen.brightness;
+            Screen.brightness = 1f;
+            if (mark.texture == null) mark.texture = RoomMarkerSource.Picture("screen-mark");
+            // At its true size: that is how the other phone knows how far away it is.
+            float dots = (Screen.dpi > 0f ? Screen.dpi : 420f) / 0.0254f / canvas.scaleFactor;
+            mark.rectTransform.sizeDelta = Vector2.one * (RoomMarkerSource.ScreenMeters * dots);
+            mark.rectTransform.anchoredPosition = new Vector2(0f, -MarkDown * dots);
+        }
+
+        /// <summary>Where the mark on a screen is in the world of the phone that shows it. Y out of the screen, Z to its top.</summary>
+        // ponytail: lenses sit two centimetres below the top on most phones; the few centimetres others differ are inside the doubt of a mark.
+        public static Matrix4x4 MarkOf(Transform lens) => Matrix4x4.TRS(
+            lens.position - lens.up * (MarkDown - LensDown) - lens.forward * Thick, Quaternion.LookRotation(lens.up, -lens.forward), Vector3.one);
+
+        private void HoldMark()
+        {
+            Camera cam = tracker.TrackedCamera;
+            bool ready = LinedUp && tracker.HasAlignment && cam != null && ARSession.state == ARSessionState.SessionTracking;
+            bool upright = Screen.orientation == ScreenOrientation.Portrait;
+            if (ready)
+            {
+                Transform eye = cam.transform;
+                bool still = Vector3.Distance(eye.position, stillAt) < 0.015f && Quaternion.Angle(eye.rotation, stillTurn) < 1.5f;
+                stillFor = still ? stillFor + Time.unscaledDeltaTime : 0f;
+                if (!still) { stillAt = eye.position; stillTurn = eye.rotation; }
+            }
+            bool tells = ready && upright && stillFor > StillSeconds;
+            Set(pageHint, !ready ? "This phone looks for the room. Let its camera see the room." : !upright ? "Hold the phone upright." : markWords ?? (tells ? "Good. Hold it like that." : "Hold still."));
+            if (!tells || Time.unscaledTime < nextMark) return;
+            nextMark = Time.unscaledTime + 3f;   // until the answer is here
+            Matrix4x4 at = tracker.Layers.ArFromRoom.inverse * MarkOf(cam.transform);
+            client.ShowMark(tracker.LocalFrame, at.GetColumn(3), at.rotation, code =>
+            {
+                nextMark = Time.unscaledTime + 0.2f;
+                markWords = code == 409 ? "Another phone is showing its mark. One at a time." : code == 204 ? null : "The PC does not answer.";
+            });
+        }
+
+        private void LookForMark(bool joined)
+        {
+            bool liningUp = step == Step.Doorway && joining;
+            if (!joined || !liningUp && !LinedUp || Time.unscaledTime < nextMark || !tracker.TrySeeScreenMark(out _)) return;
+            nextMark = Time.unscaledTime + 4f;   // until the answer is here
+            string frame = poses.ActivePackage?.frameId;
+            Camera with = tracker.TrackedCamera;
+            client.AskMark((code, json) =>
+            {
+                nextMark = Time.unscaledTime + (LinedUp ? 0.9f : 0.3f);
+                if (code != 200 || with == null || with != tracker.TrackedCamera || !tracker.TrySeeScreenMark(out Matrix4x4 ar) || !TryReadMark(json, frame, out Matrix4x4 at)) return;
+                if (step == Step.Doorway && joining)
+                {
+                    if (RoomLayers.TryFromMark(ar, at, out Matrix4x4 found) && tracker.SetLocalRoom(frame, found, 0.05f, 3f)) Close(false);
+                }
+                else if (LinedUp && tracker.LocalFrame == frame) tracker.Layers.SeeMark(ar, at);
+            });
+        }
+
+        public static bool TryReadMark(string json, string frame, out Matrix4x4 at)
+        {
+            at = Matrix4x4.identity;
+            try
+            {
+                JObject o = JObject.Parse(json);
+                JToken p = o["at"], q = o["turn"];
+                var turn = new Quaternion((float)q[0], (float)q[1], (float)q[2], (float)q[3]);
+                if ((string)o["frameId"] != frame || Mathf.Abs(Quaternion.Dot(turn, turn) - 1f) > 0.05f) return false;
+                at = Matrix4x4.TRS(new Vector3((float)p[0], (float)p[1], (float)p[2]), turn.normalized, Vector3.one);
+                return true;
+            }
+            catch (System.Exception) { return false; }
         }
 
         public const float AwaySeconds = 20f;
@@ -195,18 +298,22 @@ namespace ARPartyHorror.Haunt
             if (!Open) { darkness = BodycamDarknessSettings.DarknessStrength; BodycamDarknessSettings.DarknessStrength = 0f; }
             joining = Walked && !scanAnew;
             refused = false;
-            step = Step.Doorway;
+            step = LinedUp && !scanAnew ? Step.Ready : Step.Doorway;
             opened = Time.unscaledTime;
             trouble = null;
             tooSmall = false;
             provider.Retry();
         }
 
+        /// <summary>Stand in the doorway once more: for a room that sits in the wrong place.</summary>
+        private void LineUpAnew() { step = Step.Doorway; joining = true; trouble = null; }
+
         /// <summary>Without a finished scan the camera is given back and the haunt is played with buttons, as before.</summary>
         private void Close(bool giveUp)
         {
             if (!Open) return;
             step = Step.Closed;
+            ShowPage(false);
             BodycamDarknessSettings.DarknessStrength = darkness;
             if (outline != null) outline.enabled = false;
             if (giveUp && !LinedUp) { if (tracker.LocalFrame != null) tracker.EndTracking(); else provider.Release(); }
@@ -234,21 +341,29 @@ namespace ARPartyHorror.Haunt
             }
             DrawOutline(step == Step.Walking || step == Step.Sending);
 
-            bool door = step == Step.Doorway;
-            Set(title, joining ? "Join the room" : door ? "Scan the room: 1 of 2" : "Scan the room: 2 of 2");
-            Set(words, problem ?? (door
-                ? joining ? "Stand in the same doorway as the first player. Hold the phone up, look straight into the room, tap I'M HERE."
+            if (step == Step.Ready && !LinedUp) step = Step.Doorway;
+            if (step != Step.Ready) ShowPage(false);
+            bool door = step == Step.Doorway, inside = step == Step.Ready;
+            Set(title, inside ? "You are in the room" : joining ? "Join the room" : door ? "Scan the room: 1 of 2" : "Scan the room: 2 of 2");
+            Set(words, problem ?? (inside
+                ? "Bring a friend in: show your mark, and hold it in front of their camera."
+                : door
+                ? joining ? "Point the camera at the mark on a friend's phone, a hand away. Or stand in the same doorway as the first player, look straight into the room, tap I'M HERE."
                           : "Stand in the doorway. Hold the phone up, look straight into the room, tap START."
                 : "Walk once around the floor you will play on. Point the phone at every wall, window, door, shelf and vent, from two steps away."));
             Set(hint, trouble ?? (problem != null ? "" : !ready ? Waiting(cam != null) :
+                inside ? "Holds on to: " + (tracker.Layers.Holding == "" ? "the doorway" : tracker.Layers.Holding) + "." :
                 step == Step.Sending ? "Telling the PC..." :
                 door ? "Ready." : walk.Size.x.ToString("0.0") + " x " + walk.Size.y.ToString("0.0") + " m. " + (RoomEyes.Found(seen) is string found && found != "" ? "Found: " + found + "." : "Look at the walls.")));
-            Set(goLabel, !door ? "FINISH" : joining ? "I'M HERE" : "START");
-            go.interactable = step == Step.Walking || door && ready;
+            Set(goLabel, inside ? "SHOW MY MARK" : !door ? "FINISH" : joining ? "I'M HERE" : "START");
+            go.interactable = inside || step == Step.Walking || door && ready;
             Show(go.gameObject, problem == null);
             Show(again.gameObject, problem != null);
             Show(small.gameObject, step == Step.Walking && tooSmall && problem == null);
-            Show(rescan.gameObject, door && joining && (client.View == null || client.View.phase == "LOBBY"));
+            Show(done.gameObject, inside && problem == null);
+            Show(anew.gameObject, inside);
+            if (off.gameObject.activeSelf == inside) { off.gameObject.SetActive(!inside); B4Ui.Anchor((RectTransform)go.transform, 0.04f, 0.17f, inside ? 0.66f : 0.96f, 0.36f); }
+            Show(rescan.gameObject, (door && joining || inside) && (client.View == null || client.View.phase == "LOBBY"));
         }
 
         /// <summary>Why it takes so long; after a while with the phone's own words, so a screenshot tells what is wrong.</summary>
@@ -268,6 +383,7 @@ namespace ARPartyHorror.Haunt
         private void Go()
         {
             trouble = null;
+            if (step == Step.Ready) { ShowPage(true); return; }
             Camera cam = provider.Camera;
             if (step == Step.Doorway)
             {
@@ -294,7 +410,7 @@ namespace ARPartyHorror.Haunt
         private void LineUp(string frame, string why, bool small = false)
         {
             if (!Open) return;
-            if (frame != null && tracker.SetLocalRoom(frame, walk.ArFromRoom)) { Close(false); return; }
+            if (frame != null && (joining ? tracker.SetLocalRoom(frame, walk.ArFromRoom, 0.3f, 8f) : tracker.SetLocalRoom(frame, walk.ArFromRoom))) { Close(false); return; }
             step = joining ? Step.Doorway : Step.Walking;
             tooSmall = small;
             trouble = (why ?? "The camera lost the room.") + (small ? " Walk more of the floor, or play small." : " Tap again.");
@@ -336,22 +452,49 @@ namespace ARPartyHorror.Haunt
             launcher = Press(canvas.transform, "SCAN ROOM", bold, Violet, Color.white, 0.6f, 0.832f, 0.95f, 0.885f, () => Begin(false));   // where PAIR ROOM stands with a PC map
             launcherLabel = launcher.GetComponentInChildren<Text>();
 
-            var page = new GameObject("Sheet").AddComponent<Image>();
-            page.transform.SetParent(canvas.transform, false);
-            page.color = Paper;
-            B4Ui.Anchor(page.rectTransform, 0.03f, 0.075f, 0.97f, 0.39f);
-            sheet = page.gameObject;
+            var paper = new GameObject("Sheet").AddComponent<Image>();
+            paper.transform.SetParent(canvas.transform, false);
+            paper.color = Paper;
+            B4Ui.Anchor(paper.rectTransform, 0.03f, 0.075f, 0.97f, 0.39f);
+            sheet = paper.gameObject;
             title = Write("Title", bold, 50, Ink, 0.82f, 0.97f);
             words = Write("Words", plain, 38, Ink, 0.52f, 0.81f);
             hint = Write("Hint", bold, 32, Faint, 0.38f, 0.51f);
             go = Press(sheet.transform, "START", bold, Violet, Color.white, 0.04f, 0.17f, 0.96f, 0.36f, Go);
             goLabel = go.GetComponentInChildren<Text>();
             again = Press(sheet.transform, "TRY AGAIN", bold, Violet, Color.white, 0.04f, 0.17f, 0.96f, 0.36f, () => { opened = Time.unscaledTime; provider.Retry(); });
-            Press(sheet.transform, "Play without the camera", plain, new Color(0f, 0f, 0f, 0.07f), Faint, 0.04f, 0.03f, 0.55f, 0.14f, TurnOff);
+            done = Press(sheet.transform, "DONE", bold, Green, Color.white, 0.7f, 0.17f, 0.96f, 0.36f, () => Close(false));
+            anew = Press(sheet.transform, "Line up again", plain, new Color(0f, 0f, 0f, 0.07f), Faint, 0.04f, 0.03f, 0.55f, 0.14f, LineUpAnew);
+            off = Press(sheet.transform, "Play without the camera", plain, new Color(0f, 0f, 0f, 0.07f), Faint, 0.04f, 0.03f, 0.55f, 0.14f, TurnOff);
             rescan = Press(sheet.transform, "Scan again", plain, new Color(0f, 0f, 0f, 0.07f), Faint, 0.58f, 0.03f, 0.96f, 0.14f, () => Begin(true));
             small = Press(sheet.transform, "Play small", bold, Green, Color.white, 0.58f, 0.03f, 0.96f, 0.14f, () => Send(true));
+            done.gameObject.SetActive(false);
+            anew.gameObject.SetActive(false);
             sheet.SetActive(false);
+            BuildPage(bold);
             launcher.gameObject.SetActive(false);
+        }
+
+        /// <summary>The whole screen for the picture, and nothing dark near it. ALL-STOP stays under it.</summary>
+        private void BuildPage(Font bold)
+        {
+            var back = new GameObject("Mark page").AddComponent<Image>();
+            back.transform.SetParent(canvas.transform, false);
+            back.color = Color.white;
+            B4Ui.Anchor(back.rectTransform, 0f, 0f, 1f, 1f);
+            page = back.gameObject;
+            mark = new GameObject("Mark").AddComponent<RawImage>();
+            mark.transform.SetParent(page.transform, false);
+            mark.raycastTarget = false;
+            mark.rectTransform.anchorMin = mark.rectTransform.anchorMax = new Vector2(0.5f, 1f);
+            Text tell = B4Ui.MakeText(page.transform, "Tell", "Turn this screen to your friend's camera, a hand away. Your own camera must still see the room.", 40, bold, TextAnchor.MiddleCenter, Ink);
+            PlayerCard.Fit(tell, 18);
+            B4Ui.Anchor(tell.rectTransform, 0.06f, 0.25f, 0.94f, 0.36f);
+            pageHint = B4Ui.MakeText(page.transform, "Hint", "", 38, bold, TextAnchor.MiddleCenter, Violet);
+            PlayerCard.Fit(pageHint, 18);
+            B4Ui.Anchor(pageHint.rectTransform, 0.06f, 0.2f, 0.94f, 0.245f);
+            Press(page.transform, "DONE", bold, Green, Color.white, 0.2f, 0.11f, 0.8f, 0.19f, () => ShowPage(false));
+            page.SetActive(false);
         }
 
         private Text Write(string name, Font font, int size, Color color, float y0, float y1)

@@ -380,6 +380,59 @@ public static class ThingSheets
         Debug.Log("THINGSHEETS nights");
     }
 
+    /// <summary>The room sheet once the phone is in the room, joining, and the page with the mark.</summary>
+    public static void RoomSheets()
+    {
+        string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
+        var rec = new GameObject("rec").AddComponent<RecHudOverlay>();
+        Call(rec, "Awake");
+        Call(rec, "Update");
+        ((UnityEngine.UI.Button)Get(rec, "_allStop")).gameObject.SetActive(true);
+        var root = new GameObject("root");
+        var tracker = root.AddComponent<ARPartyHorror.RoomLocationTracker>();
+        var poses = root.AddComponent<ARPartyHorror.RoomLocationPoseSource>();
+        var setup = root.AddComponent<RoomSetup>();
+        setup.Bind(root.AddComponent<MinotaurClient>(), tracker, poses, null, null, null);
+        var eye = new GameObject("eye").AddComponent<Camera>();
+        eye.enabled = false;
+        void Set(object on, string name, object to) => on.GetType().GetField(name, Hidden).SetValue(on, to);
+        Set(setup, "provider", new ARPartyHorror.Haunt.Tutorial.SimulatedRoomProvider { Camera = eye });
+        var canvas = (Canvas)Get(setup, "canvas");
+        Canvas over = rec.GetComponentInChildren<Canvas>(true);
+        Set(setup, "joining", true);
+        ((GameObject)Get(setup, "sheet")).SetActive(true);
+        Set(setup, "step", Enum.Parse(typeof(RoomSetup).GetNestedType("Step", System.Reflection.BindingFlags.NonPublic), "Doorway"));
+        Shot(folder + "/room-join.png", () => Call(setup, "Advance"), canvas, over);
+        typeof(ARPartyHorror.RoomLocationTracker).GetProperty("LocalFrame").SetValue(tracker, "f");
+        typeof(ARPartyHorror.RoomLocationPoseSource).GetProperty("ActivePackage").SetValue(poses, new ARPartyHorror.Spatial.RoomPackageV2 { frameId = "f", reconstructionBackend = "arcore-tracked-scan" });
+        typeof(ARPartyHorror.Haunt.RoomLayers).GetProperty("Holding").SetValue(tracker.Layers, "anchor x3, wall x4, window x2, doorway, floor");
+        Set(setup, "step", Enum.Parse(typeof(RoomSetup).GetNestedType("Step", System.Reflection.BindingFlags.NonPublic), "Ready"));
+        Shot(folder + "/room-ready.png", () => { Call(setup, "Advance"); ((UnityEngine.UI.Button)Get(setup, "rescan")).gameObject.SetActive(true); }, canvas, over);
+        Shot(folder + "/room-mark.png", () =>
+        {
+            Call(setup, "ShowPage", true);
+            var mark = (UnityEngine.UI.RawImage)Get(setup, "mark");   // the size of a 420 dpi phone
+            mark.rectTransform.sizeDelta = Vector2.one * 813f;
+            mark.rectTransform.anchoredPosition = new Vector2(0f, -665f);
+            ((UnityEngine.UI.Text)Get(setup, "pageHint")).text = "Good. Hold it like that.";
+        }, canvas, over);
+        Debug.Log("THINGSHEETS room");
+    }
+
+    /// <summary>Every sign of the raised hand, on a long sleeve (top) and a bare arm.</summary>
+    public static void Signs()
+    {
+        ThingRoster r = Things.Roster;
+        size = 420;
+        var cards = new List<Texture2D>();
+        int sleeve = Array.FindIndex(r.beliefs, b => b.sleeve != null), bare = Array.FindIndex(r.beliefs, b => b.arms != null);
+        foreach (int belief in new[] { sleeve, bare })
+            foreach (string sign in new[] { "thumb", "peace", "ok", "rock", "ily", "shaka", "finger", "rod", "bag" })
+                cards.Add(Card(new CardLook(12, belief, Array.FindIndex(r.professions, p => p.hand == sign))));
+        Sheet(Environment.GetEnvironmentVariable("HAUNT_SHEETS") + "/signs.png", cards, 9);
+        Debug.Log("THINGSHEETS signs");
+    }
+
     /// <summary>The camera's glass in a round: a haunt's own buttons, the bag's, the free band of the lens and the names in the room.</summary>
     public static void Glass()
     {

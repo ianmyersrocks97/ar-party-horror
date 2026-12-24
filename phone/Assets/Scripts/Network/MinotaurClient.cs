@@ -893,6 +893,33 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        /// <summary>This phone shows its mark and holds still: where that mark is in the room. Answers the PC's code; 409 when another phone is doing it.</summary>
+        public void ShowMark(string frame, Vector3 at, Quaternion turn, Action<long> done) =>
+            TalkAboutMark(new JObject { ["frameId"] = frame, ["at"] = new JArray(at.x, at.y, at.z), ["turn"] = new JArray(turn.x, turn.y, turn.z, turn.w) }, (code, _) => done(code));
+
+        /// <summary>Where in the room the mark is that another phone shows right now. 404: nobody holds one still.</summary>
+        public void AskMark(Action<long, string> done) => TalkAboutMark(null, done);
+
+        void TalkAboutMark(JObject mine, Action<long, string> done)
+        {
+            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId) || !isActiveAndEnabled) { done(0, null); return; }
+            StartCoroutine(MarkRequest(mine, done));
+        }
+
+        IEnumerator MarkRequest(JObject mine, Action<long, string> done)
+        {
+            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/mark", mine != null ? "PUT" : "GET"))
+            {
+                if (mine != null) req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(mine.ToString(Formatting.None))) { contentType = "application/json" };
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("x-haunt-player-id", _seat.playerId);
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 3;
+                yield return req.SendWebRequest();
+                done(req.responseCode, req.downloadHandler.text);
+            }
+        }
+
         /// <summary>Shows the PC one small camera picture; it answers what is in it and forgets the picture.</summary>
         public IEnumerator LookAtRoom(byte[] jpeg, Action<long, string> done)
         {
