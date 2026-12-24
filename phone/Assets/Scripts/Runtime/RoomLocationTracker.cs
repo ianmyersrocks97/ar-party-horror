@@ -47,7 +47,9 @@ namespace ARPartyHorror
         /// <summary>The room frame this phone lined itself up with, without a PC map; null when it did not.</summary>
         public string LocalFrame { get; private set; }
         private Matrix4x4 localRoomToAr;
-        private float nextLocal;
+        private float nextLocal, pictureAge;
+        private bool pictureSeen;
+        private const float PictureLostSeconds = 6f;
         public bool ShareSiteLocation = false;
 
         /// <summary>Maximum allowed timestamp delta (ms) between XRCpuImage and matched AR camera pose.</summary>
@@ -344,11 +346,15 @@ namespace ARPartyHorror
             origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
             session = rig.AddComponent<ARSession>();
             session.matchFrameRateRequested = false;
+            rig.AddComponent<ARInputManager>();   // starts the phone's motion feed; without it the camera never moves
             ARSession.stateChanged += OnTrackingStateChanged;
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
             Application.onBeforeRender += OnBeforeRenderRecordPose;
             rig.SetActive(true);
             roomMarker = rig.AddComponent<RoomMarkerSource>();
+            pictureSeen = false;
+            pictureAge = 0f;
+            cameraManager.frameReceived += OnPicture;
             RigBuilt?.Invoke(arCamera);
         }
 
@@ -377,8 +383,16 @@ namespace ARPartyHorror
             gameLocation?.InvalidateTracking(true);
         }
 
+        private void OnPicture(ARCameraFrameEventArgs _) { pictureSeen = true; pictureAge = 0f; }
+
         private void Update()
         {
+            // Android may take the camera away for good while the app is in the background. Whoever needs it starts a fresh one.
+            if (IsActive && Solo && pictureSeen && (pictureAge += Mathf.Min(Time.unscaledDeltaTime, 0.1f)) > PictureLostSeconds)
+            {
+                Fail("The camera stopped.");
+                return;
+            }
             if (IsActive && LocalFrame != null && arCamera != null) { PumpLocal(); return; }
             if (!IsActive || string.IsNullOrEmpty(trackerId) || arCamera == null) return;
             if (Time.unscaledTime - lastPoseSuccess > 10)
@@ -1194,7 +1208,7 @@ namespace ARPartyHorror
             foreach (var request in new List<UnityWebRequest>(requests)) request.Abort();
             StopAllCoroutines();
             requests.Clear();
-            if (cameraManager != null) cameraManager.frameReceived -= OnCameraFrame;
+            if (cameraManager != null) { cameraManager.frameReceived -= OnCameraFrame; cameraManager.frameReceived -= OnPicture; }
             ARSession.stateChanged -= OnTrackingStateChanged;
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
             if (session != null) session.enabled = false;

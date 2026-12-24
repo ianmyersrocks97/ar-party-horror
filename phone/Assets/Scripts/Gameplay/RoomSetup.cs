@@ -79,7 +79,9 @@ namespace ARPartyHorror.Haunt
         private IARRoomProvider provider;
         private Step step;
         private bool joining;      // a scan exists: line up only
-        private float opened, darkness, lost;
+        private bool refused;      // chose to play without the camera
+        private Camera walkedWith;
+        private float opened, darkness, lost, away;
         private string trouble;
 
         private Canvas canvas;
@@ -109,8 +111,11 @@ namespace ARPartyHorror.Haunt
         {
             if (client == null || canvas == null) return;
             MinotaurView view = client.View;
-            bool lobby = client.IsJoined && !client.Stopped && client.IsCurrentSession(view) && view.phase == "LOBBY";
-            if (Open && !lobby) Close(true);
+            bool joined = client.IsJoined && client.IsCurrentSession(view);
+            bool lobby = joined && view.phase == "LOBBY";
+            // Back from the background the phone joins again by itself: a short gap must not take the camera away.
+            away = joined ? 0f : away + Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (Open && !MayStay(joined, client.Stopped, view?.phase, joining && Walked, away)) Close(true);
             // Never a dead end once the haunt runs: when this phone is not in the room everybody plays in, or the camera
             // does not find the room again, the haunt goes on with buttons.
             if (!Open && !lobby && view != null && client.IsCurrentSession(view) && tracker.LocalFrame != null)
@@ -121,13 +126,21 @@ namespace ARPartyHorror.Haunt
             else lost = 0f;
 
             bool paired = tracker.IsActive && !tracker.Solo || !string.IsNullOrEmpty(poses.ActivePackage?.jobId);
-            Show(launcher.gameObject, lobby && !Open && !paired && poses.ActivePackage != null && !tutorial.Running && !card.EditorOpen);
+            // In a running haunt only to get back into the scanned room, for instance after the app was closed.
+            bool back = joined && InPlay(view.phase) && Walked && !tracker.IsActive && !refused;
+            Show(launcher.gameObject, (lobby || back) && !client.Stopped && !Open && !paired && poses.ActivePackage != null && !tutorial.Running && !card.EditorOpen);
             string label = LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
             if (launcherLabel.text != label) launcherLabel.text = label;
             launcher.image.color = LinedUp ? Green : Violet;
             Show(sheet, Open);
             if (Open) Advance();
         }
+
+        public const float AwaySeconds = 20f;
+        private static bool InPlay(string phase) => phase == "PREP" || phase == "R1" || phase == "R2" || phase == "R3";
+        /// <summary>The scan sheet belongs to the lobby; lining up with a finished scan is also possible in a running haunt.</summary>
+        public static bool MayStay(bool joined, bool stopped, string phase, bool liningUp, float away) =>
+            !stopped && (joined ? phase == "LOBBY" || liningUp && InPlay(phase) : away < AwaySeconds);
 
         private void LateUpdate() { others.Keep(Open, canvas, card, transform.root); }
         private void OnDisable() { Close(true); others.Keep(false, canvas, card, transform.root); }
@@ -137,6 +150,7 @@ namespace ARPartyHorror.Haunt
         {
             if (!Open) { darkness = BodycamDarknessSettings.DarknessStrength; BodycamDarknessSettings.DarknessStrength = 0f; }
             joining = Walked && !scanAnew;
+            refused = false;
             step = Step.Doorway;
             opened = Time.unscaledTime;
             trouble = null;
@@ -158,6 +172,11 @@ namespace ARPartyHorror.Haunt
             provider.Keep();
             Camera cam = provider.Camera;
             bool ready = cam != null && provider.Tracking;
+            if (step == Step.Walking && cam != null && cam != walkedWith)
+            {
+                step = Step.Doorway;   // a new camera knows nothing of the old doorway
+                trouble = "The camera had to start again. Go back to the doorway.";
+            }
             string problem = provider.Problem;
             if (ready)
             {
@@ -183,7 +202,7 @@ namespace ARPartyHorror.Haunt
             go.interactable = step == Step.Walking || door && ready;
             Show(go.gameObject, problem == null);
             Show(again.gameObject, problem != null);
-            Show(rescan.gameObject, door && joining);
+            Show(rescan.gameObject, door && joining && (client.View == null || client.View.phase == "LOBBY"));
         }
 
         /// <summary>Why it takes so long; after a while with the phone's own words, so a screenshot tells what is wrong.</summary>
@@ -208,6 +227,7 @@ namespace ARPartyHorror.Haunt
             {
                 if (cam == null || !provider.Tracking) return;
                 walk.Begin(cam.transform.position, RoomWalk.Ahead(cam.transform), TutorialRoom.Floor(seen, cam.transform.position));
+                walkedWith = cam;
                 if (!joining) { step = Step.Walking; return; }
                 LineUp(poses.ActivePackage?.frameId, null);
             }
@@ -229,6 +249,7 @@ namespace ARPartyHorror.Haunt
 
         private void TurnOff()
         {
+            refused = true;
             Close(false);
             if (tracker.Solo) tracker.EndTracking();
         }

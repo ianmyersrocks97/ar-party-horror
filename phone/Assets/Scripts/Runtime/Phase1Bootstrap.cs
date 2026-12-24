@@ -86,6 +86,7 @@ namespace ARPartyHorror
             origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
 
             var session = rigRoot.AddComponent<ARSession>();
+            rigRoot.AddComponent<ARInputManager>();
             var planes = rigRoot.AddComponent<ARPlaneManager>();
             planes.requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
             var raycasts = rigRoot.AddComponent<ARRaycastManager>();

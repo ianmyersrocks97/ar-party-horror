@@ -114,7 +114,7 @@ namespace ARPartyHorror
             occlusionManager.requestedEnvironmentDepthMode = EnvironmentDepthMode.Best;
             var origin = rig.AddComponent<XROrigin>(); origin.Origin = rig; origin.Camera = arCamera;
             origin.CameraFloorOffsetObject = offset; origin.CameraYOffset = 0; origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
-            session = rig.AddComponent<ARSession>(); session.matchFrameRateRequested = false;
+            session = rig.AddComponent<ARSession>(); session.matchFrameRateRequested = false; rig.AddComponent<ARInputManager>();
             ARSession.stateChanged += OnTrackingStateChanged; rig.SetActive(true);
             cameraManager.frameReceived += OnCameraFrame;
         }

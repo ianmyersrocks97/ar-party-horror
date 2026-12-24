@@ -87,6 +87,31 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
+        public void TheCameraIsMovedByThePhone()
+        {
+            var root = new GameObject("root");
+            var tracker = root.AddComponent<RoomLocationTracker>();
+            typeof(RoomLocationTracker).GetMethod("BuildRig", Hidden).Invoke(tracker, null);
+            Assert.IsNotNull(((GameObject)typeof(RoomLocationTracker).GetField("rig", Hidden).GetValue(tracker)).GetComponent("ARInputManager"), "nothing starts the motion feed");
+            Assert.IsNotNull(tracker.TrackedCamera.GetComponent("TrackedPoseDriver"));
+            typeof(RoomLocationTracker).GetField("session", Hidden).SetValue(tracker, null);
+            typeof(RoomLocationTracker).GetField("rig", Hidden).SetValue(tracker, null);
+            tracker.EndTracking();
+            Object.DestroyImmediate(root);
+        }
+
+        [Test]
+        public void ComingBackToTheAppKeepsTheScanOpen()
+        {
+            Assert.IsTrue(RoomSetup.MayStay(false, false, "LOBBY", false, 4f), "joining again takes a few seconds");
+            Assert.IsFalse(RoomSetup.MayStay(false, false, "LOBBY", false, RoomSetup.AwaySeconds));
+            Assert.IsTrue(RoomSetup.MayStay(true, false, "LOBBY", false, 0f));
+            Assert.IsFalse(RoomSetup.MayStay(true, false, "PREP", false, 0f), "a new scan is for the lobby");
+            Assert.IsTrue(RoomSetup.MayStay(true, false, "R2", true, 0f), "lining up again is not");
+            Assert.IsFalse(RoomSetup.MayStay(true, true, "LOBBY", false, 0f));
+        }
+
+        [Test]
         public void ACameraThatWasGivenBackDoesNotPauseTheHaunt()
         {
             var root = new GameObject("root");
