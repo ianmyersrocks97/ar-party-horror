@@ -4,6 +4,8 @@ using UnityEngine;
 
 namespace ARPartyHorror.Haunt
 {
+    public enum MonsterPosture { Normal, FacingCorner, FrozenMidStride, CrouchedPeek, HeadSnap }
+
     /// <summary>One monster in the room: an exported sculpt with a gore skin. Movement lives in HauntMonster.shader.</summary>
     public sealed class MonsterBody : MonoBehaviour
     {
@@ -99,14 +101,27 @@ namespace ARPartyHorror.Haunt
         public static bool Paused;
 
         private Transform model;
-        private Material material;
-        private float age, form, slump;
+        private GameObject contactShadow;
+        private Material material, shadowMat;
+        private static Texture2D shadowTex;
+        private float age, form, slump, headSnapRad, headSnapDecay;
 
         public string Key { get; private set; }
         public float Height { get; private set; }
         public bool Stunned { get; set; }
         /// <summary>It can be struck now: a red edge.</summary>
         public bool Alert { get; set; }
+        /// <summary>Uncanny posture: Normal, FacingCorner (Blair Witch), FrozenMidStride, CrouchedPeek, or HeadSnap.</summary>
+        public MonsterPosture Posture { get; set; }
+        /// <summary>Extra retroreflective eye-shine boost (0..2) so eyes glint in deep darkness before the body resolves.</summary>
+        public float EyeShine { get; set; } = 0.6f;
+
+        /// <summary>Triggers an instant 0.12s neck-snap twitch toward the camera (e.g. when caught in the flashlight beam).</summary>
+        public void TriggerHeadSnap(float directionSign = 1f)
+        {
+            headSnapRad = Mathf.Clamp(directionSign, -1f, 1f) * 1.15f;
+            headSnapDecay = 1.6f;
+        }
 
         /// <summary>Gives <paramref name="owner"/> a monster, or swaps the one it has. Null when the sculpt is not in the build.</summary>
         public static MonsterBody Ensure(GameObject owner, string key)
@@ -184,8 +199,41 @@ namespace ARPartyHorror.Haunt
             }
             material.SetFloat("_Height", sculptHeight);
             model.localScale *= look.height / sculptHeight;
+            BuildContactShadow(look.height);
             Apply();
             return true;
+        }
+
+        private void BuildContactShadow(float height)
+        {
+            if (shadowTex == null)
+            {
+                const int n = 64;
+                shadowTex = new Texture2D(n, n, TextureFormat.RGBA32, false) { name = "MonsterContactShadow", wrapMode = TextureWrapMode.Clamp };
+                var px = new Color32[n * n];
+                for (int y = 0; y < n; y++)
+                    for (int x = 0; x < n; x++)
+                    {
+                        float dx = (x + 0.5f) / n * 2f - 1f, dy = (y + 0.5f) / n * 2f - 1f;
+                        float a = Mathf.Pow(Mathf.Clamp01(1f - Mathf.Sqrt(dx * dx + dy * dy)), 1.9f) * 0.68f;
+                        px[y * n + x] = new Color32(4, 3, 6, (byte)(a * 255f));
+                    }
+                shadowTex.SetPixels32(px);
+                shadowTex.Apply(false, false);
+            }
+            Shader s = Shader.Find("Sprites/Default");
+            if (s == null) return;
+            shadowMat = new Material(s) { mainTexture = shadowTex };
+            contactShadow = GameObject.CreatePrimitive(PrimitiveType.Quad);
+            contactShadow.name = "ContactShadow";
+            contactShadow.layer = 2;
+            RoomHauntEffects.Release(contactShadow.GetComponent<Collider>());
+            RoomHauntEffects.Dress(contactShadow.GetComponent<MeshRenderer>(), shadowMat);
+            contactShadow.transform.SetParent(model, false);
+            contactShadow.transform.localPosition = new Vector3(0f, 0.015f, 0f);
+            contactShadow.transform.localRotation = Quaternion.Euler(90f, 0f, 0f);
+            float diameter = Mathf.Clamp(height * 0.42f, 0.35f, 1.05f) / Mathf.Max(model.localScale.x, 0.01f);
+            contactShadow.transform.localScale = new Vector3(diameter, diameter, 1f);
         }
 
         private void OnEnable() { form = 0f; }
@@ -208,9 +256,9 @@ namespace ARPartyHorror.Haunt
                 floor = new Vector3(eye.x + away.x, floor.y, eye.z + away.z);
                 if (Walls != null) floor = WallGuard.Pull(Walls, eye, floor, 0.3f);   // stepping back must not take it through the wall
             }
-            Quaternion facing = Quaternion.LookRotation(-away.normalized, Vector3.up);
+            Quaternion facing = Quaternion.LookRotation(Posture == MonsterPosture.FacingCorner ? away.normalized : -away.normalized, Vector3.up);
             float dt = Paused ? 0f : Time.unscaledDeltaTime;
-            model.SetPositionAndRotation(floor, form <= 0f ? facing : Quaternion.Slerp(model.rotation, facing, dt * 3f));
+            model.SetPositionAndRotation(floor, form <= 0f ? facing : Quaternion.Slerp(model.rotation, facing, dt * (Posture == MonsterPosture.FrozenMidStride ? 0.4f : 3f)));
         }
 
         // ---------------------------------------------------------------- standing in the walked room
@@ -256,9 +304,11 @@ namespace ARPartyHorror.Haunt
         public void Advance(float dt)
         {
             if (material == null) return;
-            if (!Still) age += dt * (Stunned ? 0.35f : 1f);
+            bool frozen = Still || Posture == MonsterPosture.FrozenMidStride;
+            if (!frozen) age += dt * (Stunned ? 0.35f : 1f);
             form = Mathf.MoveTowards(form, 1f, dt / 0.9f);
             slump = Mathf.MoveTowards(slump, Stunned ? 1f : 0f, dt * 2.5f);
+            if (Mathf.Abs(headSnapRad) > 0.001f) headSnapRad = Mathf.MoveTowards(headSnapRad, 0f, dt * headSnapDecay);
             Apply();
         }
 
@@ -268,6 +318,10 @@ namespace ARPartyHorror.Haunt
             material.SetFloat("_Form", form);
             material.SetFloat("_Slump", slump);
             material.SetFloat("_Alert", Alert ? 0.55f + 0.45f * Mathf.Sin(age * 3f) : 0f);
+            float crouch = Posture == MonsterPosture.CrouchedPeek ? 1f : 0f;
+            float stiff = Posture == MonsterPosture.FacingCorner || Posture == MonsterPosture.FrozenMidStride ? 1f : 0f;
+            float snap = Posture == MonsterPosture.FacingCorner ? headSnapRad : headSnapRad;
+            material.SetVector("_Posture", new Vector4(snap, crouch, stiff, EyeShine));
         }
 
         /// <summary>
@@ -317,8 +371,11 @@ namespace ARPartyHorror.Haunt
             form = slump = 0f;
             if (model != null) Kill(model.gameObject);
             if (material != null) Kill(material);
+            if (shadowMat != null) Kill(shadowMat);
             model = null;
+            contactShadow = null;
             material = null;
+            shadowMat = null;
         }
 
         private static void Kill(UnityEngine.Object o)
@@ -326,6 +383,6 @@ namespace ARPartyHorror.Haunt
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
         }
 
-        private void OnDestroy() { if (material != null) Kill(material); }
+        private void OnDestroy() { if (material != null) Kill(material); if (shadowMat != null) Kill(shadowMat); }
     }
 }

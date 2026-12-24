@@ -37,6 +37,8 @@ namespace ARPartyHorror.Haunt
     [Serializable] public sealed class MinotaurPoseError { public string code; public string message; public string sampleFrameId; public string expectedFrameId; }
     [Serializable] public sealed class MinotaurPeerPose { public string playerId; public float[] position; public float[] rotation; public string trackingState; public double timestampMs; }
     [Serializable] public sealed class MinotaurPartyPoses { public string roomId; public string frameId; public int mapRevision; public MinotaurPeerPose[] poses; public double serverTimeMs; }
+    [Serializable] public sealed class MinotaurPeerHead { public string playerId; public string name; public float[] position; public float[] rotation; public string trackingState; public string facePhoto; public double timestampMs; }
+    [Serializable] public sealed class MinotaurPeerHeads { public string roomId; public string frameId; public int mapRevision; public MinotaurPeerHead[] heads; public double serverTimeMs; }
     [Serializable]
     public sealed class MinotaurPoseUpdatePayload
     {
@@ -276,6 +278,7 @@ namespace ARPartyHorror.Haunt
         public event Action<MinotaurHostChangedEvent> HostChanged;
         public event Action<MinotaurForbiddenZone> ForbiddenZoneWarning;
         public event Action<MinotaurPartyPoses> PartyPosesReceived;
+        public event Action<MinotaurPeerHeads> PeerHeadsReceived;
         public event Action<AtmosphereMessage> AtmosphereReceived;
         public event Action<string, MinotaurPackageHeader, bool> RoomPackageReady; // json, header, fromCache(304)
         public event Action<string> RoomPackageFailed;
@@ -431,6 +434,7 @@ namespace ARPartyHorror.Haunt
             _socket.OnUnityThread("unifiedHostChanged", r => { if (gen == _socketGeneration) HandleHostChanged(SafeGet<MinotaurHostChangedEvent>(r)); });
             _socket.OnUnityThread("roomPackageUpdated", r => { if (gen == _socketGeneration) HandlePackageAnnounced(SafeGet<MinotaurPackageAnnouncement>(r)); });
             _socket.OnUnityThread("partyPoses", r => { if (gen == _socketGeneration) { var p = SafeGet<MinotaurPartyPoses>(r); if (p != null) PartyPosesReceived?.Invoke(p); } });
+            _socket.OnUnityThread("peerHeads", r => { if (gen == _socketGeneration) { var h = SafeGet<MinotaurPeerHeads>(r); if (h != null) PeerHeadsReceived?.Invoke(h); } });
             _socket.OnUnityThread("atmosphere", r => { if (gen == _socketGeneration) { var a = SafeGet<AtmosphereMessage>(r); if (a != null) AtmosphereReceived?.Invoke(a); } });
             _socket.OnUnityThread("forbiddenZoneWarning", r => { if (gen == _socketGeneration) { var f = SafeGet<MinotaurForbiddenZone>(r); if (f != null) ForbiddenZoneWarning?.Invoke(f); } });
             _socket.OnUnityThread("poseError", r =>
@@ -843,6 +847,23 @@ namespace ARPartyHorror.Haunt
             if (png != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostLookPhoto(png));
         }
 
+        /// <summary>Aligned selfie face JPEG for linked-phone 3D head painting (LAN-only, RAM-only on host).</summary>
+        public void SendFacePhoto(byte[] jpg)
+        {
+            if (jpg != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostFacePhoto(jpg));
+        }
+
+        public void DeleteFacePhoto()
+        {
+            if (_seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(DeleteFacePhotoRequest());
+        }
+
+        public void FetchFacePhoto(string id, Action<Texture2D> done)
+        {
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(_baseUrl) || !isActiveAndEnabled) { done?.Invoke(null); return; }
+            StartCoroutine(GetFacePhoto(id, done));
+        }
+
         /// <summary>The floor this phone walked, in the room frame of the doorway, and what it saw there. Answers the new frame id, or null, the reason, and whether the room is just too small.</summary>
         public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done)
         {
@@ -945,6 +966,43 @@ namespace ARPartyHorror.Haunt
                 req.timeout = 10;
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success) Debug.LogWarning("[MinotaurClient] card picture not taken: " + req.error);
+            }
+        }
+
+        IEnumerator PostFacePhoto(byte[] jpg)
+        {
+            using (var req = new UnityWebRequest(_baseUrl + "/api/unified/face-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(jpg) { contentType = "image/jpeg" };
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) Debug.LogWarning("[MinotaurClient] face photo not sent: " + req.error);
+            }
+        }
+
+        IEnumerator DeleteFacePhotoRequest()
+        {
+            using (var req = new UnityWebRequest(_baseUrl + "/api/unified/face-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "DELETE"))
+            {
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+            }
+        }
+
+        IEnumerator GetFacePhoto(string id, Action<Texture2D> done)
+        {
+            using (var req = UnityWebRequest.Get(_baseUrl + "/api/unified/face-photo/" + UnityWebRequest.EscapeURL(id)))
+            {
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                if (req.result != UnityWebRequest.Result.Success) { done?.Invoke(null); yield break; }
+                byte[] data = req.downloadHandler.data;
+                if (data == null || data.Length < 100) { done?.Invoke(null); yield break; }
+                var tex = new Texture2D(2, 2, TextureFormat.RGB24, false) { name = "PeerFace_" + id, wrapMode = TextureWrapMode.Clamp };
+                if (tex.LoadImage(data)) done?.Invoke(tex);
+                else { Things.Kill(tex); done?.Invoke(null); }
             }
         }
 
@@ -1756,6 +1814,19 @@ namespace ARPartyHorror.Haunt
         {
             if (_link != HauntLinkState.Joined || _socket == null) return;
             _socket.Emit("lightSample", new { level = Mathf.Clamp01(level), colorTempK = Mathf.Clamp(colorTempK, 1000f, 20000f) });
+        }
+
+        /// <summary>Live 4-axis fear sensitivity vector (numbers only) so the Host Director adapts to this player.</summary>
+        public void SendFearProfile(float audio, float peripheral, float darkness, float gaze)
+        {
+            if (_link != HauntLinkState.Joined || _socket == null) return;
+            _socket.Emit("fearProfile", new
+            {
+                audio = Mathf.Clamp01(audio),
+                peripheral = Mathf.Clamp01(peripheral),
+                darkness = Mathf.Clamp01(darkness),
+                gaze = Mathf.Clamp01(gaze),
+            });
         }
 
         static bool IsFinite(Vector3 v) { return !(float.IsNaN(v.x) || float.IsInfinity(v.x) || float.IsNaN(v.y) || float.IsInfinity(v.y) || float.IsNaN(v.z) || float.IsInfinity(v.z)); }

@@ -1,0 +1,206 @@
+using System;
+using UnityEngine;
+
+namespace ARPartyHorror.Haunt
+{
+    /// <summary>
+    /// Pure-C# mirror reflection math (EditMode testable): mirrors look direction across a real mirror's inward normal
+    /// and computes uncanny horror lag/corruption from Sanity & round stage.
+    /// </summary>
+    public static class MirrorHeadLogic
+    {
+        public const float MaxMeters = 2.6f, MinMeters = 0.45f, MaxAngleDegrees = 42f;
+
+        /// <summary>Reflects the player's viewing direction across the mirror plane so the mirror head looks back out of the glass.</summary>
+        public static Vector3 ReflectedLook(Vector3 cameraForward, Vector3 mirrorInward, Vector3 mirrorCentre, Vector3 eye)
+        {
+            Vector3 n = mirrorInward.sqrMagnitude > 0.001f ? mirrorInward.normalized : Vector3.forward;
+            // Base look points from the mirror back toward the player, modulated by where the player tilts/turns their face.
+            Vector3 toEye = (eye - mirrorCentre).normalized;
+            Vector3 reflected = Vector3.Reflect(cameraForward.normalized, n);
+            Vector3 blended = Vector3.Slerp(toEye, reflected, 0.55f);
+            if (Vector3.Dot(blended, n) < 0.25f) blended = (blended + n * 0.6f).normalized;
+            return blended;
+        }
+
+        /// <summary>Maps Sanity (0..100) and round stage (1..3) to reflection lag speed and horror face distortion.</summary>
+        public static void HorrorOf(int sanity, int stage, bool kid, out float turnSpeed, out float eyeDarken, out float desat, out float warp)
+        {
+            if (kid)
+            {
+                turnSpeed = 7f; eyeDarken = 0f; desat = 0f; warp = 0f;
+                return;
+            }
+            float dread = Mathf.Clamp01((85f - sanity) / 55f);
+            float stageBoost = Mathf.Clamp01((stage - 1) * 0.35f);
+            float k = Mathf.Clamp01(dread * 0.7f + stageBoost * 0.45f);
+            turnSpeed = Mathf.Lerp(6.5f, 1.35f, k); // lower Sanity -> eerie delayed stare that lags behind your movement
+            eyeDarken = Mathf.Clamp01(k * 0.9f);
+            desat = Mathf.Clamp01(0.15f + k * 0.65f);
+            warp = Mathf.Clamp01((k - 0.3f) * 1.1f);
+        }
+    }
+
+    /// <summary>
+    /// When the player walks up to a real OWLv2-detected Mirror (or reflective Window), renders an extra-large (1.65x) 3D
+    /// bobbling version of their own selfie-painted head embedded behind the glass, looking in their general direction.
+    /// At low Sanity or during scares, its gaze lags behind, its eyes darken, and a pale horror silhouette rises behind it.
+    /// </summary>
+    public sealed class MirrorSelfHead : MonoBehaviour
+    {
+        private MinotaurClient client;
+        private RoomLocationTracker tracker;
+        private RoomHauntEffects room;
+        private AmbientLaneMixer mixer;
+        private PlayerCard card;
+
+        private BobbleHead head;
+        private GameObject lurker;
+        private MonsterBody lurkerBody;
+        private Texture2D localSelfie;
+        private float nextSelfieCheck, dwellSeconds, lurkerRise;
+        private bool showing;
+
+        public bool Showing => showing;
+
+        public void Bind(MinotaurClient c, RoomLocationTracker t, RoomHauntEffects effects, AmbientLaneMixer m, PlayerCard playerCard)
+        {
+            client = c;
+            tracker = t;
+            room = effects;
+            mixer = m;
+            card = playerCard;
+        }
+
+        public void ReloadSelfie()
+        {
+            Things.Kill(localSelfie);
+            localSelfie = BadgeSelfie.Load();
+            if (head != null) head.SetFaceTexture(localSelfie);
+        }
+
+        private void OnDisable() { Hide(); }
+
+        private void OnDestroy()
+        {
+            Things.Kill(localSelfie);
+            if (head != null) RoomHauntEffects.Release(head.gameObject);
+            if (lurker != null) RoomHauntEffects.Release(lurker);
+        }
+
+        private void Update()
+        {
+            Camera cam = tracker != null ? tracker.TrackedCamera : null;
+            MinotaurView view = client != null ? client.View : null;
+            bool paused = client != null && (client.Stopped || client.HostPaused || client.ActionsPaused);
+            if (cam == null || room == null || card == null || paused)
+            {
+                Hide();
+                return;
+            }
+            if (Time.unscaledTime >= nextSelfieCheck)
+            {
+                nextSelfieCheck = Time.unscaledTime + 4f;
+                if (localSelfie == null) localSelfie = BadgeSelfie.Load();
+            }
+
+            Vector3 eye = cam.transform.position, forward = cam.transform.forward;
+            RoomFeature mirror = FindMirror(eye, forward);
+            if (mirror == null)
+            {
+                Hide();
+                return;
+            }
+
+            float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            dwellSeconds += dt;
+            EnsureHead();
+            head.Configure(card.Look, localSelfie, BobbleHead.MirrorScale);
+            if (!head.gameObject.activeSelf) head.gameObject.SetActive(true);
+            showing = true;
+
+            Vector2 opening = new Vector2(Mathf.Max(0.18f, mirror.width * 0.5f - 0.02f), Mathf.Max(0.22f, mirror.height * 0.5f - 0.02f));
+            head.EmbedInOpening(mirror.centre, mirror.inward, opening);
+
+            BagState bag = view != null ? BagState.Read(view.raw) : null;
+            int sanity = bag != null ? bag.sanity : 100;
+            int stage = WallLife.Stage(view?.phase);
+            bool kid = mixer != null && mixer.KidMode;
+            MirrorHeadLogic.HorrorOf(sanity, stage, kid, out float turnSpeed, out float eyeDarken, out float desat, out float warp);
+
+            // Embedded ~38cm behind the mirror glass at eye height clamped inside the mirror frame.
+            float y = Mathf.Clamp(eye.y, mirror.centre.y - opening.y * 0.55f, mirror.centre.y + opening.y * 0.55f);
+            Vector3 anchor = new Vector3(mirror.centre.x, y, mirror.centre.z) - mirror.inward * 0.38f;
+            Vector3 look = MirrorHeadLogic.ReflectedLook(forward, mirror.inward, mirror.centre, eye);
+            head.SetHorror(eyeDarken, desat, warp);
+            head.Pose(anchor, look, dt, turnSpeed);
+
+            // Nightmare beat: after staring for > 2.2s in a round with low Sanity or stage >= 2, a second figure rises behind your shoulder.
+            bool allowLurker = !kid && RoomHauntLogic.Allowed(view, false) && dwellSeconds > 2.2f && (sanity < 65 || stage >= 2);
+            if (allowLurker)
+            {
+                lurkerRise = Mathf.MoveTowards(lurkerRise, 1f, dt / 2.4f);
+                ShowLurker(mirror, opening, anchor, lurkerRise);
+            }
+            else if (lurker != null && lurker.activeSelf)
+            {
+                lurkerRise = 0f;
+                lurker.SetActive(false);
+            }
+        }
+
+        private RoomFeature FindMirror(Vector3 eye, Vector3 forward)
+        {
+            RoomFeature best = null;
+            float bestScore = float.MaxValue;
+            foreach (RoomFeature f in room.Memory.Scan.features)
+            {
+                if (f.kind != FeatureKind.Mirror && f.kind != FeatureKind.Window) continue;
+                float dist = Vector3.Distance(eye, f.centre);
+                if (dist < MirrorHeadLogic.MinMeters || dist > MirrorHeadLogic.MaxMeters) continue;
+                if (Vector3.Dot(eye - f.centre, f.inward) < 0.25f) continue;
+                float angle = Vector3.Angle(forward, f.centre - eye);
+                if (angle > MirrorHeadLogic.MaxAngleDegrees) continue;
+                // Prefer real Mirrors over Windows.
+                float score = dist + (f.kind == FeatureKind.Mirror ? 0f : 1.5f);
+                if (score < bestScore) { bestScore = score; best = f; }
+            }
+            return best;
+        }
+
+        private void ShowLurker(RoomFeature mirror, Vector2 opening, Vector3 headPos, float rise)
+        {
+            if (lurker == null)
+            {
+                lurker = new GameObject("Mirror lurker");
+                lurkerBody = MonsterBody.Ensure(lurker, RoomScares.PeekerKey);
+            }
+            if (lurkerBody == null) return;
+            if (!lurker.activeSelf)
+            {
+                lurker.SetActive(true);
+                lurkerBody.Embed(mirror.centre, mirror.inward, opening);
+                HauntSounds.Play("glass-tick", 0.6f, mirror.centre);
+            }
+            Vector3 feet = headPos - mirror.inward * 0.42f + mirror.Right * 0.28f;
+            feet.y = headPos.y - lurkerBody.Height * 0.85f - (1f - Mathf.SmoothStep(0f, 1f, rise)) * 0.7f;
+            lurkerBody.Pose(feet + mirror.inward, feet, dwellSeconds);
+        }
+
+        private void EnsureHead()
+        {
+            if (head != null) return;
+            head = new GameObject("MirrorSelfHead").AddComponent<BobbleHead>();
+            head.transform.SetParent(transform, false);
+        }
+
+        private void Hide()
+        {
+            showing = false;
+            dwellSeconds = 0f;
+            lurkerRise = 0f;
+            if (head != null && head.gameObject.activeSelf) head.gameObject.SetActive(false);
+            if (lurker != null && lurker.activeSelf) lurker.SetActive(false);
+        }
+    }
+}

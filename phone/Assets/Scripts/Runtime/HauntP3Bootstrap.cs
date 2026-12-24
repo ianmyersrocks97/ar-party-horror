@@ -96,6 +96,12 @@ namespace ARPartyHorror
         [SerializeField] private RoomScares roomScares;
         [SerializeField] private RoomLabels roomLabels;
         [SerializeField] private WallLife wallLife;
+        [SerializeField] private AcousticWalls acousticWalls;
+        [SerializeField] private MirrorSelfHead mirrorSelfHead;
+        [SerializeField] private PeerHeads peerHeads;
+        [SerializeField] private PeripheralStalker peripheralStalker;
+        [SerializeField] private RoomScars roomScars;
+        [SerializeField] private DreadDirector dreadDirector;
         [SerializeField] private HauntSounds sounds;
         [SerializeField] private HauntCapture capture;
         [SerializeField] private TutorialStateMachine tutorial;
@@ -470,6 +476,12 @@ namespace ARPartyHorror
             if (roomScares == null) roomScares = GetOrAddChildComponent<RoomScares>(nameof(RoomScares));
             if (roomLabels == null) roomLabels = GetOrAddChildComponent<RoomLabels>(nameof(RoomLabels));
             if (wallLife == null) wallLife = GetOrAddChildComponent<WallLife>(nameof(WallLife));
+            if (acousticWalls == null) acousticWalls = GetOrAddChildComponent<AcousticWalls>(nameof(AcousticWalls));
+            if (mirrorSelfHead == null) mirrorSelfHead = GetOrAddChildComponent<MirrorSelfHead>(nameof(MirrorSelfHead));
+            if (peerHeads == null) peerHeads = GetOrAddChildComponent<PeerHeads>(nameof(PeerHeads));
+            if (peripheralStalker == null) peripheralStalker = GetOrAddChildComponent<PeripheralStalker>(nameof(PeripheralStalker));
+            if (roomScars == null) roomScars = GetOrAddChildComponent<RoomScars>(nameof(RoomScars));
+            if (dreadDirector == null) dreadDirector = GetOrAddChildComponent<DreadDirector>(nameof(DreadDirector));
             if (sounds == null) sounds = GetOrAddChildComponent<HauntSounds>(nameof(HauntSounds));
             if (capture == null) capture = GetOrAddChildComponent<HauntCapture>(nameof(HauntCapture));
             if (tutorial == null) tutorial = GetOrAddChildComponent<TutorialStateMachine>(nameof(TutorialStateMachine));
@@ -602,6 +614,15 @@ namespace ARPartyHorror
             if (roomScares != null) roomScares.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects);
             if (roomLabels != null) roomLabels.Bind(minotaurClient, locationTracker, poseSource, roomScares);
             if (wallLife != null) wallLife.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects, roomScares);
+            if (acousticWalls != null) acousticWalls.Bind(roomEffects, ambientMixer);
+            if (mirrorSelfHead != null)
+            {
+                mirrorSelfHead.Bind(minotaurClient, locationTracker, roomEffects, ambientMixer, playerCard);
+                if (playerCard != null) { playerCard.SelfieUpdated -= mirrorSelfHead.ReloadSelfie; playerCard.SelfieUpdated += mirrorSelfHead.ReloadSelfie; }
+            }
+            if (peerHeads != null) peerHeads.Bind(minotaurClient, locationTracker, poseSource);
+            if (peripheralStalker != null) peripheralStalker.Bind(roomEffects);
+            if (dreadDirector != null) dreadDirector.Bind(minotaurClient, locationTracker, poseSource, ambientMixer, roomLight, roomEffects, roomScares, roomLabels, peerHeads, peripheralStalker, roomScars);
             if (sounds != null) sounds.Bind(minotaurClient, ambientMixer, roomScares);
             if (nightController != null) nightController.Bind(minotaurClient, ambientMixer, roomLight, playerCard, tutorial);
             if (capture != null) capture.Bind(minotaurClient, handsFreeController);

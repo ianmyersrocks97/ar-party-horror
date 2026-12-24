@@ -228,9 +228,20 @@ namespace ARPartyHorror.Haunt
         private RectTransform photoCard;
         private RawImage photo;
         private RenderTexture picture;
+        private string resurfacedNote;
 
         /// <summary>Stretches the wait between scares. Set from the onboarding profile.</summary>
         public static float Pace = 1f;
+
+        /// <summary>Resurfaces the last RAM-only polaroid later in the round with an eerie mutated caption.</summary>
+        public bool ResurfaceMutatedPhoto(string eerieCaption)
+        {
+            if (picture == null || Active == RoomScare.Lens) return false;
+            resurfacedNote = eerieCaption;
+            photoAge = 0f;
+            HauntSounds.Play("page", 0.45f);
+            return true;
+        }
 
         public RoomScare Active { get; private set; }
         public bool Lunging => Active == RoomScare.Lens && lunge >= 0f;
@@ -601,6 +612,7 @@ namespace ARPartyHorror.Haunt
 
             string words = "";
             if (looking) words = heardFor > 0f ? "IT HEARD YOU" : hand.Charge > 0f ? "HOLD STILL" : "SOMETHING IS HERE\nFind it through the lens";
+            else if (picture != null && photoAge < RoomScareLogic.PhotoSeconds && !string.IsNullOrEmpty(resurfacedNote)) words = resurfacedNote;
             // Two lines are what fits above the haunt's own words.
             if (ear.Running) words = words.Length == 0 ? "MIC ON" : words.Contains("\n") ? words.Replace("\n", " · MIC ON\n") : words + " · MIC ON";
             float develop = photoAge / RoomScareLogic.PhotoSeconds;
@@ -663,6 +675,7 @@ namespace ARPartyHorror.Haunt
         private void TakePhoto()
         {
             PhotosTaken++;
+            resurfacedNote = null;
             photoAge = 0f;
             BodycamDarknessSettings.PulseChroma(0.25f);
             if (mixer != null) mixer.HapticPulse();

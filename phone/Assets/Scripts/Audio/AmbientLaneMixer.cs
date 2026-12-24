@@ -97,10 +97,16 @@ namespace ARPartyHorror.Haunt
         readonly HashSet<string> _genreLanes = new HashSet<string>();
         SpatialOneShotVoice[] _spatialOneShotPool;
         int _spatialOneShotCursor;
-        AudioSource _breath, _step, _ring, _oneShot;
+        AudioSource _breath, _step, _ring, _oneShot, _behindEar;
         AudioLowPassFilter _listenerLowPass;
         Vector3 _lastStepPos;
         float _stepAccum;
+        // Phantom Follower ("Extra Footstep") state: delayed echo behind the player + 1 extra step after stopping!
+        bool _phantomFollower, _phantomExtraArmed;
+        float _phantomIntensity, _phantomStepAt = -1f, _phantomExtraAt = -1f, _phantomStoppedFor;
+        AudioClip _phantomClip;
+        float _behindEarAge = -1f, _behindEarDuration = 1.8f;
+        int _behindEarSide = 1;
         float _lastScareAt = -99f;
         float _scareDuck;          // 0 none .. 1 full duck/muffle
         float _scareDuckTarget;
@@ -185,6 +191,10 @@ namespace ARPartyHorror.Haunt
             _step = MakeSource("Footsteps", false, 0f);
             _ring = MakeSource("DeafenRing", false, 0f);
             _oneShot = MakeSource("OneShots", false, 0f);
+            _behindEar = MakeSource("BehindEarWhisper", false, 0f);
+            _behindEar.spatialBlend = 1f;
+            _behindEar.minDistance = 0.25f;
+            _behindEar.maxDistance = 4f;
             EnsureSpatialOneShotPool();
             BodycamDarknessSettings.KidMode = kidMode;
 
@@ -241,6 +251,27 @@ namespace ARPartyHorror.Haunt
         public void SetFrontCameraActive(bool active) { _frontCamera = active; }
         public void SetSurface(FootstepSurface s) { _surface = s; }
         public void SetStress(float s01) { _stress = Mathf.Clamp01(s01); }
+        public void SetWallMask(LayerMask mask) { wallMask = mask; }
+        public void SetPhantomFollower(bool on, float intensity = 0.65f)
+        {
+            _phantomFollower = on && !kidMode;
+            _phantomIntensity = Mathf.Clamp01(intensity);
+            if (!_phantomFollower) { _phantomStepAt = _phantomExtraAt = -1f; _phantomExtraArmed = false; }
+        }
+
+        /// <summary>Orbits a close-field whisper 0.32m around the back of the player's head (left ear -> nape -> right ear).</summary>
+        public void PlayBehindEar(AudioClip clip, float volume = 0.75f, float durationSeconds = 1.8f)
+        {
+            if (clip == null || _behindEar == null || kidMode || _stopMuteTarget > 0.5f) return;
+            _behindEar.Stop();
+            _behindEar.clip = clip;
+            _behindEar.volume = Mathf.Clamp01(volume) * (1f - _stopMute);
+            _behindEarSide = _rng.Next(2) == 0 ? 1 : -1;
+            _behindEarDuration = Mathf.Max(0.5f, durationSeconds);
+            _behindEarAge = 0f;
+            UpdateBehindEar(0f);
+            _behindEar.Play();
+        }
 
         /// <summary>Intensity 0..1 for a lane's bed. Unknown ids are ignored.</summary>
         public void SetLaneLevel(string laneId, float level)
@@ -394,6 +425,22 @@ namespace ARPartyHorror.Haunt
 
             UpdateBreathing(master, dt);
             UpdateFootsteps(master);
+            UpdateBehindEar(dt);
+        }
+
+        void UpdateBehindEar(float dt)
+        {
+            if (_behindEar == null || _behindEarAge < 0f) return;
+            _behindEarAge += dt;
+            if (listener != null)
+            {
+                float u = Mathf.Clamp01(_behindEarAge / _behindEarDuration);
+                float angle = Mathf.Lerp(-85f, 85f, u) * _behindEarSide;
+                Vector3 back = Quaternion.Euler(0f, angle, 0f) * (-listener.forward);
+                back.y = -0.05f;
+                _behindEar.transform.position = listener.position + back.normalized * 0.32f;
+            }
+            if (_behindEarAge >= _behindEarDuration || !_behindEar.isPlaying) _behindEarAge = -1f;
         }
 
         bool LaneAllowed(string id)
@@ -443,11 +490,40 @@ namespace ARPartyHorror.Haunt
         void UpdateFootsteps(float master)
         {
             if (listener == null) return;
+            float now = Time.unscaledTime;
             var p = listener.position;
             var flat = new Vector3(p.x - _lastStepPos.x, 0f, p.z - _lastStepPos.z);
             _lastStepPos = p;
-            if (flat.magnitude > 1f) { _stepAccum = 0f; return; } // teleport / relocalise jump: no footstep burst
-            if (breathingLoop == null || flat.magnitude < 0.25f * Time.unscaledDeltaTime) return; // a hand that trembles does not walk
+            if (flat.magnitude > 1f) { _stepAccum = 0f; _phantomExtraArmed = false; return; } // teleport / relocalise jump: no footstep burst
+
+            // Fire any scheduled phantom echo step or the uncanny "one extra step after you stop".
+            if (_phantomFollower && !kidMode && _phantomClip != null && _stopMute < 0.5f)
+            {
+                if (_phantomStepAt > 0f && now >= _phantomStepAt)
+                {
+                    _phantomStepAt = -1f;
+                    Vector3 behind = p - Vector3.ProjectOnPlane(listener.forward, Vector3.up).normalized * 1.25f;
+                    PlayFrom(_phantomClip, behind + Vector3.down * 1.1f, footstepVolume * _phantomIntensity * 0.65f, true);
+                }
+                if (_phantomExtraAt > 0f && now >= _phantomExtraAt)
+                {
+                    _phantomExtraAt = -1f;
+                    _phantomExtraArmed = false;
+                    Vector3 closeBehind = p - Vector3.ProjectOnPlane(listener.forward, Vector3.up).normalized * 0.85f;
+                    PlayFrom(_phantomClip, closeBehind + Vector3.down * 1.1f, footstepVolume * _phantomIntensity * 0.85f, true);
+                }
+            }
+
+            bool moving = breathingLoop != null && flat.magnitude >= 0.25f * Time.unscaledDeltaTime;
+            if (!moving)
+            {
+                _phantomStoppedFor += Time.unscaledDeltaTime;
+                if (_phantomFollower && _phantomExtraArmed && _phantomExtraAt < 0f && _phantomStoppedFor >= 0.22f)
+                    _phantomExtraAt = now + 0.28f;
+                return; // a hand that trembles does not walk
+            }
+            _phantomStoppedFor = 0f;
+            _phantomExtraAt = -1f;
             _stepAccum += flat.magnitude;
             if (_stepAccum < strideMeters) return;
             _stepAccum -= strideMeters;
@@ -460,6 +536,12 @@ namespace ARPartyHorror.Haunt
             var clip = set[_rng.Next(set.Length)];
             _step.pitch = 0.94f + (float)_rng.NextDouble() * 0.12f;
             _step.PlayOneShot(clip, footstepVolume * master);
+            if (_phantomFollower && !kidMode)
+            {
+                _phantomClip = clip;
+                _phantomStepAt = now + 0.18f;
+                _phantomExtraArmed = true;
+            }
         }
 
         FootstepSurface ProbeSurface(Vector3 from)

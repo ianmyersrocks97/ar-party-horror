@@ -92,6 +92,19 @@ namespace ARPartyHorror.Haunt
         private Canvas canvas;
         private Font font;
         private int used;
+        private string phantomText;
+        private Vector3 phantomAt;
+        private float phantomUntil;
+
+        /// <summary>Injects a transient gaslighting edge-label (e.g. "BEHIND YOU") that vanishes the instant the player turns toward it.</summary>
+        public void FlashPhantomLabel(string text, Vector3 worldAt, float durationSeconds = 4.5f)
+        {
+            phantomText = text;
+            phantomAt = worldAt;
+            phantomUntil = Time.unscaledTime + Mathf.Clamp(durationSeconds, 0.5f, 8f);
+        }
+
+        public void ClearPhantomLabel() { phantomUntil = 0f; phantomText = null; }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, RoomScares s)
         {
@@ -120,11 +133,23 @@ namespace ARPartyHorror.Haunt
             {
                 Collect(camera.transform.position);
                 Places(camera.transform.position);
+                CollectPhantom(camera.transform.position, camera.transform.forward);
             }
             Draw(camera);
         }
 
-        private void OnDisable() { names.Clear(); if (canvas != null) canvas.enabled = false; }
+        private void OnDisable() { names.Clear(); ClearPhantomLabel(); if (canvas != null) canvas.enabled = false; }
+
+        private void CollectPhantom(Vector3 eye, Vector3 forward)
+        {
+            if (string.IsNullOrEmpty(phantomText) || Time.unscaledTime >= phantomUntil) return;
+            if (Vector3.Angle(forward, phantomAt - eye) < 24f) { ClearPhantomLabel(); return; }
+            names.Add(new Name
+            {
+                text = phantomText, at = phantomAt, color = new Color(1f, 0.34f, 0.30f, 0.92f),
+                meters = Mathf.Max(1.2f, Vector3.Distance(eye, phantomAt)), rank = 1, monster = false,
+            });
+        }
 
         private void Collect(Vector3 eye)
         {

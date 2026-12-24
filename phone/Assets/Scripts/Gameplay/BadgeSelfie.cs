@@ -6,13 +6,17 @@ using UnityEngine.UI;
 namespace ARPartyHorror.Haunt
 {
     /// <summary>
-    /// The player's own photo for the badge: a plain crop of the front camera, kept as one file in the app's storage on this phone.
-    /// Nothing here is ever sent; the host is told only the drawn look (<see cref="CardRig.Photo"/>).
+    /// The player's own photo for the badge AND 3D head projection: framed so eyes and chin land on canonical UV coordinates,
+    /// saved locally and optionally synced as a small aligned face JPEG over LAN so teammates see your 3D head.
     /// </summary>
     public static class BadgeSelfie
     {
         public const int MaxHigh = 512;
+        /// <summary>Canonical facial alignment coordinates in the captured selfie (0..1 from bottom-left).</summary>
+        public const float EyeUvY = 0.56f, ChinUvY = 0.22f, MouthUvY = 0.34f, FaceHalfU = 0.27f;
+        public const int FaceUploadSize = 256;
         private static string FilePath => Path.Combine(Application.persistentDataPath, "badge-selfie.jpg");
+        private static Texture2D cachedGuide;
 
         /// <summary>Where an upright picture finds its pixels in the camera's: the picture's point (x, y), from 0 to 1 and from the bottom left, is at + right * x + up * y.</summary>
         public struct Crop { public Vector2 at, right, up; public Vector2Int size; }
@@ -45,9 +49,58 @@ namespace ARPartyHorror.Haunt
                 for (int x = 0; x < crop.size.x; x++)
                 {
                     Vector2 p = crop.at + crop.right * ((x + 0.5f) / crop.size.x) + crop.up * ((y + 0.5f) / crop.size.y);
-                    to[y * crop.size.x + x] = from[Mathf.Clamp((int)(p.y * height), 0, height - 1) * width + Mathf.Clamp((int)(p.x * width), 0, width - 1)];
+                    to[y * crop.size.x + x] = from[Mathf.Clamp((int)(p.y * height), 0, height - 1) * width + Math.Max(0, Mathf.Min((int)(p.x * width), width - 1))];
                 }
             return to;
+        }
+
+        /// <summary>Procedural biometric framing overlay (oval + eye-line + nose-line + mouth/chin ticks) matching the 3D head shader UVs.</summary>
+        public static Texture2D AlignmentGuide(int width = 512, int height = 364)
+        {
+            if (cachedGuide != null) return cachedGuide;
+            var tex = new Texture2D(width, height, TextureFormat.RGBA32, false) { name = "FaceAlignmentGuide", wrapMode = TextureWrapMode.Clamp };
+            var px = new Color32[width * height];
+            var lime = new Color32(145, 255, 175, 220);
+            var soft = new Color32(145, 255, 175, 120);
+            var shade = new Color32(0, 0, 0, 115);
+
+            float cx = 0.5f, cy = 0.51f;
+            float rx = FaceHalfU * 0.96f, ry = 0.34f;
+            for (int y = 0; y < height; y++)
+            {
+                float v = (y + 0.5f) / height;
+                for (int x = 0; x < width; x++)
+                {
+                    float u = (x + 0.5f) / width;
+                    float dx = (u - cx) / rx, dy = (v - cy) / ry;
+                    float r = Mathf.Sqrt(dx * dx + dy * dy);
+                    Color32 c = new Color32(0, 0, 0, 0);
+                    if (r > 1.04f) c = shade;
+                    // Dashed head oval
+                    float angle = Mathf.Atan2(dy, dx);
+                    bool dash = ((int)(Mathf.Repeat(angle + Mathf.PI, Mathf.PI * 2f) * 8f) & 1) == 0;
+                    if (Mathf.Abs(r - 1.0f) < 0.022f && dash) c = lime;
+                    // Horizontal eye line & two eye target rings at EyeUvY
+                    if (Mathf.Abs(v - EyeUvY) < 0.005f && Mathf.Abs(u - cx) < rx * 0.88f) c = soft;
+                    for (int side = -1; side <= 1; side += 2)
+                    {
+                        float ex = cx + side * FaceHalfU * 0.44f;
+                        float er = Mathf.Sqrt(Mathf.Pow((u - ex) * (width / (float)height), 2f) + Mathf.Pow(v - EyeUvY, 2f));
+                        if (Mathf.Abs(er - 0.048f) < 0.007f) c = lime;
+                    }
+                    // Center vertical nose bridge tick
+                    if (Mathf.Abs(u - cx) < 0.004f && v > MouthUvY && v < EyeUvY + 0.08f) c = soft;
+                    // Mouth line tick
+                    if (Mathf.Abs(v - MouthUvY) < 0.005f && Mathf.Abs(u - cx) < rx * 0.32f) c = lime;
+                    // Chin bracket at ChinUvY
+                    if (Mathf.Abs(v - ChinUvY) < 0.006f && Mathf.Abs(u - cx) < rx * 0.38f) c = lime;
+                    px[y * width + x] = c;
+                }
+            }
+            tex.SetPixels32(px);
+            tex.Apply(false, false);
+            cachedGuide = tex;
+            return tex;
         }
 
         /// <summary>Keeps what the camera shows now, the way others see the player (not mirrored). Null when it could not be saved.</summary>
@@ -59,6 +112,21 @@ namespace ARPartyHorror.Haunt
             photo.Apply(false, false);
             try { File.WriteAllBytes(FilePath, photo.EncodeToJPG(88)); return photo; }
             catch (Exception e) { Debug.LogWarning("[Badge] selfie not saved: " + e.Message); Things.Kill(photo); return null; }
+        }
+
+        /// <summary>Compact JPEG of the saved aligned selfie (<= 128 KB) for LAN peer 3D head painting, or null.</summary>
+        public static byte[] LoadFaceBytes()
+        {
+            try
+            {
+                if (!File.Exists(FilePath)) return null;
+                byte[] bytes = File.ReadAllBytes(FilePath);
+                if (bytes.Length <= 115 * 1024) return bytes;
+                Texture2D full = Load();
+                if (full == null) return null;
+                try { return full.EncodeToJPG(72); } finally { Things.Kill(full); }
+            }
+            catch (Exception e) { Debug.LogWarning("[Badge] face bytes not read: " + e.Message); return null; }
         }
 
         /// <summary>The kept photo, or null.</summary>

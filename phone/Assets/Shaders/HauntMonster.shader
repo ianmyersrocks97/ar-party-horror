@@ -45,6 +45,7 @@ Shader "Hidden/Haunt/Monster"
             float _Slump;    // 0 upright .. 1 stunned
             float _Alert;    // 0..1 "can be struck now"
             float _Veiled;   // 1: only visible through the warding lens
+            float4 _Posture; // x: headSnap rad  y: crouch 0..1  z: cornerStiff 0..1  w: eyeShine boost
             HAUNT_WALL_VARS
             CBUFFER_END
 
@@ -54,6 +55,9 @@ Shader "Hidden/Haunt/Monster"
             // The real room, set for every monster by RoomLight.cs. All zero (editor pictures, no AR) means "as painted".
             float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
             float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
+            float4 _HauntDepthOn;  // x: env depth on  y: human stencil on
+            TEXTURE2D(_HauntEnvDepth); SAMPLER(sampler_HauntEnvDepth);
+            TEXTURE2D(_HauntHumanStencil); SAMPLER(sampler_HauntHumanStencil);
 
             struct Attributes { float3 p : POSITION; float3 n : NORMAL; float4 c : COLOR; };
             struct Varyings
@@ -83,9 +87,14 @@ Shader "Hidden/Haunt/Monster"
                 // A sudden jerk of the head and shoulders every few seconds.
                 float roll = hash(floor(t * 0.7)), beat = frac(t * 0.7);
                 float jerk = step(0.6, roll) * exp(-beat * 9.0) * sin(beat * 60.0) * awake;
-                float twist = (0.10 * sin(t * 0.8) + 0.22 * jerk) * h * h;
+                float twist = (0.10 * sin(t * 0.8) + 0.22 * jerk) * h * h * (1.0 - _Posture.z * 0.85);
+                // Uncanny head-snap twist strictly on head/neck vertices (h > 0.72).
+                twist += _Posture.x * smoothstep(0.70, 0.86, h);
                 p.xz = turn(p.xz, twist);
                 n.xz = turn(n.xz, twist);
+                // Crouched peek lowers knees & hips cleanly behind tables/furniture.
+                p.y *= 1.0 - _Posture.y * 0.34;
+                p.z += _Posture.y * 0.14 * _Height * smoothstep(0.25, 0.75, h);
                 // Arms, wings, legs: whatever is far from the middle moves most.
                 float side = p.x / _Height, reach = saturate(abs(side) * 2.2 - 0.25);
                 p.y += _Height * reach * (0.020 * sin(t * 1.4 + (side > 0 ? 0.0 : 1.9)) + _Flap * 0.16 * sin(t * 7.0) * reach);
@@ -130,6 +139,22 @@ Shader "Hidden/Haunt/Monster"
             #endif
                 if (_Veiled > 0.5)
                     clip(_HauntLens - length((i.sp.xy / i.sp.w - _HauntLensAt.xy) * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
+                // Real-world ARCore depth & human-stencil occlusion: monsters hide naturally behind real furniture & friends.
+                if (_HauntDepthOn.x > 0.5 || _HauntDepthOn.y > 0.5)
+                {
+                    float2 suv = saturate(i.sp.xy / max(i.sp.w, 1e-4));
+                    float fragDist = length(GetCameraPositionWS() - i.ws);
+                    if (_HauntDepthOn.x > 0.5)
+                    {
+                        float envD = SAMPLE_TEXTURE2D(_HauntEnvDepth, sampler_HauntEnvDepth, suv).r;
+                        if (envD > 0.2 && envD + 0.14 < fragDist) clip(-1.0);
+                    }
+                    if (_HauntDepthOn.y > 0.5 && fragDist > 1.35)
+                    {
+                        float hum = SAMPLE_TEXTURE2D(_HauntHumanStencil, sampler_HauntHumanStencil, suv).r;
+                        if (hum > 0.5) clip(-1.0);
+                    }
+                }
                 float3 w = pow(abs(normalize(i.nOS)), 4.0);
                 w /= w.x + w.y + w.z;
                 half3 base = skin(i.os * _Tile + _Seed, w);
@@ -173,7 +198,10 @@ Shader "Hidden/Haunt/Monster"
 
                 half flick = 0.8 + 0.2 * sin(_Age * 11.0 + _Seed * 40.0) * sin(_Age * 7.3);
                 half core = pow(saturate(dot(n, view)), 1.5);
-                col = lerp(col, (_Eye.rgb * (0.25 + 1.6 * core) + 0.8 * pow(core, 6.0)) * flick * (1.0 - 0.75 * _Slump), step(0.95, i.c.b));
+                // Tapetum lucidum eye-shine: catches the flashlight beam through deep darkness before the body resolves.
+                half shine = pow(saturate(dot(n, view)), 6.0) * (0.9 + _Posture.w);
+                half3 eyeCol = (_Eye.rgb * (0.35 + 1.8 * core + shine) + 0.9 * pow(core, 6.0)) * flick * (1.0 - 0.75 * _Slump);
+                col = lerp(col, eyeCol, step(0.95, i.c.b));
                 return half4(col, 1.0);
             }
             ENDHLSL

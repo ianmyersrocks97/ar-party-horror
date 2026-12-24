@@ -30,6 +30,7 @@ namespace ARPartyHorror.Haunt
         internal static readonly Color Ink = new Color(0.07f, 0.13f, 0.44f), Print = new Color(0.17f, 0.17f, 0.19f), Red = new Color(0.70f, 0.10f, 0.12f), Clear = new Color(1f, 1f, 1f, 0f);
 
         public event Action<CardLook> Changed;
+        public event Action<byte[]> SelfieChanged;
         public event Action Done;
         /// <summary>Power of a profession on this host, or null.</summary>
         public Func<string, string> PowerOf = _ => null;
@@ -327,7 +328,7 @@ namespace ARPartyHorror.Haunt
             shoot.GetComponentInChildren<Text>().text = lens != null ? "TAKE PHOTO" : selfie != null ? "RETAKE" : "TAKE SELFIE";
             drop.GetComponentInChildren<Text>().text = lens != null ? "CANCEL" : "USE DRAWN CHARACTER";
             drop.gameObject.SetActive(lens != null || selfie != null);
-            faceNote.text = problem ?? "Your selfie stays on this phone.";
+            faceNote.text = problem ?? "Line up eyes & chin for your 3D head. Shared on LAN only.";
             faceNote.color = problem != null ? Red : Print;
         }
 
@@ -364,6 +365,7 @@ namespace ARPartyHorror.Haunt
             Things.Kill(selfie);
             print.selfie = selfie = photo;
             frontOld = true;
+            SelfieChanged?.Invoke(photo != null ? BadgeSelfie.LoadFaceBytes() : null);
             ShowFace();
             Say();
         }

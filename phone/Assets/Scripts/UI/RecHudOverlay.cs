@@ -81,6 +81,9 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>The bag is read with the phone sideways: 1 or -1 turns the word on ALL-STOP the same way, 0 upright.</summary>
         public static int Turned;
+        /// <summary>Unreliable-UI psychological glitches driven by DreadDirector at low Sanity (never touches ALL-STOP or safety banners).</summary>
+        public static bool GlitchActive, TimecodeReversed, FakeZeroBattery;
+        public static string GlitchModeLabel;
         int _turnedNow;
 
         void TurnAllStop()
@@ -104,17 +107,33 @@ namespace ARPartyHorror.Haunt
             if (_recDot != null) _recDot.enabled = on;
 
             int fps = Mathf.Max(1, timecodeFps);
-            int total = (int)t;
-            int frames = (int)((t - total) * fps);
+            bool allowGlitch = GlitchActive && !FormOpen && (client == null || (!client.Stopped && !client.HostPaused));
+            float shownT = allowGlitch && TimecodeReversed ? Mathf.Max(0f, 12780f - t) : t;
+            int total = (int)shownT;
+            int frames = (int)((shownT - total) * fps);
             _timecode.text = string.Format("{0:00}:{1:00}:{2:00}:{3:00}", total / 3600, (total / 60) % 60, total % 60, frames);
+            if (_mode != null)
+            {
+                string wantMode = allowGlitch && !string.IsNullOrEmpty(GlitchModeLabel) ? GlitchModeLabel : modeLabel;
+                if (_mode.text != wantMode) _mode.text = wantMode;
+                _mode.color = allowGlitch && !string.IsNullOrEmpty(GlitchModeLabel) ? new Color(1f, 0.35f, 0.3f) : new Color(0.8f, 1f, 0.85f);
+            }
 
             if (Time.realtimeSinceStartup >= _nextBatteryAt)
             {
                 _nextBatteryAt = Time.realtimeSinceStartup + 2f;
-                float b = SystemInfo.batteryLevel; // -1 when unsupported (editor)
-                string charge = SystemInfo.batteryStatus == BatteryStatus.Charging ? "+" : "";
-                _battery.text = b < 0f ? "BAT --" : "BAT " + Mathf.RoundToInt(b * 100f) + "%" + charge;
-                _battery.color = (b >= 0f && b < 0.15f && charge.Length == 0) ? new Color(1f, 0.25f, 0.2f) : Color.white;
+                if (allowGlitch && FakeZeroBattery)
+                {
+                    _battery.text = "BAT 00%";
+                    _battery.color = new Color(1f, 0.2f, 0.18f);
+                }
+                else
+                {
+                    float b = SystemInfo.batteryLevel; // -1 when unsupported (editor)
+                    string charge = SystemInfo.batteryStatus == BatteryStatus.Charging ? "+" : "";
+                    _battery.text = b < 0f ? "BAT --" : "BAT " + Mathf.RoundToInt(b * 100f) + "%" + charge;
+                    _battery.color = (b >= 0f && b < 0.15f && charge.Length == 0) ? new Color(1f, 0.25f, 0.2f) : Color.white;
+                }
             }
 
             if (client != null) UpdateBannerPulse(t);

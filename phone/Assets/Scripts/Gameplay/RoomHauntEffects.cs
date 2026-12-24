@@ -175,6 +175,8 @@ namespace ARPartyHorror.Haunt
         public RoomMemory Memory { get; } = new RoomMemory();
         /// <summary>When this phone last whispered (unscaled time), so its own microphone can ignore it.</summary>
         public float WhisperedAt { get; private set; } = -100f;
+        /// <summary>Fires with the direction left behind whenever TurnAwayDetector notices a rapid turn away.</summary>
+        public event System.Action<Vector3> TurnedAway;
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, AmbientLaneMixer m)
         {
@@ -272,6 +274,7 @@ namespace ARPartyHorror.Haunt
                 Vector3 feet = FeetTowards(eye, behind);
                 Whisper(feet + Vector3.up * 1.5f, 1f);
                 if (!SpiritShowing) ShowSpirit(feet, 0.8f);
+                TurnedAway?.Invoke(behind);
             }
             AdvanceSpirit(dt, eye, forward);
         }

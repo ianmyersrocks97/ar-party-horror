@@ -122,6 +122,9 @@ namespace ARPartyHorror.Haunt
             voice.spatialBlend = cam != null ? 0.8f : 0f;
             voice.clip = HauntSounds.Clip(name);
             voice.volume = cue.loud ? 0.95f : 0.35f;
+            // Mom's persona subtly cools and hollows out from R1 -> R2 -> R3 (never in Kid Mode).
+            int stage = view != null ? WallLife.Stage(view.phase) : 1;
+            voice.pitch = (mixer != null && mixer.KidMode) ? 1f : stage >= 3 ? 0.86f : stage == 2 ? 0.94f : 1f;
             if (voice.clip != null) voice.Play();
             if (cue.loud)
             {

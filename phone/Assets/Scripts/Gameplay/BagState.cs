@@ -20,6 +20,14 @@ namespace ARPartyHorror.Haunt
     public sealed class BagBox { public string id, nodeId, state; public bool scare; public bool Shut => state == "UNOPENED"; }
     public sealed class BagEffect { public string id, label; public int msLeft; public bool good; } // msLeft -1: this round, or until used
     public sealed class BagNote { public int id; public string text, kind; public bool IsBrokenHack => kind == "bad" && text.StartsWith("The shop caught ", StringComparison.Ordinal); } // truth, whisper, info or bad
+    /// <summary>Structured AR/audio horror cue emitted by the Host Director or a dead-player Ghost.</summary>
+    public sealed class BagCue
+    {
+        public int id, stage;
+        public string kind, nodeId, targetId, targetName, fromId, fromName, text, phase;
+        public float intensity;
+        public bool truth;
+    }
     public sealed class BagHack { public bool active, usable; public int percent, max; public string why; }
 
     /// <summary><c>you.bag</c> of a host with bagVersion 1. Broken entries are left out, never thrown.</summary>
@@ -40,6 +48,8 @@ namespace ARPartyHorror.Haunt
         public BagHack hack;
         /// <summary>Newest first; the host sends them newest last.</summary>
         public readonly List<BagNote> notes = new List<BagNote>();
+        /// <summary>Ephemeral structured AR scare cues from the Host Director & dead-player Ghosts.</summary>
+        public readonly List<BagCue> cues = new List<BagCue>();
 
         public BagItem Held => Find(heldId);
         public BagItem Find(string instanceId) => instanceId == null ? null : items.Find(i => i.instanceId == instanceId);
@@ -47,6 +57,8 @@ namespace ARPartyHorror.Haunt
         public static int VersionOf(JObject snapshot) => BreatherShopLogic.SafeInt(snapshot?["bagVersion"], 0);
         /// <summary>Item type in the hand of one of <c>players[]</c>.</summary>
         public static string HeldBy(JObject player) => BreatherShopLogic.SafeString(player?["bagHeld"]);
+        /// <summary>Aligned selfie face photo id on <c>players[]</c>, or null.</summary>
+        public static string FacePhotoOf(JObject player) => BreatherShopLogic.SafeString(player?["facePhoto"]);
 
         /// <summary>Null for an old host, or while this player has no bag.</summary>
         public static BagState Read(JObject snapshot)
@@ -80,6 +92,14 @@ namespace ARPartyHorror.Haunt
                 if (Str(o, "label") is string label) state.effects.Add(new BagEffect { id = Str(o, "id") ?? label, label = label, msLeft = Math.Max(-1, Int(o, "msLeft", 0)), good = Yes(o, "good") });
             foreach (JObject o in Each(bag, "notes"))
                 if (Str(o, "text") is string text) state.notes.Insert(0, new BagNote { id = Int(o, "id", 0), text = text, kind = Str(o, "kind") ?? "info" });
+            foreach (JObject o in Each(bag, "cues"))
+                if (Str(o, "kind") is string kind)
+                    state.cues.Add(new BagCue
+                    {
+                        id = Int(o, "id", 0), kind = kind, nodeId = Str(o, "nodeId"), targetId = Str(o, "targetId"), targetName = Str(o, "targetName"),
+                        fromId = Str(o, "fromId"), fromName = Str(o, "fromName"), text = Str(o, "text") ?? "", phase = Str(o, "phase"),
+                        stage = Int(o, "stage", 1), intensity = o["intensity"] is JValue iv ? (float)iv : 0.7f, truth = Yes(o, "truth"),
+                    });
             if (bag["spot"] is JArray here)
                 foreach (JToken t in here)
                     if (BreatherShopLogic.SafeString(t) is string id && SpotWords.TryGetValue(id, out string words)) state.spot.Add(new BagEffect { id = id, label = "HERE: " + words, good = id != "cursed" });

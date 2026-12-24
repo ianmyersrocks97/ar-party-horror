@@ -20,11 +20,49 @@ namespace ARPartyHorror.Haunt.Tutorial
         public bool startled, vocal;
     }
 
+    /// <summary>Multi-axis psychological fear profile (0..1 per channel), initialized from onboarding and adapted live as the player habituates.</summary>
+    [Serializable]
+    public struct FearVector
+    {
+        public float audio, peripheral, darkness, gaze;
+
+        public static FearVector Default => new FearVector { audio = 0.5f, peripheral = 0.5f, darkness = 0.5f, gaze = 0.5f };
+
+        /// <summary>Updates a channel weight based on whether a scare startled/engaged the player (reinforce what works, pivot away on habituation).</summary>
+        public void RecordOutcome(string channel, bool startled, float reactionSeconds)
+        {
+            float delta = startled ? (reactionSeconds > 0f && reactionSeconds < 1.1f ? 0.14f : 0.08f) : -0.07f;
+            switch (channel)
+            {
+                case "audio": audio = Mathf.Clamp(audio + delta, 0.15f, 1f); break;
+                case "peripheral": peripheral = Mathf.Clamp(peripheral + delta, 0.15f, 1f); break;
+                case "darkness": darkness = Mathf.Clamp(darkness + delta, 0.15f, 1f); break;
+                case "gaze": gaze = Mathf.Clamp(gaze + delta, 0.15f, 1f); break;
+            }
+            // Habituation pivot: when a channel drops, slightly lift the other channels so the Director escalates elsewhere.
+            if (!startled)
+            {
+                if (channel != "audio") audio = Mathf.Clamp(audio + 0.025f, 0.15f, 1f);
+                if (channel != "peripheral") peripheral = Mathf.Clamp(peripheral + 0.025f, 0.15f, 1f);
+                if (channel != "darkness") darkness = Mathf.Clamp(darkness + 0.025f, 0.15f, 1f);
+                if (channel != "gaze") gaze = Mathf.Clamp(gaze + 0.025f, 0.15f, 1f);
+            }
+        }
+
+        public string StrongestChannel()
+        {
+            if (audio >= peripheral && audio >= darkness && audio >= gaze) return "audio";
+            if (peripheral >= darkness && peripheral >= gaze) return "peripheral";
+            if (darkness >= gaze) return "darkness";
+            return "gaze";
+        }
+    }
+
     /// <summary>How this player reacts, from the onboarding pranks. Written to this phone only.</summary>
     [Serializable]
     public struct HIVEBaselineProfile
     {
-        public const int CurrentSchema = 1, Gentle = 1, Standard = 2, Severe = 3;
+        public const int CurrentSchema = 2, Gentle = 1, Standard = 2, Severe = 3;
 
         public int schema;
         public string createdAtUtc;
@@ -34,16 +72,28 @@ namespace ARPartyHorror.Haunt.Tutorial
         public float averageReactionSeconds;
         /// <summary>1 gentle, 2 standard, 3 severe.</summary>
         public int hazardTier;
+        public FearVector fearVector;
 
         public static HIVEBaselineProfile From(List<PrankReaction> reactions, bool mic, DateTime now)
         {
             int startles = 0, timed = 0;
-            float total = 0f;
+            float total = 0f, avgAvoid = 0f, vocalHits = 0f, peakTurn = 0f;
             foreach (PrankReaction r in reactions)
             {
                 if (r.startled) startles++;
+                if (r.vocal) vocalHits += 1f;
+                avgAvoid += r.gazeAvoidance;
+                peakTurn = Mathf.Max(peakTurn, r.peakTurnDegreesPerSecond);
                 if (r.reactionSeconds >= 0f) { timed++; total += r.reactionSeconds; }
             }
+            int n = Mathf.Max(1, reactions.Count);
+            var fv = new FearVector
+            {
+                audio = Mathf.Clamp(0.45f + (vocalHits / n) * 0.45f + (mic ? 0.08f : 0f), 0.2f, 1f),
+                peripheral = Mathf.Clamp(0.45f + Mathf.InverseLerp(90f, 240f, peakTurn) * 0.45f, 0.2f, 1f),
+                darkness = Mathf.Clamp(0.45f + (startles / (float)n) * 0.4f, 0.2f, 1f),
+                gaze = Mathf.Clamp(0.4f + (avgAvoid / n) * 0.55f, 0.2f, 1f),
+            };
             return new HIVEBaselineProfile
             {
                 schema = CurrentSchema,
@@ -54,6 +104,7 @@ namespace ARPartyHorror.Haunt.Tutorial
                 averageReactionSeconds = timed > 0 ? total / timed : -1f,
                 // Nothing measured says nothing about nerves.
                 hazardTier = reactions.Count == 0 ? Standard : startles >= 2 ? Gentle : startles == 0 ? Severe : Standard,
+                fearVector = fv,
             };
         }
 
@@ -64,7 +115,8 @@ namespace ARPartyHorror.Haunt.Tutorial
             profile = default;
             try { profile = JsonUtility.FromJson<HIVEBaselineProfile>(json); }
             catch (ArgumentException) { return false; }
-            return profile.schema == CurrentSchema && profile.hazardTier >= Gentle && profile.hazardTier <= Severe;
+            if (profile.schema == 1) profile.fearVector = FearVector.Default;
+            return (profile.schema == 1 || profile.schema == CurrentSchema) && profile.hazardTier >= Gentle && profile.hazardTier <= Severe;
         }
 
         public static string FilePath => Path.Combine(Application.persistentDataPath, "hive-baseline.json");

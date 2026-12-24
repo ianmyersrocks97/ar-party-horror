@@ -33,7 +33,9 @@ Shader "Hidden/Haunt/BodycamDarkness"
             float4 _HP4; // x black lift        y saturation z fx on (1) / off (0)   w dropout
             float4 _HP5; // x ambient floor     y grain size z tint strength         w barrel distortion
             float4 _HP6; // x chroma bleed      y room light taken away   zw unused
+            float4 _HP7; // x env depth on      y depth fog density       z flashlight range (m)  w frost
             float4 _HTint;
+            TEXTURE2D(_HauntEnvDepth); SAMPLER(sampler_HauntEnvDepth);
 
             // Dave Hoskins hash (no sin(): stable on mobile precision).
             float Hash13(float3 p3)
@@ -122,15 +124,28 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     col = SAMPLE_TEXTURE2D_X(_BlitTexture, sampler_LinearClamp, sampleUV).rgb;
                 }
 
-                // ---- synthetic darkness + virtual flashlight --------------------------------------------
+                // ---- synthetic darkness + depth-attenuated virtual flashlight ---------------------------
                 float2 fl = float2((uv.x - _HP2.x) * aspect, uv.y - _HP2.y);
                 float flDist = length(fl);
                 float cone = 1.0 - smoothstep(_HP2.z, max(_HP2.w, _HP2.z + 0.01), flDist);
                 cone *= cone; // soft shoulder
-                float flicker = 1.0 - _HP3.x * (0.5 + 0.5 * Hash13(float3(floor(t * 14.0), 1.0, 2.0)));
-                float lit = _HP5.x + _HP0.z * cone * flicker * (1.0 - _HP5.x);
-                float gain = lerp(1.0, lit, _HP0.y);
-                gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y; // slightly blown hot spot in the beam
+                // Safe <= 3 Hz flicker ceiling (photosensitive safety rule).
+                float flicker = 1.0 - _HP3.x * (0.5 + 0.5 * Hash13(float3(floor(t * 3.0), 1.0, 2.0)));
+                float depthReach = 1.0;
+                float depthFog = 1.0;
+                if (_HP7.x > 0.5)
+                {
+                    float rawDepth = SAMPLE_TEXTURE2D(_HauntEnvDepth, sampler_HauntEnvDepth, sampleUV).r;
+                    if (rawDepth > 0.15 && rawDepth < 20.0)
+                    {
+                        float d = clamp(rawDepth, 0.2, 12.0);
+                        depthReach = 1.0 / (1.0 + pow(d / max(_HP7.z, 1.2), 2.1));
+                        depthFog = lerp(0.18, 1.0, exp(-_HP7.y * max(d - 1.35, 0.0)));
+                    }
+                }
+                float lit = _HP5.x + _HP0.z * cone * flicker * depthReach * (1.0 - _HP5.x);
+                float gain = lerp(1.0, lit * depthFog, _HP0.y);
+                gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y * depthReach; // slightly blown hot spot on nearby surfaces
                 col *= gain * (1.0 - _HP6.y); // room-wide blackout or flicker from the host
 
                 // ---- bodycam grade: ACES-ish blown highlights, desaturate -------------------------------
@@ -165,6 +180,15 @@ Shader "Hidden/Haunt/BodycamDarkness"
 
                     // band brightens + whitens slightly
                     col += bandMask * 0.08;
+
+                    // ---- cold-spot frost / breath condensation creeping from screen edges ---------------
+                    if (_HP7.w > 0.01)
+                    {
+                        float edge = smoothstep(0.32, 0.72, length(fromCenter * float2(aspect * 0.82, 1.0)));
+                        float crystal = Hash12(floor(uv * res / 3.0) + floor(t * 2.0) * 0.01);
+                        float frostMask = saturate(edge * (0.65 + 0.35 * crystal)) * _HP7.w * 0.72;
+                        col = lerp(col, float3(0.76, 0.89, 0.98) * (0.35 + 0.65 * luma2), frostMask);
+                    }
 
                     // ---- dropout (scare hook): crush to noisy black ----------------------------------------
                     col = lerp(col, float3(n1, n1, n1) * 0.15, _HP4.w);

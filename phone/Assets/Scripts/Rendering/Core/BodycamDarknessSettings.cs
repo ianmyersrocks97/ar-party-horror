@@ -76,6 +76,20 @@ namespace ARPartyHorror.Haunt.Bodycam
         /// <summary>0..1 steady static while the phone has lost its place. Unlike Dropout it does not decay.</summary>
         public static float Interference;
 
+        /// <summary>ARCore live environment depth &amp; human stencil textures for volumetric darkness &amp; real occlusion (null on unsupported phones).</summary>
+        public static Texture EnvironmentDepthTexture;
+        public static Texture HumanStencilTexture;
+
+        /// <summary>Depth-based hallway fog density (per metre beyond 1.4m) and effective flashlight reach in metres.</summary>
+        public static float DepthFogDensity = 0.24f;
+        public static float FlashlightRangeMeters = 4.2f;
+
+        /// <summary>0..1 cold-spot frost / breath condensation creeping inward from screen edges (ghost cold &amp; hush traps).</summary>
+        public static float FrostIntensity;
+
+        /// <summary>Extra flicker added by DreadDirector flashlight sputter (clamped to safe <= 3 Hz in shader).</summary>
+        public static float SputterFlicker;
+
         static float _chromaPulse;
         static float _chromaPulseDecayPerSec = 2.5f;
 
@@ -87,6 +101,8 @@ namespace ARPartyHorror.Haunt.Bodycam
         }
 
         public static void PulseDropout(float amount) { Dropout = Mathf.Clamp01(Mathf.Max(Dropout, amount)); }
+
+        public static void PulseFrost(float amount) { FrostIntensity = Mathf.Clamp01(Mathf.Max(FrostIntensity, amount)); }
 
         public static void SetGenreTint(Color tint, float strength)
         {
@@ -108,6 +124,8 @@ namespace ARPartyHorror.Haunt.Bodycam
         {
             if (_chromaPulse > 0f) _chromaPulse = Mathf.Max(0f, _chromaPulse - _chromaPulseDecayPerSec * unscaledDeltaTime);
             if (Dropout > 0f) Dropout = Mathf.Max(0f, Dropout - 4f * unscaledDeltaTime);
+            if (FrostIntensity > 0f) FrostIntensity = Mathf.Max(0f, FrostIntensity - 0.22f * unscaledDeltaTime);
+            if (SputterFlicker > 0f) SputterFlicker = Mathf.Max(0f, SputterFlicker - 0.8f * unscaledDeltaTime);
         }
     }
 }

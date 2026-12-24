@@ -75,7 +75,11 @@ namespace ARPartyHorror.Haunt.Bodycam
             static readonly int P4 = Shader.PropertyToID("_HP4");
             static readonly int P5 = Shader.PropertyToID("_HP5");
             static readonly int P6 = Shader.PropertyToID("_HP6");
+            static readonly int P7 = Shader.PropertyToID("_HP7");
             static readonly int PTint = Shader.PropertyToID("_HTint");
+            static readonly int EnvDepthId = Shader.PropertyToID("_HauntEnvDepth");
+            static readonly int HumanStencilId = Shader.PropertyToID("_HauntHumanStencil");
+            static readonly int DepthOnId = Shader.PropertyToID("_HauntDepthOn");
 
             readonly Material _mat;
             RTHandle _tmp;
@@ -123,7 +127,7 @@ namespace ARPartyHorror.Haunt.Bodycam
                     BodycamDarknessSettings.FlashlightInnerRadius,
                     BodycamDarknessSettings.FlashlightOuterRadius));
                 _mat.SetVector(P3, new Vector4(
-                    BodycamDarknessSettings.FlashlightFlicker,
+                    Mathf.Clamp01(BodycamDarknessSettings.FlashlightFlicker + (BodycamDarknessSettings.KidMode ? 0f : BodycamDarknessSettings.SputterFlicker)),
                     fxOn ? BodycamDarknessSettings.TrackingBandStrength : 0f,
                     BodycamDarknessSettings.Exposure,
                     BodycamDarknessSettings.AcesMix));
@@ -140,6 +144,18 @@ namespace ARPartyHorror.Haunt.Bodycam
                 _mat.SetVector(P6, new Vector4(
                     fxOn ? Mathf.Clamp01(BodycamDarknessSettings.ChromaBleedStrength) : 0f,
                     1f - Mathf.Clamp(BodycamDarknessSettings.RoomLight, 0f, 1.5f), 0f, 0f));
+                Texture depthTex = BodycamDarknessSettings.EnvironmentDepthTexture;
+                Texture stencilTex = BodycamDarknessSettings.HumanStencilTexture;
+                bool hasDepth = depthTex != null;
+                bool hasStencil = stencilTex != null;
+                Shader.SetGlobalTexture(EnvDepthId, hasDepth ? depthTex : Texture2D.blackTexture);
+                Shader.SetGlobalTexture(HumanStencilId, hasStencil ? stencilTex : Texture2D.blackTexture);
+                Shader.SetGlobalVector(DepthOnId, new Vector4(hasDepth ? 1f : 0f, hasStencil ? 1f : 0f, 0f, 0f));
+                _mat.SetVector(P7, new Vector4(
+                    hasDepth ? 1f : 0f,
+                    BodycamDarknessSettings.KidMode ? BodycamDarknessSettings.DepthFogDensity * 0.45f : BodycamDarknessSettings.DepthFogDensity,
+                    Mathf.Max(1.2f, BodycamDarknessSettings.FlashlightRangeMeters),
+                    BodycamDarknessSettings.KidMode ? BodycamDarknessSettings.FrostIntensity * 0.4f : BodycamDarknessSettings.FrostIntensity));
                 _mat.SetColor(PTint, tint);
 
                 var cmd = CommandBufferPool.Get();

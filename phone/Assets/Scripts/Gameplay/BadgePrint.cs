@@ -39,6 +39,8 @@ namespace ARPartyHorror.Haunt
         private readonly Camera lens;
         private readonly Font regular, bold;
         private readonly TurnedImage photo;
+        private readonly RawImage faceGuide;
+        private readonly Text faceGuidePrompt;
         private readonly RawImage hair, skin, face;
         private readonly Text number, jobTitle, job, beliefTitle, belief, page, code;
         private readonly Text[] tiles = new Text[4];
@@ -64,6 +66,13 @@ namespace ARPartyHorror.Haunt
             frontSheet = Board("Front");
             Picture(frontSheet, "Badge/front", 0f, 0f, 1500f, 2200f);
             photo = Place<TurnedImage>(frontSheet, Window.x, Window.y, Window.width, Window.height);
+            faceGuide = Place<RawImage>(frontSheet, Window.x, Window.y, Window.width, Window.height);
+            faceGuide.texture = BadgeSelfie.AlignmentGuide();
+            faceGuide.enabled = false;
+            faceGuidePrompt = Words(frontSheet, bold, 34, Window.x, Window.y + Window.height - 62f, Window.width, 54f, TextAnchor.MiddleCenter);
+            faceGuidePrompt.text = "LINE UP EYES & CHIN FOR YOUR 3D HEAD";
+            faceGuidePrompt.color = new Color(0.62f, 1f, 0.72f, 0.95f);
+            faceGuidePrompt.enabled = false;
             hair = Picture(frontSheet, "Badge/mask-hair", 270f, 1595f, 92f, 110f);
             skin = Picture(frontSheet, "Badge/mask-skin", 566f, 1610f, 79f, 57f);
             face = Picture(frontSheet, "Badge/mask-head", 850f, 1600f, 90f, 100f);
@@ -127,6 +136,7 @@ namespace ARPartyHorror.Haunt
             Things.Kill(taken);
             taken = null;
             photo.Crop = null;
+            faceGuide.enabled = faceGuidePrompt.enabled = false;
             // wide enough for the window, a little closer than the square card photo, with the same room over the head for hats
             const float tall = CardRig.Span - 0.4f;
             float wide = Window.width / Window.height, span = CardRig.Span * wide;
@@ -150,6 +160,7 @@ namespace ARPartyHorror.Haunt
         {
             photo.texture = camera;
             photo.Crop = BadgeSelfie.CropOf(camera.width, camera.height, camera.videoRotationAngle, camera.videoVerticallyMirrored, true, PhotoAspect);
+            faceGuide.enabled = faceGuidePrompt.enabled = true;
             Take(frontSheet, front);
         }
 

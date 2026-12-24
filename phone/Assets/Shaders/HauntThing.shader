@@ -1,15 +1,20 @@
 // Items, clothes, heads and gear: one baked picture, lit by the phone's torch like the monsters, but brighter so colours read.
+// Optional HAUNT_FACE projects an aligned selfie photo across the front of a 3D head model using its measured anatomy.
 Shader "Hidden/Haunt/Thing"
 {
     Properties
     {
         _Skin ("Skin", 2D) = "grey" {}
         _Mask ("Red: skin, green: painted hair", 2D) = "white" {}
+        _FaceTex ("Aligned Selfie Face", 2D) = "black" {}
         _Tone ("New skin colour, alpha 1 = use it", Color) = (0,0,0,0)
         _ToneWas ("Painted skin colour", Color) = (1,1,1,1)
         _Hair ("New hair colour, alpha 1 = use it", Color) = (0,0,0,0)
         _HairWas ("Painted hair colour", Color) = (1,1,1,1)
         _Cut ("Nothing above this height", Float) = 100000
+        _FaceBounds ("x:eyeY y:chinY z:halfW w:frontZ", Vector) = (0, -0.5, 0.5, 0)
+        _FaceUv ("x:eyeUvY y:chinUvY z:halfU w:blend", Vector) = (0.56, 0.22, 0.27, 0)
+        _FaceHorror ("x:eyeDarken y:desat z:warp w:time", Vector) = (0, 0, 0, 0)
     }
     SubShader
     {
@@ -24,14 +29,18 @@ Shader "Hidden/Haunt/Thing"
             #pragma fragment frag
             #pragma target 3.5
             #pragma multi_compile_local _ HAUNT_WALL
+            #pragma multi_compile_local _ HAUNT_FACE
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "HauntWall.hlsl"
 
-            TEXTURE2D(_Skin); SAMPLER(sampler_Skin); TEXTURE2D(_Mask);
+            TEXTURE2D(_Skin); SAMPLER(sampler_Skin); TEXTURE2D(_Mask); TEXTURE2D(_FaceTex);
             CBUFFER_START(UnityPerMaterial)
             float4 _Skin_ST;
             half4 _Tone, _ToneWas, _Hair, _HairWas;
             float _Cut;
+            float4 _FaceBounds;
+            float4 _FaceUv;
+            float4 _FaceHorror;
             HAUNT_WALL_VARS
             CBUFFER_END
 
@@ -40,7 +49,15 @@ Shader "Hidden/Haunt/Thing"
             float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
 
             struct Attributes { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; };
-            struct Varyings { float4 hcs : SV_POSITION; float2 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; };
+            struct Varyings
+            {
+                float4 hcs : SV_POSITION;
+                float2 uv : TEXCOORD0;
+                float3 ws : TEXCOORD1;
+                float3 n : TEXCOORD2;
+                float3 os : TEXCOORD3;
+                float3 nOS : TEXCOORD4;
+            };
 
             // Same paint, other colour: the light and dark of the picture stay, half of its hue differences too.
             half3 Recolour(half3 base, half3 was, half3 now)
@@ -53,6 +70,8 @@ Shader "Hidden/Haunt/Thing"
             Varyings vert(Attributes i)
             {
                 Varyings o;
+                o.os = i.p;
+                o.nOS = i.n;
                 o.ws = TransformObjectToWorld(i.p);
                 o.hcs = TransformWorldToHClip(o.ws);
                 o.n = TransformObjectToWorldNormal(i.n);
@@ -75,6 +94,36 @@ Shader "Hidden/Haunt/Thing"
                 half2 mask = SAMPLE_TEXTURE2D(_Mask, sampler_Skin, i.uv).rg;
                 base = lerp(base, Recolour(base, _ToneWas.rgb, _Tone.rgb), mask.r * _Tone.a);
                 base = lerp(base, Recolour(base, _HairWas.rgb, _Hair.rgb), mask.g * _Hair.a);
+
+            #ifdef HAUNT_FACE
+                if (_FaceUv.w > 0.01)
+                {
+                    float3 nLocal = normalize(i.nOS);
+                    float front = smoothstep(0.12, 0.62, nLocal.z);
+                    float halfW = max(_FaceBounds.z, 0.01);
+                    float spanY = max(_FaceBounds.x - _FaceBounds.y, 0.01);
+                    float nx = i.os.x / halfW;
+                    float ny = (i.os.y - _FaceBounds.y) / spanY;
+                    float2 fuv = float2(0.5 + nx * _FaceUv.z, lerp(_FaceUv.y, _FaceUv.x, ny));
+                    // Subtle horror distortion around the mouth/cheeks when _FaceHorror.z > 0.
+                    float mouthDist = length((fuv - float2(0.5, _FaceUv.y + (_FaceUv.x - _FaceUv.y) * 0.35)) * float2(1.0, 1.8));
+                    fuv.y += _FaceHorror.z * 0.035 * exp(-mouthDist * mouthDist * 45.0) * (0.6 + 0.4 * sin(_FaceHorror.w * 2.3));
+                    float inBounds = step(0.02, fuv.x) * step(fuv.x, 0.98) * step(0.02, fuv.y) * step(fuv.y, 0.98);
+                    float2 oval = float2(nx * 0.92, (ny - 0.62) * 0.95);
+                    float ovalMask = 1.0 - smoothstep(0.72, 1.08, length(oval));
+                    float blend = front * ovalMask * inBounds * _FaceUv.w * (1.0 - mask.g * 0.85);
+                    half3 faceCol = SAMPLE_TEXTURE2D(_FaceTex, sampler_Skin, saturate(fuv)).rgb;
+                    // Hollow darkened eye sockets when _FaceHorror.x > 0.
+                    float2 eL = (fuv - float2(0.5 - _FaceUv.z * 0.44, _FaceUv.x)) * float2(1.0, 1.45);
+                    float2 eR = (fuv - float2(0.5 + _FaceUv.z * 0.44, _FaceUv.x)) * float2(1.0, 1.45);
+                    float eyes = exp(-dot(eL, eL) * 420.0) + exp(-dot(eR, eR) * 420.0);
+                    faceCol *= 1.0 - saturate(eyes * 0.92 * _FaceHorror.x);
+                    half faceLuma = dot(faceCol, half3(0.299, 0.587, 0.114));
+                    faceCol = lerp(faceCol, faceLuma.xxx * half3(0.82, 0.88, 0.94), _FaceHorror.y);
+                    base = lerp(base, faceCol, blend);
+                }
+            #endif
+
                 float3 view = normalize(GetCameraPositionWS() - i.ws);
                 if (unity_OrthoParams.w > 0.5) view = UNITY_MATRIX_V[2].xyz;
                 float3 n = normalize(i.n);
