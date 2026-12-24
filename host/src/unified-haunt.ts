@@ -528,6 +528,9 @@ const LookSchema = z.object({
 type Look = Omit<z.infer<typeof LookSchema>, 'type' | 'commandId' | 'stopGeneration' | 'starter'>;
 const LOOK_PHOTO_MAX_BYTES = 200 * 1024;
 const FACE_PHOTO_MAX_BYTES = 128 * 1024;
+const FACE_PHOTO_MAX_DIM = 1024;
+const FACE_UPLOAD_MIN_GAP_MS = 2000;
+const FEAR_PROFILE_MIN_GAP_MS = 2000;
 const JPEG_MAGIC = Buffer.from([0xff, 0xd8, 0xff]);
 const FearProfileSchema = z.object({
   audio: z.number().finite().min(0).max(1),
@@ -535,6 +538,29 @@ const FearProfileSchema = z.object({
   darkness: z.number().finite().min(0).max(1),
   gaze: z.number().finite().min(0).max(1),
 }).strict();
+
+/** Reads JPEG SOF dimensions without decoding the image; returns null if malformed. */
+function parseJpegDimensions(buf: Buffer): { width: number; height: number } | null {
+  if (buf.length < 10 || !buf.subarray(0, 3).equals(JPEG_MAGIC)) return null;
+  let i = 2;
+  while (i + 9 < buf.length) {
+    if (buf[i] !== 0xff) return null;
+    while (i < buf.length && buf[i] === 0xff) i++;
+    if (i >= buf.length) return null;
+    const marker = buf[i++]!;
+    if (marker === 0xd9 || marker === 0xda) return null; // EOI / SOS reached before SOF
+    if (marker === 0x01 || (marker >= 0xd0 && marker <= 0xd8)) continue; // standalone markers
+    if (i + 1 >= buf.length) return null;
+    const len = buf.readUInt16BE(i);
+    if (len < 2 || i + len > buf.length) return null;
+    if ((marker >= 0xc0 && marker <= 0xc3) || (marker >= 0xc5 && marker <= 0xc7) || (marker >= 0xc9 && marker <= 0xcb) || (marker >= 0xcd && marker <= 0xcf)) {
+      if (len < 7 || i + 7 > buf.length) return null;
+      return { height: buf.readUInt16BE(i + 3), width: buf.readUInt16BE(i + 5) };
+    }
+    i += len;
+  }
+  return null;
+}
 const PNG_MAGIC = Buffer.from([0x89, 0x50, 0x4e, 0x47, 0x0d, 0x0a, 0x1a, 0x0a]);
 
 const WAVE13_REJOIN_TTL_MS = 60_000;
@@ -919,6 +945,8 @@ interface SessionEntry {
   lookAt?: number;
   photo?: { id: string; png: Buffer };
   face?: { id: string; jpg: Buffer };
+  faceAt?: number;
+  fearAt?: number;
   micAt?: number;
 }
 
@@ -1456,13 +1484,29 @@ export function registerUnifiedHaunt(
     } else {
       io.emit('partyPoses', event);
     }
-    // Linked-phone 3D bobble-heads: every joined phone knows where teammates are in the shared room & which face texture to paint.
+    // Linked-phone 3D bobble-heads:
+    // - Non-Wave13 haunts: share exact room-space pose + facePhoto so phones render teammates at their live spot.
+    // - Wave 13+ haunts: strictly honor raw-pose privacy isolation (unified-wave15d.test.mjs) — send ONLY public nodeId + facePhoto, zero raw pose coordinates.
+    const wave13 = isWave13(hauntType);
+    const snapPlayers: Array<{ id: string; nodeId?: string }> = Array.isArray(haunt.getSnapshot?.()?.players) ? haunt.getSnapshot().players : [];
+    const nodeByPlayer = new Map<string, string>();
+    for (const sp of snapPlayers) if (sp?.id && sp?.nodeId) nodeByPlayer.set(sp.id, sp.nodeId);
+
     const heads = poses.map((pose) => {
       const pid = String(pose.playerId);
       const sess = sessions.get(pid);
+      if (wave13) {
+        return {
+          playerId: pid,
+          name: sess?.name ?? pid,
+          nodeId: nodeByPlayer.get(pid) ?? null,
+          facePhoto: sess?.face?.id ?? null,
+        };
+      }
       return {
         ...pose,
         name: sess?.name ?? pid,
+        nodeId: nodeByPlayer.get(pid) ?? null,
         facePhoto: sess?.face?.id ?? null,
       };
     });
@@ -1473,7 +1517,7 @@ export function registerUnifiedHaunt(
         frameId: activePackage.frameId,
         mapRevision: activePackage.mapRevision,
         serverTimeMs: t,
-        heads,
+        heads: wave13 ? heads.filter((h) => h.playerId !== entry.playerId) : heads,
       });
     }
   }
@@ -2155,14 +2199,25 @@ export function registerUnifiedHaunt(
       res.status(401).json({ error: 'Unauthorized' });
       return;
     }
+    const t = now();
+    if (session.faceAt !== undefined && t - session.faceAt < FACE_UPLOAD_MIN_GAP_MS) {
+      res.status(429).json({ error: 'Too fast' });
+      return;
+    }
     next();
   }, express.raw({ type: 'image/jpeg', limit: FACE_PHOTO_MAX_BYTES }), (req: Request, res: Response) => {
     const session = sessions.get(String(req.params.playerId));
     const jpg = req.body;
-    if (!session || !Buffer.isBuffer(jpg) || jpg.length < 100 || !jpg.subarray(0, 3).equals(JPEG_MAGIC)) {
+    if (!session || !Buffer.isBuffer(jpg) || jpg.length < 100) {
       res.status(400).json({ error: 'a JPEG is needed' });
       return;
     }
+    const dims = parseJpegDimensions(jpg);
+    if (!dims || dims.width < 16 || dims.height < 16 || dims.width > FACE_PHOTO_MAX_DIM || dims.height > FACE_PHOTO_MAX_DIM) {
+      res.status(400).json({ error: 'valid JPEG dimensions <= 1024px are required' });
+      return;
+    }
+    session.faceAt = now();
     const id = crypto.createHash('sha256').update(jpg).digest('hex').slice(0, 24);
     if (session.face?.id !== id) {
       session.face = { id, jpg };
@@ -2184,13 +2239,19 @@ export function registerUnifiedHaunt(
     res.json({ ok: true });
   });
   app.get('/api/unified/face-photo/:id', (req: Request, res: Response) => {
-    const face = [...sessions.values()].find((x) => x.face?.id === req.params.id)?.face;
+    const secret = req.headers['x-haunt-player-secret'];
+    const authed = typeof secret === 'string' && [...sessions.values()].some((s) => s.socket !== null && secretMatches(s.secret, secret));
+    if (!authed) {
+      res.status(401).json({ error: 'Unauthorized' });
+      return;
+    }
+    const face = [...sessions.values()].find((x) => x.socket !== null && x.face?.id === req.params.id)?.face;
     if (!face) {
       res.status(404).end();
       return;
     }
     res.setHeader('X-Content-Type-Options', 'nosniff');
-    res.setHeader('Cache-Control', 'private, max-age=86400, immutable');
+    res.setHeader('Cache-Control', 'no-store');
     res.type('image/jpeg').send(face.jpg);
   });
 
@@ -2888,9 +2949,12 @@ export function registerUnifiedHaunt(
 
     socket.on('fearProfile', (raw: unknown) => {
       const profile = FearProfileSchema.safeParse(raw);
-      if (entry?.joined && !entry.superseded && profile.success && typeof haunt.setFearProfile === 'function') {
-        haunt.setFearProfile(entry.playerId, profile.data);
-      }
+      if (!entry?.joined || entry.superseded || !profile.success || typeof haunt.setFearProfile !== 'function') return;
+      const session = sessions.get(entry.playerId);
+      const t = now();
+      if (session && session.fearAt !== undefined && t - session.fearAt < FEAR_PROFILE_MIN_GAP_MS) return;
+      if (session) session.fearAt = t;
+      haunt.setFearProfile(entry.playerId, profile.data);
     });
 
     socket.on('poseUpdate', (raw: unknown) => {
@@ -3238,6 +3302,7 @@ export function registerUnifiedHaunt(
         poseBroadcastTimer = null;
       }
       clients.clear();
+      sessions.clear();
     },
   };
 }

@@ -789,7 +789,7 @@ function withBag(bare, type, options = {}) {
     if (kind === 'friend' && !truth && mate && !kid()) {
       cue(p, 'doppelganger', { targetId: mate.id, targetName: mate.name, nodeId: cueNode, text, intensity: 0.85 });
     } else {
-      cue(p, 'whisper', { nodeId: cueNode, text, truth, intensity: truth ? 0.55 : 0.75 });
+      cue(p, 'whisper', { nodeId: cueNode, text, intensity: 0.65 });
     }
     return note(p, text, 'whisper', truth);
   }
@@ -819,7 +819,9 @@ function withBag(bare, type, options = {}) {
       const n = pick(open());
       if (zone(n.id, 'clean')) return false;
       place(n.id, 'cursed', now() + 90000);
-      cueAll(party(), 'cold', { nodeId: n.id, intensity: 0.65 });
+      // Only cue players already standing near the cursed spot so the curse location isn't spoiled globally.
+      const nearby = party().filter((q) => reach(q, n.id));
+      if (nearby.length) cueAll(nearby, 'cold', { nodeId: n.id, intensity: 0.65 });
       return true;
     }
     if (plan === 'jam') {
