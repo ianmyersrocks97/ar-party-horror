@@ -176,6 +176,7 @@ namespace ARPartyHorror.Haunt
                 }
                 slot.body = MonsterBody.Ensure(slot.owner, m.key);
                 if (slot.body == null) continue;
+                slot.body.StreamId = m.id;
                 if (!slot.owner.activeSelf) slot.owner.SetActive(true);
                 slot.body.Stunned = m.stunned;
                 slot.body.Alert = m.alert;

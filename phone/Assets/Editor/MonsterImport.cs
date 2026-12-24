@@ -9,12 +9,29 @@ public sealed class MonsterImport : AssetPostprocessor
     private bool Thing => Bag || assetPath.StartsWith("Assets/Resources/Things/");
     private bool Ours => Thing || assetPath.StartsWith("Assets/Resources/Monsters/");
 
+    private static readonly System.Collections.Generic.HashSet<string> RiggedHumanoids =
+        new System.Collections.Generic.HashSet<string>(System.StringComparer.OrdinalIgnoreCase)
+        {
+            "brute", "camazotz", "clown", "crimson-jack", "deep-one", "demon", "dracula", "drowned",
+            "fairy", "golem", "guardian", "hanged", "hunter", "llorona", "m-cultist", "m-gnome",
+            "m-grey", "m-imp", "m-stalker", "m-thrall", "m-wraith", "m-zombie", "mech", "mimic",
+            "minotaur", "pharaoh", "sage", "scarecrow", "spitter", "talos", "troll", "werewolf",
+        };
+
+    private bool IsRiggedHumanoidMonster()
+    {
+        if (!assetPath.StartsWith("Assets/Resources/Monsters/") || !assetPath.EndsWith(".fbx", System.StringComparison.OrdinalIgnoreCase))
+            return false;
+        string name = System.IO.Path.GetFileNameWithoutExtension(assetPath);
+        return RiggedHumanoids.Contains(name);
+    }
+
     private void OnPreprocessModel()
     {
         if (!Ours) return;
         var model = (ModelImporter)assetImporter;
         model.materialImportMode = ModelImporterMaterialImportMode.None;
-        model.animationType = ModelImporterAnimationType.None;
+        model.animationType = IsRiggedHumanoidMonster() ? ModelImporterAnimationType.Generic : ModelImporterAnimationType.None;
         model.importAnimation = model.importCameras = model.importLights = model.isReadable = false;
         model.importTangents = ModelImporterTangents.None;
         model.meshCompression = ModelImporterMeshCompression.Low;

@@ -151,5 +151,73 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual("p2", bag.cues[0].targetId);
             Assert.AreEqual("abc123face", BagState.FacePhotoOf((JObject)((JArray)snap["players"])[0]));
         }
+
+        [Test]
+        public void MotionBricks_PoseFrameRoundTripsAndStreamFallsBackCleanly()
+        {
+            var quats = new Quaternion[MonsterPoseBank.BoneCount];
+            for (int i = 0; i < quats.Length; i++)
+                quats[i] = Quaternion.Euler(i * 3.5f - 20f, i * 2.1f, -i * 1.3f);
+
+            byte[] encoded = MonsterPoseBank.EncodeFrame(-0.245f, 0b1010, quats);
+            Assert.AreEqual(MonsterPoseBank.FrameBytes, encoded.Length);
+
+            var decoded = new Quaternion[MonsterPoseBank.BoneCount];
+            Assert.IsTrue(MonsterPoseBank.DecodeFrame(encoded, 0, out float hipY, out byte footMask, decoded));
+            Assert.AreEqual(-0.245f, hipY, 0.002f);
+            Assert.AreEqual(0b1010, footMask);
+            for (int i = 0; i < quats.Length; i++)
+                Assert.Less(Quaternion.Angle(quats[i], decoded[i]), 0.15f);
+
+            // Live stream ingest + sample + stale timeout fallback
+            MonsterPoseStream.Clear();
+            var pkt = new MinotaurMonsterPoses
+            {
+                roomId = "r1",
+                engine = "motionbricks-soma-fp16",
+                monsters = new[]
+                {
+                    new MinotaurStreamedMonsterPose
+                    {
+                        id = "boss",
+                        key = "minotaur",
+                        style = "stalk",
+                        seq = 1,
+                        b64 = System.Convert.ToBase64String(encoded),
+                    }
+                }
+            };
+            MonsterPoseStream.Ingest(pkt);
+            var sampled = new Quaternion[MonsterPoseBank.BoneCount];
+            Assert.IsTrue(MonsterPoseStream.TrySampleLive("boss", "minotaur", Time.unscaledTime, out float sHip, out byte sFoot, sampled));
+            Assert.AreEqual(-0.245f, sHip, 0.002f);
+            Assert.AreEqual(0b1010, sFoot);
+            Assert.IsFalse(MonsterPoseStream.TrySampleLive("boss", "minotaur", Time.unscaledTime + 1.0f, out _, out _, sampled));
+            MonsterPoseStream.Clear();
+
+            // Style selection for Option B fallback
+            Assert.AreEqual("stunned", MonsterSkeletonRig.ChooseStyle(1.5f, MonsterPosture.Normal, true, true));
+            Assert.AreEqual("corner_freeze", MonsterSkeletonRig.ChooseStyle(0f, MonsterPosture.FacingCorner, false, false));
+            Assert.AreEqual("crouch_peek", MonsterSkeletonRig.ChooseStyle(0f, MonsterPosture.CrouchedPeek, false, false));
+            Assert.AreEqual("lunge", MonsterSkeletonRig.ChooseStyle(0.5f, MonsterPosture.Normal, false, true));
+            Assert.AreEqual("stalk", MonsterSkeletonRig.ChooseStyle(1.2f, MonsterPosture.Normal, false, false));
+            Assert.AreEqual("shamble", MonsterSkeletonRig.ChooseStyle(0.35f, MonsterPosture.Normal, false, false));
+            Assert.AreEqual("idle", MonsterSkeletonRig.ChooseStyle(0.02f, MonsterPosture.Normal, false, false));
+        }
+
+        [Test]
+        public void MotionBricks_OfflineHorrorBankLoadsAllSevenClips()
+        {
+            Assert.IsTrue(MonsterPoseBank.HasBank, "Expected Resources/Monsters/motionbricks-horror-bank.bytes");
+            Assert.GreaterOrEqual(MonsterPoseBank.ClipCount, 7);
+            var outQ = new Quaternion[MonsterPoseBank.BoneCount];
+            string[] styles = { "idle", "stalk", "shamble", "lunge", "crouch_peek", "corner_freeze", "stunned" };
+            foreach (string s in styles)
+            {
+                Assert.IsTrue(MonsterPoseBank.SampleClip(s, 0.37f, out float hipY, out _, outQ), "Missing clip: " + s);
+                Assert.IsFalse(float.IsNaN(hipY));
+                Assert.Greater(outQ[0].x * outQ[0].x + outQ[0].y * outQ[0].y + outQ[0].z * outQ[0].z + outQ[0].w * outQ[0].w, 0.99f);
+            }
+        }
     }
 }

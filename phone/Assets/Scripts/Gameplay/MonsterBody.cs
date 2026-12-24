@@ -103,12 +103,18 @@ namespace ARPartyHorror.Haunt
         private Transform model;
         private GameObject contactShadow;
         private Material material, shadowMat;
+        private MonsterSkeletonRig skeletonRig;
         private static Texture2D shadowTex;
-        private float age, form, slump, headSnapRad, headSnapDecay;
+        private float age, form, slump, headSnapRad, headSnapDecay, moveSpeed;
+        private Vector3 lastModelPos;
+        private bool hasLastModelPos;
         private bool veiled, embedded;
 
         public string Key { get; private set; }
+        /// <summary>Optional server monster ID ("boss" or enemy id) used to bind live host MotionBricks streams.</summary>
+        public string StreamId { get; set; }
         public float Height { get; private set; }
+        public bool IsRigged => skeletonRig != null && skeletonRig.IsValid;
         public bool Stunned { get; set; }
         /// <summary>It can be struck now: a red edge.</summary>
         public bool Alert { get; set; }
@@ -197,19 +203,48 @@ namespace ARPartyHorror.Haunt
             model = Instantiate(prefab, transform, false).transform;
             model.name = "Monster " + key;
             float sculptHeight = 0.1f;
+            bool hasSkinned = false;
+            foreach (var smr in model.GetComponentsInChildren<SkinnedMeshRenderer>())
+            {
+                hasSkinned = true;
+                smr.sharedMaterial = material;
+                smr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                smr.receiveShadows = false;
+                smr.updateWhenOffscreen = false;
+                smr.gameObject.layer = 2; // Ignore Raycast
+                Bounds box = smr.sharedMesh != null ? smr.sharedMesh.bounds : smr.localBounds;
+                sculptHeight = Mathf.Max(sculptHeight, box.max.y);
+                box.Expand(look.height * 0.65f);
+                smr.localBounds = box;
+            }
             foreach (var part in model.GetComponentsInChildren<MeshRenderer>())
             {
                 part.sharedMaterial = material;
                 part.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 part.receiveShadows = false;
                 part.gameObject.layer = 2; // Ignore Raycast
-                Bounds box = part.GetComponent<MeshFilter>().sharedMesh.bounds;
-                sculptHeight = Mathf.Max(sculptHeight, box.max.y);
-                box.Expand(look.height * 0.5f); // the shader moves points past the mesh's own box
-                part.localBounds = box;
+                MeshFilter mf = part.GetComponent<MeshFilter>();
+                if (mf != null && mf.sharedMesh != null)
+                {
+                    Bounds box = mf.sharedMesh.bounds;
+                    sculptHeight = Mathf.Max(sculptHeight, box.max.y);
+                    box.Expand(look.height * 0.5f); // the shader moves points past the mesh's own box
+                    part.localBounds = box;
+                }
             }
             material.SetFloat("_Height", sculptHeight);
             model.localScale *= look.height / sculptHeight;
+            if (hasSkinned)
+            {
+                var rig = new MonsterSkeletonRig(model, look.height);
+                if (rig.IsValid)
+                {
+                    skeletonRig = rig;
+                    material.EnableKeyword("HAUNT_SKINNED");
+                }
+            }
+            hasLastModelPos = false;
+            moveSpeed = 0f;
             BuildContactShadow(look.height);
             Apply();
             return true;
@@ -320,6 +355,25 @@ namespace ARPartyHorror.Haunt
             form = Mathf.MoveTowards(form, 1f, dt / 0.9f);
             slump = Mathf.MoveTowards(slump, Stunned ? 1f : 0f, dt * 2.5f);
             if (Mathf.Abs(headSnapRad) > 0.001f) headSnapRad = Mathf.MoveTowards(headSnapRad, 0f, dt * headSnapDecay);
+
+            if (model != null && dt > 0.0001f)
+            {
+                Vector3 pos = model.position;
+                if (hasLastModelPos)
+                {
+                    Vector3 d = pos - lastModelPos;
+                    d.y = 0f;
+                    float instant = d.magnitude / dt;
+                    moveSpeed = Mathf.Lerp(moveSpeed, Mathf.Min(instant, 4f), Mathf.Clamp01(dt * 8f));
+                }
+                lastModelPos = pos;
+                hasLastModelPos = true;
+            }
+
+            if (skeletonRig != null && skeletonRig.IsValid && !Paused)
+            {
+                skeletonRig.Apply(dt, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad, StreamId, Key);
+            }
             Apply();
         }
 
@@ -353,6 +407,7 @@ namespace ARPartyHorror.Haunt
             if (words == null || camera == null || !words.gameObject.activeSelf) return;
             MonsterBody body = Ensure(words.gameObject, key);
             if (body == null) return; // no sculpt: the words still say where it is
+            body.StreamId = "boss";
             Vector3 floor = words.transform.position - Vector3.up * wordsHeight;
             body.Stunned = SaysStunned(words.text);
             words.GetComponent<MeshRenderer>().enabled = words.text != bareName;
@@ -393,9 +448,12 @@ namespace ARPartyHorror.Haunt
             if (material != null) Kill(material);
             if (shadowMat != null) Kill(shadowMat);
             model = null;
+            skeletonRig = null;
             contactShadow = null;
             material = null;
             shadowMat = null;
+            hasLastModelPos = false;
+            moveSpeed = 0f;
         }
 
         private static void Kill(UnityEngine.Object o)

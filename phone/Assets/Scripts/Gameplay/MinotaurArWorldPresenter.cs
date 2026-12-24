@@ -506,7 +506,8 @@ namespace ARPartyHorror.Haunt
             Color doorInit = doorColor; doorInit.a = Mathf.Min(doorInit.a, 0.65f);
             Color reviveInit = reviveColor; reviveInit.a = Mathf.Min(reviveInit.a, 0.65f);
             _minotaur = MakeProp("Minotaur", PrimitiveType.Capsule, minotaurColor, new Vector3(0.6f, 0.95f, 0.6f), 0.95f);
-            if (MonsterBody.Ensure(_minotaur.root.gameObject, "minotaur") != null) _minotaur.root.Find("Mesh").gameObject.SetActive(false);
+            MonsterBody minoBody = MonsterBody.Ensure(_minotaur.root.gameObject, "minotaur");
+            if (minoBody != null) { minoBody.StreamId = "boss"; _minotaur.root.Find("Mesh").gameObject.SetActive(false); }
             _lane = MakeProp("ChargeLane", PrimitiveType.Cube, laneInit, new Vector3(1f, 0.02f, 1f), 0.02f);
             _door = MakeProp("TributeDoorBeacon", PrimitiveType.Cylinder, doorInit, new Vector3(0.14f, 0.7f, 0.14f), 0.7f);
             for (int i = 0; i < MaxReviveBeacons; i++)

@@ -25,6 +25,7 @@ Shader "Hidden/Haunt/Monster"
             #pragma fragment frag
             #pragma target 3.5
             #pragma multi_compile_local _ HAUNT_WALL
+            #pragma multi_compile_local _ HAUNT_SKINNED
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "HauntWall.hlsl"
 
@@ -56,7 +57,7 @@ Shader "Hidden/Haunt/Monster"
             float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
             float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
 
-            struct Attributes { float3 p : POSITION; float3 n : NORMAL; float4 c : COLOR; };
+            struct Attributes { float3 p : POSITION; float3 n : NORMAL; float4 c : COLOR; float2 uv0 : TEXCOORD0; float2 uv1 : TEXCOORD1; };
             struct Varyings
             {
                 float4 hcs : SV_POSITION;
@@ -75,7 +76,28 @@ Shader "Hidden/Haunt/Monster"
             {
                 Varyings o;
                 float3 p = i.p, n = i.n;
-                float t = _Age + _Seed * 17.0, h = saturate(p.y / _Height), awake = 1.0 - _Slump;
+                float t = _Age + _Seed * 17.0;
+            #ifdef HAUNT_SKINNED
+                // Rigged humanoid driven by 23-bone SOMA skeleton (MotionBricks live stream or baked fallback).
+                // Rest-pose object coordinates live in uv0.xy + uv1.x so triplanar gore/skin NEVER swims on moving limbs!
+                float3 restOS = float3(i.uv0.x, i.uv0.y, i.uv1.x);
+                float h = saturate(i.uv1.y);
+                // Keep subtle chest swell + uncanny micro-shudder without double-animating limbs.
+                float c = (h - 0.62) * 4.5;
+                p.xz *= 1.0 + 0.015 * exp(-c * c) * sin(t * 2.1);
+                float shudder = (_Alert * 0.004 + _Posture.z * 0.0025) * sin(t * 37.0 + h * 19.0);
+                p.x += shudder * _Height;
+                VertexPositionInputs v = GetVertexPositionInputs(p);
+                o.hcs = v.positionCS;
+                o.sp = ComputeScreenPos(v.positionCS);
+                o.ws = v.positionWS;
+                o.os = restOS;
+                o.nOS = i.n;
+                o.nWS = TransformObjectToWorldNormal(n);
+                o.c = i.c;
+                return o;
+            #else
+                float h = saturate(p.y / _Height), awake = 1.0 - _Slump;
                 // Breath: the chest swells, then the shoulders lift.
                 float c = (h - 0.62) * 4.5;
                 float breath = sin(t * 1.9);
@@ -116,6 +138,7 @@ Shader "Hidden/Haunt/Monster"
                 o.nWS = TransformObjectToWorldNormal(n);
                 o.c = i.c;
                 return o;
+            #endif
             }
 
             half3 skin(float3 p, float3 w)
