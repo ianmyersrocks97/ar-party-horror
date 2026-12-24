@@ -89,6 +89,7 @@ namespace ARPartyHorror.Haunt
         private TutorialStateMachine tutorial;
         private PlayerCard card;
         private IARRoomProvider provider;
+        private RoomHauntEffects room;
         private Step step;
         private bool joining;      // a scan exists: line up only
         private bool refused;      // chose to play without the camera
@@ -112,6 +113,7 @@ namespace ARPartyHorror.Haunt
             tutorial = intro;
             card = playerCard;
             provider = new ArFoundationRoomProvider(t, effects);
+            room = effects;
             if (canvas == null) Build();
         }
 
@@ -145,6 +147,7 @@ namespace ARPartyHorror.Haunt
             if (launcherLabel.text != label) launcherLabel.text = label;
             launcher.image.color = LinedUp ? Green : Violet;
             Show(sheet, Open);
+            if (room != null && room.Eyes != null) room.Eyes.Scanning = Open;
             if (Open) Advance();
         }
 
@@ -206,10 +209,10 @@ namespace ARPartyHorror.Haunt
             Set(words, problem ?? (door
                 ? joining ? "Stand in the same doorway as the first player. Hold the phone up, look straight into the room, tap I'M HERE."
                           : "Stand in the doorway. Hold the phone up, look straight into the room, tap START."
-                : "Walk once around the floor you will play on. Things only appear where you have walked."));
+                : "Walk once around the floor you will play on. Point the phone at every wall, window, door, shelf and vent, from two steps away."));
             Set(hint, trouble ?? (problem != null ? "" : !ready ? Waiting(cam != null) :
                 step == Step.Sending ? "Telling the PC..." :
-                door ? "Ready." : walk.Size.x.ToString("0.0") + " x " + walk.Size.y.ToString("0.0") + " m so far. Finish whenever you like."));
+                door ? "Ready." : walk.Size.x.ToString("0.0") + " x " + walk.Size.y.ToString("0.0") + " m. " + (RoomEyes.Found(seen) is string found && found != "" ? "Found: " + found + "." : "Look at the walls.")));
             Set(goLabel, !door ? "FINISH" : joining ? "I'M HERE" : "START");
             go.interactable = step == Step.Walking || door && ready;
             Show(go.gameObject, problem == null);

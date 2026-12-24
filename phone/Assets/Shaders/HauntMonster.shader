@@ -24,7 +24,9 @@ Shader "Hidden/Haunt/Monster"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile_local _ HAUNT_WALL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "HauntWall.hlsl"
 
             TEXTURE2D(_Skin); SAMPLER(sampler_Skin);
             CBUFFER_START(UnityPerMaterial)
@@ -43,6 +45,7 @@ Shader "Hidden/Haunt/Monster"
             float _Slump;    // 0 upright .. 1 stunned
             float _Alert;    // 0..1 "can be struck now"
             float _Veiled;   // 1: only visible through the warding lens
+            HAUNT_WALL_VARS
             CBUFFER_END
 
             float _HauntLens;      // lens radius as a share of the screen's short side, set by RoomScares.cs
@@ -113,8 +116,15 @@ Shader "Hidden/Haunt/Monster"
                      + SAMPLE_TEXTURE2D(_Skin, sampler_Skin, p.xy).rgb * w.z;
             }
 
-            half4 frag(Varyings i, bool front : SV_IsFrontFace) : SV_Target
+            half4 frag(Varyings i, bool front : SV_IsFrontFace
+            #ifdef HAUNT_WALL
+                , out float wallDepth : SV_Depth
+            #endif
+            ) : SV_Target
             {
+            #ifdef HAUNT_WALL
+                wallDepth = HauntWallCut(i.ws, _WallAt, _WallN.xyz, _WallX, _WallY);
+            #endif
                 if (_Veiled > 0.5)
                     clip(_HauntLens - length(i.hcs.xy - 0.5 * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
                 float3 w = pow(abs(normalize(i.nOS)), 4.0);

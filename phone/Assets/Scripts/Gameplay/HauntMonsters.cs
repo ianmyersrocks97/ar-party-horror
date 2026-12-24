@@ -99,7 +99,7 @@ namespace ARPartyHorror.Haunt
     public sealed class HauntMonsters : MonoBehaviour
     {
         public const int MaxMonsters = 12;
-        private const float WalkSpeed = 1.4f, PropMeters = 0.32f;
+        private const float WalkSpeed = 1.4f;
 
         [SerializeField] private MinotaurClient client;
         [SerializeField] private RoomLocationTracker tracker;
@@ -199,9 +199,9 @@ namespace ARPartyHorror.Haunt
                 }
                 ThingBody body = propBodies[used++];
                 if (!body.gameObject.activeSelf) body.gameObject.SetActive(true);
-                body.Show(prop.slug, PropMeters);
-                // A ring round the spot, knee to waist high, so nothing hides inside a monster or another object.
-                body.Place(Beside(floor, n, 0.32f + 0.05f * n, PropMeters * 0.5f) + Vector3.up * (0.55f + 0.09f * (n % 3)));
+                body.Show(prop.slug);
+                // In the wall next to the place; without one, a big step aside so no boss stands on it.
+                body.Place(floor, Beside(floor, n, 0.9f, WallCabinet.Half.x));
             }
             HideProps(used);
         }

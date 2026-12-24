@@ -876,6 +876,22 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        /// <summary>Shows the PC one small camera picture; it answers what is in it and forgets the picture.</summary>
+        public IEnumerator LookAtRoom(byte[] jpeg, Action<long, string> done)
+        {
+            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId)) { done(0, null); yield break; }
+            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/look", "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(jpeg) { contentType = "image/jpeg" };
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("x-haunt-player-id", _seat.playerId);
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 20;
+                yield return req.SendWebRequest();
+                done(req.responseCode, req.downloadHandler.text);
+            }
+        }
+
         IEnumerator PostLookPhoto(byte[] png)
         {
             using (var req = new UnityWebRequest(_baseUrl + "/api/unified/look-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "POST"))

@@ -131,10 +131,10 @@ public sealed class ThingsTests
         foreach (string label in new[] { "Mirror", "Mirror · Ian", "Brazier", "Torch", "Evidence", "Core", "Page", "Read here", "Lamp open", "Bell in 3s", "Stone (lit)", "Grave",
             "Circle 1/3", "Light here", "Keepsake", "Crushed · clear it", "Fragment 1", "Ward · open", "Place Ward", "Seal · OPEN", "CRUSH in 2s", "Anchor 1/2", "Burning 20%" })
         {
-            Assert.That(Things.FixtureFor(label, out string slug, out _), Is.True, label);
+            Assert.That(Things.FixtureFor(label, out string slug), Is.True, label);
             Has(slug, label);
         }
-        Assert.That(Things.FixtureFor("THE HUNTER", out _, out _), Is.False);
+        Assert.That(Things.FixtureFor("THE HUNTER", out _), Is.False);
     }
 
     private static void Has(string slug, string what) =>

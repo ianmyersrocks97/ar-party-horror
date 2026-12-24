@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace ARPartyHorror.Haunt.Tutorial
 {
-    /// <summary>A thing to fetch: floats in the room, picked up by tapping it or walking up to it.</summary>
+    /// <summary>A thing to fetch: in a cabinet in the wall, picked up by tapping it or walking up to it.</summary>
     public sealed class TutorialItem : MonoBehaviour
     {
         public const float WalkMeters = 0.8f, TapMeters = 3f, TapDegrees = 9f, Height = 1.3f, Size = 0.34f;
@@ -12,7 +12,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         private TextMesh label;
 
         public string Title { get; private set; }
-        public Vector3 Centre => transform.position;
+        public Vector3 Centre => body.Cabinet != null ? body.Cabinet.transform.position : transform.position;
         public bool Collected { get; private set; }
         public event Action<TutorialItem> PickedUp;
 
@@ -22,10 +22,9 @@ namespace ARPartyHorror.Haunt.Tutorial
             item.Title = title;
             item.transform.position = feet + Vector3.up * Height;
             item.body = item.gameObject.AddComponent<ThingBody>();
-            item.body.Show(slug, Size);
+            item.body.Show(slug);
             var words = new GameObject("Label");
             words.transform.SetParent(item.transform, false);
-            words.transform.localPosition = Vector3.up * 0.24f;
             item.label = words.AddComponent<TextMesh>();
             var font = Resources.Load<Font>("Badge/Roboto-Bold");
             item.label.font = font;
@@ -37,10 +36,12 @@ namespace ARPartyHorror.Haunt.Tutorial
             return item;
         }
 
-        /// <summary>Turns the item, and its label towards the player.</summary>
+        /// <summary>Keeps the cabinet in its wall, and the label over it turned to the player.</summary>
         public void Show(Vector3 eye, bool wanted)
         {
-            body.Place(transform.position);
+            Vector3 feet = transform.position - Vector3.up * Height;
+            body.Place(feet, feet);
+            label.transform.position = body.Cabinet.Top;
             string words = wanted ? Title.ToUpperInvariant() : "NOT YET AUTHORIZED";
             if (label.text != words) label.text = words;
             label.color = wanted ? Color.white : new Color(1f, 1f, 1f, 0.35f);

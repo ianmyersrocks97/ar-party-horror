@@ -91,6 +91,7 @@ namespace ARPartyHorror.Haunt
         private readonly List<TrackableId> gone = new List<TrackableId>();
         private readonly List<WallPanel> settled = new List<WallPanel>();
         private readonly List<Doorway> found = new List<Doorway>();
+        private readonly List<RoomFeature> features = new List<RoomFeature>();
         private float clock;
 
         public RoomScan Scan { get; } = new RoomScan();
@@ -99,6 +100,7 @@ namespace ARPartyHorror.Haunt
         {
             walls.Clear();
             doors.Clear();
+            features.Clear();
             Scan.Clear();
             clock = 0f;
         }
@@ -142,6 +144,50 @@ namespace ARPartyHorror.Haunt
         private void Keep(TrackableId id) { if (walls.TryGetValue(id, out Wall wall)) wall.last = clock; }
         public void Drop(TrackableId id) { walls.Remove(id); }
 
+        /// <summary>
+        /// A thing was seen on a wall. The same thing seen again gets steadier; a thing is kept for as long as the camera knows the room,
+        /// because windows do not walk away.
+        /// </summary>
+        public void Spot(RoomFeature seen)
+        {
+            // The biggest overlap wins, whatever it was called: a door is not also a cabinet.
+            RoomFeature known = features.Find(f => Vector3.Dot(f.inward, seen.inward) > 0.8f && Overlap(f, seen) > 0.4f);
+            if (known == null) { if (features.Count < 64) features.Add(seen); return; }
+            if (known.kind != seen.kind)
+            {
+                if (--known.hits <= 0) { features.Remove(known); features.Add(seen); }
+                return;
+            }
+            float part = 1f / (Mathf.Min(known.hits, 5) + 1f);
+            known.centre = Vector3.Lerp(known.centre, seen.centre, part);
+            known.inward = Vector3.Slerp(known.inward, seen.inward, part);
+            known.width = Mathf.Lerp(known.width, seen.width, part);
+            known.height = Mathf.Lerp(known.height, seen.height, part);
+            known.hits = Mathf.Min(known.hits + 1, 8);
+        }
+
+        private static float Overlap(RoomFeature a, RoomFeature b)
+        {
+            Vector3 way = b.centre - a.centre;
+            if (Mathf.Abs(Vector3.Dot(way, a.inward)) > 0.5f) return 0f;
+            float w = (a.width + b.width) * 0.5f - Mathf.Abs(Vector3.Dot(way, a.Right)), h = (a.height + b.height) * 0.5f - Mathf.Abs(way.y);
+            w = Mathf.Min(w, Mathf.Min(a.width, b.width));
+            h = Mathf.Min(h, Mathf.Min(a.height, b.height));
+            return w <= 0f || h <= 0f ? 0f : w * h / Mathf.Min(a.width * a.height, b.width * b.height);
+        }
+
+        /// <summary>Nothing known is hanging within <paramref name="half"/> metres sideways and up of this place on a wall.</summary>
+        public static bool Bare(RoomScan scan, Vector3 at, Vector3 inward, Vector2 half)
+        {
+            foreach (RoomFeature f in scan.features)
+            {
+                Vector3 way = f.centre - at;
+                if (Vector3.Dot(f.inward, inward) > 0.8f && Mathf.Abs(Vector3.Dot(way, f.inward)) < 0.5f &&
+                    Mathf.Abs(Vector3.Dot(way, f.Right)) < half.x + f.width * 0.5f && Mathf.Abs(way.y) < half.y + f.height * 0.5f) return false;
+            }
+            return true;
+        }
+
         /// <summary>One look is over: works out what is known now.</summary>
         public void Settle(float dt)
         {
@@ -174,6 +220,35 @@ namespace ARPartyHorror.Haunt
             doors.RemoveAll(d => clock - d.last > DoorForgetSeconds);
             Scan.doors.Clear();
             foreach (Door door in doors) if (clock - door.first >= SettleSeconds) Scan.doors.Add(door.at);
+            Scan.features.Clear();
+            foreach (RoomFeature f in features)
+            {
+                if (!f.Sure) continue;
+                Snap(f);
+                Scan.features.Add(f);
+                // An opening ARCore has papered over is still an opening when the picture shows one.
+                Vector3 flat = new Vector3(f.centre.x, 0f, f.centre.z);
+                if (f.kind == FeatureKind.Doorway && !Scan.doors.Exists(d => (d.centre - flat).sqrMagnitude < 0.64f))
+                    Scan.doors.Add(new Doorway { centre = flat, along = f.Right, into = -f.inward, width = Mathf.Clamp(f.width, DoorwayFinder.MinWidth, DoorwayFinder.MaxWidth) });
+            }
+            Scan.corners.Clear();
+            TutorialRoom.Corners(settled, Scan.corners);
+        }
+
+        /// <summary>The phone keeps correcting its walls by some centimetres; what hangs on them goes along.</summary>
+        private void Snap(RoomFeature f)
+        {
+            foreach (WallPanel wall in settled)
+            {
+                float off = Vector3.Dot(wall.a - f.centre, wall.inward);
+                if (Vector3.Dot(wall.inward, f.inward) < 0.95f || Mathf.Abs(off) > 0.25f) continue;
+                Vector3 run = wall.b - wall.a;
+                float part = Vector3.Dot(f.centre - wall.a, run) / run.sqrMagnitude, slack = 1f / run.magnitude;
+                if (part < -slack || part > 1f + slack) continue;
+                f.centre += wall.inward * off;
+                f.inward = wall.inward;
+                return;
+            }
         }
     }
 }

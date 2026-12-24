@@ -10,7 +10,8 @@ using UnityEngine.XR.ARSubsystems;
 
 namespace ARPartyHorror.Haunt
 {
-    public enum RoomSurfaceEffect { Ripple, Shadow, Peel }
+    /// <summary>The numbers are the modes of HauntRoomSurface.shader. Breathe and Press belong on bare walls, Eyes in something dark.</summary>
+    public enum RoomSurfaceEffect { Ripple, Shadow, Peel, Breathe, Press, Eyes }
 
     /// <summary>Which way the room is darkest, learned from the camera brightness while the player looks around.</summary>
     public sealed class RoomDarkMap
@@ -160,13 +161,16 @@ namespace ARPartyHorror.Haunt
         private Material surfaceMaterial, spiritMaterial;
         private Mesh spiritMesh;
         private float looked, clock, surfaceAge, spiritAge, spiritFormSeconds, scatterAge;
-        private float nextSurface = 6f, nextSpirit = 14f, nextTurn;
+        private float nextSurface = 2f, nextSpirit = 14f, nextTurn;
 
         public bool SurfaceShowing => surface != null && surface.activeSelf;
         public bool SpiritShowing => spirit != null && spirit.activeSelf;
         public bool SpiritScattering => SpiritShowing && scatterAge >= 0f;
         public Vector3 SpiritFeet => spirit.transform.position;
         public ARPlaneManager Planes => planes;
+        public RoomLocationTracker Tracker => tracker;
+        /// <summary>Windows, doors, shelves and vents, from the camera picture.</summary>
+        public RoomEyes Eyes { get; private set; }
         /// <summary>Walls, floor and doorways, kept while the phone spins. Shared by everything that places something.</summary>
         public RoomMemory Memory { get; } = new RoomMemory();
         /// <summary>When this phone last whispered (unscaled time), so its own microphone can ignore it.</summary>
@@ -177,6 +181,8 @@ namespace ARPartyHorror.Haunt
             client = c;
             tracker = t;
             mixer = m;
+            if (Eyes == null) Eyes = gameObject.AddComponent<RoomEyes>();
+            Eyes.Bind(this, c);
         }
 
         private void Update()
@@ -220,13 +226,20 @@ namespace ARPartyHorror.Haunt
             dark.Clear();
             Memory.Clear();
             MonsterBody.Walls = Memory.Scan.walls;
-            if (cam == null) return;
+            WallMounts.Room = Memory.Scan;
+            ThingBody.Eye = next;
+            if (cam == null)
+            {
+                if (Eyes != null) Eyes.UseCamera(null, null);
+                return;
+            }
 
             cameraManager = cam.GetComponent<ARCameraManager>();
             if (cameraManager != null)
             {
                 cameraManager.frameReceived += OnFrame;
             }
+            if (Eyes != null) Eyes.UseCamera(cam, cameraManager);
             var origin = cam.GetComponentInParent<XROrigin>();
             if (origin == null) return;
             // Shared with MinotaurArWorldPresenter, which reuses any manager it finds and only reads horizontal planes.
@@ -271,7 +284,7 @@ namespace ARPartyHorror.Haunt
                 if (surfaceAge >= RoomHauntLogic.SurfaceSeconds)
                 {
                     HideSurface();
-                    nextSurface = clock + 6f + 8f * (float)random.NextDouble();
+                    nextSurface = clock + 2f + 4f * (float)random.NextDouble();
                     return;
                 }
                 surfaceMaterial.SetFloat(AgeId, surfaceAge);
@@ -312,11 +325,25 @@ namespace ARPartyHorror.Haunt
                 bestWall = wall;
             }
             if (bestPatch <= 0f) return;
-            var effect = kid ? RoomSurfaceEffect.Ripple : (RoomSurfaceEffect)random.Next(bestWall ? 3 : 2);
+            bool bare = bestWall && RoomMemory.Bare(Memory.Scan, bestAt, bestNormal, Vector2.one * bestPatch * 0.3f);
+            int stage = WallLife.Stage(client != null && client.View != null ? client.View.phase : null);
+            RoomSurfaceEffect effect = WallEffect(bestWall, bare, kid, stage, (float)random.NextDouble());
+            if (effect == RoomSurfaceEffect.Press) bestPatch = Mathf.Min(bestPatch, 0.95f);   // a face is as big as a face
             if (ShowSurface(effect, bestAt, bestNormal, bestPatch, eye)) HauntSounds.Play(bestWall ? "scrape" : "drip", 0.5f, bestAt);
         }
 
-        public bool ShowSurface(RoomSurfaceEffect effect, Vector3 at, Vector3 normal, float size, Vector3 eye)
+        /// <summary>Gently first: a bare wall breathes in round 1, something presses from behind in round 2, and nothing is safe in round 3.</summary>
+        public static RoomSurfaceEffect WallEffect(bool wall, bool bare, bool kid, int stage, float dice)
+        {
+            if (!wall) return kid || dice < 0.5f ? RoomSurfaceEffect.Ripple : RoomSurfaceEffect.Shadow;
+            if (kid) return bare && dice < 0.6f ? RoomSurfaceEffect.Breathe : RoomSurfaceEffect.Ripple;
+            if (!bare) return dice < 0.4f ? RoomSurfaceEffect.Shadow : dice < 0.7f ? RoomSurfaceEffect.Ripple : RoomSurfaceEffect.Peel;
+            if (stage <= 1) return dice < 0.75f ? RoomSurfaceEffect.Breathe : RoomSurfaceEffect.Ripple;
+            if (dice < (stage == 2 ? 0.4f : 0.55f)) return RoomSurfaceEffect.Press;
+            return dice < 0.75f ? RoomSurfaceEffect.Breathe : dice < 0.88f ? RoomSurfaceEffect.Peel : RoomSurfaceEffect.Shadow;
+        }
+
+        public bool ShowSurface(RoomSurfaceEffect effect, Vector3 at, Vector3 normal, float size, Vector3 eye, float height = 0f)
         {
             if (surface == null)
             {
@@ -332,15 +359,15 @@ namespace ARPartyHorror.Haunt
             Vector3 up = Vector3.ProjectOnPlane(Mathf.Abs(normal.y) < 0.7f ? Vector3.up : eye - at, normal);
             if (up.sqrMagnitude < 0.0001f) up = Vector3.ProjectOnPlane(Vector3.forward, normal);
             surface.transform.SetPositionAndRotation(at + normal * 0.01f, Quaternion.LookRotation(-normal, up));
-            surface.transform.localScale = Vector3.one * size;
+            surface.transform.localScale = new Vector3(size, height > 0f ? height : size, 1f);
             surfaceAge = 0f;
             surfaceMaterial.SetFloat(ModeId, (float)effect);
-            surfaceMaterial.SetFloat(SizeId, size);
+            surfaceMaterial.SetFloat(SizeId, effect == RoomSurfaceEffect.Eyes && height > 0f ? size / height : effect == RoomSurfaceEffect.Eyes ? 1f : size);
             surfaceMaterial.SetFloat(SeedId, random.Next(1, 90));
             surfaceMaterial.SetFloat(AgeId, 0f);
             surfaceMaterial.SetFloat(LevelId, 0f);
             surface.SetActive(true);
-            CopyCameraPicture(effect != RoomSurfaceEffect.Shadow);
+            CopyCameraPicture(effect != RoomSurfaceEffect.Shadow && effect != RoomSurfaceEffect.Eyes);
             return true;
         }
 

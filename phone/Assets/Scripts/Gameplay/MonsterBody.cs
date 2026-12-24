@@ -120,16 +120,23 @@ namespace ARPartyHorror.Haunt
         /// <summary>Drawn only inside the warding lens (see RoomScares).</summary>
         public bool Veiled { set { if (material != null) material.SetFloat("_Veiled", value ? 1f : 0f); } }
 
+        /// <summary>Comes out of a real wall: only what is on this side is drawn. With an opening it is also seen behind it, through the opening.</summary>
+        public void Embed(Vector3 at, Vector3 inward, Vector2 opening = default)
+        {
+            if (material != null) WallMounts.Cut(material, at, inward, opening);
+        }
+
         /// <summary>A statue: no breath, no sway. <see cref="Pose"/> moves it.</summary>
         public bool Still { get; set; }
 
         /// <summary>Puts it somewhere at once, facing the player, at another moment of its movement. Unlike Stand it may come close.</summary>
-        public void Pose(Vector3 eye, Vector3 floor, float moment)
+        /// <param name="lean">Degrees it bends forward over its feet.</param>
+        public void Pose(Vector3 eye, Vector3 floor, float moment, float lean = 0f)
         {
             if (model == null) return;
             Vector3 look = eye - floor;
             look.y = 0f;
-            model.SetPositionAndRotation(floor, look.sqrMagnitude < 0.0001f ? model.rotation : Quaternion.LookRotation(look, Vector3.up));
+            model.SetPositionAndRotation(floor, look.sqrMagnitude < 0.0001f ? model.rotation : Quaternion.LookRotation(look, Vector3.up) * Quaternion.Euler(lean, 0f, 0f));
             age = moment;
             Apply();
         }

@@ -1,4 +1,5 @@
-// Room effect drawn on a real wall or floor: 0 ripple, 1 reaching shadow, 2 peeling wallpaper.
+// Room effect drawn on a real wall or floor: 0 ripple, 1 reaching shadow, 2 peeling wallpaper, 3 breathing wall,
+// 4 a face and hands pressing through from behind, 5 eyes in the dark of a vent or shelf, 6 the shade round a wall cabinet.
 // Ripple and peel bend the real camera picture (_CameraOpaqueTexture, only switched on while one is showing).
 Shader "Hidden/Haunt/RoomSurface"
 {
@@ -83,10 +84,101 @@ Shader "Hidden/Haunt/RoomSurface"
                 return length(pa - ba * saturate(dot(pa, ba) / dot(ba, ba))) - r;
             }
 
+            float Bump(float2 p, float2 at, float2 size) { float2 d = (p - at) / size; return exp(-dot(d, d)); }
+
+            // How far the wall stands out here, in shares of the patch: slow swelling, like something asleep behind it.
+            float Breath(float2 p, float t)
+            {
+                float2 q = p + 0.05 * float2(sin(t * 0.43 + _Seed), cos(t * 0.37 + _Seed));
+                float slow = 0.5 - 0.5 * cos(t * 1.25);
+                float ribs = 0.5 + 0.5 * sin((q.y + q.x * q.x * 0.8) * 34.0 + sin(q.x * 9.0 + _Seed) * 0.8);
+                return Bump(q, float2(0, 0), float2(0.26, 0.24)) * (0.03 + 0.07 * slow) * (1.0 + 0.10 * ribs * smoothstep(0.04, 0.12, abs(q.x)));
+            }
+
+            // A head and two hands under the wall's skin. p in metres from the middle of the face.
+            float Hand(float2 p, float2 at, float lean, float t)
+            {
+                p -= at;
+                p = float2(p.x * cos(lean) - p.y * sin(lean), p.x * sin(lean) + p.y * cos(lean));
+                float d = length(p * float2(1.0, 0.85)) - 0.036;
+                for (int k = 0; k < 5; k++)
+                {
+                    float a = (k - 2) * 0.27 + (k == 0 ? -0.35 : 0.0);
+                    float len = (k == 0 ? 0.080 : 0.135 - 0.008 * abs(k - 2.4)) + 0.006 * sin(t * 2.1 + k);
+                    d = min(d, Capsule(p, float2(sin(a), cos(a)) * 0.03, float2(sin(a), cos(a)) * len, 0.0085));
+                }
+                // stretched skin between the fingers and out to the wall
+                return smoothstep(0.014, -0.010, d) * 0.017 + exp(-pow(max(length(p - float2(0, 0.03)) / 0.115, 0.001), 1.7)) * 0.042;
+            }
+
+            float Press(float2 p, float t)
+            {
+                p /= 1.3;
+                p.x += 0.015 * sin(t * 0.8);
+                float turn = 0.12 * sin(t * 0.6);
+                float2 f = float2(p.x * cos(turn) - p.y * sin(turn), p.x * sin(turn) + p.y * cos(turn));
+                float open = 0.5 + 0.5 * sin(t * 0.9);
+                float away = length(f / float2(0.105, 0.145));
+                float head = exp(-pow(max(away * 0.80, 0.001), 2.6)) * 0.105;   // no edge: the wall is pulled over it like a sheet
+                head += Bump(f, float2(0, 0.045), float2(0.075, 0.014)) * 0.016;       // brow
+                head += Bump(f, float2(0, 0.000), float2(0.013, 0.034)) * 0.030;       // nose
+                head -= (Bump(f, float2(-0.038, 0.018), float2(0.021, 0.015)) + Bump(f, float2(0.038, 0.018), float2(0.021, 0.015))) * 0.040;
+                head += (Bump(f, float2(-0.055, -0.022), float2(0.022, 0.018)) + Bump(f, float2(0.055, -0.022), float2(0.022, 0.018))) * 0.012;
+                head -= Bump(f, float2(0, -0.075), float2(0.028, 0.012 + 0.022 * open)) * 0.055;   // the mouth
+                head += Bump(f, float2(0, 0), float2(0.21, 0.24)) * 0.030;             // the wall stretched round it
+                float2 left = float2(-0.22, 0.03 + 0.02 * sin(t * 0.7)), right = float2(0.23, -0.05 + 0.02 * sin(t * 0.9 + 2.0));
+                head += Hand(p, left, -0.25, t) + Hand(float2(-p.x, p.y), float2(-right.x, right.y), -0.15, t + 1.0);
+                return head;
+            }
+
             half4 frag(Varyings i) : SV_Target
             {
                 float2 p = i.uv - 0.5;
                 float r = length(p);
+
+                if (_Mode > 5.5)
+                {
+                    float2 q = abs(p) * 2.0;
+                    return half4(0, 0, 0, smoothstep(1.0, 0.72, q.x) * smoothstep(1.0, 0.72, q.y) * 0.62 * _Level);
+                }
+                if (_Mode > 4.5)
+                {
+                    // Two eyes far back in the dark (_Size: width by height). They look round, blink, and go when the effect ends.
+                    float dark = smoothstep(0.5, 0.36, abs(p.x)) * smoothstep(0.5, 0.34, abs(p.y));
+                    float2 q = float2(p.x * _Size, p.y);
+                    float2 look = 0.05 * float2(sin(_Age * 0.9 + _Seed) + 0.5 * sin(_Age * 2.3), 0.5 * sin(_Age * 1.1));
+                    float blink = smoothstep(0.02, 0.10, abs(frac(_Age * 0.29 + _Seed * 0.1) - 0.5)) * smoothstep(0.8, 2.2, _Age);
+                    float eyes = 0.0, core = 0.0;
+                    for (int k = -1; k <= 1; k += 2)
+                    {
+                        float2 e = (q - look - float2(k * 0.13, 0.02)) / float2(1.0, max(blink, 0.02));
+                        eyes += exp(-dot(e, e) * 420.0);
+                        float2 s = (q - look * 1.5 - float2(k * 0.13, 0.02)) * float2(3.2, 1.0);
+                        core += exp(-dot(s, s) * 900.0);
+                    }
+                    half3 glow = half3(1.0, 0.72, 0.25) * saturate(eyes * 1.4) * blink * (1.0 - 0.9 * saturate(core));
+                    return half4(glow, saturate(dark * 0.86 + eyes * blink) * _Level);
+                }
+                if (_Mode > 2.5)
+                {
+                    // The wall itself bends: its own picture is stretched over the shape and lit from above.
+                    float e = 0.004, h, hx, hy;
+                    float2 m = p * _Size;
+                    if (_Mode > 3.5) { h = Press(m, _Age); hx = Press(m + float2(e, 0), _Age); hy = Press(m + float2(0, e), _Age); }
+                    else
+                    {
+                        h = Breath(p, _Age) * _Size;
+                        hx = Breath(p + float2(e / _Size, 0), _Age) * _Size;
+                        hy = Breath(p + float2(0, e / _Size), _Age) * _Size;
+                    }
+                    float2 slope = float2(hx - h, hy - h) / e * _Level;
+                    float light = dot(normalize(float3(-slope, 1.0)), normalize(float3(-0.45, 0.75, 0.75))) / 0.65;
+                    float3 col = Wall(i, -p * _Size * h * _Level * 0.9 + slope * 0.012) * lerp(1.0, clamp(light, 0.16, 1.65), 0.9);
+                    if (_Mode > 3.5)
+                        col *= 1.0 - 0.35 * _Level * (Bump(m, float2(-0.038, 0.018), float2(0.02, 0.014)) + Bump(m, float2(0.038, 0.018), float2(0.02, 0.014)) +
+                            Bump(m, float2(0, -0.075), float2(0.03, 0.03)));
+                    return half4(col, smoothstep(0.5, 0.36, r) * saturate(_Level * 4.0));
+                }
 
                 if (_Mode < 0.5)
                 {

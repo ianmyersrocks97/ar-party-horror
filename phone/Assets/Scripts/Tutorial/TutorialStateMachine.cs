@@ -191,7 +191,7 @@ namespace ARPartyHorror.Haunt.Tutorial
                 Vector3 way = Quaternion.Euler(0f, item.fromDoor, 0f) * new Vector3(door.x, 0f, door.z);
                 // The clipboard lies on a real table when there is one.
                 Vector3 feet = items.Count == 0 && TutorialRoom.TryTable(scan, eye, out Vector3 table)
-                    ? table + Vector3.up * (TutorialItem.Size * 0.6f - TutorialItem.Height) : TutorialRoom.Spot(scan, eye, way, 1.8f);
+                    ? table : TutorialRoom.Spot(scan, eye, way, 1.8f);
                 items.Add(TutorialItem.Create(item.title, item.slug, feet));
                 provider.Pin(items[items.Count - 1].transform);
             }

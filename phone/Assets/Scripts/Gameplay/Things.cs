@@ -175,66 +175,98 @@ namespace ARPartyHorror.Haunt
 
         // ------------------------------------------------------------------ words that floated where an object belongs
 
-        private static readonly (string start, string slug, float size)[] Fixtures =
+        private static readonly (string start, string slug)[] Fixtures =
         {
-            ("Mirror", "bagua-mirror", .55f), ("Brazier", "incense-burner", .6f), ("Torch", "candle", .35f), ("Evidence", "whistleblower-file", .35f),
-            ("Core", "battery", .35f), ("Page", "tax-document", .3f), ("Read here", "truth-notebook", .35f), ("Lamp", "crescent-lantern", .45f),
-            ("Bell", "cathedral-bell", .4f), ("Stone (", "rune-stone", .4f), ("Grave", "rune-stone", .6f), ("Circle", "candle", .4f),
-            ("Light here", "candle", .4f), ("Keepsake", "family-photo", .3f), ("Crushed", "brick", .4f), ("Fragment", "fu-talisman", .3f),
-            ("Ward", "fu-talisman", .35f), ("Place Ward", "fu-talisman", .35f), ("Seal", "anchor", .5f), ("CRUSH", "anchor", .5f),
-            ("Anchor", "rune-stone", .45f), ("Burning", "rune-stone", .45f), ("Burned out", "rune-stone", .45f),
+            ("Mirror", "bagua-mirror"), ("Brazier", "incense-burner"), ("Torch", "candle"), ("Evidence", "whistleblower-file"),
+            ("Core", "battery"), ("Page", "tax-document"), ("Read here", "truth-notebook"), ("Lamp", "crescent-lantern"),
+            ("Bell", "cathedral-bell"), ("Stone (", "rune-stone"), ("Grave", "rune-stone"), ("Circle", "candle"),
+            ("Light here", "candle"), ("Keepsake", "family-photo"), ("Crushed", "brick"), ("Fragment", "fu-talisman"),
+            ("Ward", "fu-talisman"), ("Place Ward", "fu-talisman"), ("Seal", "anchor"), ("CRUSH", "anchor"),
+            ("Anchor", "rune-stone"), ("Burning", "rune-stone"), ("Burned out", "rune-stone"),
         };
 
-        public static bool FixtureFor(string label, out string slug, out float size)
+        public static bool FixtureFor(string label, out string slug)
         {
             if (label != null)
                 foreach (var f in Fixtures)
-                    if (label.StartsWith(f.start, StringComparison.Ordinal)) { slug = f.slug; size = f.size; return true; }
-            slug = null; size = 0f;
+                    if (label.StartsWith(f.start, StringComparison.Ordinal)) { slug = f.slug; return true; }
+            slug = null;
             return false;
         }
 
-        /// <summary>Stands the real object under floating words such as "Mirror"; the words stay just above it.</summary>
+        /// <summary>
+        /// Puts the real object belonging to words such as "Mirror" into a cabinet in the nearest wall. The words go along; only without
+        /// a wall do they stay over the place itself.
+        /// </summary>
         public static void Under(TextMesh words, Vector3 floor)
         {
-            bool wanted = FixtureFor(words.text, out string slug, out float size);
+            bool wanted = FixtureFor(words.text, out string slug);
             if (!words.TryGetComponent(out ThingBody body))
             {
                 if (!wanted) return;
                 body = words.gameObject.AddComponent<ThingBody>();
             }
-            body.Show(slug, size);
+            body.Show(slug);
             if (!wanted) return;
-            float middle = Mathf.Max(size * 0.5f + 0.02f, words.transform.position.y - floor.y - size * 0.5f - 0.12f);
-            body.Place(floor + Vector3.up * middle);
+            body.Place(floor, floor);
+            if (body.Cabinet.Mount == null) return;
+            // The cabinet is the words' child: it must not come along when they move.
+            Transform cabinet = body.Cabinet.transform;
+            Vector3 at = cabinet.position;
+            Quaternion facing = cabinet.rotation;
+            words.transform.position = body.Cabinet.Top + Vector3.up * 0.06f;
+            cabinet.SetPositionAndRotation(at, facing);
         }
     }
 
-    /// <summary>One roster object in the room, turning slowly.</summary>
+    /// <summary>One roster object of the haunt, in a cabinet. The rules know a place on the floor; the cabinet hangs in the wall next to it.</summary>
     public sealed class ThingBody : MonoBehaviour
     {
-        private Transform model;
+        private const float LookAgainSeconds = 1f, MovedMeters = 0.6f;
+        private WallMount mount;
+        private Vector3 around;
+        private float nextLook;
 
         public string Slug { get; private set; }
-        public Vector3 Position => model != null ? model.position : transform.position;
+        public WallCabinet Cabinet { get; private set; }
+        public Vector3 Position => Cabinet != null ? Cabinet.ItemAt : transform.position;
 
-        public void Show(string slug, float size)
+        public void Show(string slug)
         {
-            if (slug != Slug)
+            if (slug == Slug) return;
+            Slug = slug;
+            if (Cabinet != null) Things.Kill(Cabinet.gameObject);
+            Cabinet = null;
+            Let();
+        }
+
+        /// <param name="floor">The place the rules know.</param>
+        /// <param name="aside">Where it stands when there is no wall near by.</param>
+        public void Place(Vector3 floor, Vector3 aside)
+        {
+            if (Slug == null) return;
+            if (Cabinet == null) Cabinet = WallCabinet.Make(transform, Slug);
+            if (mount != null && (around - floor).sqrMagnitude > MovedMeters * MovedMeters) Let();   // another place, or the room was corrected
+            if (mount == null && Time.unscaledTime >= nextLook)
             {
-                Slug = slug;
-                if (model != null) Things.Kill(model.gameObject);
-                GameObject made = slug != null ? Things.Make(slug, transform) : null;
-                model = made != null ? made.transform : null;
+                nextLook = Time.unscaledTime + LookAgainSeconds;
+                if (WallMounts.TryTake(floor, WallCabinet.Half + Vector2.one * 0.04f, out mount)) around = floor;
             }
-            if (model != null) model.localScale = Vector3.one * size;
+            Camera camera = Eye != null ? Eye : Camera.main;
+            Vector3 eye = camera != null ? camera.transform.position : aside + new Vector3(0f, 1.4f, -1f);
+            float dt = MonsterBody.Paused ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            if (mount != null) WallMounts.Follow(mount, dt);
+            // On the floor it turns to the player once, and then stands still like furniture.
+            Vector3 front = mount == null && Cabinet.Placed ? Cabinet.transform.forward : eye - aside;
+            Cabinet.Hang(mount, aside, front);
+            Cabinet.Step(eye, camera != null ? camera.transform.forward : Vector3.forward, dt);
         }
 
-        public void Place(Vector3 middle)
-        {
-            if (model == null) return;
-            float turn = MonsterBody.Paused ? model.eulerAngles.y : Time.unscaledTime * 40f % 360f;
-            model.SetPositionAndRotation(middle, Quaternion.Euler(0f, turn, 0f));
-        }
+        /// <summary>The tracked phone camera, set by RoomHauntEffects.</summary>
+        public static Camera Eye;
+
+        private void Let() { WallMounts.Release(mount); mount = null; nextLook = 0f; }
+
+        private void OnDisable() { Let(); }
     }
 }

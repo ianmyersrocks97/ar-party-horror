@@ -14,8 +14,12 @@ namespace ARPartyHorror.Haunt.Tutorial
         public readonly List<Doorway> doors = new List<Doorway>();
         /// <summary>The middle of every table, counter and low shelf.</summary>
         public readonly List<Vector3> tables = new List<Vector3>();
+        /// <summary>Windows, doors, shelves, vents: seen at least twice in the camera picture.</summary>
+        public readonly List<RoomFeature> features = new List<RoomFeature>();
+        /// <summary>Where two walls really meet, from inside the room. y is the floor's business.</summary>
+        public readonly List<Vector3> corners = new List<Vector3>();
 
-        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); }
+        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); features.Clear(); corners.Clear(); }
 
         public void Copy(RoomScan from)
         {
@@ -25,6 +29,8 @@ namespace ARPartyHorror.Haunt.Tutorial
             walls.AddRange(from.walls);
             doors.AddRange(from.doors);
             tables.AddRange(from.tables);
+            features.AddRange(from.features);
+            corners.AddRange(from.corners);
         }
     }
 
@@ -188,6 +194,34 @@ namespace ARPartyHorror.Haunt.Tutorial
             found = default;
             float best = float.MaxValue;
             Vector2 from = new Vector2(eye.x, eye.z);
+            var all = new List<Vector3>();
+            Corners(walls, all);
+            foreach (Vector3 corner in all)
+            {
+                Vector2 at = Flat(corner), back = from - at;
+                if (back.magnitude < 1.3f || back.magnitude > MaxMeters || back.magnitude >= best) continue;
+                if (!SeenFrom(walls, at, from)) continue;   // the outer edge of a chimney or of another room
+                best = back.magnitude;
+                at += back.normalized * 0.45f;   // in the corner, not in the walls
+                found = new Vector3(at.x, 0f, at.y);
+            }
+            return best < float.MaxValue;
+        }
+
+        private static bool SeenFrom(List<WallPanel> walls, Vector2 corner, Vector2 from)
+        {
+            foreach (WallPanel wall in walls)
+            {
+                Vector2 a = Flat(wall.a), b = Flat(wall.b);
+                if (Mathf.Min((corner - a).magnitude, (corner - b).magnitude) > 0.65f || Mathf.Abs(Cross((b - a).normalized, corner - a)) > 0.05f) continue;
+                if (Outside(wall, from - corner)) return false;
+            }
+            return true;
+        }
+
+        /// <summary>Every place where two known walls meet at about a right angle.</summary>
+        public static void Corners(List<WallPanel> walls, List<Vector3> into)
+        {
             for (int i = 0; i < walls.Count; i++)
                 for (int j = i + 1; j < walls.Count; j++)
                 {
@@ -198,14 +232,9 @@ namespace ARPartyHorror.Haunt.Tutorial
                     if (Mathf.Abs(cross) < 0.86f) continue;   // within 30 degrees of square
                     Vector2 at = a + one * (Cross(c - a, two) / cross);
                     if (Mathf.Min((at - a).magnitude, (at - b).magnitude) > 0.6f || Mathf.Min((at - c).magnitude, (at - d).magnitude) > 0.6f) continue;
-                    Vector2 back = from - at;
-                    if (Outside(walls[i], back) || Outside(walls[j], back)) continue;   // the outer edge of a chimney or of another room
-                    if (back.magnitude < 1.3f || back.magnitude > MaxMeters || back.magnitude >= best) continue;
-                    best = back.magnitude;
-                    at += back.normalized * 0.45f;   // in the corner, not in the walls
-                    found = new Vector3(at.x, 0f, at.y);
+                    var here = new Vector3(at.x, 0f, at.y);
+                    if (!into.Exists(c => (c - here).sqrMagnitude < 0.09f)) into.Add(here);
                 }
-            return best < float.MaxValue;
         }
 
         private static bool Outside(WallPanel wall, Vector2 toEye) => Vector2.Dot(Flat(wall.inward), toEye) < 0f;

@@ -23,13 +23,16 @@ Shader "Hidden/Haunt/Thing"
             #pragma vertex vert
             #pragma fragment frag
             #pragma target 3.5
+            #pragma multi_compile_local _ HAUNT_WALL
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+            #include "HauntWall.hlsl"
 
             TEXTURE2D(_Skin); SAMPLER(sampler_Skin); TEXTURE2D(_Mask);
             CBUFFER_START(UnityPerMaterial)
             float4 _Skin_ST;
             half4 _Tone, _ToneWas, _Hair, _HairWas;
             float _Cut;
+            HAUNT_WALL_VARS
             CBUFFER_END
 
             // The real room, same as HauntMonster.shader (RoomLight.cs). Zero means normally lit.
@@ -57,8 +60,15 @@ Shader "Hidden/Haunt/Thing"
                 return o;
             }
 
-            half4 frag(Varyings i) : SV_Target
+            half4 frag(Varyings i
+            #ifdef HAUNT_WALL
+                , out float wallDepth : SV_Depth
+            #endif
+            ) : SV_Target
             {
+            #ifdef HAUNT_WALL
+                wallDepth = HauntWallCut(i.ws, _WallAt, _WallN.xyz, _WallX, _WallY);
+            #endif
                 half4 paint = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.uv);
                 clip(min(paint.a - 0.4, _Cut - i.ws.y));
                 half3 base = paint.rgb;
@@ -78,6 +88,9 @@ Shader "Hidden/Haunt/Thing"
                 col += base * saturate(dot(n, -_HauntLamp.xyz)) * _HauntLamp.w * inRoom;
                 col *= 1.0 + _HauntRoom.rgb * inRoom;
                 col = lerp(half3(0.035, 0.040, 0.045), col, exp(-_HauntRoom.w * inRoom * length(GetCameraPositionWS() - i.ws)));
+            #ifdef HAUNT_WALL
+                col += base * half3(0.42, 0.26, 0.12);   // the little light in the cabinet
+            #endif
                 return half4(col, 1.0);
             }
             ENDHLSL
