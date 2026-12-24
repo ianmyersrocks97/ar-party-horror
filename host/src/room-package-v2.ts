@@ -652,6 +652,60 @@ export function roomPackageV2FromSandboxLayout(layout: any): RoomPackageV2 {
   return validateRoomPackageV2(pkg);
 }
 
+/**
+ * A room walked with one phone, no PC reconstruction. Origin = the doorway spot where every phone taps START, looking into the room
+ * (-Z), floor at y 0. The seven playable places of the sandbox sit on a 3 x 3 grid that is stretched over the walked floor; the
+ * forbidden ones go behind the walls so nobody is warned off floor they really have.
+ */
+export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]; max: [number, number] }, frameId: string, mapRevision: number): RoomPackageV2 {
+  const pkg = roomPackageV2FromSandboxLayout(layout);
+  const [x0, x1] = atLeast(scan.min[0], scan.max[0]);
+  const [z0, z1] = atLeast(scan.min[1], scan.max[1]);
+  const open = pkg.nodeBindings.filter((n) => !n.forbidden);
+  const axis = (i: 0 | 2) => {
+    const v = open.map((n) => n.position[i]);
+    const lo = Math.min(...v);
+    return (n: { position: readonly number[] }) => (n.position[i]! - lo) / (Math.max(...v) - lo);
+  };
+  const across = axis(0);
+  const deep = axis(2);
+  const spacing = Math.min(x1 - x0, z1 - z0) / 2;
+  const beyond = 1.6;
+  const at = new Map<string, [number, number, number]>();
+  for (const n of pkg.nodeBindings) {
+    const u = across(n);
+    const v = deep(n);
+    if (!n.forbidden) at.set(n.landmarkId!, [x0 + u * (x1 - x0), 0, z1 - v * (z1 - z0)]);
+    else if (u > 1) at.set(n.landmarkId!, [x1 + beyond, 0, z1 - v * (z1 - z0)]);
+    else at.set(n.landmarkId!, [x0 + u * (x1 - x0), 0, z0 - beyond * Math.max(1, v)]);
+  }
+  return validateRoomPackageV2({
+    ...pkg,
+    frameId,
+    mapRevision,
+    reconstructionBackend: 'arcore-tracked-scan',
+    scaleConfidence: null,
+    bounds: { min: [x0 - 3, -1, z0 - 3], max: [x1 + 3, 3, z1 + 3] },
+    landmarks: pkg.landmarks.map((l) => ({ ...l, position: at.get(l.id)!, source: 'host_placed' as const })),
+    nodeBindings: pkg.nodeBindings.map((n) => ({
+      ...n,
+      position: at.get(n.landmarkId!)!,
+      source: 'host_placed' as const,
+      ...(n.forbidden ? { enterRadiusMeters: 1, exitHysteresisMeters: 0.4 }
+        : { enterRadiusMeters: Math.min(1.5, spacing * 0.6), exitHysteresisMeters: Math.min(0.4, spacing * 0.1) }),
+    })),
+    tracking: { relocalizationMethod: 'arcore-tracked-scan', readiness: 'unqualified', physicalPhoneQualified: false },
+    physicsReadiness: 'unqualified',
+    provenance: { notes: 'Walked with one phone; other phones line up at the same doorway.' },
+  });
+}
+
+/** A floor nobody can move on helps nobody: at least 1.6 m a side, grown around its middle. */
+function atLeast(lo: number, hi: number): [number, number] {
+  const short = Math.max(0, 1.6 - (hi - lo)) / 2;
+  return [lo - short, hi + short];
+}
+
 const VALID_ANCHOR_KINDS = new Set<string>(LANDMARK_KINDS);
 
 export function landmarksFromAnchorMap(anchorMap: { anchors: Array<any> }): RoomLandmarkV2[] {

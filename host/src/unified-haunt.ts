@@ -10,6 +10,7 @@ import { Server as IoServer, type Socket } from 'socket.io';
 import { z } from 'zod';
 import {
   roomPackageV2FromSandboxLayout,
+  roomPackageV2FromScan,
   validateRoomPackageV2,
   type RoomLandmarkV2,
   type RoomNodeBindingV2,
@@ -81,7 +82,7 @@ const HAUNT_SCENARIOS = {
   scarecrow: 'H0-04.dont-look-away',
 } as const;
 export type HauntType = keyof typeof HAUNT_SCENARIOS;
-const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
+export const AVAILABLE_HAUNTS = Object.keys(HAUNT_SCENARIOS) as HauntType[];
 const defaultScenarioId = (type: HauntType) => HAUNT_SCENARIOS[type];
 
 const CommandSchema = z.discriminatedUnion('type', [
@@ -1672,6 +1673,30 @@ export function registerUnifiedHaunt(
     installRoomPackage(candidate, res);
   });
 
+  // The room scan that needs no PC map: any seated player walks the floor once in the lobby.
+  const floorPoint = z.tuple([z.number().finite().min(-25).max(25), z.number().finite().min(-25).max(25)]);
+  const RoomScanSchema = z.object({ min: floorPoint, max: floorPoint }).strict()
+    .refine((s) => s.min.every((v, i) => v <= s.max[i]! && s.max[i]! - v <= 40), 'min must not exceed max');
+  app.put('/api/rooms/:roomId/scan', roomJsonParser, (req: Request, res: Response) => {
+    const seat = sessions.get(String(req.headers['x-haunt-player-id'] ?? ''));
+    const secret = req.headers['x-haunt-player-secret'];
+    if (!isAuthorizedEditor(req) && !(seat && typeof secret === 'string' && secretMatches(seat.secret, secret))) {
+      res.status(401).json({ error: 'Join the haunt first' });
+      return;
+    }
+    if (!matchesRoomId(req, res)) return;
+    if (haunt.getPhase() !== 'LOBBY') {
+      res.status(409).json({ error: 'The room can only be scanned in the lobby' });
+      return;
+    }
+    const scan = RoomScanSchema.safeParse(req.body);
+    if (!scan.success) {
+      res.status(400).json({ error: 'Invalid room scan' });
+      return;
+    }
+    installRoomPackage(roomPackageV2FromScan(defaultLayout, scan.data as any, crypto.randomBytes(32).toString('hex'), activePackage.mapRevision + 1), res);
+  });
+
   app.put('/api/rooms/:roomId/landmarks', roomJsonParser, (req: Request, res: Response) => {
     if (!isAuthorizedEditor(req)) {
       res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
@@ -2801,7 +2826,7 @@ export function registerUnifiedHaunt(
           // A hand-held phone can be higher than a floor anchor's entire entry radius. On
           // single-plane boards resolve the player's footprint, retaining 3D for multi-level maps.
           const plane = activePackage.nodeBindings[0]?.position[1];
-          const planar = wave13 && plane !== undefined && activePackage.nodeBindings.every((b) => b.position[1] === plane);
+          const planar = plane !== undefined && activePackage.nodeBindings.every((b) => b.position[1] === plane);
           const resolved = resolveSpatialNode({
             currentNodeId,
             position: planar ? [sample.position[0], plane, sample.position[2]] : sample.position,
