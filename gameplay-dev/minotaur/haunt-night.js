@@ -187,6 +187,7 @@ function withNight(bare, type, options = {}) {
       const was = levelFor(mine.xp[belief]);
       if (belief) mine.xp[belief] = (mine.xp[belief] || 0) + xp;
       mine.coins = b.purse(p).coins || 0;
+      mine.bag = b.seat(p).items.filter((i) => i.from !== 'starter' && i.uses !== 0).map((i) => ({ t: i.t, uses: i.uses }));
       const rank = levelFor(mine.xp[belief]);
       players.push({
         id: p.id, name: p.name, title: w.revive ? 'Lifesaver' : w.objective > 1 ? 'Did the work' : w.ghost ? 'Restless ghost' : w.down ? 'Got back up' : 'Never fell',
@@ -215,7 +216,7 @@ function withNight(bare, type, options = {}) {
     const holds = S.holds instanceof Map ? S.holds : null;
     for (const p of S.players.values()) {
       const w = who(p.id);
-      if (!w.paid && ph !== 'LOBBY') { w.paid = true; if (wallet(p.id).coins) b.pay(p, wallet(p.id).coins); } // last haunt's purse
+      if (!w.paid && ph !== 'LOBBY') { w.paid = true; if (wallet(p.id).coins) b.pay(p, wallet(p.id).coins); if (wallet(p.id).bag) b.carry(p, wallet(p.id).bag); } // last haunt's purse
       const down = Boolean(p.downed);
       if (down && !w.isDown && PLAY.includes(ph)) { w.downAt = t; earn(p, 'down'); }
       if (!down && w.isDown) {

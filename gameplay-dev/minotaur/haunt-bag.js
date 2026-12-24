@@ -143,7 +143,7 @@ function withBag(bare, type, options = {}) {
     const s = seat(p);
     const cleared = [3, 5].filter((n) => bag.reached >= n).length;
     const charms = s.items.filter((i) => DATA.items[i.t].does === 'passive:room' || DATA.items[i.t].does.startsWith('passive:room ')).length;
-    return Math.min(SLOTS_MAX, SLOTS + cleared) + perk(s, 'slots') + (on(s, 'room') ? 1 : 0) + charms;
+    return Math.min(SLOTS_MAX, Math.max(SLOTS + cleared, 1 + (s.carried || 0))) + perk(s, 'slots') + (on(s, 'room') ? 1 : 0) + charms;
   };
   const until = (secs, own) => (secs === 'R' ? ROUND : now() + Math.round(Number(secs) * 1000 * (1 + (own || 0) / 10)));
 
@@ -670,6 +670,12 @@ function withBag(bare, type, options = {}) {
     if (!s.items.some((i) => i.id === s.heldId)) s.heldId = null;
     if (s.starter) s.items.unshift(make(s, s.starter, 'starter'));
   }
+  /** What was left over from the last haunt of the night. Nobody loses a thing to a smaller bag. */
+  function carry(p, list) {
+    const s = seat(p);
+    for (const { t, uses } of list) if (DATA.items[t]) s.items.push(Object.assign(make(s, t, 'found'), { uses }));
+    s.carried = list.length;
+  }
   function startOver() { // same badges, new bags
     const keep = Object.entries(bag.seats);
     const { rng } = bag;
@@ -1168,7 +1174,7 @@ function withBag(bare, type, options = {}) {
   /** Room light 0..1 from the phones; null while nobody has measured it. */
   api.setLight = (level) => { light = Number.isFinite(level) ? level : null; };
   /** For haunt-night.js only. */
-  api._bag = { S, now, phase, player, party, seat, nodeOf, open, label, pick, on, warded, note, tell, addSanity, pay, purse, place, refuse, sync, claims: () => bag.claims };
+  api._bag = { carry, S, now, phase, player, party, seat, nodeOf, open, label, pick, on, warded, note, tell, addSanity, pay, purse, place, refuse, sync, claims: () => bag.claims };
   sync();
   return api;
 }

@@ -151,6 +151,7 @@ for (const file of FILES) {
     assert.deepEqual(recap.falseWhispers.at(-1), { to: 'p2', name: 'Namep2', text: 'The cellar is safe.' });
     assert.equal(/purse/.test(JSON.stringify(recap)), false);
     assert.deepEqual(g.you('p2').night.recap.falseWhispers.at(-1), 'The cellar is safe.');
+    assert.ok(Array.isArray(g.night.players.p1.bag) && g.night.players.p1.bag.every((i) => i.t !== 'D31'), 'the starter is not handed on');
     const { xp } = recap.players[0];
     assert.equal(xp, 40 + 30 + 30 + 10);
     assert.equal(g.you('p1').night.rank, 2);
@@ -159,6 +160,7 @@ for (const file of FILES) {
     // the next haunt of the night: purse and level come along, the lessons do not
     const kept = g.night.players.p1.coins;
     const nextFile = FILES[(FILES.indexOf(file) + 1) % FILES.length];
+    g.night.players.p1.bag = ['D94', 'D30', 'D290', 'COM-01'].map((t) => ({ t, uses: 1 })); // as finish() writes it, one use left each
     const h2 = start(nextFile, { night: g.night, loadout, round: null });
     assert.equal(h2.you('p1').night.coins, kept);
     assert.equal(h2.you('p1').bag.items[0].uses, require('./haunt-bag.js').BAG_ITEMS.D31.uses + 2, 'level 2 gives one more use');
@@ -166,6 +168,10 @@ for (const file of FILES) {
     assert.equal(h2.send('p1', 'begin').ok, true);
     assert.equal(h2.h.getSnapshot('p1').night.tutorial, null);
     assert.equal(h2.you('p1').night.coins, kept);
+    const bag = h2.you('p1').bag;
+    assert.deepEqual(bag.items.map((i) => i.typeId), ['D31', 'D94', 'D30', 'D290', 'COM-01'], 'what was left over comes along, beside a fresh starter');
+    assert.equal(bag.items[3].uses, 1);
+    assert.equal(bag.slots, 5);
     // checkpoint
     const again = start(nextFile, { round: null });
     again.h.restore(JSON.parse(JSON.stringify(h2.h.checkpoint())), 0);
