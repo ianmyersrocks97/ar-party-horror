@@ -46,3 +46,36 @@ test('a cupboard still gives seven places you can tell apart', async (t) => {
   for (const a of open) for (const b of open) if (a !== b)
     assert.ok(Math.hypot(a.position[0] - b.position[0], a.position[2] - b.position[2]) > a.enterRadiusMeters + a.exitHysteresisMeters, `${a.nodeId} ${b.nodeId}`);
 });
+
+// Walks a closed line of corner points, a step every 0.25 m, the way the phone records it.
+const walk = (...corners) => corners.slice(1).flatMap(([x, z], i) => {
+  const [a, b] = corners[i], n = Math.max(1, Math.ceil(Math.hypot(x - a, z - b) / 0.25));
+  return Array.from({ length: n }, (_, k) => [a + (x - a) * k / n, b + (z - b) * k / n]);
+});
+const boxOf = (path) => ({ min: [0, 1].map((i) => Math.min(0, ...path.map((p) => p[i])) - 0.4), max: [0, 1].map((i) => Math.max(0, ...path.map((p) => p[i])) + 0.4), path });
+const turned = (path, degrees) => path.map(([x, z]) => { const a = degrees * Math.PI / 180; return [x * Math.cos(a) - z * Math.sin(a), x * Math.sin(a) + z * Math.cos(a)]; });
+const loop = walk([0, 0], [0, -0.4], [-1.6, -0.4], [-1.6, -3.6], [1.6, -3.6], [1.6, -0.4], [0, -0.4]);
+const lShape = walk([0, 0], [0, -0.6], [-1.6, -0.6], [-1.6, -4.4], [-0.4, -4.4], [-0.4, -2], [3.4, -2], [3.4, -0.6], [0, -0.6]);
+
+for (const [name, path] of [['a square room', loop], ['START aimed 15 degrees off', turned(loop, 15)], ['START aimed 30 degrees off', turned(loop, -30)], ['an L-shaped room', lShape]])
+  test(`${name}: every place is floor somebody walked on, clear of the doorway`, async (t) => {
+    const { room, phones: [host] } = await party(t, 'minotaur', 11, ['Host']);
+    const res = await put(room, boxOf(path), seat(host));
+    assert.equal(res.status, 200, await res.clone().text());
+    const open = room.pkg.nodeBindings.filter((n) => !n.forbidden);
+    for (const n of open) {
+      assert.ok(path.some(([x, z]) => Math.hypot(x - n.position[0], z - n.position[2]) < 1e-6), n.nodeId);
+      assert.ok(n.position[2] <= -0.35, `${n.nodeId} stands in the doorway`);
+    }
+    for (const a of open) for (const b of open) if (a !== b)
+      assert.ok(Math.hypot(a.position[0] - b.position[0], a.position[2] - b.position[2]) > a.enterRadiusMeters + a.exitHysteresisMeters, `${a.nodeId} ${b.nodeId}`);
+  });
+
+test('without a path nothing stands on the edge of the scan', async (t) => {
+  const { room, phones: [host] } = await party(t, 'minotaur', 11, ['Host']);
+  assert.equal((await put(room, { min: [-2, -4], max: [2, 0.4] }, seat(host))).status, 200);
+  for (const n of room.pkg.nodeBindings.filter((n) => !n.forbidden)) {
+    assert.ok(Math.abs(n.position[0]) <= 1.4 + 1e-9 && n.position[2] >= -3.4 - 1e-9 && n.position[2] <= -0.2 + 1e-9, n.nodeId);
+  }
+  assert.equal((await put(room, { min: [-2, -4], max: [2, 0.4], path: [[9, 9]] }, seat(host))).status, 400);
+});

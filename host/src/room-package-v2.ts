@@ -654,10 +654,11 @@ export function roomPackageV2FromSandboxLayout(layout: any): RoomPackageV2 {
 
 /**
  * A room walked with one phone, no PC reconstruction. Origin = the doorway spot where every phone taps START, looking into the room
- * (-Z), floor at y 0. The seven playable places of the sandbox sit on a 3 x 3 grid that is stretched over the walked floor; the
- * forbidden ones go behind the walls so nobody is warned off floor they really have.
+ * (-Z), floor at y 0. The seven playable places of the sandbox sit where the player really walked, as near as they can to a 3 x 3 grid
+ * over that floor: a place somebody stood on is never inside or behind a wall. Phones that send no path get the grid, drawn in from
+ * the edge. The forbidden ones go behind the walls so nobody is warned off floor they really have.
  */
-export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]; max: [number, number] }, frameId: string, mapRevision: number): RoomPackageV2 {
+export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]; max: [number, number]; path?: [number, number][] }, frameId: string, mapRevision: number): RoomPackageV2 {
   const pkg = roomPackageV2FromSandboxLayout(layout);
   const [x0, x1] = atLeast(scan.min[0], scan.max[0]);
   const [z0, z1] = atLeast(scan.min[1], scan.max[1]);
@@ -669,13 +670,15 @@ export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]
   };
   const across = axis(0);
   const deep = axis(2);
-  const spacing = Math.min(x1 - x0, z1 - z0) / 2;
+  const places = placesOnWalk(open.map((n) => [across(n), deep(n)]), scan.path ?? []) ?? placesInBox(open.map((n) => [across(n), deep(n)]), x0, x1, z0, z1);
+  const spacing = closest(places);
   const beyond = 1.6;
   const at = new Map<string, [number, number, number]>();
   for (const n of pkg.nodeBindings) {
     const u = across(n);
     const v = deep(n);
-    if (!n.forbidden) at.set(n.landmarkId!, [x0 + u * (x1 - x0), 0, z1 - v * (z1 - z0)]);
+    const place = places[open.indexOf(n)];
+    if (place) at.set(n.landmarkId!, [place[0], 0, place[1]]);
     else if (u > 1) at.set(n.landmarkId!, [x1 + beyond, 0, z1 - v * (z1 - z0)]);
     else at.set(n.landmarkId!, [x0 + u * (x1 - x0), 0, z0 - beyond * Math.max(1, v)]);
   }
@@ -698,6 +701,48 @@ export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]
     physicsReadiness: 'unqualified',
     provenance: { notes: 'Walked with one phone; other phones line up at the same doorway.' },
   });
+}
+
+type Spot = [number, number];
+
+function closest(spots: Spot[]): number {
+  let least = Infinity;
+  spots.forEach((a, i) => spots.slice(i + 1).forEach((b) => { least = Math.min(least, Math.hypot(a[0] - b[0], a[1] - b[1])); }));
+  return least;
+}
+
+/** The scan reaches an arm's length past the walker, so its edge can be in or behind a wall. At least 1 m a side stays. */
+function placesInBox(grid: Spot[], x0: number, x1: number, z0: number, z1: number): Spot[] {
+  const dx = Math.min(0.6, (x1 - x0 - 1) / 2);
+  const dz = Math.min(0.6, (z1 - z0 - 1) / 2);
+  return grid.map(([u, v]) => [x0 + dx + u * (x1 - x0 - 2 * dx), z1 - dz - v * (z1 - z0 - 2 * dz)]);
+}
+
+/** Every place on a point of the walk, clear of the doorway, or null when the walk was too short to tell seven places apart. */
+function placesOnWalk(grid: Spot[], path: Spot[]): Spot[] | null {
+  const floor = path.filter(([, z]) => z <= -0.35);
+  if (floor.length < grid.length) return null;
+  const x0 = Math.min(...floor.map((p) => p[0]));
+  const x1 = Math.max(...floor.map((p) => p[0]));
+  const z0 = Math.min(...floor.map((p) => p[1]));
+  const z1 = Math.max(...floor.map((p) => p[1]));
+  const wanted = grid.map(([u, v]): Spot => [x0 + u * (x1 - x0), z1 - v * (z1 - z0)]);
+  // ponytail: greedy, outer places first; a real assignment solver only if odd rooms come out badly.
+  const order = grid.map((_, i) => i).sort((a, b) => Math.hypot(grid[b]![0] - 0.5, grid[b]![1] - 0.5) - Math.hypot(grid[a]![0] - 0.5, grid[a]![1] - 0.5));
+  for (let gap = 1.2; gap >= 0.5; gap *= 0.9) {
+    const taken: Spot[] = [];
+    const out: Spot[] = [];
+    for (const i of order) {
+      const [wx, wz] = wanted[i]!;
+      const best = floor.filter((p) => taken.every((t) => Math.hypot(p[0] - t[0], p[1] - t[1]) >= gap))
+        .sort((a, b) => Math.hypot(a[0] - wx, a[1] - wz) - Math.hypot(b[0] - wx, b[1] - wz))[0];
+      if (!best) break;
+      taken.push(best);
+      out[i] = best;
+    }
+    if (taken.length === grid.length) return out;
+  }
+  return null;
 }
 
 /** A floor nobody can move on helps nobody: at least 1.6 m a side, grown around its middle. */

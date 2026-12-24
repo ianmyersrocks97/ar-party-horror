@@ -1675,8 +1675,9 @@ export function registerUnifiedHaunt(
 
   // The room scan that needs no PC map: any seated player walks the floor once in the lobby.
   const floorPoint = z.tuple([z.number().finite().min(-25).max(25), z.number().finite().min(-25).max(25)]);
-  const RoomScanSchema = z.object({ min: floorPoint, max: floorPoint }).strict()
-    .refine((s) => s.min.every((v, i) => v <= s.max[i]! && s.max[i]! - v <= 40), 'min must not exceed max');
+  const RoomScanSchema = z.object({ min: floorPoint, max: floorPoint, path: z.array(floorPoint).max(256).optional() }).strict()
+    .refine((s) => s.min.every((v, i) => v <= s.max[i]! && s.max[i]! - v <= 40), 'min must not exceed max')
+    .refine((s) => (s.path ?? []).every((p) => p.every((v, i) => v >= s.min[i]! - 0.01 && v <= s.max[i]! + 0.01)), 'path must lie in the scan');
   app.put('/api/rooms/:roomId/scan', roomJsonParser, (req: Request, res: Response) => {
     const seat = sessions.get(String(req.headers['x-haunt-player-id'] ?? ''));
     const secret = req.headers['x-haunt-player-secret'];
