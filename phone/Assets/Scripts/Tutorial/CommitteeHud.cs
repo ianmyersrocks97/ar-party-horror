@@ -14,7 +14,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         private static readonly Color Paper = new Color(0.96f, 0.955f, 0.93f), Ink = new Color(0.09f, 0.13f, 0.22f),
             Violet = new Color(0.36f, 0.22f, 0.56f), Lilac = new Color(0.82f, 0.74f, 1f), Faint = new Color(0.27f, 0.3f, 0.36f);
 
-        private readonly List<Canvas> found = new List<Canvas>(), hidden = new List<Canvas>();
+        private readonly OthersAway others = new OthersAway();
         private readonly RoomEar ear = new RoomEar();
         private TutorialStateMachine machine;
         private MinotaurClient client;
@@ -67,13 +67,13 @@ namespace ARPartyHorror.Haunt.Tutorial
             Draw(free);
         }
 
-        private void LateUpdate() { if (machine != null) KeepOthersAway(machine.Running); }
+        private void LateUpdate() { if (machine != null) others.Keep(machine.Running, canvas, card, transform.root); }
 
         private void OnDisable()
         {
             asking = false;
             ear.Stop();
-            KeepOthersAway(false);
+            others.Keep(false, canvas, card, transform.root);
         }
 
         private void OnDestroy() { ear.Dispose(); }
@@ -86,29 +86,6 @@ namespace ARPartyHorror.Haunt.Tutorial
             EventSystem events = EventSystem.current;
             if (events != null && (Input.touchCount > 0 ? events.IsPointerOverGameObject(Input.GetTouch(0).fingerId) : events.IsPointerOverGameObject())) return;
             machine.Tap(cam.ScreenPointToRay(Input.mousePosition));
-        }
-
-        /// <summary>Every other canvas but the REC one, which owns ALL-STOP and the safety banners.</summary>
-        private void KeepOthersAway(bool away)
-        {
-            if (!away)
-            {
-                if (hidden.Count == 0 && (card == null || card.enabled)) return;
-                foreach (Canvas other in hidden) if (other != null) other.enabled = true;
-                hidden.Clear();
-                if (card != null) card.enabled = true;
-                RecHudOverlay.FormOpen = false;
-                return;
-            }
-            RecHudOverlay.FormOpen = true;
-            if (card != null) card.enabled = false;   // it would open the badge form by itself on joining
-            transform.root.GetComponentsInChildren(false, found);
-            foreach (Canvas other in found)
-            {
-                if (!other.enabled || !other.isRootCanvas || other == canvas || other.GetComponentInParent<RecHudOverlay>() != null) continue;
-                other.enabled = false;
-                if (!hidden.Contains(other)) hidden.Add(other);
-            }
         }
 
         private void Agree()
@@ -286,6 +263,37 @@ namespace ARPartyHorror.Haunt.Tutorial
             label.color = front;
             PlayerCard.Fit(label, 18);
             return button;
+        }
+    }
+
+    /// <summary>Clears the screen for one form: every other canvas but the REC one, which owns ALL-STOP and the safety banners.</summary>
+    internal sealed class OthersAway
+    {
+        private readonly List<Canvas> found = new List<Canvas>(), hidden = new List<Canvas>();
+        private bool holding;
+
+        public void Keep(bool away, Canvas mine, PlayerCard card, Transform root)
+        {
+            if (!away)
+            {
+                if (!holding) return;
+                holding = false;
+                foreach (Canvas other in hidden) if (other != null) other.enabled = true;
+                hidden.Clear();
+                if (card != null) card.enabled = true;
+                RecHudOverlay.FormOpen = false;
+                return;
+            }
+            holding = true;
+            RecHudOverlay.FormOpen = true;
+            if (card != null) card.enabled = false;   // it would open the badge form by itself on joining
+            root.GetComponentsInChildren(false, found);
+            foreach (Canvas other in found)
+            {
+                if (!other.enabled || !other.isRootCanvas || other == mine || other.GetComponentInParent<RecHudOverlay>() != null) continue;
+                other.enabled = false;
+                if (!hidden.Contains(other)) hidden.Add(other);
+            }
         }
     }
 }

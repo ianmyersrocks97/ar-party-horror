@@ -843,6 +843,36 @@ namespace ARPartyHorror.Haunt
             if (png != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostLookPhoto(png));
         }
 
+        /// <summary>The floor this phone walked, in the room frame of the doorway. Answers the new frame id, or null and the reason.</summary>
+        public void SendRoomScan(Vector2 min, Vector2 max, Action<string, string> done)
+        {
+            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId)) { done(null, "Not connected to the PC."); return; }
+            StartCoroutine(PutRoomScan(min, max, done));
+        }
+
+        IEnumerator PutRoomScan(Vector2 min, Vector2 max, Action<string, string> done)
+        {
+            var body = new JObject { ["min"] = new JArray(min.x, min.y), ["max"] = new JArray(max.x, max.y) };
+            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/scan", "PUT"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(body.ToString(Formatting.None))) { contentType = "application/json" };
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("x-haunt-player-id", _seat.playerId);
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                string frame = null, why = null;
+                try
+                {
+                    var answer = JObject.Parse(req.downloadHandler.text);
+                    if (req.result == UnityWebRequest.Result.Success) frame = (string)answer["frameId"];
+                    else why = (string)answer["error"];
+                }
+                catch (Exception) { }
+                done(frame, frame != null ? null : why ?? "The PC did not answer.");
+            }
+        }
+
         IEnumerator PostLookPhoto(byte[] png)
         {
             using (var req = new UnityWebRequest(_baseUrl + "/api/unified/look-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "POST"))
@@ -1460,6 +1490,13 @@ namespace ARPartyHorror.Haunt
         // null = no AR session in play (editor, lobby): leave the local state alone so actions are never paused by "no AR".
         HauntTracking? ReadArSession()
         {
+            // The camera was given back (onboarding over, room camera off): nothing is lost, the haunt goes on with buttons.
+            // Without this a phone that had once run AR stayed "TRACKING PAUSED" for good.
+            if (_poseSource is RoomLocationPoseSource source && source != null && source.LocationTracker != null && !source.LocationTracker.IsActive)
+            {
+                _arSeen = false;
+                return HauntTracking.Tracking;
+            }
             var st = ARSession.state;
             if (st == ARSessionState.SessionTracking)
             {

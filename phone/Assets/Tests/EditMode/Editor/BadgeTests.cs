@@ -80,6 +80,40 @@ public sealed class BadgeTests
     }
 
     [Test]
+    public void ASelfieIsCutUprightFromTheMiddleHoweverTheCameraLies()
+    {
+        const int w = 8, h = 6; // every pixel remembers where it was
+        var camera = new Color32[w * h];
+        for (int y = 0; y < h; y++) for (int x = 0; x < w; x++) camera[y * w + x] = new Color32((byte)x, (byte)y, 0, 255);
+        // what stands in the bottom left and the top left corner of the picture, for a shape that keeps every pixel
+        void Check(int turn, bool flipped, bool mirror, int x0, int y0, int x1, int y1)
+        {
+            string name = turn + (flipped ? " flipped" : "") + (mirror ? " mirrored" : "");
+            var crop = BadgeSelfie.CropOf(w, h, turn, flipped, mirror, turn % 180 == 0 ? 8f / 6f : 6f / 8f);
+            Assert.That(crop.size, Is.EqualTo(turn % 180 == 0 ? new Vector2Int(8, 6) : new Vector2Int(6, 8)), name);
+            Color32[] cut = BadgeSelfie.Cut(camera, w, h, crop);
+            Color32 low = cut[0], high = cut[(crop.size.y - 1) * crop.size.x];
+            Assert.That(new[] { (int)low.r, low.g, high.r, high.g }, Is.EqualTo(new[] { x0, y0, x1, y1 }), name);
+        }
+        Check(0, false, false, 0, 0, 0, 5);
+        Check(90, false, false, 7, 0, 0, 0); // turned with the clock: the camera's left edge comes up on top
+        Check(180, false, false, 7, 5, 7, 0);
+        Check(270, false, false, 0, 5, 7, 5);
+        Check(-90, false, false, 0, 5, 7, 5);
+        Check(0, true, false, 0, 5, 0, 0);
+        Check(0, false, true, 7, 0, 7, 5);
+        Check(270, false, true, 0, 0, 7, 0);
+
+        // a phone held upright: the badge's wide window out of the middle of a tall picture
+        var wide = BadgeSelfie.CropOf(1280, 720, 270, false, false, BadgePrint.PhotoAspect);
+        Assert.That(wide.size.x, Is.EqualTo(720));
+        Assert.That(wide.size.x / (float)wide.size.y, Is.EqualTo(BadgePrint.PhotoAspect).Within(0.01f));
+        Vector2 middle = wide.at + (wide.right + wide.up) * 0.5f;
+        Assert.That((middle - Vector2.one * 0.5f).magnitude, Is.LessThan(0.0001f));
+        Assert.That(BadgeSelfie.CropOf(4000, 3000, 0, false, false, BadgePrint.PhotoAspect).size.y, Is.EqualTo(BadgeSelfie.MaxHigh), "never kept larger");
+    }
+
+    [Test]
     public void TheFormHasItsPaperPenAndTypeAndCleansUpAfterItself()
     {
         foreach (string art in new[] { "paper", "tear", "pen", "box", "check", "tick", "ring", "next", "skip", "rule", "stamp" }) Assert.That(Resources.Load<Texture2D>("Form/" + art), Is.Not.Null, art);

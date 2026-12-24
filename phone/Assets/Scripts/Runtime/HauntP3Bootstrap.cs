@@ -98,6 +98,7 @@ namespace ARPartyHorror
         [SerializeField] private HauntCapture capture;
         [SerializeField] private TutorialStateMachine tutorial;
         [SerializeField] private CommitteeHud committeeHud;
+        [SerializeField] private RoomSetup roomSetup;
         [SerializeField] private HauntMonsters monsters;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
@@ -469,6 +470,7 @@ namespace ARPartyHorror
             if (capture == null) capture = GetOrAddChildComponent<HauntCapture>(nameof(HauntCapture));
             if (tutorial == null) tutorial = GetOrAddChildComponent<TutorialStateMachine>(nameof(TutorialStateMachine));
             if (committeeHud == null) committeeHud = GetOrAddChildComponent<CommitteeHud>(nameof(CommitteeHud));
+            if (roomSetup == null) roomSetup = GetOrAddChildComponent<RoomSetup>(nameof(RoomSetup));
             if (monsters == null) monsters = GetOrAddChildComponent<HauntMonsters>(nameof(HauntMonsters));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
@@ -644,6 +646,8 @@ namespace ARPartyHorror
                 if (this != null && isActiveAndEnabled && autoStartLocationTracking && !blockAutomaticTracking) TryStartLocationTracking();
             });
             if (HIVEBaselineProfile.TryLoad(HIVEBaselineProfile.FilePath, out var saved)) RoomScares.Pace = saved.Pace;
+            roomSetup.Bind(minotaurClient, locationTracker, poseSource, roomEffects, tutorial, playerCard);
+            joinFallback.MapExists = () => !string.IsNullOrEmpty(poseSource.ActivePackage?.jobId);
             committeeHud.Bind(tutorial, minotaurClient, ambientMixer, playerCard);
         }
 

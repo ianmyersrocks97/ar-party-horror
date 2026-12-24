@@ -38,11 +38,15 @@ namespace ARPartyHorror.Haunt
         private readonly GameObject stage, frontSheet, backSheet;
         private readonly Camera lens;
         private readonly Font regular, bold;
-        private readonly RawImage photo, hair, skin, face;
+        private readonly TurnedImage photo;
+        private readonly RawImage hair, skin, face;
         private readonly Text number, jobTitle, job, beliefTitle, belief, page, code;
         private readonly Text[] tiles = new Text[4];
         private readonly Line[] lines = new Line[ItemsAPage];
         private Texture2D taken;
+        /// <summary>The player's own photo, printed instead of the drawn character. Not owned by the print.</summary>
+        public Texture2D selfie;
+        public static float PhotoAspect => Window.width / Window.height;
 
         public BadgePrint()
         {
@@ -59,7 +63,7 @@ namespace ARPartyHorror.Haunt
 
             frontSheet = Board("Front");
             Picture(frontSheet, "Badge/front", 0f, 0f, 1500f, 2200f);
-            photo = Picture(frontSheet, null, Window.x, Window.y, Window.width, Window.height);
+            photo = Place<TurnedImage>(frontSheet, Window.x, Window.y, Window.width, Window.height);
             hair = Picture(frontSheet, "Badge/mask-hair", 270f, 1595f, 92f, 110f);
             skin = Picture(frontSheet, "Badge/mask-skin", 566f, 1610f, 79f, 57f);
             face = Picture(frontSheet, "Badge/mask-head", 850f, 1600f, 90f, 100f);
@@ -121,12 +125,14 @@ namespace ARPartyHorror.Haunt
         {
             ThingRoster roster = Things.Roster;
             Things.Kill(taken);
+            taken = null;
+            photo.Crop = null;
             // wide enough for the window, a little closer than the square card photo, with the same room over the head for hats
             const float tall = CardRig.Span - 0.4f;
             float wide = Window.width / Window.height, span = CardRig.Span * wide;
-            taken = CardRig.Photo(look, quick ? 420 : 960, span);
-            photo.texture = taken;
-            photo.uvRect = new Rect(0.5f - tall * wide / span / 2f, 0.5f + (CardRig.Span / 2f - tall) / span, tall * wide / span, tall / span);
+            if (selfie == null) taken = CardRig.Photo(look, quick ? 420 : 960, span);
+            photo.texture = selfie != null ? selfie : taken;
+            photo.uvRect = selfie != null ? new Rect(0f, 0f, 1f, 1f) : new Rect(0.5f - tall * wide / span / 2f, 0.5f + (CardRig.Span / 2f - tall) / span, tall * wide / span, tall / span);
             hair.color = CardRig.HairOf(look);
             skin.color = face.color = CardRig.SkinOf(look);
             number.text = "ID NO. #" + (look.head + 1).ToString("000") + " / HEAD " + (look.head + 1) + " OF " + roster.heads.Length;
@@ -136,6 +142,14 @@ namespace ARPartyHorror.Haunt
             tiles[1].text = SkinName(look);
             tiles[2].text = (look.head + 1) + " of " + roster.heads.Length;
             tiles[3].text = roster.hairs[look.hair].name;
+            Take(frontSheet, front);
+        }
+
+        /// <summary>The camera in the photo's place, mirrored like a looking glass. The rest stays as last printed; <see cref="PrintFront"/> ends it.</summary>
+        public void PrintLive(WebCamTexture camera)
+        {
+            photo.texture = camera;
+            photo.Crop = BadgeSelfie.CropOf(camera.width, camera.height, camera.videoRotationAngle, camera.videoVerticallyMirrored, true, PhotoAspect);
             Take(frontSheet, front);
         }
 

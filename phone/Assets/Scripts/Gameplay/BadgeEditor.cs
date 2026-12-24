@@ -14,7 +14,7 @@ namespace ARPartyHorror.Haunt
     {
         public enum Part { Head, Belief, Profession, Hair, HairColor, Skin, Clip } // the first five in the order of CardLook.Stepped
         private const string ClipKey = "haunt.card.clip";
-        private const float Floor = 0.325f; // the controls end here, over the ALL-STOP bar
+        private const float FormTop = 0.325f, Floor = 0.39f; // the form starts over the ALL-STOP bar; the photo row lies on top of it
         private static readonly string[] Names = { "HEAD", "BELIEF", "JOB", "HAIR", "COLOR", "SKIN", "CLIP" };
         private static readonly Part[] Order = { Part.Head, Part.Skin, Part.Hair, Part.HairColor, Part.Profession, Part.Belief, Part.Clip };
 
@@ -52,6 +52,13 @@ namespace ARPartyHorror.Haunt
         private int page;
         private bool frontOld, backOld, quick, rough;
         private float printedAt, restPitch = float.NaN;
+        private CanvasGroup form;
+        private Button shoot, drop;
+        private Text faceNote;
+        private Texture2D selfie;
+        private WebCamTexture lens;
+        private float lensSince;
+        private bool asking, seen;
 
         public bool IsOpen => panel != null && panel.activeSelf;
         public Part Editing { get; private set; }
@@ -64,6 +71,9 @@ namespace ARPartyHorror.Haunt
             page = Mathf.Max(0, BadgePrint.ItemsOf(look.BeliefId).FindIndex(i => i.id == look.StarterId)) / BadgePrint.ItemsAPage;
             panel.SetActive(true);
             if (print == null) print = new BadgePrint();
+            if (selfie == null) selfie = BadgeSelfie.Load();
+            print.selfie = selfie;
+            ShowFace();
             if (stage == null) stage = new BadgeStage(print.front, print.back);
             stage.SetClip(PlayerPrefs.GetInt(ClipKey, 13));
             stage.swayZ.speed[2] = 1.1f; stage.swayX.speed[2] = 0.5f; // arrives still swinging a little
@@ -80,16 +90,24 @@ namespace ARPartyHorror.Haunt
         /// <summary>Everything 3D is thrown away; the room needs the memory.</summary>
         public void Shut()
         {
+            StopLens();
             RecHudOverlay.FormOpen = false;
             panel.SetActive(false);
             stage?.Dispose(); stage = null;
             print?.Dispose(); print = null;
+            Things.Kill(selfie); selfie = null;
             if (picture != null) { window.texture = null; picture.Release(); Things.Kill(picture); picture = null; }
         }
 
         private void OnDestroy() { if (panel != null) Shut(); }
 
-        private void OnApplicationPause(bool away) { if (!away) frontOld = backOld = true; } // Android may have dropped the pictures
+        private void OnDisable() => StopLens();
+
+        private void OnApplicationPause(bool away)
+        {
+            if (!away) frontOld = backOld = true; // Android may have dropped the pictures
+            else if (lens != null) StopLens(); // the permission question also pauses the app, and must be answered
+        }
 
         // ------------------------------------------------------------------ every frame
 
@@ -98,6 +116,7 @@ namespace ARPartyHorror.Haunt
             if (!IsOpen) return;
             ReadTilt(Time.unscaledDeltaTime);
             stage.Step(Mathf.Min(0.05f, Time.unscaledDeltaTime));
+            Film();
             Refresh(Time.unscaledTime);
             Draw(Screen.width, Screen.height);
             Write(Time.unscaledTime);
@@ -137,7 +156,7 @@ namespace ARPartyHorror.Haunt
         /// <summary>Prints what changed: the photo small while the skin slider moves, belief icons one a frame.</summary>
         private void Refresh(float now)
         {
-            if (frontOld && now >= printedAt + (quick ? 0.07f : rough ? 0.25f : 0f))
+            if (frontOld && !seen && now >= printedAt + (quick ? 0.07f : rough ? 0.25f : 0f))
             {
                 print.PrintFront(look, quick);
                 printedAt = now;
@@ -188,6 +207,7 @@ namespace ARPartyHorror.Haunt
         private void Release(Vector2 at, Vector2 moved, float seconds)
         {
             stage.hand = null;
+            if (lens != null) return; // nothing turns or changes while the camera is in the frame
             if (BadgeSway.IsSwipe(moved, seconds)) Flip(moved.x > 0f ? 1 : -1);
             else if (moved.magnitude < 0.015f && seconds < 0.5f && stage.Hit(at, out Vector2 pixel)) Tap(pixel);
         }
@@ -287,6 +307,7 @@ namespace ARPartyHorror.Haunt
                 case Part.Skin: value.text = ""; help = look.tone > 0 ? BadgePrint.SkinName(look) : BadgePrint.SkinName(look) + ", as painted"; break;
                 default: value.text = ""; help = (stage.ClipIndex + 1) + " of " + BadgeStage.ClipCount + "  ·  " + BadgeStage.Clips[stage.ClipIndex].name; break;
             }
+            if (help == "" && selfie != null) help = "The PC and TV still show your drawn character";
             note.text = help;
             skin.SetValueWithoutNotify(look.tone > 0 ? look.tone : CardRig.ToneOf(look.head));
             clipRing.rectTransform.anchoredPosition = new Vector2((stage.ClipIndex + 0.5f) * ClipWide, 0f);
@@ -294,6 +315,112 @@ namespace ARPartyHorror.Haunt
             writeAt = Time.unscaledTime;
             float half = Mathf.Min(value.preferredWidth, value.rectTransform.rect.width) * 0.5f + 6f;
             penLeft = -half; penRight = value.text == "" ? -half : half;
+        }
+
+        // ------------------------------------------------------------------ the player's own face
+
+        /// <summary>The photo row: what its two buttons do now, and one line under them.</summary>
+        private void ShowFace(string problem = null)
+        {
+            form.interactable = lens == null;
+            form.alpha = lens == null ? 1f : 0.35f;
+            shoot.GetComponentInChildren<Text>().text = lens != null ? "TAKE PHOTO" : selfie != null ? "RETAKE" : "TAKE SELFIE";
+            drop.GetComponentInChildren<Text>().text = lens != null ? "CANCEL" : "USE DRAWN CHARACTER";
+            drop.gameObject.SetActive(lens != null || selfie != null);
+            faceNote.text = problem ?? "Your selfie stays on this phone.";
+            faceNote.color = problem != null ? Red : Print;
+        }
+
+        private void PressShoot()
+        {
+            Buzz(12);
+            if (lens != null) { Shoot(); return; }
+            if (asking || stampAt >= 0f) return;
+            if (Application.HasUserAuthorization(UserAuthorization.WebCam)) { StartLens(); return; }
+            asking = true;
+            StartCoroutine(Ask());
+        }
+
+        private System.Collections.IEnumerator Ask()
+        {
+            yield return Application.RequestUserAuthorization(UserAuthorization.WebCam);
+            asking = false;
+            if (!IsOpen || stampAt >= 0f) yield break;
+            if (Application.HasUserAuthorization(UserAuthorization.WebCam)) StartLens();
+            else ShowFace("No camera permission. Allow it in the phone's settings.");
+        }
+
+        private void PressDrop()
+        {
+            Buzz(12);
+            if (lens != null) { StopLens(); return; }
+            if (stampAt >= 0f) return;
+            if (!BadgeSelfie.Delete()) { ShowFace("The selfie could not be deleted. Try again."); return; }
+            Keep(null);
+        }
+
+        private void Keep(Texture2D photo)
+        {
+            Things.Kill(selfie);
+            print.selfie = selfie = photo;
+            frontOld = true;
+            ShowFace();
+            Say();
+        }
+
+        private static bool RoomHasCamera()
+        {
+            var room = FindObjectOfType<RoomLocationTracker>();
+            return P3JoinFallbackController.TrackingOwnsCamera(room != null && room.IsActive, room != null && room.ResumePending, UnityEngine.XR.ARFoundation.ARSession.state);
+        }
+
+        private void StartLens()
+        {
+            if (RoomHasCamera()) { ShowFace("Close the room camera first."); return; }
+            int own = Array.FindIndex(WebCamTexture.devices, d => d.isFrontFacing);
+            if (own < 0) { ShowFace("No front camera found on this phone."); return; }
+            if (stage.BackShown) Flip(1);
+            stage.hand = null;
+            lens = new WebCamTexture(WebCamTexture.devices[own].name, 1280, 720, 24);
+            lens.Play();
+            lensSince = Time.unscaledTime;
+            ShowFace();
+        }
+
+        /// <summary>Lets go of the camera, whatever it was doing.</summary>
+        private void StopLens(string problem = null)
+        {
+            StopAllCoroutines(); // only the permission question
+            asking = false;
+            if (lens == null) return;
+            lens.Stop();
+            Things.Kill(lens);
+            lens = null;
+            seen = false;
+            frontOld = true;
+            ShowFace(problem);
+        }
+
+        /// <summary>Puts each new camera picture into the photo's place on the badge.</summary>
+        private void Film()
+        {
+            if (lens == null) return;
+            if (RoomHasCamera()) { StopLens("Close the room camera first."); return; }
+            if (!seen && Time.unscaledTime - lensSince > 6f) { StopLens("The camera did not start. Try again."); return; }
+            if (!lens.didUpdateThisFrame || lens.width <= 16) return; // 16 wide until the first real picture
+            if (!seen) print.PrintFront(look, true); // the words may still be old
+            seen = true;
+            print.PrintLive(lens);
+        }
+
+        private void Shoot()
+        {
+            if (!seen) return;
+            Texture2D photo = BadgeSelfie.Take(lens, BadgePrint.PhotoAspect);
+            StopLens(photo == null ? "The selfie could not be saved." : null);
+            if (photo == null) return;
+            HauntSounds.Play("clasp");
+            Keep(photo);
         }
 
         // ------------------------------------------------------------------ controls
@@ -317,7 +444,8 @@ namespace ARPartyHorror.Haunt
 
             var p = (RectTransform)new GameObject("Form", typeof(RectTransform)).transform;
             p.SetParent(panel.transform, false);
-            B4Ui.Anchor(p, 0f, 0.095f, 1f, Floor);
+            B4Ui.Anchor(p, 0f, 0.095f, 1f, FormTop);
+            form = p.gameObject.AddComponent<CanvasGroup>();
             Words(p, "Heading", "APPLICATION FOR HAUNT CREDENTIALS", 27, typed, Print, 0.03f, 0.915f, 0.72f, 0.985f).alignment = TextAnchor.MiddleLeft;
             Words(p, "Order", "USE INK ONLY", 21, typed, Red, 0.74f, 0.915f, 0.97f, 0.985f).alignment = TextAnchor.MiddleRight;
             for (int i = 0; i < Order.Length; i++)
@@ -357,6 +485,16 @@ namespace ARPartyHorror.Haunt
             Transform done = PlayerCard.Box(p, "Done", Clear, 0.675f, 0.03f, 0.98f, 0.27f);
             done.gameObject.AddComponent<Button>().onClick.AddListener(Sign);
             Stamp(done, "DONE", 54, new Vector2(286f, 108f), -3f);
+
+            Transform own = Page(panel.transform, "Own Photo").transform;
+            B4Ui.Anchor((RectTransform)own, 0f, FormTop, 1f, Floor);
+            own.SetSiblingIndex(p.GetSiblingIndex()); // the pen passes over it
+            shoot = Printed(own, "TAKE SELFIE", 0.02f, 0.30f, 0.40f, 0.94f);
+            shoot.onClick.AddListener(PressShoot);
+            drop = Printed(own, "USE DRAWN CHARACTER", 0.42f, 0.30f, 0.98f, 0.94f);
+            drop.onClick.AddListener(PressDrop);
+            faceNote = Words(own, "Privacy", "", 24, typed, Print, 0.03f, 0.02f, 0.97f, 0.28f);
+            faceNote.alignment = TextAnchor.MiddleLeft;
 
             pen = Art(p, "Pen", "pen", 0f, 0f, 0f, 0f).rectTransform;
             pen.anchorMin = pen.anchorMax = new Vector2(0.5f, 0.47f); pen.pivot = new Vector2(14f / 470f, 1f - 14f / 470f);

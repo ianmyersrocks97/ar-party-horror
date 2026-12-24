@@ -178,6 +178,7 @@ public static class ThingSheets
         shop.gameObject.SetActive(false);
         Bags();
         Nights();
+        Rooms();
         Debug.Log("THINGSHEETS screens");
     }
 
@@ -245,6 +246,40 @@ public static class ThingSheets
         RecHudOverlay.FormOpen = false; RecHudOverlay.Turned = 0;
         bag.gameObject.SetActive(false); rec.gameObject.SetActive(false);
         Debug.Log("THINGSHEETS bags");
+    }
+
+    /// <summary>SCAN ROOM: every step of it, over nothing.</summary>
+    public static void Rooms()
+    {
+        string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
+        var root = new GameObject("rooms");
+        var eye = new GameObject("eye").AddComponent<Camera>();
+        eye.enabled = false;
+        var setup = root.AddComponent<RoomSetup>();
+        setup.Bind(root.AddComponent<MinotaurClient>(), root.AddComponent<ARPartyHorror.RoomLocationTracker>(), root.AddComponent<ARPartyHorror.RoomLocationPoseSource>(), null, null, null);
+        var room = new ARPartyHorror.Haunt.Tutorial.SimulatedRoomProvider { Camera = eye };
+        typeof(RoomSetup).GetField("provider", Hidden).SetValue(setup, room);
+        Canvas canvas = setup.GetComponentInChildren<Canvas>(true);
+        var sheet = (GameObject)Get(setup, "sheet");
+        var launcher = (UnityEngine.UI.Button)Get(setup, "launcher");
+        launcher.gameObject.SetActive(true);
+        Shot(canvas, folder + "/room-lobby.png");
+        launcher.gameObject.SetActive(false);
+        sheet.SetActive(true);
+        void Step(string name) { Call(setup, "Advance"); Shot(canvas, folder + "/room-" + name + ".png"); }
+        Call(setup, "Begin", false);
+        room.Tracking = false; Step("starting");
+        room.Problem = "Camera permission is required for room tracking."; Step("refused");
+        room.Problem = null; room.Tracking = true; Step("door");
+        Call(setup, "Go");
+        eye.transform.position = new Vector3(1.5f, 1.4f, 3f); Step("walk");
+        Call(setup, "Go"); Step("failed");
+        typeof(RoomSetup).GetField("joining", Hidden).SetValue(setup, true);
+        typeof(RoomSetup).GetField("trouble", Hidden).SetValue(setup, null);
+        typeof(RoomSetup).GetField("step", Hidden).SetValue(setup, Enum.ToObject(typeof(RoomSetup).GetNestedType("Step", Hidden | System.Reflection.BindingFlags.NonPublic), 1)); Step("join");
+        Call(setup, "TurnOff");
+        root.SetActive(false);
+        Debug.Log("THINGSHEETS rooms");
     }
 
     /// <summary>The pages of a night, with made-up snapshots: lobby, prep, lesson, reveal, ghost, hack, shops, report.</summary>

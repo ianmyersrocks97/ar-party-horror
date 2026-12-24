@@ -412,7 +412,7 @@ namespace ARPartyHorror.Haunt
             else if (me["lookPhoto"] == null && Time.unscaledTime >= nextPhotoAt)
             {
                 nextPhotoAt = Time.unscaledTime + 5f;
-                Texture2D photo = CardRig.Photo(Look, 256);
+                Texture2D photo = CardRig.Photo(Look, 256); // always the drawn character: a selfie never leaves this phone
                 client.SendLookPhoto(photo.EncodeToPNG());
                 Things.Kill(photo);
             }

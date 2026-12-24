@@ -7,7 +7,8 @@
     <uses-permission android:name="android.permission.VIBRATE" />
     <!-- H6-02 Camazotz: shout detection on the phone; only quiet or loud is sent, nothing is recorded. -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" />
-    <application android:usesCleartextTraffic="true">
+    <!-- No backup: the badge selfie is promised to stay on the phone. -->
+    <application android:usesCleartextTraffic="true" android:allowBackup="false">
         <activity android:name="com.horror.party.HauntActivity"
                   android:theme="@style/UnityThemeSelector"
                   android:exported="true"

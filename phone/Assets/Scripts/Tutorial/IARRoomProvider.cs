@@ -61,7 +61,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         public void Release()
         {
             tried = false;
-            if (tracker.Solo) tracker.EndTracking();
+            if (tracker.Solo && tracker.LocalFrame == null) tracker.EndTracking();   // a scanned room keeps its camera
         }
 
         public void Scan(RoomScan into)

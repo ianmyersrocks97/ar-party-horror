@@ -44,6 +44,10 @@ namespace ARPartyHorror
         public bool ResumePending { get; private set; }
         /// <summary>AR runs on this phone alone: no PC, no room frame, nothing is sent.</summary>
         public bool Solo { get; private set; }
+        /// <summary>The room frame this phone lined itself up with, without a PC map; null when it did not.</summary>
+        public string LocalFrame { get; private set; }
+        private Matrix4x4 localRoomToAr;
+        private float nextLocal;
         public bool ShareSiteLocation = false;
 
         /// <summary>Maximum allowed timestamp delta (ms) between XRCpuImage and matched AR camera pose.</summary>
@@ -201,6 +205,35 @@ namespace ARPartyHorror
             Launch(null, null, null);
         }
 
+        /// <summary>
+        /// The player stood at the doorway and tapped START: from now on this phone knows where the scanned room is, on its own.
+        /// ARCore carries it; when tracking comes back after a gap the same alignment holds again.
+        /// </summary>
+        public bool SetLocalRoom(string frame, Matrix4x4 arFromUnityRoom)
+        {
+            if (!IsActive || !Solo || arCamera == null || gameLocation == null || !gameLocation.SetSessionFrame(frame)) return false;
+            LocalFrame = frameId = frame;
+            localRoomToAr = arFromUnityRoom;
+            lastConvention = RoomFrameConvention.RoomRhYUp;
+            hasExplicitFrameConvention = true;
+            nextLocal = 0f;
+            PumpLocal();
+            AlignmentUpdated?.Invoke(arFromUnityRoom, 1f);
+            return true;
+        }
+
+        private void PumpLocal()
+        {
+            bool tracking = ARSession.state == ARSessionState.SessionTracking;
+            if (tracking && Time.unscaledTime >= nextLocal)
+            {
+                nextLocal = Time.unscaledTime + 1f;
+                hasAlignment = gameLocation.SetRoomAlignment(LocalFrame, localRoomToAr, latestUnityMarkers);
+            }
+            roomPositionFresh = tracking && hasAlignment;
+            gameLocation.SetTrackingState(roomPositionFresh, arCamera.transform.position, Time.unscaledTime);
+        }
+
         private void Launch(JObject registration, Func<string, bool> acceptsFrame, Action pairingAccepted)
         {
             BeforeTrackingStarts?.Invoke();
@@ -337,7 +370,7 @@ namespace ARPartyHorror
             reportTrackingLoss = true;
             hasAlignment = roomPositionFresh = false;
             hasAppliedFilterAlignment = false;
-            nextPose = 0;
+            nextPose = nextLocal = 0;
             nextFrame = Time.unscaledTime;
             ClearPoseHistory();
             poseFilter.Reset();
@@ -346,6 +379,7 @@ namespace ARPartyHorror
 
         private void Update()
         {
+            if (IsActive && LocalFrame != null && arCamera != null) { PumpLocal(); return; }
             if (!IsActive || string.IsNullOrEmpty(trackerId) || arCamera == null) return;
             if (Time.unscaledTime - lastPoseSuccess > 10)
             {
@@ -1173,7 +1207,7 @@ namespace ARPartyHorror
             if (loaderOwned && xrManager != null) { xrManager.StopSubsystems(); xrManager.DeinitializeLoader(); }
             loaderOwned = false;
             xrManager = null;
-            trackerId = trackerToken = frameId = null;
+            trackerId = trackerToken = frameId = LocalFrame = null;
             localizing = sendingPose = false;
             seenCues.Clear();
             cueOrder.Clear();

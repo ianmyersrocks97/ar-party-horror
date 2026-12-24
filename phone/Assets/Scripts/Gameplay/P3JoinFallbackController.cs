@@ -51,6 +51,7 @@ namespace ARPartyHorror.Haunt
         public event Action<bool> VisibilityChanged;
 
         public bool IsVisible => _panel != null && _panel.activeSelf;
+        public Func<bool> MapExists;
         public bool IsScanning => _cam != null;
         // The last submitted address, without pairing credentials.
         public P3JoinTarget LastTarget { get; private set; }
@@ -572,6 +573,8 @@ namespace ARPartyHorror.Haunt
             }
 
             bool pairingOnly = CanPairInLobby();
+            // Pairing needs a map the PC built. Every other room is scanned with the phone (RoomSetup), which uses this place.
+            if (pairingOnly && MapExists != null && !MapExists()) pairingOnly = false;
             bool showLauncher = !IsVisible && (pairingOnly || client == null || client.Link == HauntLinkState.Disconnected);
             if (!showLauncher && _canvas == null) return;
             EnsureUi();

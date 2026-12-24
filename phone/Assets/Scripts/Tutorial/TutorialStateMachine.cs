@@ -22,7 +22,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         public const string DonePref = "haunt.onboarding.done";
         public const int ScanSectors = 12, SectorsNeeded = 9;
         /// <summary>Plain walls may never be found: after this long the Committee makes do.</summary>
-        public const float ScanPatienceSeconds = 35f, ScanLeastSeconds = 4f;
+        public const float ScanPatienceSeconds = 15f, ScanLeastSeconds = 4f;
         public const float FilingSeconds = 5.5f, SignOffSeconds = 6f, CommentSeconds = 7f;
         public const float LensDipAt = 1.3f, LensRevealAt = 1.6f;
         /// <summary>Silence between the Committee's last word and a prank that waits for the player to stand still.</summary>
