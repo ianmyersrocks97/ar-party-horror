@@ -243,6 +243,7 @@ public static class ThingSheets
         Screen("open-other", "b1", quiet, 1, 1f, null);
         Screen("lifted", "b1", full, -1, 1f, "b3");
         Screen("lifted-held", "b2", quiet, 1, 1f, "b2");
+        for (int i = 0; i < BagKit.Current.insides.Length; i++) { Set("inside", i); Set("handle", i * 2); Screen("look-" + BagKit.Current.insides[i].id, "b1", quiet, -1, 1f, null); }
         RecHudOverlay.FormOpen = false; RecHudOverlay.Turned = 0;
         bag.gameObject.SetActive(false); rec.gameObject.SetActive(false);
         Debug.Log("THINGSHEETS bags");
