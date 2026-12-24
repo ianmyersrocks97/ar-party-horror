@@ -843,19 +843,20 @@ namespace ARPartyHorror.Haunt
             if (png != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostLookPhoto(png));
         }
 
-        /// <summary>The floor this phone walked, in the room frame of the doorway. Answers the new frame id, or null and the reason.</summary>
-        public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, Action<string, string> done)
+        /// <summary>The floor this phone walked, in the room frame of the doorway, and what it saw there. Answers the new frame id, or null, the reason, and whether the room is just too small.</summary>
+        public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done)
         {
-            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId)) { done(null, "Not connected to the PC."); return; }
-            StartCoroutine(PutRoomScan(min, max, path, done));
+            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId)) { done(null, "Not connected to the PC.", false); return; }
+            StartCoroutine(PutRoomScan(min, max, path, space, done));
         }
 
-        IEnumerator PutRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, Action<string, string> done)
+        IEnumerator PutRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done)
         {
             var body = new JObject { ["min"] = new JArray(min.x, min.y), ["max"] = new JArray(max.x, max.y) };
             var steps = new JArray();
             foreach (Vector2 step in path) steps.Add(new JArray(step.x, step.y));
             body["path"] = steps;
+            if (space != null) body["space"] = space;
             using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/scan", "PUT"))
             {
                 req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(body.ToString(Formatting.None))) { contentType = "application/json" };
@@ -872,7 +873,23 @@ namespace ARPartyHorror.Haunt
                     else why = (string)answer["error"];
                 }
                 catch (Exception) { }
-                done(frame, frame != null ? null : why ?? "The PC did not answer.");
+                done(frame, frame != null ? null : why ?? "The PC did not answer.", req.responseCode == 422);
+            }
+        }
+
+        /// <summary>Where in the walked room monsters and cabinets have a place. 404: nobody measured it.</summary>
+        public void GetPlaySpace(Action<long, string> done)
+        {
+            if (!string.IsNullOrEmpty(_roomId) && isActiveAndEnabled) StartCoroutine(FetchPlaySpace(done));
+        }
+
+        IEnumerator FetchPlaySpace(Action<long, string> done)
+        {
+            using (var req = UnityWebRequest.Get(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/space"))
+            {
+                req.timeout = 10;
+                yield return req.SendWebRequest();
+                done(req.responseCode, req.downloadHandler.text);
             }
         }
 

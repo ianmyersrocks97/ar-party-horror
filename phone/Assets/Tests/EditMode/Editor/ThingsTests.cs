@@ -149,7 +149,7 @@ public sealed class ThingsTests
         Things.Under(words, new Vector3(1f, 0f, 2f));
         var body = words.GetComponent<ThingBody>();
         Assert.That(body.Slug, Is.EqualTo("bagua-mirror"));
-        Assert.That(body.Position.y, Is.InRange(0.27f, 1.0f));
+        Assert.That(body.Position.y, Is.InRange(0.27f, 1.3f));
         words.text = "FLOODED";
         Things.Under(words, Vector3.zero);
         Assert.That(words.transform.childCount, Is.Zero);

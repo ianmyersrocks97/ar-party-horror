@@ -110,6 +110,7 @@ namespace ARPartyHorror.Haunt
         {
             box.body = new GameObject("Haunt Box " + box.state.id).AddComponent<ThingBody>();
             box.body.transform.SetParent(parent, false);
+            box.body.Loot = true;
             var words = new GameObject("Label");
             words.transform.SetParent(box.body.transform, false);
             box.label = words.AddComponent<TextMesh>();

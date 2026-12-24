@@ -564,7 +564,8 @@ namespace ARPartyHorror.Haunt
 
             string words = "";
             if (looking) words = heardFor > 0f ? "IT HEARD YOU" : hand.Charge > 0f ? "HOLD STILL" : "SOMETHING IS HERE\nFind it through the lens";
-            if (ear.Running) words += (words.Length > 0 ? "\n" : "") + "MIC ON";
+            // Two lines are what fits above the haunt's own words.
+            if (ear.Running) words = words.Length == 0 ? "MIC ON" : words.Contains("\n") ? words.Replace("\n", " · MIC ON\n") : words + " · MIC ON";
             float develop = photoAge / RoomScareLogic.PhotoSeconds;
             bool showPhoto = picture != null && develop < 1f;
             if (canvas == null)

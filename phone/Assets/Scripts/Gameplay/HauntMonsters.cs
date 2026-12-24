@@ -99,7 +99,6 @@ namespace ARPartyHorror.Haunt
     public sealed class HauntMonsters : MonoBehaviour
     {
         public const int MaxMonsters = 12;
-        private const float WalkSpeed = 1.4f;
 
         [SerializeField] private MinotaurClient client;
         [SerializeField] private RoomLocationTracker tracker;
@@ -110,8 +109,6 @@ namespace ARPartyHorror.Haunt
             public string id;
             public MonsterBody body;
             public GameObject owner;
-            public Vector3 at;
-            public bool shown;
         }
 
         private readonly List<MonsterSighting> seen = new List<MonsterSighting>();
@@ -158,13 +155,13 @@ namespace ARPartyHorror.Haunt
             bool show = camera != null && Located();
             foreach (Slot slot in slots)
                 if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
-            if (!show) { HideProps(); boxes.Hide(); return; }
+            if (!show) { HideProps(); boxes.Hide(); PlaySpace.Hide(); return; }
+            FindSpace();
             FindMiddle();
             PlaceProps();
             boxes.Place(transform, client, camera, crowd, TryLocate, (floor, n) => Beside(floor, n, 0.9f, WallCabinet.Half.x));
 
             crowd.Clear();
-            float step = MonsterBody.Paused ? 0f : WalkSpeed * Time.unscaledDeltaTime;
             foreach (MonsterSighting m in seen)
             {
                 Slot slot = SlotFor(m.id);
@@ -179,13 +176,38 @@ namespace ARPartyHorror.Haunt
                 }
                 slot.body = MonsterBody.Ensure(slot.owner, m.key);
                 if (slot.body == null) continue;
-                slot.at = slot.shown ? Vector3.MoveTowards(slot.at, floor, step) : floor;
-                slot.shown = true;
                 if (!slot.owner.activeSelf) slot.owner.SetActive(true);
                 slot.body.Stunned = m.stunned;
                 slot.body.Alert = m.alert;
-                slot.body.Stand(slot.at, camera.transform.position, camera.transform.forward);
+                slot.body.Haunt(floor, camera.transform.position, camera.transform.forward);
             }
+        }
+
+        private string askedFrame;
+        private float nextAsk;
+
+        /// <summary>The PC measured the floor that was walked: gets its places once per scan and keeps them where the room is.</summary>
+        private void FindSpace()
+        {
+            RoomPackageV2 package = poseSource.ActivePackage;
+            if (PlaySpace.Frame == package.frameId)
+            {
+                PlaySpace.Follow((Vector3 room, out Vector3 world) =>
+                {
+                    world = default;
+                    return package.TryCanonicalRoomPointToUnityRoom(room, out Vector3 local, tracker.LastFrameConvention) && tracker.GameLocation.TryRoomToWorldPosition(local, out world);
+                });
+                return;
+            }
+            PlaySpace.Hide();
+            if (askedFrame == package.frameId && Time.unscaledTime < nextAsk) return;
+            askedFrame = package.frameId;
+            nextAsk = Time.unscaledTime + 5f;
+            client.GetPlaySpace((code, json) =>
+            {
+                if (code == 200) PlaySpace.Read(json, askedFrame);
+                else if (code == 404) nextAsk = float.MaxValue;   // nobody measured this room
+            });
         }
 
         private void PlaceProps()
@@ -263,13 +285,11 @@ namespace ARPartyHorror.Haunt
             }
             if (free == null) slots.Add(free = new Slot());
             free.id = id;
-            free.shown = false;
             return free;
         }
 
         private static void Hide(Slot slot)
         {
-            slot.shown = false;
             if (slot.owner != null && slot.owner.activeSelf) slot.owner.SetActive(false);
         }
 

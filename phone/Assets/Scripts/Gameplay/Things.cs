@@ -272,9 +272,12 @@ namespace ARPartyHorror.Haunt
     /// <summary>One roster object of the haunt, in a cabinet. The rules know a place on the floor; the cabinet hangs in the wall next to it.</summary>
     public sealed class ThingBody : MonoBehaviour
     {
-        private const float LookAgainSeconds = 1f, MovedMeters = 0.6f;
+        /// <summary>May hang at any place of the room: it is opened by whoever stands before it.</summary>
+        public bool Loot;
+        private const float NearPlace = 1.5f, LookAgainSeconds = 1f, MovedMeters = 0.6f;
         private WallMount mount;
-        private Vector3 around;
+        private PlaySpot spot;
+        private Vector3 around, asked;
         private float nextLook;
 
         public string Slug { get; private set; }
@@ -303,18 +306,32 @@ namespace ARPartyHorror.Haunt
         public void Hang(Vector3 floor, Vector3 aside)
         {
             if (Cabinet == null) Cabinet = WallCabinet.Make(transform, Slug);
+            // The PC said where in this room a cabinet has a place. The nearest of those, and it stays there.
+            if (spot != null && (!PlaySpace.On || (asked - floor).sqrMagnitude > MovedMeters * MovedMeters)) Let();
+            if (spot == null && PlaySpace.On && (spot = PlaySpace.TakeItem(floor, this, Loot ? float.MaxValue : NearPlace)) != null)
+            {
+                WallMounts.Release(mount);
+                mount = null;
+                nextLook = 0f;
+                asked = floor;
+            }
+            if (spot != null)
+            {
+                floor = new Vector3(spot.at.x, floor.y, spot.at.z) + spot.inward * 0.4f;
+                aside = floor - spot.inward * (spot.wall ? 0.08f : 0.23f);   // its back against the wall
+            }
             if (mount != null && (around - floor).sqrMagnitude > MovedMeters * MovedMeters) Let();   // another place, or the room was corrected
             if (mount == null && Time.unscaledTime >= nextLook)
             {
                 nextLook = Time.unscaledTime + LookAgainSeconds;
-                if (WallMounts.TryTake(floor, WallCabinet.Half + Vector2.one * 0.04f, out mount)) around = floor;
+                if (WallMounts.TryTake(floor, WallCabinet.Half + Vector2.one * 0.04f, out mount, spot != null ? 1f : WallMounts.MaxMeters)) around = floor;
             }
             Camera camera = Eye != null ? Eye : Camera.main;
             Vector3 eye = camera != null ? camera.transform.position : aside + new Vector3(0f, 1.4f, -1f);
             float dt = MonsterBody.Paused ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             if (mount != null) WallMounts.Follow(mount, dt);
             // On the floor it turns to the player once, and then stands still like furniture.
-            Vector3 front = mount == null && Cabinet.Placed ? Cabinet.transform.forward : eye - aside;
+            Vector3 front = spot != null ? spot.inward : mount == null && Cabinet.Placed ? Cabinet.transform.forward : eye - aside;
             Cabinet.Hang(mount, aside, front);
             Cabinet.Step(eye, camera != null ? camera.transform.forward : Vector3.forward, dt);
         }
@@ -322,7 +339,14 @@ namespace ARPartyHorror.Haunt
         /// <summary>The tracked phone camera, set by RoomHauntEffects.</summary>
         public static Camera Eye;
 
-        private void Let() { WallMounts.Release(mount); mount = null; nextLook = 0f; }
+        private void Let()
+        {
+            WallMounts.Release(mount);
+            if (spot != null && ReferenceEquals(spot.owner, this)) spot.owner = null;
+            mount = null;
+            spot = null;
+            nextLook = 0f;
+        }
 
         private void OnDisable() { Let(); }
     }

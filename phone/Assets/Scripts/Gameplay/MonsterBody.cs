@@ -199,7 +199,7 @@ namespace ARPartyHorror.Haunt
             if (model == null) return;
             Vector3 away = floor - eye;
             away.y = 0f;
-            float room = 0.6f + Height * 0.4f;
+            float room = Mathf.Max(PlaySpace.SafeRadius, 0.6f + Height * 0.4f);
             if (away.magnitude < room)
             {
                 if (away.sqrMagnitude < 0.0025f) { away = look; away.y = 0f; }
@@ -212,6 +212,44 @@ namespace ARPartyHorror.Haunt
             float dt = Paused ? 0f : Time.unscaledDeltaTime;
             model.SetPositionAndRotation(floor, form <= 0f ? facing : Quaternion.Slerp(model.rotation, facing, dt * 3f));
         }
+
+        // ---------------------------------------------------------------- standing in the walked room
+        private static readonly List<MonsterBody> Standing = new List<MonsterBody>();
+        private static float nextCue;
+        private Vector3? goal;
+        private Vector3 stood;
+
+        /// <summary>Where its feet are.</summary>
+        public Vector3 Feet => stood;
+
+        /// <summary>
+        /// A monster of the haunt, whose place in the rules is <paramref name="node"/>. It stands on floor with room for it, not in the
+        /// player's face and not in another monster, walks there, and is heard when it turns up out of sight.
+        /// </summary>
+        public void Haunt(Vector3 node, Vector3 eye, Vector3 look)
+        {
+            if (model == null) return;
+            bool turnsUp = goal == null;
+            if (turnsUp) Standing.Add(this);
+            Standing.RemoveAll(b => b == null);
+            var others = new List<Vector3>();
+            foreach (MonsterBody other in Standing) if (other != this && other.goal.HasValue) others.Add(other.goal.Value);
+            Vector3 to = PlaySpace.Choose(node, goal, eye, Height, others);
+            goal = to;
+            if (Walls != null) to = WallGuard.Pull(Walls, node, to, 0.3f);
+            float dt = Paused ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
+            stood = turnsUp ? to : Vector3.MoveTowards(stood, to, PlaySpace.Pace(eye, look, stood, to) * dt);
+            stood.y = to.y;
+            Stand(stood, eye, look);
+            stood = model.position;   // the player walked into it: it goes on from where it was pushed
+            if (!turnsUp || Stunned || Time.unscaledTime < nextCue || PlaySpace.InView(eye, look, stood)) return;
+            nextCue = Time.unscaledTime + 2f;
+            string voice = HauntSoundLogic.VoiceOf(Key);
+            if (voice != null) HauntSounds.Play(voice, 0.8f, stood + Vector3.up * Height * 0.8f);
+        }
+
+        private void Leave() { goal = null; Standing.Remove(this); }
+        private void OnDisable() { Leave(); }
 
         private void LateUpdate() { Advance(Paused ? 0f : Time.unscaledDeltaTime); }
 
@@ -244,8 +282,11 @@ namespace ARPartyHorror.Haunt
             Vector3 floor = words.transform.position - Vector3.up * wordsHeight;
             body.Stunned = SaysStunned(words.text);
             words.GetComponent<MeshRenderer>().enabled = words.text != bareName;
-            words.transform.position = floor + Vector3.up * (body.Height + 0.15f);
-            body.Stand(floor, camera.transform.position, camera.transform.forward);
+            body.Haunt(floor, camera.transform.position, camera.transform.forward);
+            Vector3 feet = body.Feet;
+            Quaternion facing = body.model.rotation;
+            words.transform.position = feet + Vector3.up * (body.Height + 0.15f);
+            body.model.SetPositionAndRotation(feet, facing);   // it is the words' child and must not go along
         }
 
         /// <summary>A pooled marker that no longer marks a boss.</summary>
@@ -270,6 +311,7 @@ namespace ARPartyHorror.Haunt
 
         private void Clear()
         {
+            Leave();
             Key = null;
             Stunned = Alert = false;
             form = slump = 0f;

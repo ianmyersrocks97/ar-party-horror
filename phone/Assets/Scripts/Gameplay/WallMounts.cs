@@ -14,6 +14,8 @@ namespace ARPartyHorror.Haunt
     /// <summary>Hands out free pieces of wall, so that nothing hangs in the air, on a window, or on something else.</summary>
     public static class WallMounts
     {
+        /// <summary>Shorter pieces of wall are open doors, frames and the sides of furniture.</summary>
+        public const float LeastWall = 1f;
         public const float Height = 1.2f, MaxMeters = 2.6f, Gap = 0.08f, Between = 0.34f;   // room for a door to swing
         /// <summary>What this phone knows of the room; the same object for as long as the app runs.</summary>
         public static RoomScan Room;
@@ -22,18 +24,19 @@ namespace ARPartyHorror.Haunt
         public static void Release(WallMount mount) { Taken.Remove(mount); }
 
         /// <summary>The nearest free wall to a place on the floor. The place is floor somebody walked on, so it is surely inside.</summary>
-        public static bool TryTake(Vector3 floor, Vector2 half, out WallMount mount)
+        public static bool TryTake(Vector3 floor, Vector2 half, out WallMount mount, float most = MaxMeters)
         {
             mount = null;
             if (Room == null) return false;
-            float best = MaxMeters, y = (Room.hasFloor ? Room.floorY : floor.y) + Height;   // the place may be a table
+            float best = most, y = (Room.hasFloor ? Room.floorY : floor.y) + Height;   // the place may be a table
             Vector3 at = default, inward = default;
             foreach (WallPanel wall in Room.walls)
             {
-                if (wall.fresh || !Side(wall, floor, out Vector3 n, out float off) || off > MaxMeters) continue;
+                if (wall.fresh || !Side(wall, floor, out Vector3 n, out float off) || off > most) continue;
                 Vector3 along = Flat(wall.b - wall.a);
                 float length = along.magnitude, reach = length * 0.5f - half.x - 0.05f;
-                if (reach < 0f) continue;
+                if (reach < 0f || length < LeastWall) continue;
+                if (wall.top > wall.bottom && (wall.top < y - half.y || wall.bottom > y + half.y)) continue;   // the front of a counter, or a board above a door
                 along /= length;
                 Vector3 middle = Flat(wall.a + wall.b) * 0.5f, foot = Flat(floor) - n * off;
                 float want = Mathf.Clamp(Vector3.Dot(foot - middle, along), -reach, reach);
@@ -55,7 +58,7 @@ namespace ARPartyHorror.Haunt
                     break;
                 }
             }
-            if (best >= MaxMeters) return false;
+            if (best >= most) return false;
             mount = new WallMount { at = at, inward = inward };
             Taken.Add(mount);
             return true;
@@ -124,7 +127,7 @@ namespace ARPartyHorror.Haunt
     public sealed class WallCabinet : MonoBehaviour
     {
         public const string ShaderName = "Hidden/Haunt/Cabinet";
-        public const float OpenMeters = 2f, Deep = 0.3f, StandHeight = 0.48f;
+        public const float OpenMeters = 2f, Deep = 0.3f, StandHeight = 1.16f;   // high enough to look into without bending
         public static readonly Vector2 Half = new Vector2(0.24f, 0.28f);
         private const float Board = 0.022f, Rim = 0.045f;
         private static readonly int LampId = Shader.PropertyToID("_Lamp"), SeedId = Shader.PropertyToID("_Seed");

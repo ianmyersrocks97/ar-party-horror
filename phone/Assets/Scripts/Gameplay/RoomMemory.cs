@@ -122,14 +122,26 @@ namespace ARPartyHorror.Haunt
             }
             if (low < float.MaxValue) { Scan.hasFloor = true; Scan.floorY = low; }
             Scan.tables.Clear();
+            Scan.tops.Clear();
+            Scan.floors.Clear();
             if (Scan.hasFloor)
                 foreach (ARPlane plane in planes.trackables)
                 {
                     float up = plane.center.y - Scan.floorY;
+                    if (plane.subsumedBy == null && plane.alignment == PlaneAlignment.HorizontalUp && up < 0.15f) Scan.floors.Add(Outline(plane));
+                    if (plane.subsumedBy == null && plane.alignment == PlaneAlignment.HorizontalDown && up > 1.5f && plane.size.x * plane.size.y > 0.5f)
+                        Scan.ceiling = Scan.ceiling > 0f ? Mathf.Min(Scan.ceiling, up) : up;
                     if (plane.alignment == PlaneAlignment.HorizontalUp && plane.trackingState == TrackingState.Tracking && plane.subsumedBy == null &&
-                        up > TableLow && up < TableHigh && plane.size.x * plane.size.y >= TableArea) Scan.tables.Add(plane.center);
+                        up > TableLow && up < TableHigh && plane.size.x * plane.size.y >= TableArea) { Scan.tables.Add(plane.center); Scan.tops.Add(Outline(plane)); }
                 }
             Settle(dt);
+        }
+
+        private static Vector3[] Outline(ARPlane plane)
+        {
+            var points = new Vector3[plane.boundary.Length];
+            for (int i = 0; i < points.Length; i++) points[i] = plane.transform.TransformPoint(new Vector3(plane.boundary[i].x, 0f, plane.boundary[i].y));
+            return points;
         }
 
         public void See(TrackableId id, WallPanel panel)

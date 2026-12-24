@@ -469,7 +469,7 @@ namespace ARPartyHorror.Haunt
             }
             if (view.frozen)
                 return "FROZEN · you cannot move or act. ALL-STOP and voting still work.\n" +
-                    (view.phase == "R1" ? "It wears off by itself" : view.solo ? "It wears off by itself in about 10s" :
+                    (view.phase == "R1" ? "It wears off by itself" : view.solo ? "It wears off by itself in a few seconds" :
                         "A free teammate in this room must hold Thaw") + VoteLines(view);
             if (view.downed) return "DOWNED · A nearby teammate can revive you" + VoteLines(view);
 
@@ -482,7 +482,7 @@ namespace ARPartyHorror.Haunt
                 {
                     var at = new List<string>();
                     foreach (string node in view.stagedNodes) at.Add(NodeLabel(node));
-                    status += $"\nEvidence {view.collected}/{view.required} · left at {string.Join(", ", at)}";
+                    status += $"\nEvidence {view.collected}/{view.required} · look in the cupboards by {string.Join(", ", at)}";
                 }
                 status += VoteLines(view);
                 if (view.ProofComplete && view.NameStepDone)

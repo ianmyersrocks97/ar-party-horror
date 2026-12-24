@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using System.Linq;
+using Newtonsoft.Json.Linq;
 using ARPartyHorror.Haunt.Bodycam;
 using ARPartyHorror.Haunt.Tutorial;
 using UnityEngine;
@@ -65,11 +66,38 @@ namespace ARPartyHorror.Haunt
         public (Vector2 min, Vector2 max) ForHost() => (new Vector2(Min.x, -Max.y), new Vector2(Max.x, -Min.y));
 
         public IEnumerable<Vector2> PathForHost() => path.Select(p => new Vector2(p.x, -p.y));
+        /// <summary>What the camera saw, for the PC to measure: floor, walls, furniture, and what is in the walls.</summary>
+        public JObject SpaceForHost(RoomScan seen, bool compact)
+        {
+            Matrix4x4 toRoom = ArFromRoom.inverse;
+            JArray Point(Vector3 world) { Vector3 p = toRoom.MultiplyPoint3x4(world); return new JArray(Cut(p.x), Cut(-p.z)); }
+            JArray Shapes(List<Vector3[]> from, int most, int corners)
+            {
+                var all = new JArray();
+                foreach (Vector3[] shape in from.Where(s => s.Length >= 3).OrderByDescending(s => s.Length).Take(most))
+                {
+                    int step = (shape.Length + corners - 1) / corners;
+                    all.Add(new JArray(shape.Where((_, i) => i % step == 0).Select(Point)));
+                }
+                return all;
+            }
+            var walls = new JArray(seen.walls.Where(w => !w.fresh).Take(64).Select(w => new JArray(Point(w.a).Concat(Point(w.b)))));
+            var openings = new JArray(seen.features.Select(f => (f.centre, f.width)).Concat(seen.doors.Select(d => (d.centre, d.width))).Take(64)
+                .Select(o => new JArray(Point(o.centre).Concat(new JArray(Mathf.Clamp(o.width, 0f, 10f))))));
+            var space = new JObject { ["floors"] = Shapes(seen.floors, 12, 60), ["tables"] = Shapes(seen.tops, 24, 30), ["walls"] = walls, ["openings"] = openings };
+            if (seen.ceiling > 0.5f && seen.ceiling < 20f) space["ceiling"] = seen.ceiling;
+            if (compact) space["compact"] = true;
+            return space;
+        }
+
+        private static float Cut(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -25f, 25f);
+
         public Vector3 OnFloor(Vector2 p) => ArFromRoom.MultiplyPoint3x4(new Vector3(p.x, 0.02f, p.y));
     }
 
     /// <summary>
-    /// SCAN ROOM in the lobby: stand in the doorway, walk the floor, FINISH. No PC map, no minimum, never a dead end.
+    /// SCAN ROOM in the lobby: stand in the doorway, walk the floor, FINISH. No PC map. A room that is too small says what is missing
+    /// and can be played small all the same: never a dead end.
     /// The first player walks the room; everybody else stands in the same doorway and taps once.
     /// </summary>
     public sealed class RoomSetup : MonoBehaviour
@@ -99,7 +127,8 @@ namespace ARPartyHorror.Haunt
 
         private Canvas canvas;
         private GameObject sheet;
-        private Button launcher, go, again, rescan;
+        private Button launcher, go, again, rescan, small;
+        private bool tooSmall;
         private Text title, words, hint, goLabel, launcherLabel;
         private LineRenderer outline;
 
@@ -169,6 +198,7 @@ namespace ARPartyHorror.Haunt
             step = Step.Doorway;
             opened = Time.unscaledTime;
             trouble = null;
+            tooSmall = false;
             provider.Retry();
         }
 
@@ -217,6 +247,7 @@ namespace ARPartyHorror.Haunt
             go.interactable = step == Step.Walking || door && ready;
             Show(go.gameObject, problem == null);
             Show(again.gameObject, problem != null);
+            Show(small.gameObject, step == Step.Walking && tooSmall && problem == null);
             Show(rescan.gameObject, door && joining && (client.View == null || client.View.phase == "LOBBY"));
         }
 
@@ -248,18 +279,25 @@ namespace ARPartyHorror.Haunt
             }
             else if (step == Step.Walking)
             {
-                step = Step.Sending;
-                (Vector2 min, Vector2 max) = walk.ForHost();
-                client.SendRoomScan(min, max, walk.PathForHost(), LineUp);
+                Send(false);
             }
         }
 
-        private void LineUp(string frame, string why)
+        private void Send(bool compact)
+        {
+            if (step != Step.Walking) return;
+            step = Step.Sending;
+            (Vector2 min, Vector2 max) = walk.ForHost();
+            client.SendRoomScan(min, max, walk.PathForHost(), walk.SpaceForHost(seen, compact), LineUp);
+        }
+
+        private void LineUp(string frame, string why, bool small = false)
         {
             if (!Open) return;
             if (frame != null && tracker.SetLocalRoom(frame, walk.ArFromRoom)) { Close(false); return; }
             step = joining ? Step.Doorway : Step.Walking;
-            trouble = (why ?? "The camera lost the room.") + " Tap again.";
+            tooSmall = small;
+            trouble = (why ?? "The camera lost the room.") + (small ? " Walk more of the floor, or play small." : " Tap again.");
         }
 
         private void TurnOff()
@@ -311,6 +349,7 @@ namespace ARPartyHorror.Haunt
             again = Press(sheet.transform, "TRY AGAIN", bold, Violet, Color.white, 0.04f, 0.17f, 0.96f, 0.36f, () => { opened = Time.unscaledTime; provider.Retry(); });
             Press(sheet.transform, "Play without the camera", plain, new Color(0f, 0f, 0f, 0.07f), Faint, 0.04f, 0.03f, 0.55f, 0.14f, TurnOff);
             rescan = Press(sheet.transform, "Scan again", plain, new Color(0f, 0f, 0f, 0.07f), Faint, 0.58f, 0.03f, 0.96f, 0.14f, () => Begin(true));
+            small = Press(sheet.transform, "Play small", bold, Green, Color.white, 0.58f, 0.03f, 0.96f, 0.14f, () => Send(true));
             sheet.SetActive(false);
             launcher.gameObject.SetActive(false);
         }
