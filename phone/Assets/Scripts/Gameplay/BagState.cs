@@ -17,7 +17,8 @@ namespace ARPartyHorror.Haunt
     public sealed class BagCall { public string name, effect, why; public int cost; public bool passive, usable; }
     public sealed class BagFound { public string id, typeId, name; }
     public sealed class BagEffect { public string id, label; public int msLeft; public bool good; } // msLeft -1: this round, or until used
-    public sealed class BagNote { public int id; public string text, kind; } // truth, whisper, info or bad
+    public sealed class BagNote { public int id; public string text, kind; public bool IsBrokenHack => kind == "bad" && text.StartsWith("The shop caught ", StringComparison.Ordinal); } // truth, whisper, info or bad
+    public sealed class BagHack { public bool active, usable; public int percent, max; public string why; }
 
     /// <summary><c>you.bag</c> of a host with bagVersion 1. Broken entries are left out, never thrown.</summary>
     public sealed class BagState
@@ -31,6 +32,9 @@ namespace ARPartyHorror.Haunt
         public readonly List<BagEffect> spot = new List<BagEffect>();
         /// <summary>Null when the host sent none.</summary>
         public BagCall phrase, job;
+        /// <summary>Night hosts only: loud and unable to hide; the shop takes "bag:" orders, also in a round; hack is null for all but the hackers.</summary>
+        public bool panic, shopOpen, midRound;
+        public BagHack hack;
         /// <summary>Newest first; the host sends them newest last.</summary>
         public readonly List<BagNote> notes = new List<BagNote>();
 
@@ -73,10 +77,20 @@ namespace ARPartyHorror.Haunt
             if (bag["spot"] is JArray here)
                 foreach (JToken t in here)
                     if (BreatherShopLogic.SafeString(t) is string id && SpotWords.TryGetValue(id, out string words)) state.spot.Add(new BagEffect { id = id, label = "HERE: " + words, good = id != "cursed" });
+            state.panic = Yes(bag, "panic");
+            if (bag["shop"] is JObject shop)
+            {
+                state.shopOpen = Yes(shop, "open"); state.midRound = Yes(shop, "midRound");
+                if (shop["hack"] is JObject h) state.hack = new BagHack { active = Yes(h, "active"), usable = Yes(h, "usable"), percent = Mathf.Clamp(Int(h, "percent", 0), 0, 100), max = Mathf.Clamp(Int(h, "max", 30), 1, 100), why = Str(h, "why") ?? "" };
+            }
             state.phrase = Call(bag["phrase"] as JObject, "text");
             state.job = Call(bag["job"] as JObject, "name");
             return state;
         }
+
+        /// <summary>Sanity slipped away because the room is dark: the host takes 1 or 2 at a time below a quarter of light, unless a candle burns.</summary>
+        public static bool Darkened(BagState before, BagState now, float? light) =>
+            before != null && now != null && light < 0.25f && now.sanity < before.sanity && before.sanity - now.sanity <= 2 && !now.effects.Exists(e => e.id == "light");
 
         private static readonly Dictionary<string, string> SpotWords = new Dictionary<string, string>
             { ["peace"] = "no attacks", ["bar"] = "monsters kept out", ["calm"] = "calm", ["truth"] = "no lies", ["cursed"] = "cursed" };

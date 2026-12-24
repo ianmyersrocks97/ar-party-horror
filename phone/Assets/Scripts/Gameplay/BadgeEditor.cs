@@ -410,12 +410,12 @@ namespace ARPartyHorror.Haunt
             return box.gameObject.AddComponent<Button>();
         }
 
-        private RectTransform Stamp(Transform parent, string word, int size, Vector2 wide, float turn)
+        internal static RectTransform Stamp(Transform parent, string word, int size, Vector2 wide, float turn)
         {
             Image frame = Drawn(parent, word, "stamp", Red);
             Pin(frame.rectTransform, Vector2.one * 0.5f, Vector2.zero, wide);
             frame.transform.localRotation = Quaternion.Euler(0f, 0f, turn);
-            Text words = Words(frame.transform, "Word", word, size, typed, Red, 0.08f, 0.1f, 0.92f, 0.86f);
+            Text words = Words(frame.transform, "Word", word, size, Resources.Load<Font>("Form/Typewriter"), Red, 0.08f, 0.1f, 0.92f, 0.86f);
             words.fontStyle = FontStyle.Bold;
             return frame.rectTransform;
         }

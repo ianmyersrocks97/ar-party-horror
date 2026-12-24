@@ -81,7 +81,7 @@ namespace ARPartyHorror.Haunt
             if (before.items.Exists(i => now.Find(i.instanceId) == null)) return "drop";
             if (now.heldId != before.heldId) return "clasp";
             BagNote note = now.notes.Find(n => !before.notes.Exists(b => b.id == n.id));
-            return note == null ? null : note.kind == "whisper" ? "whisper" : note.kind == "truth" ? "reveal" : "page";
+            return note == null ? null : note.IsBrokenHack ? "curse" : note.kind == "whisper" ? "whisper" : note.kind == "truth" ? "reveal" : "page";
         }
 
         public static bool IsUse(string sound) => sound == "swing" || sound == "eat" || sound == "bless";
@@ -163,6 +163,9 @@ namespace ARPartyHorror.Haunt
             if (at.HasValue) one.mixer.PlayFrom(clip, at.Value, volume); else one.mixer.PlayFlat(clip, volume);
             if (at.HasValue || name == "whisper" || name.StartsWith("mon-", StringComparison.Ordinal)) SpokeAt = Time.unscaledTime;
         }
+
+        /// <summary>For a sound that may have to stop halfway. Null while everything is silent.</summary>
+        public static AudioClip Clip(string name) => one == null || one.quiet || AudioListener.pause ? null : one.One(name);
 
         public static void Pulse(long milliseconds) { if (one != null && one.mixer != null) one.mixer.HapticPulse(milliseconds); }
 

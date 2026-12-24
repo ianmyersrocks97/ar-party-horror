@@ -240,7 +240,7 @@ namespace ARPartyHorror.Haunt
         public const long RejoinTtlMs = 10 * 60 * 1000;
         public const string DefaultTributeDoorNodeId = "tribute-door"; // gameplay-dev/minotaur/haunt.js round.doorNodeId
 
-        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "setLook", "micStatus", "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
+        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "nightReady", "nightKid", "nightSkip", "nightNext", "ghostAct", "setLook", "micStatus", "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
         static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState" };
         static readonly HashSet<string> StoppedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
 
@@ -821,6 +821,17 @@ namespace ARPartyHorror.Haunt
             {
                 if (itemId != null) o["itemId"] = itemId;
                 if (!string.IsNullOrEmpty(targetId)) o["targetId"] = targetId;
+                sentAs?.Invoke((string)o["commandId"]);
+            });
+            return why;
+        }
+
+        /// <summary>A command of the night (hosts with night.version 1), sent with the fields given. Returns why it was not sent, or null.</summary>
+        public string Night(string type, Action<string> sentAs, params (string name, JToken value)[] fields)
+        {
+            TrySend(type, out string why, o =>
+            {
+                foreach (var field in fields) if (field.value != null) o[field.name] = field.value;
                 sentAs?.Invoke((string)o["commandId"]);
             });
             return why;

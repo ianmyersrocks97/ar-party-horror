@@ -42,6 +42,15 @@ namespace ARPartyHorror.Haunt
     ///   The held item itself (a picture, takes no touch)      0 .. 0.325           0..0.62     behind everything else
     ///   Notes and effects                                     the quick-use bar's band (0.325 or 0.43, 0.07 high), which is hidden then
     ///
+    /// THE NIGHT (hosts with night.version 1; NightController 458, 482 for a ghost, 493 for the papers on top, 440 for the cold)
+    ///   Lobby card (READY, level, coins)                      0.17 .. 0.385        0.05..0.95  LOBBY only
+    ///   Prep strip                                            0.735 .. 0.795       0.03..0.97  PREP only, gone while a REC safety banner shows
+    ///   Mom's slip / the reveal                               0.505 .. 0.60        take no touch
+    ///   Ghost page                                            0.503 .. 0.662       0.03..0.97  over the haunt HUDs, while downed
+    ///   Report / its small button                             0.10 .. 0.925 / 0.40 .. 0.45     from COMPLETE or FAILED to the next begin
+    ///   Hack paper and shop counter (BagController)           0.262 .. 0.322       0.03..0.345 CANCEL's place, gone while a channel runs
+    ///   Shop in a round (BreatherShopController at 484)       0.33 .. 0.86         0.05..0.95
+    ///
     /// DEMON / TROLL HUD (463 / 461)
     ///   Action + hold bar          0.398 .. 0.438   x 0.03..0.49   hidden in the lobby (clear of quick-use, spotter x&gt;=0.64, breather y&gt;=0.44)
     ///   Status banner (top)        0.932 .. safeTop-0.046  full    when that gap is &gt;= 0.02 (flat screens); one line, best-fit text

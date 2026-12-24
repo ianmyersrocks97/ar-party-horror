@@ -104,6 +104,7 @@ namespace ARPartyHorror
         [SerializeField] private BreatherShopController breatherShop;
         [SerializeField] private PlayerCard playerCard;
         [SerializeField] private BagController bagController;
+        [SerializeField] private NightController nightController;
         [SerializeField] private HostRoundControls hostRoundControls;
         [SerializeField] private P3JoinFallbackController joinFallback;
 
@@ -474,6 +475,7 @@ namespace ARPartyHorror
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
             if (playerCard == null) playerCard = GetOrAddChildComponent<PlayerCard>(nameof(PlayerCard));
             if (bagController == null) bagController = GetOrAddChildComponent<BagController>(nameof(BagController));
+            if (nightController == null) nightController = GetOrAddChildComponent<NightController>(nameof(NightController));
             if (hostRoundControls == null) hostRoundControls = GetOrAddChildComponent<HostRoundControls>("HostRoundControls");
             if (joinFallback == null) joinFallback = GetOrAddChildComponent<P3JoinFallbackController>("P3JoinFallbackController");
         }
@@ -593,6 +595,7 @@ namespace ARPartyHorror
             if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomScares != null) roomScares.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects);
             if (sounds != null) sounds.Bind(minotaurClient, ambientMixer, roomScares);
+            if (nightController != null) nightController.Bind(minotaurClient, ambientMixer, roomLight, playerCard, tutorial);
             if (capture != null) capture.Bind(minotaurClient, handsFreeController);
             WireTutorial();
             if (occlusionMeshLoader != null && locationTracker != null)

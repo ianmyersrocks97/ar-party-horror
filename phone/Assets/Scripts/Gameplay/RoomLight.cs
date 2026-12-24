@@ -128,6 +128,11 @@ namespace ARPartyHorror.Haunt
         private float level = 0.5f, kelvin = RoomLightLogic.NeutralKelvin, shownLevel = 0.5f, shownKelvin = RoomLightLogic.NeutralKelvin, nextReport;
         private bool hasLight, wasPlaced;
 
+        /// <summary>Host time in ms, null before the first word of the host.</summary>
+        public double? HostNow => clock.TryNow(LocalMs, out double ms) ? ms : (double?)null;
+        /// <summary>The room's light for everybody, 0 to 1; null while nobody has measured it.</summary>
+        public float? Baseline => message?.roomBaseline;
+
         private static double LocalMs => Time.realtimeSinceStartupAsDouble * 1000.0;
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, AmbientLaneMixer m)

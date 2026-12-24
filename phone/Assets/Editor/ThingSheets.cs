@@ -177,6 +177,7 @@ public static class ThingSheets
         Shot(shop.GetComponentInChildren<Canvas>(true), folder + "/screen-bag.png");
         shop.gameObject.SetActive(false);
         Bags();
+        Nights();
         Debug.Log("THINGSHEETS screens");
     }
 
@@ -242,7 +243,105 @@ public static class ThingSheets
         Screen("lifted", "b1", full, -1, 1f, "b3");
         Screen("lifted-held", "b2", quiet, 1, 1f, "b2");
         RecHudOverlay.FormOpen = false; RecHudOverlay.Turned = 0;
+        bag.gameObject.SetActive(false); rec.gameObject.SetActive(false);
         Debug.Log("THINGSHEETS bags");
+    }
+
+    /// <summary>The pages of a night, with made-up snapshots: lobby, prep, lesson, reveal, ghost, hack, shops, report.</summary>
+    public static void Nights()
+    {
+        string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
+        var night = new GameObject("night").AddComponent<NightController>();
+        Call(night, "Awake");
+        var look = new GameObject("look").AddComponent<PlayerCard>();
+        Call(look, "Awake");
+        look.GetComponent<BadgeEditor>().Shut();
+        ((GameObject)Get(look, "strip")).SetActive(true);
+        var rec = new GameObject("rec").AddComponent<RecHudOverlay>();
+        Call(rec, "Awake");
+        Call(rec, "Update");
+        ((UnityEngine.UI.Button)Get(rec, "_allStop")).gameObject.SetActive(true);
+        var bag = new GameObject("bag").AddComponent<BagController>();
+        Call(bag, "Awake");
+        var shop = new GameObject("shop").AddComponent<BreatherShopController>();
+        Call(shop, "Awake");
+        void Set(object o, string name, object value) => o.GetType().GetField(name, Hidden).SetValue(o, value);
+        Canvas low = (Canvas)Get(night, "low"), top = (Canvas)Get(night, "top"), stop = rec.GetComponentInChildren<Canvas>(true), cold = night.transform.Find("NightColdCanvas").GetComponent<Canvas>(), hand = bag.GetComponentsInChildren<Canvas>(true)[0], counter = shop.GetComponentInChildren<Canvas>(true), party = look.GetComponentInChildren<Canvas>(true);
+        Canvas[] all = { cold, low, top, stop, hand, counter, party };
+        void Screen(string name, string phase, string extra, string mine, bool host, Canvas[] on, Action also = null, bool lines = true)
+        {
+            var raw = Newtonsoft.Json.Linq.JObject.Parse(@"{""bagVersion"":1,""players"":[{""id"":""p1"",""name"":""Marta""},{""id"":""p2"",""name"":""Joel""},{""id"":""p3"",""name"":""Sam""}],
+                ""haunt"":{""phase"":""" + phase + @"""},""you"":{""id"":""p1"",""coins"":40,""night"":{""coins"":40,""xp"":110,""rank"":2,""nextRankXp"":250" + mine + @"}},
+                ""night"":{""version"":1,""haunts"":1,""players"":[{""id"":""p1"",""ready"":true}],""waiting"":[""Joel"",""Sam""]" + extra + "}}");
+            Set(night, "view", new MinotaurView { phase = phase, raw = raw });
+            Set(night, "night", NightState.Read(raw));
+            Set(night, "look", look);
+            Set(night, "readAt", 100f); Set(night, "now", 100f); Set(night, "reportOf", -1); Set(night, "reportOpen", false);
+            Call(night, "Rest");
+            foreach (Canvas c in all) c.gameObject.SetActive(false);
+            Shot(folder + "/night-" + name + ".png", () =>
+            {
+                Call(night, "Say");
+                also?.Invoke();
+                if (!host) return;
+                foreach (string key in new[] { "KIDS: OFF Key", "SKIP LESSONS Key", "NEXT HAUNT Key" })
+                    foreach (Canvas c in new[] { low, top }) foreach (Transform t in c.GetComponentsInChildren<Transform>(true)) if (t.name == key) t.gameObject.SetActive(true);
+            }, on);
+        }
+        const string lessons = @",""tutorial"":{""cues"":[{""id"":""T-05"",""atMs"":5,""teaches"":""freeze"",""line"":""Freeze! Hold still."",""loud"":true}]}";
+        const string acts = @"""acts"":[{""id"":""whisper"",""name"":""Whisper"",""effect"":""A voice in their ear. It takes a little Sanity."",""needsTarget"":true,""usable"":true},{""id"":""knock"",""name"":""Knock"",""effect"":""They hear three knocks. Nothing is there."",""needsTarget"":true,""usable"":true},
+            {""id"":""lights"",""name"":""Lights"",""effect"":""The lights flicker for everyone."",""usable"":true},{""id"":""jam"",""name"":""Jam a door"",""effect"":""An empty spot is shut for 15 seconds. Not in the last round."",""usable"":true},{""id"":""cold"",""name"":""Cold spot"",""effect"":""An empty spot turns cold for 30 seconds."",""usable"":true}]}";
+        Screen("lobby", "LOBBY", "", "", false, new[] { low, party, stop });
+        Screen("lobby-host", "LOBBY", "", "", true, new[] { low, party, stop });
+        Screen("prep-host", "PREP", lessons, "", true, new[] { low, top, stop });
+        Screen("lesson", "PREP", lessons, "", false, new[] { low, top, stop }, () => Call(night, "Speak", NightState.Read(((MinotaurView)Get(night, "view")).raw).cues[0]));
+        Screen("reveal", "PREP", "", "", false, new[] { low, top, stop }, () =>
+        {
+            ((UnityEngine.UI.Text)Get(night, "revealName")).text = "The Weeping Woman";
+            ((UnityEngine.UI.Text)Get(night, "revealGenre")).text = "Vampire / Werewolves";
+            ((GameObject)Get(night, "reveal")).SetActive(true);
+        });
+        Action Bag(string more, string phase, bool down, bool dark = false) => () =>
+        {
+            var raw = Newtonsoft.Json.Linq.JObject.Parse(@"{""bagVersion"":1,""players"":[{""id"":""p2"",""name"":""Joel""}],""night"":{""version"":1},""you"":{""id"":""p1"",""night"":{" + (down ? @"""ghost"":{}" : "") + @"},""bag"":{""slots"":3,""sanity"":28,""heldId"":""b1"",""items"":[{""instanceId"":""b1"",""typeId"":""D31"",""name"":""Kara"",""effect"":""Blocks one hit for you."",""uses"":3,""target"":""none"",""usable"":true}],""effects"":[]," + more + "}}}");
+            Set(bag, "noteAt", new Dictionary<int, float>());
+            Set(bag, "now", 100f);
+            Call(bag, "Read", new MinotaurView { phase = phase, scenarioId = "H3-02.no-more-hiding", raw = raw, downed = down });
+            Set(bag, "handSlug", Things.SlugOf("D31")); Set(bag, "raised", down ? 0f : 1f); Set(bag, "sensor", true); Set(bag, "side", 0); Set(bag, "darkAt", dark ? 100f : -100f);
+            Call(bag, "Say");
+            Call(bag, "DrawHand", 1080, 2400);
+        };
+        const string notes = @"""notes"":[{""id"":1,""text"":""Joel is not who he says he is."",""kind"":""whisper""},{""id"":2,""text"":""Marta is down in the cellar."",""kind"":""info""}]";
+        Canvas[] play = { cold, hand, low, top, stop };
+        Screen("ghost", "R2", "", @",""ghost"":{""readyInMs"":0,""targets"":[""p2"",""p3""]," + acts, false, play, Bag(notes, "R2", true));
+        Screen("ghost-wait", "R3", "", @",""ghost"":{""readyInMs"":12000,""targets"":[""p2""]," + acts.Replace("true,\"usable\":true", "true,\"usable\":false"), false, play, Bag(notes, "R3", true));
+        Screen("panic", "R2", "", "", false, play, Bag(@"""panic"":true,""shop"":{""open"":false,""hack"":{""usable"":true,""max"":30}}", "R2", false, true));
+        Screen("hack", "R2", "", "", false, play, Bag(@"""shop"":{""open"":true,""midRound"":true,""hack"":{""active"":true,""percent"":12,""max"":30}}", "R2", false));
+        Screen("hack-broken", "R2", "", "", false, play, Bag(@"""notes"":[{""id"":4,""text"":""The shop caught Marta hacking."",""kind"":""bad""}],""shop"":{""open"":false,""hack"":{""usable"":false,""max"":30,""why"":""The shop is watching. Ready in 58 seconds.""}}", "R2", false));
+        Screen("lance", "R2", "", "", false, play, Bag(@"""shop"":{""open"":true,""midRound"":true,""hack"":null}", "R2", false));
+
+        Action Counter(string phase, string hack, bool secret) => () =>
+        {
+            string Good(string id, string name, int cost, string does) => @"{""id"":""" + id + @""",""sourceId"":""" + id.Replace("bag:", "") + @""",""name"":""" + name + @""",""cost"":" + cost + @",""uses"":3,""effect"":""" + does + @"""}";
+            var raw = Newtonsoft.Json.Linq.JObject.Parse(@"{""bagVersion"":1,""scenarioId"":""H3-02.no-more-hiding"",""haunt"":{""phase"":""" + phase + @""",""breather"":{""remainingMs"":41000},""shop"":{""open"":" + (secret ? "false" : "true") + @",""catalog"":[" +
+                Good("brick", "The Brick", 20, "Deal 20 damage to a creature within 1 hop").Replace("\"sourceId\":\"brick\"", "\"sourceId\":\"D209\"") + "," + Good("bag:D84", "Jade Token", 15, "Blocks one hit or one curse grab, then it cracks.") + "," + Good("bag:D10", "Communion Wafer Token", 45, "Blesses your spot for one round: monsters cannot cross, and players there regain 10 Sanity every 10 seconds.") + "," + Good("bag:D101", "Flat Map", 15, "Unroll it to mark an edge the monster cannot cross.") + (secret ? "" : "," + Good("medkit", "Meal Prep Box", 25, "Restore 30 HP") + "," + Good("snack", "Snack Pack", 25, "Restore 20 HP to self or a living teammate at your node") + "," + Good("shield", "Spotter Handshake", 30, "Prevent one lethal hit") + "," + Good("bag:D09", "Cathedral Bell Chime", 15, "Ring it to call everyone to you and show hidden items at your spot for 10 seconds.") + "," + Good("bag:D38", "Khanda Emblem", 15, "Shows you which claims are true, clears fake sights and sounds, and marks a safe doorway for 30 seconds.")) +
+                @"]}},""night"":{""version"":1" + (secret ? "" : @",""merchant"":{""name"":""MyR5"",""line"":""You died twice. Buy this.""}") + @"},""you"":{""isHost"":true,""coins"":40,""bag"":{""slots"":3,""items"":[{""instanceId"":""a"",""typeId"":""D31""}],""shop"":{""open"":true,""midRound"":" + (secret ? "true" : "false") + @",""hack"":" + hack + "}}}}");
+            Set(shop, "_shopView", BreatherShopLogic.ParseShopState(raw));
+            Set(shop, "_midRound", secret);
+            Call(shop, "RefreshBreatherUi");
+            foreach (UnityEngine.UI.Button b in counter.GetComponentsInChildren<UnityEngine.UI.Button>(true)) if (b.name.StartsWith("ShopBtn")) { b.interactable = true; b.GetComponentInChildren<UnityEngine.UI.Text>().color = new Color(0.17f, 0.17f, 0.19f); b.GetComponentInChildren<UnityEngine.UI.RawImage>().color = Color.white; }
+
+        };
+        Screen("shop-merchant", "BREATHER_1", "", "", false, new[] { counter, stop }, Counter("BREATHER_1", "null", false));
+        Screen("shop-hacked", "R2", "", "", false, new[] { hand, counter, stop }, Counter("R2", @"{""active"":true,""percent"":12,""max"":30}", true));
+
+        string Who(int i, bool up) => @"{""id"":""q" + i + @""",""name"":""" + new[] { "Marta", "Joel", "Sam", "Annemarie-Louise", "Bo", "Kim", "Ravi", "Zoe" }[i] + @""",""title"":""" + new[] { "Lifesaver", "Did the work", "Restless ghost", "Got back up", "Never fell" }[i % 5] + @""",""revives"":" + i % 3 + @",""objectives"":" + (i + 1) % 4 + @",""downs"":" + i % 2 + @",""ghostActs"":" + i % 2 * 3 + @",""scares"":" + i % 4 +
+            @",""items"":[{""typeId"":""D31"",""name"":""Kara"",""uses"":2},{""typeId"":""D10"",""name"":""Communion Wafer Token"",""uses"":1}],""coins"":" + (24 - i) + @",""rank"":" + (1 + i % 3) + @",""rankUp"":" + (up ? "true" : "false") + "}";
+        string Recap(int people, bool won) { var list = new List<string>(); for (int i = 0; i < people; i++) list.Add(Who(i, i == 0)); return @",""recap"":{""name"":""the Weeping Woman"",""won"":" + (won ? "true" : "false") + @",""rounds"":3,""best"":""Marta brought Sam back."",""players"":[" + string.Join(",", list) + "]}"; }
+        Screen("report", "COMPLETE", Recap(8, true), @",""recap"":{""purse"":64,""coins"":24,""xp"":110,""rankUp"":true,""falseWhispers"":[""The cellar is safe."",""Joel is not who he says he is."",""The monster goes to the kitchen next.""]}", true, new[] { low, top, stop });
+        Screen("report-lost", "FAILED", Recap(2, false), @",""recap"":{""purse"":41,""coins"":1,""xp"":40,""rankUp"":false,""falseWhispers"":[]}", false, new[] { low, top, stop });
+        Screen("report-again", "LOBBY", Recap(2, true), "", false, new[] { low, top, party, stop }, () => { Call(night, "Report", false); Call(night, "Say"); });
+        Debug.Log("THINGSHEETS nights");
     }
 
     private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;

@@ -230,15 +230,42 @@ public sealed class BagTests
     {
         foreach (float y in new[] { 0.17f, 0.35f, 0.6f }) // six items in one heap
         {
+            var items = new Rect[BagController.Places];
             var tags = new Rect[BagController.Places];
-            for (int i = 0; i < tags.Length; i++)
-            {
-                tags[i] = new Rect(0.3f + i * 0.02f, y, 0.1f, 0.2f);
-                BagController.Clear(tags, i + 1);
-                for (int k = 0; k < i; k++) Assert.That(tags[i].Overlaps(tags[k]), Is.False, y + ": " + i + " on " + k);
-                Assert.That(tags[i].yMin, Is.InRange(0.14f, 0.85f));
-            }
+            for (int i = 0; i < items.Length; i++) items[i] = new Rect(0.3f + i * 0.02f, y, 0.1f, 0.2f);
+            BagController.LayTags(items, tags);
+            NoTwoMeet(tags, y.ToString());
         }
+    }
+
+    private static void NoTwoMeet(Rect[] tags, string where)
+    {
+        for (int i = 0; i < tags.Length; i++)
+        {
+            if (tags[i].width <= 0f) continue;
+            Assert.That(tags[i].yMin, Is.InRange(0.16f, 0.83f), where);
+            for (int k = 0; k < i; k++) Assert.That(tags[i].Overlaps(tags[k]), Is.False, where + ": " + i + " on " + k);
+        }
+    }
+
+    [Test]
+    public void NameTagsKeepOffTheOtherItemsInEveryLining()
+    {
+        foreach (BagKit.Look inside in BagKit.Current.insides)
+            foreach (int count in new[] { 3, 5 })
+            {
+                var items = new Rect[BagController.Places];
+                var tags = new Rect[BagController.Places];
+                for (int i = 0; i < count; i++) items[i] = BagStage.AreaOf(inside, i, 2400f / 1080f);
+                BagController.LayTags(items, tags);
+                NoTwoMeet(tags, inside.id);
+                for (int i = 0; i < count; i++)
+                {
+                    for (int k = 0; k < count; k++) if (k != i) Assert.That(BagController.Shared(tags[i], items[k]), Is.LessThan(0.2f), inside.id + " of " + count + ": tag " + i + " on item " + k);
+                    Assert.That(Mathf.Abs(tags[i].center.x - items[i].center.x), Is.LessThan(0.2f), inside.id + ": tag " + i + " wandered off");
+                }
+                Assert.That(tags[count].width, Is.Zero, "no item, no tag");
+            }
     }
 
     [Test]
