@@ -1691,6 +1691,11 @@ export function registerUnifiedHaunt(
     floors: z.array(z.array(floorPoint).min(3).max(64)).max(12), tables: z.array(z.array(floorPoint).min(3).max(32)).max(24),
     walls: z.array(z.tuple([meters, meters, meters, meters])).max(64), openings: z.array(z.tuple([meters, meters, z.number().min(0).max(10)])).max(64),
     ceiling: z.number().min(0.5).max(20).optional(), compact: z.boolean().optional(),
+    // What the scanning phone could recognise again, in the phones' own room frame. The PC only hands it to the others, who line up on it.
+    marks: z.object({
+      walls: z.array(z.tuple([meters, meters, meters, meters, meters, meters])).max(64),
+      things: z.array(z.object({ kind: z.string().regex(/^[A-Za-z]{1,16}$/), x: meters, y: meters, z: meters, nx: meters, nz: meters, w: meters, h: meters }).strict()).max(64),
+    }).strict().optional(),
   }).strict();
   const RoomScanSchema = z.object({ min: floorPoint, max: floorPoint, path: z.array(floorPoint).max(256).optional(), space: SeenSpaceSchema.optional() }).strict()
     .refine((s) => s.min.every((v, i) => v <= s.max[i]! && s.max[i]! - v <= 40), 'min must not exceed max')
@@ -1712,7 +1717,7 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Invalid room scan' });
       return;
     }
-    const { path, space: seen } = scan.data as { path?: XZ[]; space?: ScannedSpace & { compact?: boolean } };
+    const { path, space: seen } = scan.data as { path?: XZ[]; space?: ScannedSpace & { compact?: boolean; marks?: object } };
     const frameId = crypto.randomBytes(32).toString('hex');
     const pack = (roomy?: (p: XZ) => boolean) => roomPackageV2FromScan(defaultLayout, scan.data as any, frameId, activePackage.mapRevision + 1, roomy);
     // A phone from before version 30 does not say what it saw: then the room is played as it is.
@@ -1726,7 +1731,7 @@ export function registerUnifiedHaunt(
     const pkg = pack((p) => checkClearance(found.area.floor, p, SPATIAL_CONFIG.wallMarginMeters));
     const open = pkg.nodeBindings.filter((n) => !n.forbidden);
     const nodeOf = (p: XZ) => open.reduce((a, b) => (dist(p, [a.position[0]!, a.position[2]!]) <= dist(p, [b.position[0]!, b.position[2]!]) ? a : b)).nodeId;
-    installRoomPackage(pkg, res, { frameId, room, found, budget: found.budget, items: found.items.map((s) => ({ ...s, nodeId: nodeOf(s.at) })) });
+    installRoomPackage(pkg, res, { frameId, room, found, marks: seen.marks, budget: found.budget, items: found.items.map((s) => ({ ...s, nodeId: nodeOf(s.at) })) });
   });
 
   app.get('/api/rooms/:roomId/space', (req: Request, res: Response) => {
@@ -1736,12 +1741,44 @@ export function registerUnifiedHaunt(
     const { area } = space.found;
     res.json({
       frameId: space.frameId, state: area.state, reasons: area.reasons, areaSqM: area.areaSqM, widthM: area.widthM, budget: space.budget,
-      enemies: space.found.enemies.map(flat), items: space.items.map(flat),
+      enemies: space.found.enemies.map(flat), items: space.items.map(flat), marks: space.marks,
       pacing: {
         safeRadius: SPATIAL_CONFIG.playerSafeRadiusEnemy, speed: SPATIAL_CONFIG.baseEnemySpeed, graceFront: SPATIAL_CONFIG.minGracePeriodFrontSec,
         graceRear: SPATIAL_CONFIG.minGracePeriodRearSec, viewHalfAngle: SPATIAL_CONFIG.viewHalfAngleDeg,
       },
     });
+  });
+
+  // One phone shows a picture on its screen and says where that picture is in the room; a phone that sees it knows where it is itself.
+  const MARK_FRESH_MS = 600;
+  const ScreenMarkSchema = z.object({ frameId: z.string().min(1).max(100), at: z.tuple([meters, meters, meters]), turn: z.array(z.number().min(-1.01).max(1.01)).length(4) }).strict();
+  let screenMark: { by: string; seenAt: number; mark: z.infer<typeof ScreenMarkSchema> } | null = null;
+  const seatOf = (req: Request, res: Response): string | null => {
+    const id = String(req.headers['x-haunt-player-id'] ?? ''), seat = sessions.get(id), secret = req.headers['x-haunt-player-secret'];
+    if (seat && typeof secret === 'string' && secretMatches(seat.secret, secret)) return id;
+    res.status(401).json({ error: 'Join the haunt first' });
+    return null;
+  };
+  app.put('/api/rooms/:roomId/mark', roomJsonParser, (req: Request, res: Response) => {
+    const by = seatOf(req, res);
+    if (by === null || !matchesRoomId(req, res)) return;
+    const mark = ScreenMarkSchema.safeParse(req.body);
+    if (!mark.success) { res.status(400).json({ error: 'Invalid mark' }); return; }
+    if (mark.data.frameId !== activePackage.frameId) { res.status(409).json({ error: 'The room was scanned again' }); return; }
+    // Every phone shows the same picture: two at once could not be told apart.
+    if (screenMark && screenMark.by !== by && Date.now() - screenMark.seenAt < 2000) { res.status(409).json({ error: 'Another phone is showing its mark' }); return; }
+    screenMark = { by, seenAt: Date.now(), mark: mark.data };
+    res.status(204).end();
+  });
+  app.get('/api/rooms/:roomId/mark', (req: Request, res: Response) => {
+    const by = seatOf(req, res);
+    if (by === null || !matchesRoomId(req, res)) return;
+    if (!screenMark || screenMark.by === by || screenMark.mark.frameId !== activePackage.frameId || Date.now() - screenMark.seenAt > MARK_FRESH_MS) {
+      res.status(404).json({ error: 'No phone is holding a mark still' });
+      return;
+    }
+    res.setHeader('Cache-Control', 'no-store');
+    res.json(screenMark.mark);
   });
   // The same as a picture, for tuning: floor, furniture, safe zone and every place.
   app.get('/api/rooms/:roomId/space.svg', (req: Request, res: Response) => {
@@ -3141,7 +3178,7 @@ export interface UnifiedLanServer {
 }
 
 /** The floor one phone walked, measured, with places that everybody's phone uses. */
-interface WalkedSpace { frameId: string; room: RoomGeometryProvider; found: Space; budget: { enemies: number; items: number }; items: (Spot & { nodeId: string })[] }
+interface WalkedSpace { frameId: string; room: RoomGeometryProvider; found: Space; marks?: object; budget: { enemies: number; items: number }; items: (Spot & { nodeId: string })[] }
 
 export function createUnifiedLanServer(options: UnifiedLanServerOptions = {}): UnifiedLanServer {
   const host = options.host ?? '127.0.0.1';

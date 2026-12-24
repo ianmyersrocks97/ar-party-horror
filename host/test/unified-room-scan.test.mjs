@@ -121,3 +121,31 @@ test('a hallway is refused with the numbers, and played small only when asked fo
   assert.equal((await fetch(`http://127.0.0.1:${room.port}/api/rooms/${room.pkg.roomId}/space`)).status, 404);
   assert.equal((await put(room, { ...boxOf(loop), space: { ...living, floors: [[[0, 0]]] } }, seat(host))).status, 400);
 });
+
+// ------------------------------------------------------------------ version 32: what the other phones line up on
+test('what the scanning phone saw is handed to the others as it is', async (t) => {
+  const { room, phones: [host] } = await party(t, 'minotaur', 11, ['Host']);
+  const marks = { walls: [[-2, 4, 2, 4, 0, -1]], things: [{ kind: 'Window', x: -2, y: 1.4, z: 2, nx: 1, nz: 0, w: 1.2, h: 1 }] };
+  assert.equal((await put(room, { ...boxOf(loop), space: { ...living, marks: { ...marks, more: 1 } } }, seat(host))).status, 400);
+  assert.equal((await put(room, { ...boxOf(loop), space: { ...living, marks } }, seat(host))).status, 200);
+  assert.deepEqual((await (await fetch(`http://127.0.0.1:${room.port}/api/rooms/${room.pkg.roomId}/space`)).json()).marks, marks);
+});
+
+test('a mark on one screen tells the other phones where they are, while it is held still', async (t) => {
+  const { room, phones: [host, friend] } = await party(t, 'minotaur', 11, ['Host', 'Friend']);
+  const url = `http://127.0.0.1:${room.port}/api/rooms/${room.pkg.roomId}/mark`;
+  const show = (phone, body) => fetch(url, { method: 'PUT', headers: { 'content-type': 'application/json', ...(phone ? seat(phone) : {}) }, body: JSON.stringify(body) });
+  const look = (phone) => fetch(url, { headers: phone ? seat(phone) : {} });
+  const mark = { frameId: room.pkg.frameId, at: [1, 1.4, 2], turn: [0, 0, 0, 1] };
+  assert.equal((await show(null, mark)).status, 401);
+  assert.equal((await look(null)).status, 401);
+  assert.equal((await look(friend)).status, 404);
+  assert.equal((await show(host, { ...mark, at: [1, 1.4] })).status, 400);
+  assert.equal((await show(host, { ...mark, frameId: 'another room' })).status, 409);
+  assert.equal((await show(host, mark)).status, 204);
+  assert.deepEqual(await (await look(friend)).json(), mark);
+  assert.equal((await look(host)).status, 404, 'its own mark says nothing new');
+  assert.equal((await show(friend, mark)).status, 409, 'two at once cannot be told apart');
+  await new Promise((r) => setTimeout(r, 700));
+  assert.equal((await look(friend)).status, 404, 'an old one may have been carried away');
+});
