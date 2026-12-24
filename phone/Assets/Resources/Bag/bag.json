@@ -1,0 +1,2453 @@
+{
+ "view": {
+  "note": "camera the pictures were lit for; Unity space, player at +z",
+  "pitch": 63,
+  "fov": 30,
+  "distance": 4.45,
+  "target": [
+   0,
+   0.42,
+   -0.02
+  ]
+ },
+ "insides": [
+  {
+   "id": "BI-01",
+   "name": "Central Zip Divider",
+   "places": [
+    {
+     "at": [
+      1.02,
+      0.255,
+      -0.36
+     ],
+     "turn": [
+      -58,
+      8,
+      0
+     ],
+     "size": 0.68,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      0.72,
+      0.113,
+      0.38
+     ],
+     "turn": [
+      -84,
+      -20,
+      0
+     ],
+     "size": 0.62,
+     "rest": "lie",
+     "surface": 0
+    },
+    {
+     "at": [
+      -0.66,
+      0.233,
+      -0.42
+     ],
+     "turn": [
+      -58,
+      -6,
+      0
+     ],
+     "size": 0.62,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -1.12,
+      0.218,
+      -0.16
+     ],
+     "turn": [
+      -58,
+      -16,
+      0
+     ],
+     "size": 0.58,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -0.86,
+      0.109,
+      0.42
+     ],
+     "turn": [
+      -84,
+      25,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0
+    }
+   ]
+  },
+  {
+   "id": "BI-02",
+   "name": "Tiered Pocket Rows",
+   "places": [
+    {
+     "at": [
+      0.95,
+      0.658,
+      -0.52
+     ],
+     "turn": [
+      -24,
+      4,
+      0
+     ],
+     "size": 0.86,
+     "rest": "stand",
+     "surface": 0.22
+    },
+    {
+     "at": [
+      -0.95,
+      0.638,
+      -0.52
+     ],
+     "turn": [
+      -24,
+      -4,
+      0
+     ],
+     "size": 0.82,
+     "rest": "stand",
+     "surface": 0.22
+    },
+    {
+     "at": [
+      0.36,
+      0.514,
+      -0.11
+     ],
+     "turn": [
+      -26,
+      3,
+      0
+     ],
+     "size": 0.62,
+     "rest": "stand",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      -0.37,
+      0.504,
+      -0.11
+     ],
+     "turn": [
+      -26,
+      -3,
+      0
+     ],
+     "size": 0.6,
+     "rest": "stand",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      0,
+      0.289,
+      0.3
+     ],
+     "turn": [
+      -30,
+      0,
+      0
+     ],
+     "size": 0.5,
+     "rest": "stand",
+     "surface": 0.04
+    }
+   ]
+  },
+  {
+   "id": "BI-03",
+   "name": "Cantilever Fan Trays",
+   "places": [
+    {
+     "at": [
+      1.07,
+      0.742,
+      -0.36
+     ],
+     "turn": [
+      -84,
+      12,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.64
+    },
+    {
+     "at": [
+      1.05,
+      0.738,
+      0.36
+     ],
+     "turn": [
+      -84,
+      -10,
+      0
+     ],
+     "size": 0.54,
+     "rest": "lie",
+     "surface": 0.64
+    },
+    {
+     "at": [
+      -1.06,
+      0.793,
+      0
+     ],
+     "turn": [
+      -84,
+      14,
+      0
+     ],
+     "size": 0.84,
+     "rest": "lie",
+     "surface": 0.64
+    },
+    {
+     "at": [
+      0,
+      0.944,
+      -0.62
+     ],
+     "turn": [
+      -84,
+      -6,
+      0
+     ],
+     "size": 0.52,
+     "rest": "lie",
+     "surface": 0.85
+    },
+    {
+     "at": [
+      0,
+      0.166,
+      0.28
+     ],
+     "turn": [
+      -84,
+      62,
+      0
+     ],
+     "size": 0.86,
+     "rest": "lie",
+     "surface": 0.01
+    }
+   ]
+  },
+  {
+   "id": "BI-04",
+   "name": "Adjustable Grid Cells",
+   "places": [
+    {
+     "at": [
+      0.2,
+      0.141,
+      -0.45
+     ],
+     "turn": [
+      -84,
+      6,
+      0
+     ],
+     "size": 0.72,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      -0.655,
+      0.112,
+      -0.44
+     ],
+     "turn": [
+      -84,
+      0,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      -1.24,
+      0.11,
+      -0.45
+     ],
+     "turn": [
+      -84,
+      -8,
+      0
+     ],
+     "size": 0.55,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      0.86,
+      0.163,
+      0.45
+     ],
+     "turn": [
+      -84,
+      52,
+      0
+     ],
+     "size": 0.84,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      -0.38,
+      0.144,
+      0.45
+     ],
+     "turn": [
+      -84,
+      -14,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.01
+    }
+   ]
+  },
+  {
+   "id": "BI-05",
+   "name": "Padded Velcro Cells",
+   "places": [
+    {
+     "at": [
+      1.11,
+      0.233,
+      -0.3
+     ],
+     "turn": [
+      -58,
+      6,
+      0
+     ],
+     "size": 0.62,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      0.35,
+      0.225,
+      -0.3
+     ],
+     "turn": [
+      -58,
+      0,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -0.42,
+      0.225,
+      -0.3
+     ],
+     "turn": [
+      -58,
+      -3,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -1.14,
+      0.225,
+      -0.3
+     ],
+     "turn": [
+      -58,
+      -8,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      0,
+      0.171,
+      0.55
+     ],
+     "turn": [
+      -84,
+      78,
+      0
+     ],
+     "size": 0.94,
+     "rest": "lie",
+     "surface": 0
+    }
+   ]
+  },
+  {
+   "id": "BI-06",
+   "name": "Gladstone Flat-Open",
+   "places": [
+    {
+     "at": [
+      0.815,
+      0.169,
+      -0.4
+     ],
+     "turn": [
+      -84,
+      78,
+      0
+     ],
+     "size": 0.82,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      0.815,
+      0.165,
+      0.36
+     ],
+     "turn": [
+      -84,
+      100,
+      0
+     ],
+     "size": 0.8,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.515,
+      0.121,
+      -0.42
+     ],
+     "turn": [
+      -84,
+      8,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.03
+    },
+    {
+     "at": [
+      -1.115,
+      0.124,
+      0
+     ],
+     "turn": [
+      -84,
+      -12,
+      0
+     ],
+     "size": 0.52,
+     "rest": "lie",
+     "surface": 0.03
+    },
+    {
+     "at": [
+      -0.515,
+      0.121,
+      0.42
+     ],
+     "turn": [
+      -84,
+      10,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.03
+    }
+   ]
+  },
+  {
+   "id": "BI-07",
+   "name": "Apothecary Bottle Rows + Drawer",
+   "places": [
+    {
+     "at": [
+      0.95,
+      0.73,
+      -0.68
+     ],
+     "turn": [
+      -12,
+      0,
+      0
+     ],
+     "size": 0.6,
+     "rest": "stand",
+     "surface": 0.42
+    },
+    {
+     "at": [
+      0.19,
+      0.709,
+      -0.3
+     ],
+     "turn": [
+      -12,
+      0,
+      0
+     ],
+     "size": 0.56,
+     "rest": "stand",
+     "surface": 0.42
+    },
+    {
+     "at": [
+      -0.95,
+      0.73,
+      -0.66
+     ],
+     "turn": [
+      -12,
+      0,
+      0
+     ],
+     "size": 0.6,
+     "rest": "stand",
+     "surface": 0.42
+    },
+    {
+     "at": [
+      0.72,
+      0.247,
+      0.46
+     ],
+     "turn": [
+      -84,
+      60,
+      0
+     ],
+     "size": 0.7,
+     "rest": "lie",
+     "surface": 0.12
+    },
+    {
+     "at": [
+      -0.74,
+      0.247,
+      0.46
+     ],
+     "turn": [
+      -84,
+      -70,
+      0
+     ],
+     "size": 0.7,
+     "rest": "lie",
+     "surface": 0.12
+    }
+   ]
+  },
+  {
+   "id": "BI-08",
+   "name": "MOLLE Webbing Grid",
+   "places": [
+    {
+     "at": [
+      1.05,
+      0.223,
+      -0.52
+     ],
+     "turn": [
+      -74,
+      5,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      0.33,
+      0.208,
+      -0.54
+     ],
+     "turn": [
+      -74,
+      -4,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      -0.36,
+      0.208,
+      -0.54
+     ],
+     "turn": [
+      -74,
+      4,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      -1.06,
+      0.223,
+      -0.5
+     ],
+     "turn": [
+      -74,
+      -5,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      0.05,
+      0.266,
+      0.38
+     ],
+     "turn": [
+      -80,
+      90,
+      0
+     ],
+     "size": 0.96,
+     "rest": "lie",
+     "surface": 0.06
+    }
+   ]
+  },
+  {
+   "id": "BI-09",
+   "name": "Fly-Vest Front Pockets",
+   "places": [
+    {
+     "at": [
+      0.98,
+      0.243,
+      -0.56
+     ],
+     "turn": [
+      -76,
+      5,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      -0.98,
+      0.243,
+      -0.56
+     ],
+     "turn": [
+      -76,
+      -5,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      0.6,
+      0.174,
+      0.28
+     ],
+     "turn": [
+      -76,
+      -4,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      -1.18,
+      0.174,
+      0.28
+     ],
+     "turn": [
+      -76,
+      4,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      0,
+      0.174,
+      -0.1
+     ],
+     "turn": [
+      -84,
+      6,
+      0
+     ],
+     "size": 0.52,
+     "rest": "lie",
+     "surface": 0.08
+    }
+   ]
+  },
+  {
+   "id": "BI-10",
+   "name": "Lift-Out Tray Over Deep Well",
+   "places": [
+    {
+     "at": [
+      1.15,
+      0.672,
+      -0.22
+     ],
+     "turn": [
+      -84,
+      6,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.57
+    },
+    {
+     "at": [
+      0.52,
+      0.668,
+      -0.22
+     ],
+     "turn": [
+      -84,
+      -8,
+      0
+     ],
+     "size": 0.54,
+     "rest": "lie",
+     "surface": 0.57
+    },
+    {
+     "at": [
+      -0.12,
+      0.672,
+      -0.22
+     ],
+     "turn": [
+      -84,
+      10,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.57
+    },
+    {
+     "at": [
+      -1.0,
+      0.167,
+      -0.05
+     ],
+     "turn": [
+      -84,
+      24,
+      0
+     ],
+     "size": 0.92,
+     "rest": "lie",
+     "surface": 0.0
+    },
+    {
+     "at": [
+      0.25,
+      0.134,
+      0.46
+     ],
+     "turn": [
+      -84,
+      80,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.0
+    }
+   ]
+  },
+  {
+   "id": "BI-11",
+   "name": "Cross-Opening Hinged Panels",
+   "places": [
+    {
+     "at": [
+      0,
+      0.163,
+      0
+     ],
+     "turn": [
+      -84,
+      40,
+      0
+     ],
+     "size": 0.62,
+     "rest": "lie",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      1.1,
+      0.284,
+      0
+     ],
+     "turn": [
+      -84,
+      12,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.15
+    },
+    {
+     "at": [
+      -1.1,
+      0.284,
+      0
+     ],
+     "turn": [
+      -84,
+      -14,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.15
+    },
+    {
+     "at": [
+      0,
+      0.459,
+      -0.68
+     ],
+     "turn": [
+      -30,
+      0,
+      0
+     ],
+     "size": 0.52,
+     "rest": "stand",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      0,
+      0.433,
+      0.64
+     ],
+     "turn": [
+      -40,
+      0,
+      0
+     ],
+     "size": 0.5,
+     "rest": "stand",
+     "surface": 0.2
+    }
+   ]
+  },
+  {
+   "id": "BI-12",
+   "name": "Pick-n-Pluck Foam Silhouettes",
+   "places": [
+    {
+     "at": [
+      0.74,
+      0.362,
+      -0.51
+     ],
+     "turn": [
+      -88,
+      90,
+      0
+     ],
+     "size": 1.1,
+     "rest": "lie",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      -0.39,
+      0.274,
+      -0.52
+     ],
+     "turn": [
+      -88,
+      0,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      -1.13,
+      0.274,
+      -0.5
+     ],
+     "turn": [
+      -88,
+      0,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      0.92,
+      0.288,
+      0.43
+     ],
+     "turn": [
+      -88,
+      0,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.2
+    },
+    {
+     "at": [
+      -0.63,
+      0.355,
+      0.42
+     ],
+     "turn": [
+      -88,
+      90,
+      0
+     ],
+     "size": 1.05,
+     "rest": "lie",
+     "surface": 0.2
+    }
+   ]
+  },
+  {
+   "id": "BI-13",
+   "name": "Mesh See-Through Walls",
+   "places": [
+    {
+     "at": [
+      0.8,
+      0.263,
+      -0.34
+     ],
+     "turn": [
+      -58,
+      6,
+      0
+     ],
+     "size": 0.7,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -0.8,
+      0.263,
+      -0.34
+     ],
+     "turn": [
+      -58,
+      -6,
+      0
+     ],
+     "size": 0.7,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      1.0,
+      0.173,
+      0.27
+     ],
+     "turn": [
+      -58,
+      5,
+      0
+     ],
+     "size": 0.46,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -0.0,
+      0.173,
+      0.27
+     ],
+     "turn": [
+      -58,
+      0,
+      0
+     ],
+     "size": 0.46,
+     "rest": "lean",
+     "surface": 0
+    },
+    {
+     "at": [
+      -1.0,
+      0.173,
+      0.27
+     ],
+     "turn": [
+      -58,
+      -5,
+      0
+     ],
+     "size": 0.46,
+     "rest": "lean",
+     "surface": 0
+    }
+   ]
+  },
+  {
+   "id": "BI-14",
+   "name": "Roll-Up Tool Roll",
+   "places": [
+    {
+     "at": [
+      1.33,
+      0.276,
+      -0.12
+     ],
+     "turn": [
+      -80,
+      3,
+      0
+     ],
+     "size": 0.96,
+     "rest": "lie",
+     "surface": 0.07
+    },
+    {
+     "at": [
+      0.79,
+      0.229,
+      -0.04
+     ],
+     "turn": [
+      -80,
+      -3,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.07
+    },
+    {
+     "at": [
+      0.25,
+      0.225,
+      -0.02
+     ],
+     "turn": [
+      -80,
+      2,
+      0
+     ],
+     "size": 0.72,
+     "rest": "lie",
+     "surface": 0.07
+    },
+    {
+     "at": [
+      -0.29,
+      0.212,
+      -0.0
+     ],
+     "turn": [
+      -80,
+      -2,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.07
+    },
+    {
+     "at": [
+      -0.83,
+      0.212,
+      -0.0
+     ],
+     "turn": [
+      -80,
+      3,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.07
+    }
+   ]
+  },
+  {
+   "id": "BI-15",
+   "name": "Accordion Gusset Sections",
+   "places": [
+    {
+     "at": [
+      1.032,
+      0.577,
+      0.02
+     ],
+     "turn": [
+      -66,
+      6,
+      0
+     ],
+     "size": 0.86,
+     "rest": "lean",
+     "surface": 0.3
+    },
+    {
+     "at": [
+      0.34,
+      0.513,
+      -0.05
+     ],
+     "turn": [
+      -66,
+      3,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lean",
+     "surface": 0.3
+    },
+    {
+     "at": [
+      -0.258,
+      0.493,
+      0.02
+     ],
+     "turn": [
+      -66,
+      0,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lean",
+     "surface": 0.3
+    },
+    {
+     "at": [
+      -0.775,
+      0.521,
+      -0.02
+     ],
+     "turn": [
+      -66,
+      -4,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lean",
+     "surface": 0.36
+    },
+    {
+     "at": [
+      -1.217,
+      0.575,
+      0.05
+     ],
+     "turn": [
+      -66,
+      -8,
+      0
+     ],
+     "size": 0.48,
+     "rest": "lean",
+     "surface": 0.42
+    }
+   ]
+  },
+  {
+   "id": "BI-16",
+   "name": "Hanging Loops & D-Rings",
+   "places": [
+    {
+     "at": [
+      1.03,
+      0.68,
+      -0.4
+     ],
+     "turn": [
+      -52,
+      4,
+      0
+     ],
+     "size": 0.78,
+     "rest": "hang",
+     "surface": 0.36
+    },
+    {
+     "at": [
+      0.38,
+      0.725,
+      -0.52
+     ],
+     "turn": [
+      -52,
+      0,
+      0
+     ],
+     "size": 0.5,
+     "rest": "hang",
+     "surface": 0.52
+    },
+    {
+     "at": [
+      -0.38,
+      0.725,
+      -0.52
+     ],
+     "turn": [
+      -52,
+      0,
+      0
+     ],
+     "size": 0.5,
+     "rest": "hang",
+     "surface": 0.52
+    },
+    {
+     "at": [
+      -1.03,
+      0.68,
+      -0.4
+     ],
+     "turn": [
+      -52,
+      -4,
+      0
+     ],
+     "size": 0.78,
+     "rest": "hang",
+     "surface": 0.36
+    },
+    {
+     "at": [
+      0,
+      0.3,
+      0.06
+     ],
+     "turn": [
+      -56,
+      0,
+      0
+     ],
+     "size": 0.62,
+     "rest": "hang",
+     "surface": 0.06
+    }
+   ]
+  },
+  {
+   "id": "BI-17",
+   "name": "Single Deep Cavern",
+   "places": [
+    {
+     "at": [
+      0.3,
+      0.181,
+      -0.16
+     ],
+     "turn": [
+      -86,
+      66,
+      0
+     ],
+     "size": 0.98,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.52,
+      0.236,
+      -0.22
+     ],
+     "turn": [
+      -72,
+      -28,
+      0
+     ],
+     "size": 0.74,
+     "rest": "lie",
+     "surface": 0.03
+    },
+    {
+     "at": [
+      0.02,
+      0.353,
+      0.22
+     ],
+     "turn": [
+      -70,
+      24,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.16
+    },
+    {
+     "at": [
+      0.98,
+      0.113,
+      0.24
+     ],
+     "turn": [
+      -80,
+      -30,
+      0
+     ],
+     "size": 0.48,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      -0.98,
+      0.113,
+      0.36
+     ],
+     "turn": [
+      -80,
+      40,
+      0
+     ],
+     "size": 0.48,
+     "rest": "lie",
+     "surface": 0.01
+    }
+   ]
+  },
+  {
+   "id": "BI-18",
+   "name": "Drawer Stack",
+   "places": [
+    {
+     "at": [
+      0.55,
+      0.981,
+      -0.655
+     ],
+     "turn": [
+      -84,
+      80,
+      0
+     ],
+     "size": 0.42,
+     "rest": "lie",
+     "surface": 0.905
+    },
+    {
+     "at": [
+      -0.35,
+      0.729,
+      -0.19
+     ],
+     "turn": [
+      -84,
+      90,
+      0
+     ],
+     "size": 0.46,
+     "rest": "lie",
+     "surface": 0.645
+    },
+    {
+     "at": [
+      0.72,
+      0.476,
+      0.285
+     ],
+     "turn": [
+      -84,
+      70,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.385
+    },
+    {
+     "at": [
+      -0.62,
+      0.476,
+      0.285
+     ],
+     "turn": [
+      -84,
+      110,
+      0
+     ],
+     "size": 0.5,
+     "rest": "lie",
+     "surface": 0.385
+    },
+    {
+     "at": [
+      -0.0,
+      0.216,
+      0.75
+     ],
+     "turn": [
+      -84,
+      88,
+      0
+     ],
+     "size": 0.94,
+     "rest": "lie",
+     "surface": 0.045
+    }
+   ]
+  },
+  {
+   "id": "BI-19",
+   "name": "Séance Ring",
+   "places": [
+    {
+     "at": [
+      0,
+      0.29,
+      0
+     ],
+     "turn": [
+      -52,
+      0,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lean",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      0.8,
+      0.178,
+      -0.45
+     ],
+     "turn": [
+      -58,
+      20,
+      0
+     ],
+     "size": 0.42,
+     "rest": "lean",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.8,
+      0.178,
+      -0.45
+     ],
+     "turn": [
+      -58,
+      -20,
+      0
+     ],
+     "size": 0.42,
+     "rest": "lean",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      1.1,
+      0.185,
+      0.17
+     ],
+     "turn": [
+      -58,
+      6,
+      0
+     ],
+     "size": 0.44,
+     "rest": "lean",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -1.1,
+      0.185,
+      0.17
+     ],
+     "turn": [
+      -58,
+      -6,
+      0
+     ],
+     "size": 0.44,
+     "rest": "lean",
+     "surface": 0.02
+    }
+   ]
+  },
+  {
+   "id": "BI-20",
+   "name": "Salt-Line Grid",
+   "places": [
+    {
+     "at": [
+      0.79,
+      0.119,
+      -0.28
+     ],
+     "turn": [
+      -84,
+      8,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      0,
+      0.119,
+      -0.28
+     ],
+     "turn": [
+      -84,
+      -10,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      -0.79,
+      0.119,
+      -0.3
+     ],
+     "turn": [
+      -84,
+      12,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      0.45,
+      0.177,
+      0.64
+     ],
+     "turn": [
+      -84,
+      88,
+      0
+     ],
+     "size": 0.92,
+     "rest": "lie",
+     "surface": 0.01
+    },
+    {
+     "at": [
+      -0.8,
+      0.123,
+      0.64
+     ],
+     "turn": [
+      -84,
+      -80,
+      0
+     ],
+     "size": 0.62,
+     "rest": "lie",
+     "surface": 0.01
+    }
+   ]
+  },
+  {
+   "id": "BI-21",
+   "name": "Mirror-Lined Walls",
+   "places": [
+    {
+     "at": [
+      0.98,
+      0.365,
+      -0.3
+     ],
+     "turn": [
+      -32,
+      6,
+      0
+     ],
+     "size": 0.7,
+     "rest": "stand",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      0,
+      0.375,
+      -0.34
+     ],
+     "turn": [
+      -32,
+      0,
+      0
+     ],
+     "size": 0.72,
+     "rest": "stand",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.98,
+      0.365,
+      -0.3
+     ],
+     "turn": [
+      -32,
+      -6,
+      0
+     ],
+     "size": 0.7,
+     "rest": "stand",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      0.62,
+      0.313,
+      0.38
+     ],
+     "turn": [
+      -26,
+      3,
+      0
+     ],
+     "size": 0.52,
+     "rest": "stand",
+     "surface": 0.05
+    },
+    {
+     "at": [
+      -0.62,
+      0.313,
+      0.38
+     ],
+     "turn": [
+      -26,
+      -3,
+      0
+     ],
+     "size": 0.52,
+     "rest": "stand",
+     "surface": 0.05
+    }
+   ]
+  },
+  {
+   "id": "BI-22",
+   "name": "Wax-Seal Pockets",
+   "places": [
+    {
+     "at": [
+      1.08,
+      0.207,
+      -0.65
+     ],
+     "turn": [
+      -74,
+      6,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      -0.36,
+      0.207,
+      -0.65
+     ],
+     "turn": [
+      -74,
+      -6,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      -1.08,
+      0.207,
+      -0.65
+     ],
+     "turn": [
+      -74,
+      -6,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      0.36,
+      0.207,
+      0.17
+     ],
+     "turn": [
+      -74,
+      6,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.06
+    },
+    {
+     "at": [
+      -1.08,
+      0.207,
+      0.17
+     ],
+     "turn": [
+      -74,
+      -6,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.06
+    }
+   ]
+  },
+  {
+   "id": "BI-23",
+   "name": "Charm-Chain Beads",
+   "places": [
+    {
+     "at": [
+      0.95,
+      0.388,
+      -0.27
+     ],
+     "turn": [
+      -56,
+      5,
+      0
+     ],
+     "size": 0.64,
+     "rest": "hang",
+     "surface": 0.14
+    },
+    {
+     "at": [
+      0,
+      0.328,
+      -0.2
+     ],
+     "turn": [
+      -56,
+      0,
+      0
+     ],
+     "size": 0.64,
+     "rest": "hang",
+     "surface": 0.08
+    },
+    {
+     "at": [
+      -0.95,
+      0.388,
+      -0.27
+     ],
+     "turn": [
+      -56,
+      -5,
+      0
+     ],
+     "size": 0.64,
+     "rest": "hang",
+     "surface": 0.14
+    },
+    {
+     "at": [
+      0.55,
+      0.223,
+      0.52
+     ],
+     "turn": [
+      -58,
+      4,
+      0
+     ],
+     "size": 0.54,
+     "rest": "hang",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.55,
+      0.223,
+      0.52
+     ],
+     "turn": [
+      -58,
+      -4,
+      0
+     ],
+     "size": 0.54,
+     "rest": "hang",
+     "surface": 0.02
+    }
+   ]
+  },
+  {
+   "id": "BI-24",
+   "name": "Shifting Rooms",
+   "places": [
+    {
+     "at": [
+      1.0,
+      0.143,
+      -0.44
+     ],
+     "turn": [
+      -84,
+      12,
+      0
+     ],
+     "size": 0.68,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -1.06,
+      0.14,
+      -0.44
+     ],
+     "turn": [
+      -84,
+      -14,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      0.88,
+      0.14,
+      0.46
+     ],
+     "turn": [
+      -84,
+      -8,
+      0
+     ],
+     "size": 0.66,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.28,
+      0.133,
+      0.5
+     ],
+     "turn": [
+      -84,
+      20,
+      0
+     ],
+     "size": 0.62,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.08,
+      0.48,
+      -0.62
+     ],
+     "turn": [
+      -40,
+      0,
+      0
+     ],
+     "size": 0.6,
+     "rest": "hang",
+     "surface": 0.2
+    }
+   ]
+  },
+  {
+   "id": "BI-25",
+   "name": "Graveyard Plot Grid",
+   "places": [
+    {
+     "at": [
+      1.13,
+      0.122,
+      -0.28
+     ],
+     "turn": [
+      -84,
+      0,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      0.38,
+      0.122,
+      -0.28
+     ],
+     "turn": [
+      -84,
+      4,
+      0
+     ],
+     "size": 0.56,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.38,
+      0.247,
+      -0.28
+     ],
+     "turn": [
+      -50,
+      0,
+      0
+     ],
+     "size": 0.54,
+     "rest": "lean",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      0.74,
+      0.187,
+      0.54
+     ],
+     "turn": [
+      -84,
+      90,
+      0
+     ],
+     "size": 0.92,
+     "rest": "lie",
+     "surface": 0.02
+    },
+    {
+     "at": [
+      -0.78,
+      0.173,
+      0.54
+     ],
+     "turn": [
+      -84,
+      -90,
+      0
+     ],
+     "size": 0.84,
+     "rest": "lie",
+     "surface": 0.02
+    }
+   ]
+  },
+  {
+   "id": "BI-26",
+   "name": "Helical Ramp Well",
+   "places": [
+    {
+     "at": [
+      -1.176,
+      0.9,
+      0.025
+     ],
+     "turn": [
+      -76,
+      -10,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.752
+    },
+    {
+     "at": [
+      0.061,
+      0.805,
+      -0.616
+     ],
+     "turn": [
+      -76,
+      86,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.657
+    },
+    {
+     "at": [
+      0.93,
+      0.72,
+      -0.02
+     ],
+     "turn": [
+      -76,
+      12,
+      0
+     ],
+     "size": 0.6,
+     "rest": "lie",
+     "surface": 0.572
+    },
+    {
+     "at": [
+      -0.683,
+      0.507,
+      0.092
+     ],
+     "turn": [
+      -76,
+      -8,
+      0
+     ],
+     "size": 0.42,
+     "rest": "lie",
+     "surface": 0.403
+    },
+    {
+     "at": [
+      0.439,
+      0.316,
+      -0.009
+     ],
+     "turn": [
+      -76,
+      8,
+      0
+     ],
+     "size": 0.42,
+     "rest": "lie",
+     "surface": 0.212
+    }
+   ]
+  }
+ ],
+ "handles": [
+  {
+   "id": "BH-01",
+   "name": "Rolled Leather Top Handle",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-02",
+   "name": "Flat Leather Top Handle",
+   "inside": "BI-15",
+   "open": true
+  },
+  {
+   "id": "BH-03",
+   "name": "Double Top Handles",
+   "inside": "BI-17",
+   "open": true
+  },
+  {
+   "id": "BH-04",
+   "name": "Webbing Handle",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-05",
+   "name": "Padded Webbing Handle",
+   "inside": "BI-05"
+  },
+  {
+   "id": "BH-06",
+   "name": "Rope / Tubular Handle",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-07",
+   "name": "Woven Rope Handle (Square-Knot Paracord)",
+   "inside": "BI-14"
+  },
+  {
+   "id": "BH-08",
+   "name": "Macramé Knotted Handle",
+   "inside": "BI-07",
+   "open": true
+  },
+  {
+   "id": "BH-09",
+   "name": "Turks-Head Sailor Becket",
+   "inside": "BI-17",
+   "open": true
+  },
+  {
+   "id": "BH-10",
+   "name": "Braided Handle",
+   "inside": "BI-03"
+  },
+  {
+   "id": "BH-11",
+   "name": "Beaded Handle",
+   "inside": "BI-07"
+  },
+  {
+   "id": "BH-12",
+   "name": "Crocheted Handle",
+   "inside": "BI-07",
+   "open": true
+  },
+  {
+   "id": "BH-13",
+   "name": "Straw Handle",
+   "inside": "BI-17",
+   "open": true
+  },
+  {
+   "id": "BH-14",
+   "name": "Plastic / Acrylic Handle",
+   "inside": "BI-13"
+  },
+  {
+   "id": "BH-15",
+   "name": "Metal Chain Handle",
+   "inside": "BI-07"
+  },
+  {
+   "id": "BH-16",
+   "name": "Rigid Metal U / Arch Handle",
+   "inside": "BI-12"
+  },
+  {
+   "id": "BH-17",
+   "name": "Metal Ring Handle",
+   "inside": "BI-03"
+  },
+  {
+   "id": "BH-18",
+   "name": "Wooden Round Ring Handle",
+   "inside": "BI-18"
+  },
+  {
+   "id": "BH-19",
+   "name": "Wooden D-Handle",
+   "inside": "BI-18"
+  },
+  {
+   "id": "BH-20",
+   "name": "Half-Round Wooden Handle",
+   "inside": "BI-18"
+  },
+  {
+   "id": "BH-21",
+   "name": "Bamboo Arched Handle",
+   "inside": "BI-17",
+   "open": true
+  },
+  {
+   "id": "BH-22",
+   "name": "Bamboo Root Ring Handle",
+   "inside": "BI-10",
+   "open": true
+  },
+  {
+   "id": "BH-23",
+   "name": "Die-Cut Handle",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-24",
+   "name": "Loop Handle (Oval)",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-25",
+   "name": "Bracelet Handle",
+   "inside": "BI-22"
+  },
+  {
+   "id": "BH-26",
+   "name": "Wristlet Strap",
+   "inside": "BI-22"
+  },
+  {
+   "id": "BH-27",
+   "name": "Shoulder Strap",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-28",
+   "name": "Crossbody Strap",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-29",
+   "name": "Messenger Strap (Slider Buckle)",
+   "inside": "BI-03"
+  },
+  {
+   "id": "BH-30",
+   "name": "Guitar Strap (Wide Woven)",
+   "inside": "BI-06"
+  },
+  {
+   "id": "BH-31",
+   "name": "Detachable Strap (Lobster Clasp)",
+   "inside": "BI-08"
+  },
+  {
+   "id": "BH-32",
+   "name": "Drawstring Handle",
+   "inside": "BI-17"
+  },
+  {
+   "id": "BH-33",
+   "name": "Gladstone Frame Handle",
+   "inside": "BI-11"
+  },
+  {
+   "id": "BH-34",
+   "name": "Trunk Slotted Leather Handle",
+   "inside": "BI-12"
+  },
+  {
+   "id": "BH-35",
+   "name": "Campaign Flush Handle",
+   "inside": "BI-18"
+  },
+  {
+   "id": "BH-36",
+   "name": "Cast-Iron Chest Handle",
+   "inside": "BI-12"
+  },
+  {
+   "id": "BH-37",
+   "name": "Spring Handle (Resilient)",
+   "inside": "BI-05"
+  },
+  {
+   "id": "BH-38",
+   "name": "Telescopic Handle",
+   "inside": "BI-12",
+   "open": true
+  },
+  {
+   "id": "BH-39",
+   "name": "Satchel Buckle Handle",
+   "inside": "BI-09"
+  },
+  {
+   "id": "BH-40",
+   "name": "Briefcase Structured Handle",
+   "inside": "BI-15",
+   "open": true
+  },
+  {
+   "id": "BH-41",
+   "name": "Rosary Bead Loop Handle",
+   "inside": "BI-07"
+  },
+  {
+   "id": "BH-42",
+   "name": "Bone Handle",
+   "inside": "BI-23"
+  },
+  {
+   "id": "BH-43",
+   "name": "Iron Shackle Handle",
+   "inside": "BI-12"
+  },
+  {
+   "id": "BH-44",
+   "name": "Brass Bell Handle",
+   "inside": "BI-19"
+  },
+  {
+   "id": "BH-45",
+   "name": "Thorn-Vine Handle",
+   "inside": "BI-25",
+   "open": true
+  },
+  {
+   "id": "BH-46",
+   "name": "Horseshoe Handle",
+   "inside": "BI-23"
+  },
+  {
+   "id": "BH-47",
+   "name": "Antler Handle",
+   "inside": "BI-10",
+   "open": true
+  },
+  {
+   "id": "BH-48",
+   "name": "Dreamcatcher Hoop Handle",
+   "inside": "BI-23",
+   "open": true
+  },
+  {
+   "id": "BH-49",
+   "name": "Ouija Planchette Handle",
+   "inside": "BI-19"
+  },
+  {
+   "id": "BH-50",
+   "name": "Skeleton-Key Handle",
+   "inside": "BI-16"
+  },
+  {
+   "id": "BH-51",
+   "name": "Magnifying-Glass Handle",
+   "inside": "BI-22",
+   "open": true
+  },
+  {
+   "id": "BH-52",
+   "name": "Copper Pipe Handle",
+   "inside": "BI-14"
+  },
+  {
+   "id": "BH-53",
+   "name": "Barbed-Wire Handle",
+   "inside": "BI-12"
+  },
+  {
+   "id": "BH-54",
+   "name": "Carabiner Handle",
+   "inside": "BI-08"
+  },
+  {
+   "id": "BH-55",
+   "name": "Umbrella J-Crook Handle",
+   "inside": "BI-09",
+   "open": true
+  },
+  {
+   "id": "BH-56",
+   "name": "Anchor Handle",
+   "inside": "BI-17",
+   "open": true
+  },
+  {
+   "id": "BH-57",
+   "name": "Handcuff Handle",
+   "inside": "BI-22",
+   "open": true
+  },
+  {
+   "id": "BH-58",
+   "name": "Coin-Strand Handle",
+   "inside": "BI-22"
+  },
+  {
+   "id": "BH-59",
+   "name": "Cowrie-Shell Strand Handle",
+   "inside": "BI-23",
+   "open": true
+  },
+  {
+   "id": "BH-60",
+   "name": "Dice-Strand Handle",
+   "inside": "BI-22",
+   "open": true
+  },
+  {
+   "id": "BH-61",
+   "name": "Talisman Bundle Handle",
+   "inside": "BI-23"
+  },
+  {
+   "id": "BH-62",
+   "name": "Paint-Bucket Wire Bail Handle",
+   "inside": "BI-14",
+   "open": true
+  }
+ ]
+}
