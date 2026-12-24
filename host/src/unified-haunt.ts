@@ -17,6 +17,7 @@ import {
   type RoomPackageV2,
 } from './room-package-v2.js';
 import { resolveSpatialNode } from './spatial-node-resolver.js';
+import { createRoomEyes, EyesBusy, type RoomEyes } from './room-eyes.js';
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from './lan-discovery.js';
 
 const require = createRequire(import.meta.url);
@@ -859,6 +860,8 @@ function positionsFromPackage(pkg: RoomPackageV2): Record<string, [number, numbe
 }
 
 export interface UnifiedHauntOptions {
+  /** The object detector; tests bring their own. */
+  eyes?: RoomEyes;
   appRoot?: string;
   hauntType?: HauntType;
   gameType?: string;
@@ -1696,6 +1699,30 @@ export function registerUnifiedHaunt(
       return;
     }
     installRoomPackage(roomPackageV2FromScan(defaultLayout, scan.data as any, crypto.randomBytes(32).toString('hex'), activePackage.mapRevision + 1), res);
+  });
+
+  // What is in the picture a phone takes of the room: windows, doors, shelves, vents. The picture is looked at and forgotten.
+  const eyes: RoomEyes = options.eyes ?? createRoomEyes(join(repoRoot, 'eyes', 'eyes.mjs'));
+  app.post('/api/rooms/:roomId/look', (req: Request, res: Response, next) => {
+    const seat = sessions.get(String(req.headers['x-haunt-player-id'] ?? ''));
+    const secret = req.headers['x-haunt-player-secret'];
+    if (!seat || typeof secret !== 'string' || !secretMatches(seat.secret, secret)) {
+      res.status(401).json({ error: 'Join the haunt first' });
+      return;
+    }
+    if (matchesRoomId(req, res)) next();
+  }, express.raw({ type: 'image/jpeg', limit: '600kb' }), async (req: Request, res: Response) => {
+    const jpeg = req.body;
+    if (!Buffer.isBuffer(jpeg) || jpeg.length < 100 || jpeg[0] !== 0xff || jpeg[1] !== 0xd8) {
+      res.status(400).json({ error: 'a JPEG is needed' });
+      return;
+    }
+    try {
+      res.json({ things: await eyes.look(jpeg) });
+    } catch (error) {
+      if (error instanceof EyesBusy) res.status(429).json({ error: 'Looking at other pictures' });
+      else res.status(503).json({ error: 'This PC cannot look at pictures' });
+    }
   });
 
   app.put('/api/rooms/:roomId/landmarks', roomJsonParser, (req: Request, res: Response) => {

@@ -43,3 +43,6 @@ npm-debug.log*
 # Environment
 .env
 .env.local
+
+# Object detector weights (npm run setup in /eyes fetches them)
+/eyes/models/

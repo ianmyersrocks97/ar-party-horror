@@ -1,0 +1,8 @@
+{
+  "name": "haunt-eyes",
+  "private": true,
+  "type": "module",
+  "description": "Finds windows, doors, shelves and vents in a phone's picture of the room. Runs on the host PC, offline.",
+  "scripts": { "setup": "node eyes.mjs --download" },
+  "dependencies": { "@huggingface/transformers": "4.3.2" }
+}
