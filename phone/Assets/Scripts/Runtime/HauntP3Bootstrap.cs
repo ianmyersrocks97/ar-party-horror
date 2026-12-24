@@ -94,6 +94,7 @@ namespace ARPartyHorror
         [SerializeField] private RoomLight roomLight;
         [SerializeField] private RoomHauntEffects roomEffects;
         [SerializeField] private RoomScares roomScares;
+        [SerializeField] private RoomLabels roomLabels;
         [SerializeField] private WallLife wallLife;
         [SerializeField] private HauntSounds sounds;
         [SerializeField] private HauntCapture capture;
@@ -467,6 +468,7 @@ namespace ARPartyHorror
             if (roomLight == null) roomLight = GetOrAddChildComponent<RoomLight>(nameof(RoomLight));
             if (roomEffects == null) roomEffects = GetOrAddChildComponent<RoomHauntEffects>(nameof(RoomHauntEffects));
             if (roomScares == null) roomScares = GetOrAddChildComponent<RoomScares>(nameof(RoomScares));
+            if (roomLabels == null) roomLabels = GetOrAddChildComponent<RoomLabels>(nameof(RoomLabels));
             if (wallLife == null) wallLife = GetOrAddChildComponent<WallLife>(nameof(WallLife));
             if (sounds == null) sounds = GetOrAddChildComponent<HauntSounds>(nameof(HauntSounds));
             if (capture == null) capture = GetOrAddChildComponent<HauntCapture>(nameof(HauntCapture));
@@ -598,6 +600,7 @@ namespace ARPartyHorror
             if (roomLight != null) roomLight.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomScares != null) roomScares.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects);
+            if (roomLabels != null) roomLabels.Bind(minotaurClient, locationTracker, poseSource, roomScares);
             if (wallLife != null) wallLife.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects, roomScares);
             if (sounds != null) sounds.Bind(minotaurClient, ambientMixer, roomScares);
             if (nightController != null) nightController.Bind(minotaurClient, ambientMixer, roomLight, playerCard, tutorial);

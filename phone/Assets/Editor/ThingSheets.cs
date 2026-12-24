@@ -380,6 +380,55 @@ public static class ThingSheets
         Debug.Log("THINGSHEETS nights");
     }
 
+    /// <summary>The camera's glass in a round: a haunt's own buttons, the bag's, the free band of the lens and the names in the room.</summary>
+    public static void Glass()
+    {
+        string folder = Environment.GetEnvironmentVariable("HAUNT_SHEETS");
+        Directory.CreateDirectory(folder);
+        var rec = new GameObject("rec").AddComponent<RecHudOverlay>();
+        Call(rec, "Awake");
+        Call(rec, "Update");
+        ((UnityEngine.UI.Button)Get(rec, "_allStop")).gameObject.SetActive(true);
+        var bag = new GameObject("bag").AddComponent<BagController>();
+        Call(bag, "Awake");
+        var eye = new GameObject("eye").AddComponent<Camera>();
+        eye.enabled = false;
+        eye.aspect = 0.45f;
+        eye.transform.position = new Vector3(0f, 1.4f, 0f);
+        var labels = new GameObject("labels").AddComponent<RoomLabels>();
+        foreach (var (words, at, prompt) in new[] { ("Mirror", new Vector3(-0.3f, 1.5f, 2.5f), false), ("Tag from here", new Vector3(-0.2f, 1.6f, 3f), false), ("Hall door", new Vector3(6f, 1.3f, 1f), false), ("BLADE OF KALI\nTAP TO TAKE", new Vector3(0.3f, 1.3f, 1.4f), true) })
+        {
+            var one = new GameObject(words).AddComponent<TextMesh>();
+            one.text = words;
+            one.transform.position = at;
+            RoomLabels.Take(one, prompt);
+        }
+        Call(labels, "Build");
+        foreach (Type haunt in new[] { typeof(HunterArPresenter), typeof(SageArPresenter), typeof(MoultArPresenter), typeof(CrimsonJackArPresenter), typeof(ScarecrowArPresenter) })
+        {
+            var hud = new GameObject(haunt.Name).AddComponent(haunt);
+            Type owner = haunt;
+            while (owner.GetMethod("Awake", Hidden) == null) owner = owner.BaseType;
+            owner.GetMethod("Awake", Hidden).Invoke(hud, null);
+            Canvas own = hud.GetComponentInChildren<Canvas>(true);
+            Shot(folder + "/glass-" + haunt.Name + ".png", () =>
+            {
+                own.enabled = true;
+                foreach (UnityEngine.UI.Button b in own.GetComponentsInChildren<UnityEngine.UI.Button>(true))
+                {
+                    b.gameObject.SetActive(true);
+                    var text = b.GetComponentInChildren<UnityEngine.UI.Text>(true);
+                    if (text != null && string.IsNullOrEmpty(text.text)) text.text = b.name;
+                }
+                Call(labels, "Collect", eye.transform.position);
+                Call(labels, "Draw", eye);
+                ((System.Collections.IList)Get(labels, "names")).Clear();
+            }, own, rec.GetComponentInChildren<Canvas>(true), (Canvas)Get(labels, "canvas"));
+            UnityEngine.Object.DestroyImmediate(hud.gameObject);
+        }
+        Debug.Log("THINGSHEETS glass");
+    }
+
     private const System.Reflection.BindingFlags Hidden = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Instance;
     private static object Get(object o, string name) => o.GetType().GetField(name, Hidden).GetValue(o);
     private static void Call(object o, string name, params object[] with) => o.GetType().GetMethod(name, Hidden).Invoke(o, with);

@@ -32,7 +32,7 @@ namespace ARPartyHorror.Haunt
     ///   Breather panel (BREATHER_1 / BREATHER_2 only)         0.44 .. 0.86         0.05..0.95  BreatherShopController 460
     ///   Spotter badge ("SPOTTER ARMED")                       0.402 .. 0.436       0.64..0.97  BreatherShopController 460
     ///   Shop quick-use bar                                    0.325 .. 0.395       0.03..0.97  BreatherShopController 460
-    ///   Offering controls + ALL-STOP + timecode               0.015 .. 0.31        full        Offering 450 / RecHudOverlay 500
+    ///   Offering controls + ALL-STOP + timecode               0.015 .. 0.31        full        Offering 450 / RecHudOverlay 500 (Minotaur only; elsewhere REVIVE alone, x 0.67..0.97)
     ///
     /// ONE BAG (hosts with bagVersion 1; BagController 445, its opening ring and inside 491)
     ///   Bag handle                                            0 .. 0.085           0.32..0.63  between the timecode and ALL-STOP
@@ -52,127 +52,24 @@ namespace ARPartyHorror.Haunt
     ///   Shop in a round (BreatherShopController at 484)       0.33 .. 0.86         0.05..0.95
     ///
     /// DEMON / TROLL HUD (463 / 461)
-    ///   Action + hold bar          0.398 .. 0.438   x 0.03..0.49   hidden in the lobby (clear of quick-use, spotter x&gt;=0.64, breather y&gt;=0.44)
+    ///   Action + hold bar          0.2055 .. 0.2575 x 0.03..0.63   top row of the dock, hidden in the lobby
     ///   Status banner (top)        0.932 .. safeTop-0.046  full    when that gap is &gt;= 0.02 (flat screens); one line, best-fit text
     ///   Status banner (mid)        0.665 .. 0.725   x 0.05..0.95   notched screens (top gap closed); HIDDEN during a breather, the lobby
     ///                                                              (profession panel) and while a REC safety banner is showing
     ///   Private whisper strip      0.50  .. 0.60    x 0.05..0.95   hidden during a breather and the lobby
     ///   Troll riddle fallback      0.445 .. 0.655   x 0.05..0.95   R3 only (no breather / lobby panel then)
     ///
-    /// LLORONA HUD (465), the same touch grid as the Sage HUD. Status banner and the pooled whisper lines share the mid strip
-    ///   Ritual tap (present / true name)   0.555 .. 0.63   x 0.03..0.49
-    ///   Circle / light hold                0.485 .. 0.55    x 0.03..0.49
-    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55    x 0.51..0.97
-    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
-    ///   Take / drop keepsake               0.442 .. 0.482   x 0.51..0.97 (halved)
+    /// EVERY HAUNT WITH ITS OWN VERBS (464 .. 482): the dock, x 0.03..0.63, in the reach of the left thumb
+    ///   Hold / ritual                      0.2055 .. 0.2575  x 0.03..0.3225     Sidestep              x 0.3375..0.63
+    ///   Boss / second hold                 0.149  .. 0.2015  x 0.03..0.3225     Strike                x 0.3375..0.63
+    ///   Revive                             0.0925 .. 0.145   x 0.03..0.3225     Item, card or room    x 0.3375..0.63 (halved for two)
+    ///   Key of a private panel             0.44 .. 0.482     x 0.785..0.97      My role, My notebook
+    ///   Panels to read and choose from     0.442 .. 0.63     x 0.03..0.97       words, votes, role text. The lens closes while one is open
     ///
-    /// LEVIATHAN HUD (466), the same touch grid, no item row. The status banner sits in the same mid strip.
-    ///   Seal hold                          0.555 .. 0.63    x 0.03..0.49
-    ///   Clear-the-door hold                0.485 .. 0.55    x 0.03..0.49
-    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55    x 0.51..0.97
-    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
-    ///
-    /// HUNTER HUD (467), the same touch grid.
-    ///   Mirror hold / Tag or strike hunter 0.555 .. 0.63    x 0.03..0.49  (never both: the hunter button needs a held mirror)
-    ///   Thaw hold                          0.485 .. 0.55    x 0.03..0.49
-    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
-    ///   Strike hatchling                   0.485 .. 0.55    x 0.51..0.97
-    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
-    ///   Take / throw throwable             0.442 .. 0.482   x 0.51..0.73 / 0.75..0.97
-    ///
-    /// DARKNESS HUD (468), the same touch grid, no item row.
-    ///   Burn hold                          0.555 .. 0.63    x 0.03..0.49
-    ///   Revive                             0.40  .. 0.48    x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55    x 0.51..0.97
-    ///   Sidestep                           0.555 .. 0.63    x 0.51..0.97
-    ///
-    /// PHARAOH HUD (469), the same touch grid.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Pickup                             0.442 .. 0.482   x 0.51..0.73
-    ///   Drop                               0.442 .. 0.482   x 0.75..0.97
-    ///
-    /// MECH HUD (470), the same touch grid.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Watch                              0.442 .. 0.482   x 0.51..0.73
-    ///   Role                               0.442 .. 0.482   x 0.75..0.97
-    ///
-    /// HANGED HUD (471), the same touch grid.
-    ///   Light                              0.555 .. 0.63   x 0.03..0.49
-    ///   Cut                                0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Tap                                0.442 .. 0.482   x 0.51..0.73
-    ///   Cure                               0.442 .. 0.482   x 0.75..0.97
-    ///
-    /// KRAKEN HUD (472), the same touch grid.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.30
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Water                              0.442 .. 0.482   x 0.51..0.73
-    ///   Pickup                             0.442 .. 0.482   x 0.75..0.97
-    ///   Role                               0.40 .. 0.48   x 0.32..0.49
-    ///
-    /// SHOGGOTH HUD (473), the same touch grid.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Speak                              0.442 .. 0.482   x 0.51..0.97
-    ///
-    /// MOULT HUD (474), the same touch grid; the role panel replaces the upper rows while open.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Thaw                               0.442 .. 0.482   x 0.51..0.73
-    ///   Role                               0.442 .. 0.482   x 0.75..0.97
-    ///   Vote                               0.40 .. 0.44   x 0.51..0.81
-    ///   Next                               0.40 .. 0.44   x 0.83..0.97
-    ///   RoleText                           0.485 .. 0.63   x 0.05..0.95
-    ///
-    /// CAMAZOTZ HUD (475), the same touch grid.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Mic                                0.40 .. 0.482   x 0.51..0.97
-    ///
-    /// STAR-SPAWN HUD (476), the same touch grid.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Boss                               0.485 .. 0.55   x 0.03..0.49
-    ///   Rescue                             0.40 .. 0.48   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Name card                          0.442 .. 0.482   x 0.51..0.97
-    ///
-    /// LAMP HUD (477), the same touch grid; the open notebook replaces Offer / Strike / Rescue with the word pickers.
-    ///   Hold                               0.555 .. 0.63   x 0.03..0.49
-    ///   Dodge                              0.555 .. 0.63   x 0.51..0.97
-    ///   Offer                              0.485 .. 0.55   x 0.03..0.49
-    ///   Strike                             0.485 .. 0.55   x 0.51..0.97
-    ///   Rescue                             0.442 .. 0.482   x 0.03..0.49
-    ///   Notebook                           0.398 .. 0.438   x 0.03..0.30
-    ///   Words 1, 2                         0.498 .. 0.548   x 0.03..0.49 / 0.51..0.97
-    ///   Words 3, 4                         0.442 .. 0.492   x 0.03..0.49 / 0.51..0.97
-    ///   Ending                             0.398 .. 0.438   x 0.32..0.62
-    ///
-    /// DEEP ONE (478), MIMIC (479), SPITTER (480) HUDs use the Star-spawn grid; the last row is the card / room picker.
+    /// THE LENS (RoomScares, 30) and the names in the room (RoomLabels, 35), under every HUD
+    ///   Lens with its rim                  0.40 .. 0.66      centred
+    ///   Its caption                        0.80 .. 0.862     0.73 .. 0.795 in the Minotaur's haunt
+    ///   Names in the room                  0.42 .. 0.60      x 0.04..0.96, moved apart; at the edge for what is out of sight
     /// </code>
     /// </summary>
     public static class HauntArHudBands
@@ -183,48 +80,57 @@ namespace ARPartyHorror.Haunt
         public const float RecSafetyBannerCenter = 0.78f;
         public const float RecSafetyBannerHalfHeight = 0.0495f;
 
-        public static readonly HudBand ActionBand = new HudBand(0.03f, 0.398f, 0.49f, 0.438f);
+        /// <summary>The thumb's own corner: three rows of two, 8 mm high on a phone, left of the SHOUT / POWER papers and clear of the lens.</summary>
+        public static readonly HudBand DockBand = new HudBand(0.03f, 0.0925f, 0.63f, 0.2575f);
+        /// <summary>Low right of the dock, where a haunt keeps its two item buttons in play.</summary>
+        public static readonly HudBand DockItemBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
+        /// <summary>The key that opens a private panel. Beside the lens, where its rim curves away.</summary>
+        public static readonly HudBand CornerBand = new HudBand(0.785f, 0.44f, 0.97f, 0.482f);
+        /// <summary>Kept free for looking: the warding lens lives between these heights.</summary>
+        public const float LensTop = 0.66f, LensBottom = 0.40f;
+
+        public static readonly HudBand ActionBand = new HudBand(0.03f, 0.2055f, 0.63f, 0.2575f);
         public static readonly HudBand MidBannerBand = new HudBand(0.05f, 0.665f, 0.95f, 0.725f);
         public static readonly HudBand PrivateStripBand = new HudBand(0.05f, 0.50f, 0.95f, 0.60f);
         public static readonly HudBand RiddleFallbackBand = new HudBand(0.05f, 0.445f, 0.95f, 0.655f);
 
         // La Llorona touch row (Wave 14). Disjoint from every band in OccupiedByOthers and from each other.
-        public static readonly HudBand LloronaRitualBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand LloronaHoldBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand LloronaRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand LloronaStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand LloronaDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand LloronaRitualBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand LloronaHoldBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand LloronaRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand LloronaStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand LloronaDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
 
         // Leviathan touch row (Wave 14). Same grid as La Llorona and the Sage; there is no item row.
-        public static readonly HudBand LeviathanSealBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand LeviathanClearBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand LeviathanRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand LeviathanStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand LeviathanDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand LeviathanSealBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand LeviathanClearBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand LeviathanRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand LeviathanStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand LeviathanDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
 
         // Hunter touch row (Wave 14). The mirror band is shared with the tag / strike-the-hunter button.
-        public static readonly HudBand HunterMirrorBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand HunterThawBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand HunterRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand HunterStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand HunterDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand HunterPickupBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
-        public static readonly HudBand HunterThrowBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand HunterMirrorBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand HunterThawBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand HunterRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand HunterStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand HunterDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand HunterPickupBand = new HudBand(0.3375f, 0.0925f, 0.4765f, 0.145f);
+        public static readonly HudBand HunterThrowBand = new HudBand(0.4905f, 0.0925f, 0.63f, 0.145f);
 
         // Darkness touch row (Wave 14). Same grid; there is one hold and no item row.
-        public static readonly HudBand DarknessBurnBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand DarknessRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand DarknessStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand DarknessDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand DarknessBurnBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand DarknessRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand DarknessStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand DarknessDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
 
         // Pharaoh touch row (Wave 14).
-        public static readonly HudBand PharaohHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand PharaohBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand PharaohRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand PharaohStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand PharaohDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand PharaohPickupBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
-        public static readonly HudBand PharaohDropBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand PharaohHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand PharaohBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand PharaohRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand PharaohStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand PharaohDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand PharaohPickupBand = new HudBand(0.3375f, 0.0925f, 0.4765f, 0.145f);
+        public static readonly HudBand PharaohDropBand = new HudBand(0.4905f, 0.0925f, 0.63f, 0.145f);
 
         // The Mech role panel: opened by its holder, it replaces the touch grid while shown.
         public static readonly HudBand MechRoleTextBand = new HudBand(0.05f, 0.555f, 0.95f, 0.63f);
@@ -232,22 +138,22 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand MechSabotageAnchorBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
 
         // Mech touch row (Wave 14).
-        public static readonly HudBand MechHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand MechBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand MechRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand MechStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand MechDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand MechWatchBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
-        public static readonly HudBand MechRoleBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand MechHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand MechBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand MechRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand MechStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand MechDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand MechWatchBand = new HudBand(0.3375f, 0.0925f, 0.4765f, 0.145f);
+        public static readonly HudBand MechRoleBand = CornerBand;
 
         // Hanged touch row (Wave 14).
-        public static readonly HudBand HangedLightBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand HangedCutBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand HangedRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand HangedStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand HangedDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand HangedTapBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
-        public static readonly HudBand HangedCureBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand HangedLightBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand HangedCutBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand HangedRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand HangedStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand HangedDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand HangedTapBand = new HudBand(0.3375f, 0.0925f, 0.4765f, 0.145f);
+        public static readonly HudBand HangedCureBand = new HudBand(0.4905f, 0.0925f, 0.63f, 0.145f);
 
         // The Kraken role panel: opened by its holder, it replaces the touch grid while shown.
         public static readonly HudBand KrakenRoleTextBand = new HudBand(0.05f, 0.555f, 0.95f, 0.63f);
@@ -255,89 +161,89 @@ namespace ARPartyHorror.Haunt
         public static readonly HudBand KrakenNextBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
 
         // Kraken touch row (Wave 14).
-        public static readonly HudBand KrakenHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand KrakenBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand KrakenRescueBand = new HudBand(0.03f, 0.40f, 0.30f, 0.48f);
-        public static readonly HudBand KrakenStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand KrakenDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand KrakenWaterBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
-        public static readonly HudBand KrakenPickupBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
-        public static readonly HudBand KrakenRoleBand = new HudBand(0.32f, 0.40f, 0.49f, 0.48f);
+        public static readonly HudBand KrakenHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand KrakenBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand KrakenRescueBand = new HudBand(0.03f, 0.0925f, 0.2015f, 0.145f);
+        public static readonly HudBand KrakenStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand KrakenDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand KrakenWaterBand = new HudBand(0.3375f, 0.0925f, 0.4765f, 0.145f);
+        public static readonly HudBand KrakenPickupBand = new HudBand(0.4905f, 0.0925f, 0.63f, 0.145f);
+        public static readonly HudBand KrakenRoleBand = CornerBand;
 
         // Shoggoth touch row (Wave 14).
-        public static readonly HudBand ShoggothHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand ShoggothBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand ShoggothRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand ShoggothStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand ShoggothDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand ShoggothSpeakBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand ShoggothHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand ShoggothBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand ShoggothRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand ShoggothStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand ShoggothDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand ShoggothSpeakBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
 
         // Moult touch row (Wave 14).
-        public static readonly HudBand MoultHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand MoultBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand MoultRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.44f);
-        public static readonly HudBand MoultStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand MoultDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand MoultThawBand = new HudBand(0.51f, 0.442f, 0.73f, 0.482f);
-        public static readonly HudBand MoultRoleBand = new HudBand(0.75f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand MoultHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand MoultBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand MoultRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand MoultStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand MoultDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand MoultThawBand = new HudBand(0.3375f, 0.0925f, 0.4765f, 0.145f);
+        public static readonly HudBand MoultRoleBand = CornerBand;
         public static readonly HudBand MoultVoteBand = new HudBand(0.03f, 0.442f, 0.35f, 0.482f);
         public static readonly HudBand MoultNextBand = new HudBand(0.37f, 0.442f, 0.49f, 0.482f);
         public static readonly HudBand MoultRoleTextBand = new HudBand(0.05f, 0.485f, 0.95f, 0.63f);
 
         // Camazotz touch row (Wave 14).
-        public static readonly HudBand CamazotzHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand CamazotzBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand CamazotzRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand CamazotzStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand CamazotzDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand CamazotzMicBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand CamazotzHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand CamazotzBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand CamazotzRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand CamazotzStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand CamazotzDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand CamazotzMicBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
         // Camazotz lobby microphone check (LOBBY and PREP, when the touch grid is empty; clear of Begin and Start Round).
         public static readonly HudBand CamazotzMicTestBand = new HudBand(0.03f, 0.40f, 0.62f, 0.48f);
         public static readonly HudBand CamazotzMicTextBand = new HudBand(0.05f, 0.49f, 0.95f, 0.60f);
 
         // Star-spawn touch row (Wave 15).
-        public static readonly HudBand StarSpawnHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand StarSpawnBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand StarSpawnRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand StarSpawnStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand StarSpawnDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand StarSpawnCardBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand StarSpawnHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand StarSpawnBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand StarSpawnRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand StarSpawnStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand StarSpawnDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand StarSpawnCardBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
 
         // Lamp touch row (Wave 15).
-        public static readonly HudBand LampHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand LampDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand LampOfferBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand LampStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand LampRescueBand = new HudBand(0.03f, 0.442f, 0.49f, 0.482f);
-        public static readonly HudBand LampNotebookBand = new HudBand(0.03f, 0.398f, 0.30f, 0.438f);
+        public static readonly HudBand LampHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand LampDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand LampOfferBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand LampStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand LampRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand LampNotebookBand = CornerBand;
         public static readonly HudBand LampWord1Band = new HudBand(0.03f, 0.498f, 0.49f, 0.548f);
         public static readonly HudBand LampWord2Band = new HudBand(0.51f, 0.498f, 0.97f, 0.548f);
         public static readonly HudBand LampWord3Band = new HudBand(0.03f, 0.442f, 0.49f, 0.492f);
-        public static readonly HudBand LampWord4Band = new HudBand(0.51f, 0.442f, 0.97f, 0.492f);
+        public static readonly HudBand LampWord4Band = new HudBand(0.51f, 0.442f, 0.775f, 0.492f);
         public static readonly HudBand LampEndingBand = new HudBand(0.32f, 0.398f, 0.62f, 0.438f);
 
         // Deep One touch row (Wave 15).
-        public static readonly HudBand DeepOneHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand DeepOneBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand DeepOneRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand DeepOneStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand DeepOneDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand DeepOneCardBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand DeepOneHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand DeepOneBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand DeepOneRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand DeepOneStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand DeepOneDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand DeepOneCardBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
 
         // Android Mimic touch row (Wave 15).
-        public static readonly HudBand MimicHoldBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand MimicBossBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand MimicRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand MimicStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand MimicDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
+        public static readonly HudBand MimicHoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand MimicBossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand MimicRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand MimicStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand MimicDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
 
         // Spitter (no holds) touch row (Wave 15).
-        public static readonly HudBand SpitterBaitBand = new HudBand(0.03f, 0.555f, 0.49f, 0.63f);
-        public static readonly HudBand SpitterBellBand = new HudBand(0.03f, 0.485f, 0.49f, 0.55f);
-        public static readonly HudBand SpitterRescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.48f);
-        public static readonly HudBand SpitterStrikeBand = new HudBand(0.51f, 0.485f, 0.97f, 0.55f);
-        public static readonly HudBand SpitterDodgeBand = new HudBand(0.51f, 0.555f, 0.97f, 0.63f);
-        public static readonly HudBand SpitterRoomBand = new HudBand(0.51f, 0.442f, 0.97f, 0.482f);
+        public static readonly HudBand SpitterBaitBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand SpitterBellBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand SpitterRescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand SpitterStrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand SpitterDodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand SpitterRoomBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
 
         /// <summary>Safe-area top as a fraction of the screen height (1 when there is no cutout).</summary>
         public static float NormalizedSafeTop(Rect safeArea, float screenHeight)
@@ -406,7 +312,9 @@ namespace ARPartyHorror.Haunt
                 new HudBand(0.05f, 0.80f, 0.95f, 0.85f),
                 new HudBand(0.64f, 0.402f, 0.97f, 0.436f),
                 new HudBand(0.03f, 0.325f, 0.97f, 0.395f),
-                new HudBand(0f, 0.015f, 1f, 0.31f),
+                new HudBand(0f, 0.015f, 1f, 0.085f),          // timecode, bag handle, ALL-STOP
+                new HudBand(0.645f, 0.082f, 0.97f, 0.253f),   // SHOUT and POWER, or REVIVE
+                new HudBand(0.03f, 0.262f, 0.97f, 0.322f),    // hack or CANCEL, tag of the held item
             };
             if (safetyOverlay) list.Add(RecSafetyBanner(safeBottom, safeTop));
             if (breather) list.Add(new HudBand(0.05f, 0.44f, 0.95f, 0.86f));

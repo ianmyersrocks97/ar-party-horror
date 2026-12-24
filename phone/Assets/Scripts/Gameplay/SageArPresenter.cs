@@ -292,7 +292,7 @@ namespace ARPartyHorror.Haunt
         public static HudBand ItemBand(bool playing, bool pickup)
         {
             // Beside rescue and below Strike in play. The usual action row stays clear of the breather shop.
-            var band = playing ? new HudBand(0.51f, 0.442f, 0.97f, 0.482f) : HauntArHudBands.ActionBand;
+            var band = playing ? HauntArHudBands.DockItemBand : HauntArHudBands.ActionBand;
             float mid = (band.xMin + band.xMax) * 0.5f;
             if (pickup) band.xMax = mid - 0.005f;
             else band.xMin = mid + 0.005f;
@@ -727,20 +727,20 @@ namespace ARPartyHorror.Haunt
             var backdrop = banner.gameObject.AddComponent<Outline>();
             backdrop.effectDistance = new Vector2(2, -2);
 
-            fragmentButton = Button("Speak Fragment", font, 0.03f, 0.49f, 0.555f, 0.63f);
+            fragmentButton = Button("Speak Fragment", font, 0.03f, 0.3225f, 0.2055f, 0.2575f);
             BindTap(fragmentButton, fragmentPress, () => shownFragment, FragmentTap, Speak);
 
-            objectiveButton = Button("Hold Objective", font, 0.03f, 0.49f, 0.485f, 0.55f);
+            objectiveButton = Button("Hold Objective", font, 0.03f, 0.3225f, 0.149f, 0.2015f);
             var objectiveTouch = objectiveButton.gameObject.AddComponent<B4HoldButton>();
             objectiveTouch.PointerPressed += _ => PressHold();
             objectiveTouch.Released += ReleaseHold;
 
-            rescueButton = Button("Revive", font, 0.03f, 0.49f, 0.40f, 0.48f);
+            rescueButton = Button("Revive", font, 0.03f, 0.3225f, 0.0925f, 0.145f);
             BindTap(rescueButton, rescuePress, () => shownRescue,
                 () => SageArLogic.Rescue(CurrentView, TapGated), command => Send(command));
-            strikeButton = Button("Strike", font, 0.51f, 0.97f, 0.485f, 0.55f);
+            strikeButton = Button("Strike", font, 0.3375f, 0.63f, 0.149f, 0.2015f);
             BindTap(strikeButton, strikePress, () => shownStrike, StrikeTap, Strike);
-            dodgeButton = Button("Sidestep", font, 0.51f, 0.97f, 0.555f, 0.63f);
+            dodgeButton = Button("Sidestep", font, 0.3375f, 0.63f, 0.2055f, 0.2575f);
             BindTap(dodgeButton, dodgePress, () => shownDodge, DodgeTap, Dodge);
             pickupButton = ItemButton(font, true);
             dropButton = ItemButton(font, false);

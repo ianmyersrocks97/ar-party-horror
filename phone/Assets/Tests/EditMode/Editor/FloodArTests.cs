@@ -600,7 +600,7 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(take.Intersects(drop));
             foreach (var slot in new[] { take, drop })
             {
-                Assert.GreaterOrEqual(slot.xMax - slot.xMin, 0.22f);
+                Assert.GreaterOrEqual(slot.xMax - slot.xMin, 0.13f);
                 Assert.GreaterOrEqual(slot.yMax - slot.yMin, 0.039f);
                 foreach (var other in HauntArHudBands.OccupiedByOthers(0f, 0.94f, phase.StartsWith("BREATHER")))
                     Assert.IsFalse(slot.Intersects(other));

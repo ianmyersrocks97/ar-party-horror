@@ -49,6 +49,7 @@ Shader "Hidden/Haunt/Monster"
             CBUFFER_END
 
             float _HauntLens;      // lens radius as a share of the screen's short side, set by RoomScares.cs
+            float4 _HauntLensAt;   // xy: its centre as a share of the screen, bottom up
 
             // The real room, set for every monster by RoomLight.cs. All zero (editor pictures, no AR) means "as painted".
             float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
@@ -63,6 +64,7 @@ Shader "Hidden/Haunt/Monster"
                 float3 ws : TEXCOORD2;
                 float3 nWS : TEXCOORD3;
                 float4 c : COLOR;
+                float4 sp : TEXCOORD4;
             };
 
             float hash(float x) { return frac(sin(x * 91.17) * 4375.5); }
@@ -101,6 +103,7 @@ Shader "Hidden/Haunt/Monster"
 
                 VertexPositionInputs v = GetVertexPositionInputs(p);
                 o.hcs = v.positionCS;
+                o.sp = ComputeScreenPos(v.positionCS);   // bottom up whichever way the target is flipped
                 o.ws = v.positionWS;
                 o.os = i.p;
                 o.nOS = i.n;
@@ -126,7 +129,7 @@ Shader "Hidden/Haunt/Monster"
                 wallDepth = HauntWallCut(i.ws, _WallAt, _WallN.xyz, _WallX, _WallY);
             #endif
                 if (_Veiled > 0.5)
-                    clip(_HauntLens - length(i.hcs.xy - 0.5 * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
+                    clip(_HauntLens - length((i.sp.xy / i.sp.w - _HauntLensAt.xy) * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
                 float3 w = pow(abs(normalize(i.nOS)), 4.0);
                 w /= w.x + w.y + w.z;
                 half3 base = skin(i.os * _Tile + _Seed, w);

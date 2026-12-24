@@ -61,10 +61,10 @@ namespace ARPartyHorror.Haunt
         public const float MarkerHeight = 1.4f;
 
         // Four buttons share the free area. Strike is shorter because of the spotter badge below it.
-        public static readonly HudBand HoldBand = new HudBand(0.03f, 0.52f, 0.49f, 0.636f);
-        public static readonly HudBand DodgeBand = new HudBand(0.51f, 0.52f, 0.97f, 0.636f);
-        public static readonly HudBand RescueBand = new HudBand(0.03f, 0.40f, 0.49f, 0.51f);
-        public static readonly HudBand StrikeBand = new HudBand(0.51f, 0.44f, 0.97f, 0.51f);
+        public static readonly HudBand HoldBand = new HudBand(0.03f, 0.177f, 0.3225f, 0.2575f);
+        public static readonly HudBand DodgeBand = new HudBand(0.3375f, 0.177f, 0.63f, 0.2575f);
+        public static readonly HudBand RescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.173f);
+        public static readonly HudBand StrikeBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.173f);
 
         public static ScarecrowArView Parse(JObject snapshot, string playerId, bool currentSession)
         {

@@ -2,6 +2,7 @@ using System.Collections.Generic;
 using ARPartyHorror.Haunt.Bodycam;
 using ARPartyHorror.Rendering;
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
 using UnityEngine.XR.ARFoundation;
 using UnityEngine.XR.ARSubsystems;
@@ -13,8 +14,8 @@ namespace ARPartyHorror.Haunt
     public static class RoomScareLogic
     {
         public const float FirstSeconds = 25f, GapSeconds = 30f, GapSpreadSeconds = 25f;
-        /// <summary>Lens radius as a share of the screen's short side.</summary>
-        public const float LensRadius = 0.34f;
+        /// <summary>Largest lens radius as a share of the screen's short side, and its brass rim in radii.</summary>
+        public const float LensRadius = 0.34f, LensRim = 1.13f;
         public const float LensSeconds = 18f, LensAimDegrees = 10f, LungeSeconds = 0.9f, PhotoSeconds = 5f;
         public const float StatueStep = 0.6f, StatueClosest = 1.5f, StatueSeconds = 45f;
         public const float PeekSeconds = 12f;
@@ -26,6 +27,17 @@ namespace ARPartyHorror.Haunt
         /// <summary>These haunts have a real enemy that is stone or is ruled by who looks at it. A decoration would be read as that enemy.</summary>
         public static bool StatueFits(MinotaurView view) =>
             view == null || !(view.IsScarecrowHaunt || view.IsGuardianHaunt || view.IsGolemHaunt);
+
+        /// <summary>The lens with its rim fills the free band of the screen and never leaves it. Centre as a share of the screen, bottom up.</summary>
+        public static void FitLens(float width, float height, float bottom, out Vector2 centre, out float radius)
+        {
+            centre = new Vector2(0.5f, (bottom + HauntArHudBands.LensTop) * 0.5f);
+            radius = Mathf.Min(LensRadius, (HauntArHudBands.LensTop - bottom) * 0.5f * height / Mathf.Min(width, height) / LensRim);
+        }
+
+        /// <summary>Where a point of the screen lies on the plane <paramref name="ahead"/> metres before the camera, in the camera's space.</summary>
+        public static Vector3 OnGlass(Matrix4x4 p, Vector2 at, float ahead) =>
+            new Vector3(ahead * (at.x * 2f - 1f + p.m02) / p.m00, ahead * (at.y * 2f - 1f + p.m12) / p.m11, ahead);
 
         /// <summary>Camazotz owns the microphone in his own haunt.</summary>
         public static bool MayListen(MinotaurView view) => view != null && !view.IsCamazotzHaunt;
@@ -185,7 +197,7 @@ namespace ARPartyHorror.Haunt
         public const string LensShader = "Hidden/Haunt/Lens";
         public const string HiddenKey = "s-hidden", StatueKey = "s-statue", PeekerKey = "s-peeker";
         internal const string AskedPref = "haunt.ear.asked";
-        private static readonly int LensId = Shader.PropertyToID("_HauntLens"), ChargeId = Shader.PropertyToID("_Charge"),
+        private static readonly int LensId = Shader.PropertyToID("_HauntLens"), LensAtId = Shader.PropertyToID("_HauntLensAt"), ChargeId = Shader.PropertyToID("_Charge"),
             OpenId = Shader.PropertyToID("_Open"), AgeId = Shader.PropertyToID("_Age");
 
         private readonly System.Random random = new System.Random();
@@ -205,7 +217,11 @@ namespace ARPartyHorror.Haunt
         private Doorway door;
         private RoomScare last;
         private float clock, next = RoomScareLogic.FirstSeconds, age, lunge, unseen, closeSeen, hurry, peek, side, heardFor, photoAge;
-        private bool leaving;
+        private bool leaving, minotaur = true, glassTaken;
+        private float lensBottom = HauntArHudBands.LensBottom, nextGlassLook;
+        private Vector2 lensAt = new Vector2(0.5f, 0.5f);
+        private float lensRadius = RoomScareLogic.LensRadius;
+        private readonly List<RaycastResult> hits = new List<RaycastResult>();
 
         private Canvas canvas;
         private Text caption;
@@ -224,6 +240,18 @@ namespace ARPartyHorror.Haunt
         public GameObject Figure => figure;
         public RenderTexture Picture => picture;
         public int PhotosTaken { get; private set; }
+
+        /// <summary>A panel to read and choose from is open in the middle of the screen.</summary>
+        public bool GlassInUse => glassTaken;
+
+        /// <summary>The open lens covers part of this box (shares of the screen, bottom up): no words there.</summary>
+        public bool Covers(Rect box)
+        {
+            if (Active != RoomScare.Lens || lunge >= 0f) return false;
+            var near = new Vector2(Mathf.Clamp(lensAt.x, box.xMin, box.xMax), Mathf.Clamp(lensAt.y, box.yMin, box.yMax));
+            var away = Vector2.Scale(near - lensAt, new Vector2(Screen.width, Screen.height));
+            return away.magnitude < lensRadius * RoomScareLogic.LensRim * Mathf.Min(Screen.width, Screen.height);
+        }
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, AmbientLaneMixer m, RoomHauntEffects effects)
         {
@@ -248,9 +276,14 @@ namespace ARPartyHorror.Haunt
             AskToListen(view, kid);
             if (cam == null || kid || !RoomHauntLogic.Allowed(view, client != null && client.ActionsPaused))
             {
+                glassTaken = false;
                 Stop();
                 return;
             }
+            minotaur = !view.IsNonMinotaurHaunt;
+            lensBottom = Mathf.Max(HauntArHudBands.LensBottom, BreatherShopLogic.QuickUseMinY(view));   // older haunts have their own words just under it
+            if (Time.unscaledTime >= nextGlassLook) { nextGlassLook = Time.unscaledTime + 0.2f; glassTaken = GlassTaken(); }
+            if (glassTaken && Active == RoomScare.Lens && lunge < 0f) End();   // a panel to read and choose from has opened there
             Heard heard = Heard.Nothing;
             if (Active != RoomScare.None && RoomScareLogic.MayListen(view) && CamazotzMicrophone.Allowed)
                 heard = ear.Listen(Time.unscaledTime, room != null && Time.unscaledTime - Mathf.Max(room.WhisperedAt, HauntSounds.SpokeAt) < 2f);
@@ -313,6 +346,7 @@ namespace ARPartyHorror.Haunt
         {
             if (scare == RoomScare.Lens)
             {
+                if (glassTaken) return false;
                 feet = Beside(eye, forward, 45f, 100f);
                 return Appear(scare, HiddenKey, eye, forward, true, false);
             }
@@ -545,16 +579,19 @@ namespace ARPartyHorror.Haunt
         {
             bool looking = Active == RoomScare.Lens && lunge < 0f;
             float open = looking ? Mathf.SmoothStep(0f, 1f, age / 0.8f) * Mathf.SmoothStep(0f, 1f, RoomScareLogic.LensSeconds - age) : 0f;
-            Shader.SetGlobalFloat(LensId, RoomScareLogic.LensRadius * open);
+            float width = cam != null ? cam.pixelWidth : Screen.width, height = cam != null ? cam.pixelHeight : Screen.height;
+            RoomScareLogic.FitLens(width, height, lensBottom, out lensAt, out lensRadius);
+            Shader.SetGlobalVector(LensAtId, lensAt);
+            Shader.SetGlobalFloat(LensId, lensRadius * open);
             if (cam != null && looking && EnsureLens())
             {
                 const float ahead = 0.3f;
                 Matrix4x4 p = cam.projectionMatrix;
                 float half = ahead * Mathf.Min(1f / Mathf.Abs(p.m00), 1f / Mathf.Abs(p.m11));
-                lens.transform.localPosition = Vector3.forward * ahead;
+                lens.transform.localPosition = RoomScareLogic.OnGlass(p, lensAt, ahead);
                 lens.transform.localRotation = Quaternion.identity;
                 // Radius is a share of the full short side (2 half); the quad is 2.5 radii wide to leave room for the rim.
-                lens.transform.localScale = Vector3.one * (half * 2f * RoomScareLogic.LensRadius * 2.5f);
+                lens.transform.localScale = Vector3.one * (half * 2f * lensRadius * 2.5f);
                 lensMaterial.SetFloat(OpenId, open);
                 lensMaterial.SetFloat(AgeId, age);
                 lensMaterial.SetFloat(ChargeId, Mathf.Clamp01(hand.Charge / SteadyHand.FullSeconds));
@@ -574,6 +611,8 @@ namespace ARPartyHorror.Haunt
                 BuildCanvas();
             }
             if (caption.text != words) caption.text = words;
+            // Over the haunt's own words, never on them: the Minotaur's stand at the top, all others' in the middle.
+            B4Ui.Anchor(caption.rectTransform, 0.05f, minotaur ? 0.73f : 0.80f, 0.95f, minotaur ? 0.795f : 0.862f);
             photoCard.gameObject.SetActive(showPhoto);
             if (!showPhoto) return;
             if (photo.texture != picture)
@@ -585,6 +624,26 @@ namespace ARPartyHorror.Haunt
             }
             float up = Mathf.SmoothStep(0f, 1f, develop * 2.2f);   // comes up slowly out of the dark, like the paper kind
             photo.color = new Color(up, up * Mathf.Lerp(0.75f, 1f, up), up * Mathf.Lerp(0.5f, 0.92f, up), 1f);
+        }
+
+        /// <summary>Something to tap lies where the lens would be.</summary>
+        private bool GlassTaken()
+        {
+            EventSystem events = EventSystem.current;
+            if (events == null) return false;
+            RoomScareLogic.FitLens(Screen.width, Screen.height, lensBottom, out Vector2 centre, out float radius);
+            float reach = radius * 0.75f * Mathf.Min(Screen.width, Screen.height);
+            var touch = new PointerEventData(events);
+            for (int i = 0; i <= 8; i++)
+            {
+                float turn = (i + 0.5f) * Mathf.PI / 4f;
+                touch.position = new Vector2(centre.x * Screen.width, centre.y * Screen.height) +
+                    (i == 8 ? Vector2.zero : new Vector2(Mathf.Cos(turn), Mathf.Sin(turn)) * reach);
+                events.RaycastAll(touch, hits);
+                foreach (RaycastResult hit in hits)
+                    if (hit.gameObject.GetComponentInParent<Selectable>() != null || hit.gameObject.GetComponentInParent<B4HoldButton>() != null) return true;
+            }
+            return false;
         }
 
         private bool EnsureLens()
@@ -629,7 +688,6 @@ namespace ARPartyHorror.Haunt
             var font = Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
             caption = B4Ui.MakeText(canvas.transform, "Caption", "", 40, font, TextAnchor.MiddleCenter, new Color(0.86f, 0.95f, 0.84f));
             caption.gameObject.AddComponent<Shadow>().effectDistance = new Vector2(3f, -3f);
-            B4Ui.Anchor(caption.rectTransform, 0.05f, 0.73f, 0.95f, 0.795f);
 
             var paper = new GameObject("Photo").AddComponent<Image>();
             paper.transform.SetParent(canvas.transform, false);

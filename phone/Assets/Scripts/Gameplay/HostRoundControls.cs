@@ -277,7 +277,7 @@ namespace ARPartyHorror.Haunt
             string status = localizing ? "Waiting for room alignment…" :
                 commandId != null ? "Waiting for the host server…" : feedback;
             bool showStatus = !string.IsNullOrEmpty(status);
-            feedbackText.gameObject.SetActive(showStatus);
+            feedbackText.transform.parent.gameObject.SetActive(showStatus);   // with its dark paper, which lay over the button
             if (showStatus) feedbackText.text = status;
             B4Ui.Anchor((RectTransform)active.transform, showStatus ? 0.59f : 0.25f,
                 0f, showStatus ? 1f : 0.75f, 1f);

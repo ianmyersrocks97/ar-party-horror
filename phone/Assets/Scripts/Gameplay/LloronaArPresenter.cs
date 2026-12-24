@@ -360,7 +360,7 @@ namespace ARPartyHorror.Haunt
         public static HudBand ItemBand(bool playing, bool pickup)
         {
             // Beside rescue and below Strike in play. The usual action row stays clear of the breather shop.
-            var band = playing ? new HudBand(0.51f, 0.442f, 0.97f, 0.482f) : HauntArHudBands.ActionBand;
+            var band = playing ? HauntArHudBands.DockItemBand : HauntArHudBands.ActionBand;
             float mid = (band.xMin + band.xMax) * 0.5f;
             if (pickup) band.xMax = mid - 0.005f;
             else band.xMin = mid + 0.005f;

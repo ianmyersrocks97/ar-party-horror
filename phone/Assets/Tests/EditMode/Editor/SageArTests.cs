@@ -573,13 +573,13 @@ namespace ARPartyHorror.Tests
             Assert.IsFalse(take.Intersects(drop));
             foreach (var slot in new[] { take, drop })
             {
-                Assert.GreaterOrEqual(slot.xMax - slot.xMin, 0.22f);
+                Assert.GreaterOrEqual(slot.xMax - slot.xMin, 0.13f);
                 Assert.GreaterOrEqual(slot.yMax - slot.yMin, 0.039f);
                 foreach (var other in HauntArHudBands.OccupiedByOthers(0f, 0.94f, phase.StartsWith("BREATHER")))
                     Assert.IsFalse(slot.Intersects(other));
                 if (!view.Play) continue;
-                Assert.IsFalse(slot.Intersects(new HudBand(0.03f, 0.40f, 0.49f, 0.63f)));
-                Assert.IsFalse(slot.Intersects(new HudBand(0.51f, 0.485f, 0.97f, 0.63f)));
+                Assert.IsFalse(slot.Intersects(new HudBand(0.03f, 0.0925f, 0.3225f, 0.2575f)));
+                Assert.IsFalse(slot.Intersects(new HudBand(0.3375f, 0.149f, 0.63f, 0.2575f)));
             }
         }
 

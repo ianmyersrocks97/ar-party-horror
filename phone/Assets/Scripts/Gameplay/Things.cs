@@ -250,6 +250,7 @@ namespace ARPartyHorror.Haunt
         /// </summary>
         public static void Under(TextMesh words, Vector3 floor)
         {
+            RoomLabels.Take(words);
             bool wanted = FixtureFor(words.text, out string slug);
             if (!words.TryGetComponent(out ThingBody body))
             {

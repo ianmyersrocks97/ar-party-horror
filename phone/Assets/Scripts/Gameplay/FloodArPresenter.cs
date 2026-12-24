@@ -44,7 +44,7 @@ namespace ARPartyHorror.Haunt
         public const string SealKind = "flood-seal";
         public const float AckIntervalSeconds = 0.45f;
         public const int SidestepWindowMs = 500;
-        public static readonly HudBand ReviveBand = new HudBand(0.03f, 0.442f, 0.49f, 0.482f);
+        public static readonly HudBand ReviveBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
 
         public static FloodArView Parse(JObject snapshot, string playerId, bool currentSession)
         {
@@ -225,7 +225,7 @@ namespace ARPartyHorror.Haunt
         public static HudBand ItemBand(bool playing, bool pickup)
         {
             // Keep the action and warning strips intact. During prep and breathers the action row is free.
-            var band = playing ? new HudBand(0.51f, 0.442f, 0.97f, 0.482f) : HauntArHudBands.ActionBand;
+            var band = playing ? HauntArHudBands.DockItemBand : HauntArHudBands.ActionBand;
             float mid = (band.xMin + band.xMax) * 0.5f;
             if (pickup) band.xMax = mid - 0.005f;
             else band.xMin = mid + 0.005f;
@@ -1030,6 +1030,7 @@ namespace ARPartyHorror.Haunt
             progress = bar.rectTransform;
 
             sealMarker = new GameObject("FloodSealMarker").AddComponent<TextMesh>();
+            RoomLabels.Take(sealMarker);
             sealMarker.transform.SetParent(transform, false);
             sealMarker.anchor = TextAnchor.MiddleCenter;
             sealMarker.alignment = TextAlignment.Center;

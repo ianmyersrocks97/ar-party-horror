@@ -55,12 +55,12 @@ namespace ARPartyHorror.Haunt
 
         // Own rows: this haunt needs ten buttons (two of them share a slot: revive is party only, the stone is solo only).
         // Five rows from 0.442 up: the bottom right from 0.436 down belongs to another control.
-        public static readonly HudBand HoldBand = new HudBand(0.03f, 0.594f, 0.49f, 0.63f);
-        public static readonly HudBand DodgeBand = new HudBand(0.51f, 0.594f, 0.97f, 0.63f);
-        public static readonly HudBand BossBand = new HudBand(0.03f, 0.556f, 0.49f, 0.592f);
-        public static readonly HudBand StrikeBand = new HudBand(0.51f, 0.556f, 0.97f, 0.592f);
-        public static readonly HudBand RescueBand = new HudBand(0.03f, 0.518f, 0.49f, 0.554f);
-        public static readonly HudBand DropBand = new HudBand(0.51f, 0.518f, 0.97f, 0.554f);
+        public static readonly HudBand HoldBand = new HudBand(0.03f, 0.2055f, 0.3225f, 0.2575f);
+        public static readonly HudBand DodgeBand = new HudBand(0.3375f, 0.2055f, 0.63f, 0.2575f);
+        public static readonly HudBand BossBand = new HudBand(0.03f, 0.149f, 0.3225f, 0.2015f);
+        public static readonly HudBand StrikeBand = new HudBand(0.3375f, 0.149f, 0.63f, 0.2015f);
+        public static readonly HudBand RescueBand = new HudBand(0.03f, 0.0925f, 0.3225f, 0.145f);
+        public static readonly HudBand DropBand = new HudBand(0.3375f, 0.0925f, 0.63f, 0.145f);
         public static readonly HudBand[] SlotBands =
         {
             new HudBand(0.03f, 0.48f, 0.49f, 0.516f), new HudBand(0.51f, 0.48f, 0.97f, 0.516f),

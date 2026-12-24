@@ -121,6 +121,7 @@ namespace ARPartyHorror.Haunt
             box.label.characterSize = 0.0065f;
             box.label.anchor = TextAnchor.LowerCenter;
             box.label.alignment = TextAlignment.Center;
+            RoomLabels.Take(box.label, true);
         }
 
         private static bool Tapped(Camera camera, out Ray tap)
