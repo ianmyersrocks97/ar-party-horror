@@ -73,6 +73,8 @@ namespace ARPartyHorror.Haunt
         private Heard block;
 
         public bool Running => microphone.Running;
+        /// <summary>Loudness of the last block, 0..1.</summary>
+        public float Level => microphone.Level;
 
         public RoomEar()
         {

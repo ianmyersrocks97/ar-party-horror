@@ -1,5 +1,6 @@
 using System;
 using ARPartyHorror.Haunt;
+using ARPartyHorror.Haunt.Tutorial;
 using ARPartyHorror.Spatial;
 using UnityEngine;
 
@@ -93,6 +94,8 @@ namespace ARPartyHorror
         [SerializeField] private RoomLight roomLight;
         [SerializeField] private RoomHauntEffects roomEffects;
         [SerializeField] private RoomScares roomScares;
+        [SerializeField] private TutorialStateMachine tutorial;
+        [SerializeField] private CommitteeHud committeeHud;
         [SerializeField] private HauntMonsters monsters;
         [SerializeField] private RoomOcclusionMeshLoader occlusionMeshLoader;
         [SerializeField] private OfferingInteractionController interactionController;
@@ -211,7 +214,8 @@ namespace ARPartyHorror
         private void OnApplicationPause(bool paused)
         {
             applicationPaused = paused;
-            if (!paused || locationTracker == null || !locationTracker.IsActive) return;
+            // The onboarding session has no PC to lose; ARCore pauses and resumes it by itself.
+            if (!paused || locationTracker == null || !locationTracker.IsActive || locationTracker.Solo) return;
 
             blockAutomaticTracking = true;
             minotaurClient?.ReportTracking(HauntTracking.Lost);
@@ -457,6 +461,8 @@ namespace ARPartyHorror
             if (roomLight == null) roomLight = GetOrAddChildComponent<RoomLight>(nameof(RoomLight));
             if (roomEffects == null) roomEffects = GetOrAddChildComponent<RoomHauntEffects>(nameof(RoomHauntEffects));
             if (roomScares == null) roomScares = GetOrAddChildComponent<RoomScares>(nameof(RoomScares));
+            if (tutorial == null) tutorial = GetOrAddChildComponent<TutorialStateMachine>(nameof(TutorialStateMachine));
+            if (committeeHud == null) committeeHud = GetOrAddChildComponent<CommitteeHud>(nameof(CommitteeHud));
             if (monsters == null) monsters = GetOrAddChildComponent<HauntMonsters>(nameof(HauntMonsters));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
@@ -580,6 +586,7 @@ namespace ARPartyHorror
             if (roomLight != null) roomLight.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomScares != null) roomScares.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects);
+            WireTutorial();
             if (occlusionMeshLoader != null && locationTracker != null)
             {
                 occlusionMeshLoader.Bind(locationTracker);
@@ -609,6 +616,24 @@ namespace ARPartyHorror
                 BindTrackedCamera(locationTracker.TrackedCamera);
             }
             UpdateActiveHauntVisibility(minotaurClient != null ? minotaurClient.View : null);
+        }
+
+        private void WireTutorial()
+        {
+            if (tutorial.Provider != null) return;
+            tutorial.Setup(new ArFoundationRoomProvider(locationTracker, roomEffects), Resources.LoadAll<CommitteePrankSO>("Tutorial/Pranks"));
+            tutorial.onProfileReady.AddListener(_ =>
+            {
+                tutorial.Profile.Save(HIVEBaselineProfile.FilePath);
+                RoomScares.Pace = tutorial.Profile.Pace;
+            });
+            // A saved room pairing had to wait while the onboarding used the camera.
+            tutorial.onFinished.AddListener(() =>
+            {
+                if (this != null && isActiveAndEnabled && autoStartLocationTracking && !blockAutomaticTracking) TryStartLocationTracking();
+            });
+            if (HIVEBaselineProfile.TryLoad(HIVEBaselineProfile.FilePath, out var saved)) RoomScares.Pace = saved.Pace;
+            committeeHud.Bind(tutorial, minotaurClient, ambientMixer, playerCard);
         }
 
         private void SubscribeEvents(bool subscribe)

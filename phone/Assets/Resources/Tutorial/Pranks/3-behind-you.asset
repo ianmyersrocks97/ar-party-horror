@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 5602c5ac593a870a834c2551dfa93f6a, type: 3}
+  m_Name: 3-behind-you
+  m_EditorClassIdentifier:
+  prankId: behind-you
+  triggerType: 0
+  itemsCollected: 2
+  delay: 3
+  anchorTarget: 1
+  lensFakeout: 0
+  audioClip: {fileID: 8300000, guid: 30765abe2a892489ca359ac660a04d03, type: 3}
+  vfxPrefab: {fileID: 0}
+  figureKey: 
+  figureSeconds: 0
+  windowSeconds: 5
+  committeeComment: "Note: Recruit did not flinch. The Committee finds this concerning."
+  startledComment: "Note: Recruit exhibits elevated flinch response. Adjusting hazard tier."
