@@ -844,15 +844,18 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>The floor this phone walked, in the room frame of the doorway. Answers the new frame id, or null and the reason.</summary>
-        public void SendRoomScan(Vector2 min, Vector2 max, Action<string, string> done)
+        public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, Action<string, string> done)
         {
             if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId)) { done(null, "Not connected to the PC."); return; }
-            StartCoroutine(PutRoomScan(min, max, done));
+            StartCoroutine(PutRoomScan(min, max, path, done));
         }
 
-        IEnumerator PutRoomScan(Vector2 min, Vector2 max, Action<string, string> done)
+        IEnumerator PutRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, Action<string, string> done)
         {
             var body = new JObject { ["min"] = new JArray(min.x, min.y), ["max"] = new JArray(max.x, max.y) };
+            var steps = new JArray();
+            foreach (Vector2 step in path) steps.Add(new JArray(step.x, step.y));
+            body["path"] = steps;
             using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/scan", "PUT"))
             {
                 req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(body.ToString(Formatting.None))) { contentType = "application/json" };
@@ -1839,7 +1842,7 @@ namespace ARPartyHorror.Haunt
             bool found = false;
             foreach (var plane in planes.trackables)
             {
-                if (plane.alignment != PlaneAlignment.HorizontalUp || plane.trackingState != TrackingState.Tracking) continue;
+                if (plane.alignment != PlaneAlignment.HorizontalUp || plane.trackingState != TrackingState.Tracking || plane.subsumedBy != null) continue;
                 var local = plane.transform.InverseTransformPoint(worldPoint);
                 if (!PointInPolygon(new Vector2(local.x, local.z), plane.boundary)) continue;
                 float planeY = plane.transform.TransformPoint(new Vector3(local.x, 0f, local.z)).y;
@@ -1852,7 +1855,7 @@ namespace ARPartyHorror.Haunt
             return found;
         }
 
-        static bool PointInPolygon(Vector2 p, NativeArray<Vector2> poly)
+        internal static bool PointInPolygon(Vector2 p, NativeArray<Vector2> poly)
         {
             int n = poly.Length;
             if (n < 3) return false;

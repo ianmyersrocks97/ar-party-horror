@@ -93,6 +93,8 @@ namespace ARPartyHorror.Haunt
 
         public static IEnumerable<string> Keys => Looks.Keys;
 
+        /// <summary>The walls this phone knows of.</summary>
+        public static List<WallPanel> Walls;
         /// <summary>ALL-STOP and host pause: every monster holds still.</summary>
         public static bool Paused;
 
@@ -197,6 +199,7 @@ namespace ARPartyHorror.Haunt
                 if (away.sqrMagnitude < 0.0001f) away = Vector3.forward;
                 away = away.normalized * room;
                 floor = new Vector3(eye.x + away.x, floor.y, eye.z + away.z);
+                if (Walls != null) floor = WallGuard.Pull(Walls, eye, floor, 0.3f);   // stepping back must not take it through the wall
             }
             Quaternion facing = Quaternion.LookRotation(-away.normalized, Vector3.up);
             float dt = Paused ? 0f : Time.unscaledDeltaTime;

@@ -53,6 +53,15 @@ namespace ARPartyHorror.Haunt.Tutorial
         public bool TappedBy(Ray tap) =>
             Vector3.Distance(tap.origin, Centre) < TapMeters && Vector3.Angle(tap.direction, Centre - tap.origin) < TapDegrees;
 
+        /// <summary>A wall turned up where it stands.</summary>
+        public void KeepIn(RoomScan scan, Vector3 inside)
+        {
+            Vector3 at = WallGuard.Pull(scan.walls, inside, transform.position, Size * 0.5f);
+            if ((at - transform.position).sqrMagnitude > 0.0025f) transform.position = at;
+        }
+
+        private void OnDestroy() { if (transform.parent != null) RoomHauntEffects.Release(transform.parent.gameObject); }   // its anchor
+
         public void Collect()
         {
             if (Collected) return;

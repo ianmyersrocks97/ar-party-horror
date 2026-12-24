@@ -3,6 +3,7 @@ using System.Collections;
 using System.Collections.Generic;
 using System.Text;
 using System.Threading.Tasks;
+using ARPartyHorror.Haunt;
 using ARPartyHorror.Spatial;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
@@ -46,6 +47,7 @@ namespace ARPartyHorror
         public bool Solo { get; private set; }
         /// <summary>The room frame this phone lined itself up with, without a PC map; null when it did not.</summary>
         public string LocalFrame { get; private set; }
+        private ARAnchor doorAnchor;
         private Matrix4x4 localRoomToAr;
         private float nextLocal, pictureAge;
         private bool pictureSeen;
@@ -216,6 +218,7 @@ namespace ARPartyHorror
             if (!IsActive || !Solo || arCamera == null || gameLocation == null || !gameLocation.SetSessionFrame(frame)) return false;
             LocalFrame = frameId = frame;
             localRoomToAr = arFromUnityRoom;
+            PinDoor();
             lastConvention = RoomFrameConvention.RoomRhYUp;
             hasExplicitFrameConvention = true;
             nextLocal = 0f;
@@ -224,9 +227,42 @@ namespace ARPartyHorror
             return true;
         }
 
+        /// <summary>The doorway the scan began in: the one doorway nobody has to detect.</summary>
+        internal bool TryStartDoor(out Doorway door)
+        {
+            door = default;
+            if (LocalFrame == null || !hasAlignment) return false;
+            door = new Doorway { centre = localRoomToAr.GetColumn(3), along = localRoomToAr.GetColumn(0), into = -(Vector3)localRoomToAr.GetColumn(2), width = 0.9f };
+            return true;
+        }
+
+        /// <summary>One real anchor at the doorway carries the whole room, so all its things move together when ARCore corrects itself.</summary>
+        private void PinDoor()
+        {
+            if (doorAnchor != null) Destroy(doorAnchor.gameObject);
+            doorAnchor = null;
+            if (rig == null || rig.GetComponent<ARAnchorManager>() == null || ARSession.state != ARSessionState.SessionTracking) return;
+            var at = new GameObject("Haunt doorway anchor");
+            at.transform.SetPositionAndRotation(localRoomToAr.GetColumn(3), localRoomToAr.rotation);
+            doorAnchor = at.AddComponent<ARAnchor>();
+            doorAnchor.destroyOnRemoval = false;
+        }
+
+        /// <summary>Level, whatever the anchor says: a tilt of one degree lifts the far end of the room off its floor.</summary>
+        public static bool TryLevel(Vector3 position, Quaternion rotation, out Matrix4x4 room)
+        {
+            Vector3 ahead = Vector3.ProjectOnPlane(rotation * Vector3.forward, Vector3.up);
+            room = Matrix4x4.identity;
+            if (ahead.sqrMagnitude < 0.25f) return false;
+            room = Matrix4x4.TRS(position, Quaternion.LookRotation(ahead.normalized, Vector3.up), Vector3.one);
+            return true;
+        }
+
         private void PumpLocal()
         {
             bool tracking = ARSession.state == ARSessionState.SessionTracking;
+            if (tracking && doorAnchor != null && !doorAnchor.pending && doorAnchor.trackingState == TrackingState.Tracking &&
+                TryLevel(doorAnchor.transform.position, doorAnchor.transform.rotation, out Matrix4x4 now)) localRoomToAr = now;
             if (tracking && Time.unscaledTime >= nextLocal)
             {
                 nextLocal = Time.unscaledTime + 1f;
@@ -346,6 +382,7 @@ namespace ARPartyHorror
             origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
             session = rig.AddComponent<ARSession>();
             session.matchFrameRateRequested = false;
+            rig.AddComponent<ARAnchorManager>();
             rig.AddComponent<ARInputManager>();   // starts the phone's motion feed; without it the camera never moves
             ARSession.stateChanged += OnTrackingStateChanged;
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
@@ -1211,6 +1248,8 @@ namespace ARPartyHorror
             if (cameraManager != null) { cameraManager.frameReceived -= OnCameraFrame; cameraManager.frameReceived -= OnPicture; }
             ARSession.stateChanged -= OnTrackingStateChanged;
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
+            if (doorAnchor != null) Destroy(doorAnchor.gameObject);
+            doorAnchor = null;
             if (session != null) session.enabled = false;
             if (rig != null) { rig.SetActive(false); Destroy(rig); }
             rig = null;

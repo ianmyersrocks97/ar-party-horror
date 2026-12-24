@@ -11,6 +11,21 @@ namespace ARPartyHorror.Haunt.Tutorial
         public bool hasFloor;
         public float floorY;
         public readonly List<WallPanel> walls = new List<WallPanel>();
+        public readonly List<Doorway> doors = new List<Doorway>();
+        /// <summary>The middle of every table, counter and low shelf.</summary>
+        public readonly List<Vector3> tables = new List<Vector3>();
+
+        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); }
+
+        public void Copy(RoomScan from)
+        {
+            Clear();
+            hasFloor = from.hasFloor;
+            floorY = from.floorY;
+            walls.AddRange(from.walls);
+            doors.AddRange(from.doors);
+            tables.AddRange(from.tables);
+        }
     }
 
     /// <summary>The only door between the tutorial and AR. Everything behind it can be replaced by a pretend room.</summary>
@@ -27,6 +42,8 @@ namespace ARPartyHorror.Haunt.Tutorial
         /// <summary>Gives the camera back.</summary>
         void Release();
         void Scan(RoomScan into);
+        /// <summary>Ties a thing to the real table or floor under it, so it stays there when the phone corrects its idea of the room.</summary>
+        void Pin(Transform thing);
     }
 
     /// <summary>The phone. Shares a paired session when there is one, otherwise runs AR on this phone alone, without a PC.</summary>
@@ -66,19 +83,31 @@ namespace ARPartyHorror.Haunt.Tutorial
 
         public void Scan(RoomScan into)
         {
-            into.hasFloor = false;
-            into.walls.Clear();
-            var planes = room != null ? room.Planes : null;
-            if (planes == null || Camera == null) return;
-            RoomScares.ReadWalls(planes, into.walls);
-            float below = Camera.transform.position.y - 0.7f;   // higher than that is a table
-            foreach (var plane in planes.trackables)
+            if (room == null || Camera == null) into.Clear();
+            else into.Copy(room.Memory.Scan);
+        }
+
+        public void Pin(Transform thing)
+        {
+            var anchors = Camera != null ? Camera.GetComponentInParent<ARAnchorManager>() : null;
+            if (anchors == null || room == null || room.Planes == null) return;
+            ARPlane under = null;
+            foreach (ARPlane plane in room.Planes.trackables)
             {
                 if (plane.alignment != PlaneAlignment.HorizontalUp || plane.trackingState != TrackingState.Tracking || plane.subsumedBy != null ||
-                    plane.center.y > below || into.hasFloor && plane.center.y >= into.floorY) continue;
-                into.hasFloor = true;
-                into.floorY = plane.center.y;
+                    plane.center.y > thing.position.y || under != null && plane.center.y <= under.center.y) continue;
+                Vector3 at = plane.transform.InverseTransformPoint(thing.position);
+                if (OfferingGroundSnap.PointInPolygon(new Vector2(at.x, at.z), plane.boundary)) under = plane;
             }
+            ARAnchor anchor = under != null ? anchors.AttachAnchor(under, new Pose(thing.position, Quaternion.identity)) : null;
+            if (anchor == null)
+            {
+                var free = new GameObject("Haunt anchor");
+                free.transform.position = thing.position;
+                anchor = free.AddComponent<ARAnchor>();
+            }
+            anchor.destroyOnRemoval = false;   // ARCore giving up on it must not take the thing away
+            thing.SetParent(anchor.transform, true);
         }
     }
 
@@ -97,10 +126,12 @@ namespace ARPartyHorror.Haunt.Tutorial
         public void Keep() { Released = false; }
         public void Retry() { Retries++; Problem = null; }
         public void Release() { Released = true; }
+        public int Pinned { get; private set; }
+        public void Pin(Transform thing) { Pinned++; }
 
         public void Scan(RoomScan into)
         {
-            into.walls.Clear();
+            into.Clear();
             into.hasFloor = Floor;
             into.floorY = 0f;
             if (!Walls) return;
@@ -113,6 +144,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             Wall(into, Half, Half, Half, -Half);
             Wall(into, Half, -Half, -Half, -Half);
             Wall(into, -Half, -Half, -Half, Half);
+            DoorwayFinder.All(into.walls, into.doors);
         }
 
         private static void Wall(RoomScan into, float x0, float z0, float x1, float z1) => into.walls.Add(new WallPanel
@@ -136,7 +168,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         public static RoomAnchor FindAnchor(RoomScan scan, Vector3 eye, Vector3 forward)
         {
             float floor = Floor(scan, eye);
-            if (DoorwayFinder.TryFind(scan.walls, eye, forward, out Doorway door))
+            if (DoorwayFinder.TryPick(scan.doors, eye, forward, out Doorway door))
                 return new RoomAnchor { kind = AnchorKind.Doorway, feet = new Vector3(door.centre.x, floor, door.centre.z) + door.into * 0.15f };
             if (TryCorner(scan.walls, eye, out Vector3 corner))
                 return new RoomAnchor { kind = AnchorKind.Corner, feet = new Vector3(corner.x, floor, corner.z) };
@@ -159,6 +191,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             for (int i = 0; i < walls.Count; i++)
                 for (int j = i + 1; j < walls.Count; j++)
                 {
+                    if (walls[i].fresh || walls[j].fresh) continue;
                     Vector2 a = Flat(walls[i].a), b = Flat(walls[i].b), c = Flat(walls[j].a), d = Flat(walls[j].b);
                     Vector2 one = (b - a).normalized, two = (d - c).normalized;
                     float cross = Cross(one, two);
@@ -166,13 +199,16 @@ namespace ARPartyHorror.Haunt.Tutorial
                     Vector2 at = a + one * (Cross(c - a, two) / cross);
                     if (Mathf.Min((at - a).magnitude, (at - b).magnitude) > 0.6f || Mathf.Min((at - c).magnitude, (at - d).magnitude) > 0.6f) continue;
                     Vector2 back = from - at;
-                    if (back.magnitude < 1.6f || back.magnitude > MaxMeters || back.magnitude >= best) continue;
+                    if (Outside(walls[i], back) || Outside(walls[j], back)) continue;   // the outer edge of a chimney or of another room
+                    if (back.magnitude < 1.3f || back.magnitude > MaxMeters || back.magnitude >= best) continue;
                     best = back.magnitude;
                     at += back.normalized * 0.45f;   // in the corner, not in the walls
                     found = new Vector3(at.x, 0f, at.y);
                 }
             return best < float.MaxValue;
         }
+
+        private static bool Outside(WallPanel wall, Vector2 toEye) => Vector2.Dot(Flat(wall.inward), toEye) < 0f;
 
         /// <summary>Free metres in a direction before a known wall, leaving room to stand in front of it.</summary>
         public static float Reach(RoomScan scan, Vector3 eye, Vector3 direction, float wanted)
@@ -185,12 +221,15 @@ namespace ARPartyHorror.Haunt.Tutorial
                 float cross = Cross(way, along);
                 if (Mathf.Abs(cross) < 0.0001f) continue;
                 float range = Cross(a - from, along) / cross, part = Cross(a - from, way) / cross;
-                if (range > 0f && part > -0.05f && part < 1.05f) reach = Mathf.Min(reach, range - FromWall);
+                if (range > 0f && part * along.magnitude > -WallGuard.Slack && (part - 1f) * along.magnitude < WallGuard.Slack) reach = Mathf.Min(reach, range - FromWall);
             }
             return Mathf.Max(reach, 0f);
         }
 
-        /// <summary>On the floor in that direction, turned up to 40 degrees when the wall is too near.</summary>
+        /// <summary>
+        /// On the floor in that direction, turned up to 40 degrees when the wall is too near. A direction with no known wall is only
+        /// tried then: it may just be a wall nobody has looked at.
+        /// </summary>
         public static Vector3 Spot(RoomScan scan, Vector3 eye, Vector3 direction, float wanted)
         {
             float far = -1f;
@@ -200,10 +239,26 @@ namespace ARPartyHorror.Haunt.Tutorial
                 Vector3 way = Quaternion.Euler(0f, turn, 0f) * new Vector3(direction.x, 0f, direction.z).normalized;
                 float reach = Reach(scan, eye, way, wanted);
                 if (reach > far + 0.05f) { far = reach; best = way; }
+                if (far >= 1f) break;
             }
             Vector3 at = eye + best * Mathf.Max(far, 0.5f);
             at.y = Floor(scan, eye);
-            return at;
+            return WallGuard.Pull(scan.walls, eye, at, FromWall - WallGuard.Margin);
+        }
+
+        /// <summary>The nearest real table that is within reach and not behind a wall.</summary>
+        public static bool TryTable(RoomScan scan, Vector3 eye, out Vector3 found)
+        {
+            found = default;
+            float best = 3.5f;
+            foreach (Vector3 table in scan.tables)
+            {
+                float away = (Flat(table) - Flat(eye)).magnitude;
+                if (away < 1f || away >= best || (WallGuard.Pull(scan.walls, eye, table, 0.1f) - table).sqrMagnitude > 0.01f) continue;
+                best = away;
+                found = table;
+            }
+            return best < 3.5f;
         }
 
         public static float Floor(RoomScan scan, Vector3 eye) => scan.hasFloor ? scan.floorY : eye.y - 1.4f;

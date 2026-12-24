@@ -1,3 +1,5 @@
+using System.Collections.Generic;
+using System.Linq;
 using ARPartyHorror.Haunt.Bodycam;
 using ARPartyHorror.Haunt.Tutorial;
 using UnityEngine;
@@ -13,7 +15,12 @@ namespace ARPartyHorror.Haunt
     public sealed class RoomWalk
     {
         /// <summary>The player's body and an arm's length count as floor too.</summary>
-        public const float Reach = 0.4f, EyeHeight = 1.4f;
+        public const float Reach = 0.4f, EyeHeight = 1.4f, StepMeters = 0.25f;
+        public const int MostSteps = 256;   // what the PC takes: about 16 square metres, every quarter metre of them
+
+        private readonly List<Vector2> path = new List<Vector2>();
+        /// <summary>Where the player's body really was, in the room's own frame. The PC puts its places on these.</summary>
+        public IReadOnlyList<Vector2> Path => path;
 
         public Matrix4x4 ArFromRoom { get; private set; } = Matrix4x4.identity;
         public Vector2 Min { get; private set; }
@@ -33,6 +40,8 @@ namespace ARPartyHorror.Haunt
             ArFromRoom = Matrix4x4.TRS(new Vector3(eye.x, floorY, eye.z), Quaternion.LookRotation(ahead), Vector3.one);
             Min = Vector2.one * -Reach;
             Max = Vector2.one * Reach;
+            path.Clear();
+            path.Add(Vector2.zero);
         }
 
         /// <summary>The floor is often found a little later than the doorway.</summary>
@@ -48,12 +57,15 @@ namespace ARPartyHorror.Haunt
             Vector3 at = ArFromRoom.inverse.MultiplyPoint3x4(eye);
             Min = Vector2.Min(Min, new Vector2(at.x - Reach, at.z - Reach));
             Max = Vector2.Max(Max, new Vector2(at.x + Reach, at.z + Reach));
+            var here = new Vector2(at.x, at.z);
+            if (path.Count < MostSteps && !path.Exists(p => (p - here).sqrMagnitude < StepMeters * StepMeters)) path.Add(here);
         }
 
         /// <summary>The PC looks into the room along -Z.</summary>
         public (Vector2 min, Vector2 max) ForHost() => (new Vector2(Min.x, -Max.y), new Vector2(Max.x, -Min.y));
 
-        public Vector3 Corner(int i) => ArFromRoom.MultiplyPoint3x4(new Vector3(i == 0 || i == 3 ? Min.x : Max.x, 0.02f, i < 2 ? Min.y : Max.y));
+        public IEnumerable<Vector2> PathForHost() => path.Select(p => new Vector2(p.x, -p.y));
+        public Vector3 OnFloor(Vector2 p) => ArFromRoom.MultiplyPoint3x4(new Vector3(p.x, 0.02f, p.y));
     }
 
     /// <summary>
@@ -194,7 +206,7 @@ namespace ARPartyHorror.Haunt
             Set(words, problem ?? (door
                 ? joining ? "Stand in the same doorway as the first player. Hold the phone up, look straight into the room, tap I'M HERE."
                           : "Stand in the doorway. Hold the phone up, look straight into the room, tap START."
-                : "Walk once around the floor you will play on. The line on the floor grows with you."));
+                : "Walk once around the floor you will play on. Things only appear where you have walked."));
             Set(hint, trouble ?? (problem != null ? "" : !ready ? Waiting(cam != null) :
                 step == Step.Sending ? "Telling the PC..." :
                 door ? "Ready." : walk.Size.x.ToString("0.0") + " x " + walk.Size.y.ToString("0.0") + " m so far. Finish whenever you like."));
@@ -235,7 +247,7 @@ namespace ARPartyHorror.Haunt
             {
                 step = Step.Sending;
                 (Vector2 min, Vector2 max) = walk.ForHost();
-                client.SendRoomScan(min, max, LineUp);
+                client.SendRoomScan(min, max, walk.PathForHost(), LineUp);
             }
         }
 
@@ -264,11 +276,11 @@ namespace ARPartyHorror.Haunt
                 outline.material = new Material(Shader.Find("Sprites/Default"));
                 outline.startColor = outline.endColor = new Color(0.75f, 0.55f, 1f);
                 outline.widthMultiplier = 0.05f;
-                outline.useWorldSpace = outline.loop = true;
-                outline.positionCount = 4;
+                outline.useWorldSpace = true;
             }
             outline.enabled = true;
-            for (int i = 0; i < 4; i++) outline.SetPosition(i, walk.Corner(i));
+            outline.positionCount = walk.Path.Count;
+            for (int i = 0; i < walk.Path.Count; i++) outline.SetPosition(i, walk.OnFloor(walk.Path[i]));
         }
 
         private static void Show(GameObject thing, bool on) { if (thing.activeSelf != on) thing.SetActive(on); }

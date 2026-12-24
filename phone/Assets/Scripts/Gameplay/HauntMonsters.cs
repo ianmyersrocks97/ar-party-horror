@@ -99,7 +99,7 @@ namespace ARPartyHorror.Haunt
     public sealed class HauntMonsters : MonoBehaviour
     {
         public const int MaxMonsters = 12;
-        private const float WalkSpeed = 1.4f;
+        private const float WalkSpeed = 1.4f, PropMeters = 0.32f;
 
         [SerializeField] private MinotaurClient client;
         [SerializeField] private RoomLocationTracker tracker;
@@ -120,6 +120,7 @@ namespace ARPartyHorror.Haunt
         private readonly List<PropSighting> props = new List<PropSighting>();
         private readonly List<ThingBody> propBodies = new List<ThingBody>();
         private object readFrom;
+        private Vector3 middle;
 
         private void OnEnable()
         {
@@ -154,6 +155,7 @@ namespace ARPartyHorror.Haunt
             foreach (Slot slot in slots)
                 if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
             if (!show) { HideProps(0); return; }
+            FindMiddle();
             PlaceProps();
 
             crowd.Clear();
@@ -164,7 +166,7 @@ namespace ARPartyHorror.Haunt
                 if (!TryLocate(m.nodeId, out Vector3 floor)) { Hide(slot); continue; }
                 crowd.TryGetValue(m.nodeId, out int n);
                 crowd[m.nodeId] = n + 1;
-                if (n > 0) floor += Quaternion.Euler(0f, n * 137.5f, 0f) * Vector3.forward * (0.45f + 0.12f * n); // spread a crowd out
+                if (n > 0) floor = Beside(floor, n, 0.45f + 0.12f * n, 0.3f); // spread a crowd out
                 if (slot.owner == null)
                 {
                     slot.owner = new GameObject("Haunt Monster");
@@ -197,11 +199,38 @@ namespace ARPartyHorror.Haunt
                 }
                 ThingBody body = propBodies[used++];
                 if (!body.gameObject.activeSelf) body.gameObject.SetActive(true);
-                body.Show(prop.slug, 0.32f);
+                body.Show(prop.slug, PropMeters);
                 // A ring round the spot, knee to waist high, so nothing hides inside a monster or another object.
-                body.Place(floor + Quaternion.Euler(0f, 60f + n * 137.5f, 0f) * Vector3.forward * (0.32f + 0.05f * n) + Vector3.up * (0.55f + 0.09f * (n % 3)));
+                body.Place(Beside(floor, n, 0.32f + 0.05f * n, PropMeters * 0.5f) + Vector3.up * (0.55f + 0.09f * (n % 3)));
             }
             HideProps(used);
+        }
+
+        /// <summary>
+        /// Next to a place, fanned out towards the middle of the room and never in a known wall. The place itself is floor somebody
+        /// walked on, so it tells which side of a wall is inside.
+        /// </summary>
+        private Vector3 Beside(Vector3 floor, int n, float away, float extent)
+        {
+            Vector3 at = floor + Fan(middle - floor, n) * away;
+            return MonsterBody.Walls != null ? WallGuard.Pull(MonsterBody.Walls, floor, at, extent) : at;
+        }
+
+        public static Vector3 Fan(Vector3 inwards, int n)
+        {
+            inwards.y = 0f;
+            if (inwards.sqrMagnitude < 0.04f) return Quaternion.Euler(0f, 60f + n * 137.5f, 0f) * Vector3.forward;   // in the middle: all round
+            float turn = (n + 1) / 2 % 3 * 40f * (n % 2 == 0 ? 1f : -1f);
+            return Quaternion.Euler(0f, turn, 0f) * inwards.normalized;
+        }
+
+        private void FindMiddle()
+        {
+            Vector3 sum = Vector3.zero;
+            int count = 0;
+            foreach (RoomNodeBindingV2 node in poseSource.ActivePackage.nodeBindings)
+                if (node != null && !node.forbidden && TryLocate(node.nodeId, out Vector3 at)) { sum += at; count++; }
+            middle = count > 0 ? sum / count : Vector3.zero;
         }
 
         private void HideProps(int from)

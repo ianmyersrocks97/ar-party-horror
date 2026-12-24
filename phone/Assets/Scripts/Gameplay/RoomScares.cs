@@ -86,6 +86,10 @@ namespace ARPartyHorror.Haunt
     {
         public Vector3 a, b;
         public float bottom, top;
+        /// <summary>Towards the side it was first seen from; zero when nobody knows.</summary>
+        public Vector3 inward;
+        /// <summary>Seen for less than a second: good enough to keep things out of it, not to call it a corner.</summary>
+        public bool fresh;
     }
 
     public struct Doorway
@@ -97,17 +101,46 @@ namespace ARPartyHorror.Haunt
     /// <summary>An opening is a person-wide gap between two detected walls that stand in one line.</summary>
     public static class DoorwayFinder
     {
-        public const float MinWidth = 0.6f, MaxWidth = 1.5f, MaxMeters = 5f, MinMeters = 1.2f;
+        public const float MinWidth = 0.6f, MaxWidth = 1.8f, MaxMeters = 5f, MinMeters = 1.2f;
 
         public static bool TryFind(List<WallPanel> walls, Vector3 eye, Vector3 forward, out Doorway found)
         {
+            var all = new List<Doorway>();
+            All(walls, all);
+            return TryPick(all, eye, forward, out found);
+        }
+
+        /// <summary>The doorway nearest to where the phone points, from where the player can look through it.</summary>
+        public static bool TryPick(List<Doorway> doors, Vector3 eye, Vector3 forward, out Doorway found)
+        {
             found = default;
             float best = float.MaxValue;
+            foreach (Doorway one in doors)
+            {
+                Doorway door = one;
+                Vector3 to = Flat(door.centre) - Flat(eye);
+                float distance = to.magnitude;
+                if (distance < MinMeters || distance > MaxMeters) continue;
+                if (Vector3.Dot(door.into, to) < 0f) door.into = -door.into;
+                // Seen almost edge-on there is nothing to look through.
+                if (Vector3.Dot(door.into, to / distance) < 0.35f) continue;
+                float angle = Vector3.Angle(Flat(forward), to);
+                if (angle >= best) continue;
+                best = angle;
+                found = door;
+            }
+            return best < float.MaxValue;
+        }
+
+        /// <summary>Every opening the walls show, wherever the player is.</summary>
+        public static void All(List<WallPanel> walls, List<Doorway> into)
+        {
             for (int i = 0; i < walls.Count; i++)
                 for (int j = i + 1; j < walls.Count; j++)
                 {
                     WallPanel one = walls[i], two = walls[j];
                     if (Mathf.Min(one.top, two.top) - Mathf.Max(one.bottom, two.bottom) < 0.3f) continue;
+                    if (one.inward != Vector3.zero && two.inward != Vector3.zero && Vector3.Dot(one.inward, two.inward) < 0.7f) continue;   // of two rooms
                     for (int k = 0; k < 4; k++)
                     {
                         Vector3 near = Flat(k < 2 ? one.a : one.b), far = Flat(k < 2 ? one.b : one.a);
@@ -118,20 +151,23 @@ namespace ARPartyHorror.Haunt
                         // Both walls must run on in the gap's own direction, away from each other.
                         Vector3 along = gap / width;
                         if (Vector3.Dot((near - far).normalized, along) < 0.966f || Vector3.Dot((far2 - near2).normalized, along) < 0.966f) continue;
-                        Vector3 centre = (near + near2) * 0.5f, to = centre - Flat(eye);
-                        float distance = to.magnitude;
-                        if (distance < MinMeters || distance > MaxMeters) continue;
-                        Vector3 into = Vector3.Cross(Vector3.up, along);
-                        if (Vector3.Dot(into, to) < 0f) into = -into;
-                        // Seen almost edge-on there is nothing to look through.
-                        if (Vector3.Dot(into, to / distance) < 0.35f) continue;
-                        float angle = Vector3.Angle(Flat(forward), to);
-                        if (angle >= best) continue;
-                        best = angle;
-                        found = new Doorway { centre = centre, along = along, into = into, width = width };
+                        Vector3 centre = (near + near2) * 0.5f;
+                        if (Closed(walls, centre)) continue;
+                        into.Add(new Doorway { centre = centre, along = along, into = Vector3.Cross(Vector3.up, along), width = width });
                     }
                 }
-            return best < float.MaxValue;
+        }
+
+        /// <summary>A third piece of wall runs across the gap.</summary>
+        private static bool Closed(List<WallPanel> walls, Vector3 centre)
+        {
+            foreach (WallPanel wall in walls)
+            {
+                Vector3 a = Flat(wall.a), run = Flat(wall.b) - a;
+                float part = Vector3.Dot(centre - a, run) / Mathf.Max(run.sqrMagnitude, 0.0001f);
+                if (part > 0f && part < 1f && (a + run * part - centre).sqrMagnitude < 0.0225f) return true;
+            }
+            return false;
         }
 
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
@@ -154,7 +190,7 @@ namespace ARPartyHorror.Haunt
 
         private readonly System.Random random = new System.Random();
         private readonly SteadyHand hand = new SteadyHand();
-        private readonly List<WallPanel> walls = new List<WallPanel>();
+        private readonly List<Doorway> doors = new List<Doorway>();
         private readonly RoomEar ear = new RoomEar();
         private MinotaurClient client;
         private RoomLocationTracker tracker;
@@ -285,9 +321,10 @@ namespace ARPartyHorror.Haunt
                 feet = Beside(eye, forward, 100f, 160f);
                 return RoomScareLogic.StatueFits(view) && Appear(scare, StatueKey, eye, forward, false, true);
             }
-            walls.Clear();
-            if (room != null && room.Planes != null) ReadWalls(room.Planes, walls);
-            return DoorwayFinder.TryFind(walls, eye, forward, out Doorway opening) && BeginDoorway(opening, eye, forward);
+            doors.Clear();
+            if (room != null) doors.AddRange(room.Memory.Scan.doors);
+            if (tracker != null && tracker.TryStartDoor(out Doorway start)) doors.Add(start);   // the one the scan began in needs no finding
+            return DoorwayFinder.TryPick(doors, eye, forward, out Doorway opening) && BeginDoorway(opening, eye, forward);
         }
 
         public bool BeginDoorway(Doorway opening, Vector3 eye, Vector3 forward)
@@ -449,28 +486,29 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        internal static void ReadWalls(ARPlaneManager planes, List<WallPanel> walls)
+        /// <summary>A wall plane seen from above. The outline is ARCore's own, so it ends before the wall does.</summary>
+        internal static bool TryPanel(ARPlane plane, Vector3 eye, out WallPanel panel)
         {
-            foreach (var plane in planes.trackables)
+            panel = default;
+            Vector3 along = Vector3.Cross(Vector3.up, plane.normal);
+            if (along.sqrMagnitude < 0.5f || plane.boundary.Length < 3) return false;
+            along.Normalize();
+            Vector3 centre = plane.center;
+            float left = 0f, right = 0f, bottom = float.MaxValue, top = float.MinValue;
+            foreach (Vector2 corner in plane.boundary)
             {
-                if (plane.alignment != PlaneAlignment.Vertical || plane.trackingState != TrackingState.Tracking || plane.subsumedBy != null) continue;
-                Vector3 along = Vector3.Cross(Vector3.up, plane.normal);
-                if (along.sqrMagnitude < 0.5f || plane.boundary.Length < 3) continue;
-                along.Normalize();
-                Vector3 centre = plane.center;
-                float left = 0f, right = 0f, bottom = float.MaxValue, top = float.MinValue;
-                foreach (Vector2 corner in plane.boundary)
-                {
-                    Vector3 at = plane.transform.TransformPoint(new Vector3(corner.x, 0f, corner.y));
-                    float x = Vector3.Dot(at - centre, along);
-                    left = Mathf.Min(left, x);
-                    right = Mathf.Max(right, x);
-                    bottom = Mathf.Min(bottom, at.y);
-                    top = Mathf.Max(top, at.y);
-                }
-                if (right - left < 0.3f) continue;
-                walls.Add(new WallPanel { a = centre + along * left, b = centre + along * right, bottom = bottom, top = top });
+                Vector3 at = plane.transform.TransformPoint(new Vector3(corner.x, 0f, corner.y));
+                float x = Vector3.Dot(at - centre, along);
+                left = Mathf.Min(left, x);
+                right = Mathf.Max(right, x);
+                bottom = Mathf.Min(bottom, at.y);
+                top = Mathf.Max(top, at.y);
             }
+            if (right - left < 0.3f) return false;
+            Vector3 inward = Vector3.Cross(along, Vector3.up);
+            if (Vector3.Dot(inward, eye - centre) < 0f) inward = -inward;
+            panel = new WallPanel { a = centre + along * left, b = centre + along * right, bottom = bottom, top = top, inward = inward };
+            return true;
         }
 
         private Vector3 Beside(Vector3 eye, Vector3 forward, float from, float to)

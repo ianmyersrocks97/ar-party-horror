@@ -1,7 +1,7 @@
 {
     "name": "Haunt.Tests.EditMode",
     "rootNamespace": "ARPartyHorror.Tests",
-    "references": [
+    "references": ["Unity.XR.ARSubsystems", 
         "UnityEngine.TestRunner",
         "UnityEditor.TestRunner",
         "Unity.XR.ARFoundation",

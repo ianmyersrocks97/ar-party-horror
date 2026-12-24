@@ -55,7 +55,8 @@ namespace ARPartyHorror.Haunt.Tutorial
         private IARRoomProvider provider;
         private CommitteePrankSO[] pranks = new CommitteePrankSO[0];
         private Camera cam;
-        private float age, armedFor, hush, prankAge, prankSeen, commentAge = 99f, darkness;
+        private Vector3 scannedFrom;
+        private float age, nextLook, armedFor, hush, prankAge, prankSeen, commentAge = 99f, darkness;
         private bool darknessKept, figureShown, figureDone, measuring;
         private GameObject figure, effect;
         private AudioSource sound, voice;
@@ -168,7 +169,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         {
             Clear();
             Enter(TutorialPhase.RoomCalibration);
-            Say("scan", "Turn slowly, all the way around. Show the Committee your walls, your floor and one doorway. This is for workspace safety.");
+            Say("scan", "Turn slowly, all the way around. Show the Committee your walls, your floor and one doorway. This is for workspace safety.\nTake a few steps as you turn: walls show up when you move.");
         }
 
         private void AdvanceScan(Vector3 eye, Vector3 forward)
@@ -188,8 +189,13 @@ namespace ARPartyHorror.Haunt.Tutorial
             foreach (var item in Items)
             {
                 Vector3 way = Quaternion.Euler(0f, item.fromDoor, 0f) * new Vector3(door.x, 0f, door.z);
-                items.Add(TutorialItem.Create(item.title, item.slug, TutorialRoom.Spot(scan, eye, way, 1.8f)));
+                // The clipboard lies on a real table when there is one.
+                Vector3 feet = items.Count == 0 && TutorialRoom.TryTable(scan, eye, out Vector3 table)
+                    ? table + Vector3.up * (TutorialItem.Size * 0.6f - TutorialItem.Height) : TutorialRoom.Spot(scan, eye, way, 1.8f);
+                items.Add(TutorialItem.Create(item.title, item.slug, feet));
+                provider.Pin(items[items.Count - 1].transform);
             }
+            scannedFrom = eye;
             Enter(TutorialPhase.CollectionAndPranks);
             if (anchor.kind == AnchorKind.Doorway) Note("scan-doorway", "Workspace verified. One doorway on file. Do not worry about the doorway.");
             else if (anchor.kind == AnchorKind.Corner) Note("scan-corner", "Workspace verified. No doorway found. A corner has been designated instead.");
@@ -202,6 +208,12 @@ namespace ARPartyHorror.Haunt.Tutorial
         private void AdvanceCollection(float dt, Vector3 eye, Vector3 forward, Heard heard, float level)
         {
             armedFor += dt;
+            if (age >= nextLook)
+            {
+                nextLook = age + 0.5f;
+                provider.Scan(scan);   // walls are often found only when the player looks at what is in front of them
+                for (int i = Collected; i < items.Count; i++) items[i].KeepIn(scan, scannedFrom);
+            }
             hush = Speaking || speech.Count > 0 ? 0f : hush + dt;
             for (int i = Collected; i < items.Count; i++)
             {
@@ -267,7 +279,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             way.Normalize();
             if (prank.anchorTarget == PrankAnchor.InView) way *= Mathf.Max(1.3f, TutorialRoom.Reach(scan, eye, way, 1.7f));   // straight ahead, or it is off the screen
             else way *= -1.5f;
-            return new Vector3(eye.x + way.x, TutorialRoom.Floor(scan, eye), eye.z + way.z);
+            return WallGuard.Pull(scan.walls, eye, new Vector3(eye.x + way.x, TutorialRoom.Floor(scan, eye), eye.z + way.z), 0.3f);
         }
 
         private void Fire(CommitteePrankSO prank, Vector3 eye, Vector3 forward)
@@ -405,7 +417,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         private void Enter(TutorialPhase next)
         {
             Phase = next;
-            age = 0f;
+            age = nextLook = 0f;
             onPhaseChanged.Invoke(next);
         }
 

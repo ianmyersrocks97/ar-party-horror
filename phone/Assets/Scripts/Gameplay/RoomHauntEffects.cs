@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using ARPartyHorror.Haunt.Bodycam;
+using ARPartyHorror.Haunt.Tutorial;
 using Unity.XR.CoreUtils;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -139,7 +140,7 @@ namespace ARPartyHorror.Haunt
     public sealed class RoomHauntEffects : MonoBehaviour
     {
         public const string SurfaceShader = "Hidden/Haunt/RoomSurface", SpiritShader = "Hidden/Haunt/Spirit";
-        private const float FloorBelowEye = 1.4f, SpiritMeters = 2.4f, TurnCooldownSeconds = 25f;
+        private const float LookSeconds = 0.2f, SpiritMeters = 2.4f, TurnCooldownSeconds = 25f;
         private static readonly int ModeId = Shader.PropertyToID("_Mode"), AgeId = Shader.PropertyToID("_Age"),
             LevelId = Shader.PropertyToID("_Level"), SizeId = Shader.PropertyToID("_Size"), SeedId = Shader.PropertyToID("_Seed"),
             FormId = Shader.PropertyToID("_Form"), ScatterId = Shader.PropertyToID("_Scatter");
@@ -158,7 +159,7 @@ namespace ARPartyHorror.Haunt
         private GameObject surface, spirit;
         private Material surfaceMaterial, spiritMaterial;
         private Mesh spiritMesh;
-        private float clock, surfaceAge, spiritAge, spiritFormSeconds, scatterAge;
+        private float looked, clock, surfaceAge, spiritAge, spiritFormSeconds, scatterAge;
         private float nextSurface = 6f, nextSpirit = 14f, nextTurn;
 
         public bool SurfaceShowing => surface != null && surface.activeSelf;
@@ -166,6 +167,8 @@ namespace ARPartyHorror.Haunt
         public bool SpiritScattering => SpiritShowing && scatterAge >= 0f;
         public Vector3 SpiritFeet => spirit.transform.position;
         public ARPlaneManager Planes => planes;
+        /// <summary>Walls, floor and doorways, kept while the phone spins. Shared by everything that places something.</summary>
+        public RoomMemory Memory { get; } = new RoomMemory();
         /// <summary>When this phone last whispered (unscaled time), so its own microphone can ignore it.</summary>
         public float WhisperedAt { get; private set; } = -100f;
 
@@ -180,6 +183,12 @@ namespace ARPartyHorror.Haunt
         {
             Camera tracked = tracker != null ? tracker.TrackedCamera : null;
             if (tracked != cam) UseCamera(tracked);
+            if (cam != null && planes != null && ARSession.state == ARSessionState.SessionTracking &&
+                (looked += Mathf.Min(Time.unscaledDeltaTime, 0.1f)) >= LookSeconds)
+            {
+                Memory.Read(planes, cam.transform.position, looked);
+                looked = 0f;
+            }
             if (cam == null || client == null || !RoomHauntLogic.Allowed(client.View, client.ActionsPaused))
             {
                 HideAll();
@@ -209,6 +218,8 @@ namespace ARPartyHorror.Haunt
             cameraManager = null;
             planes = null;
             dark.Clear();
+            Memory.Clear();
+            MonsterBody.Walls = Memory.Scan.walls;
             if (cam == null) return;
 
             cameraManager = cam.GetComponent<ARCameraManager>();
@@ -389,28 +400,8 @@ namespace ARPartyHorror.Haunt
             return true;
         }
 
-        /// <summary>Standing room in that direction: on the detected floor, in front of a detected wall.</summary>
-        public Vector3 FeetTowards(Vector3 eye, Vector3 direction)
-        {
-            float reach = SpiritMeters, floor = eye.y - FloorBelowEye;
-            if (planes != null)
-            {
-                float lowest = float.MaxValue;
-                foreach (var plane in planes.trackables)
-                {
-                    if (plane.trackingState != TrackingState.Tracking) continue;
-                    if (plane.alignment == PlaneAlignment.HorizontalUp) lowest = Mathf.Min(lowest, plane.center.y);
-                    else if (plane.alignment == PlaneAlignment.Vertical &&
-                        plane.infinitePlane.Raycast(new Ray(eye, direction), out float wall) &&
-                        Vector3.Distance(eye + direction * wall, plane.center) < Mathf.Max(plane.size.x, plane.size.y))
-                        reach = Mathf.Min(reach, wall - 0.35f);
-                }
-                if (lowest < eye.y - 0.7f) floor = lowest;   // higher than that is a table, not the floor
-            }
-            Vector3 at = eye + direction * Mathf.Max(reach, 1f);
-            at.y = floor;
-            return at;
-        }
+        /// <summary>Standing room in that direction: on the known floor, in front of every known wall.</summary>
+        public Vector3 FeetTowards(Vector3 eye, Vector3 direction) => TutorialRoom.Spot(Memory.Scan, eye, direction, SpiritMeters);
 
         public void Whisper(Vector3 at, float volume)
         {
