@@ -98,6 +98,7 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>When something last came out of the speaker that a microphone could take for a voice (unscaled time).</summary>
         public static float SpokeAt { get; private set; } = -100f;
+        public static void MarkSpoke() { SpokeAt = Time.unscaledTime; }
 
         public static bool Off
         {

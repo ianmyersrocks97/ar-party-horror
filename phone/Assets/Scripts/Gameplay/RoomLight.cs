@@ -127,7 +127,8 @@ namespace ARPartyHorror.Haunt
         private Light lamp;
         private AtmosphereMessage message;
         private float level = 0.5f, kelvin = RoomLightLogic.NeutralKelvin, shownLevel = 0.5f, shownKelvin = RoomLightLogic.NeutralKelvin, nextReport, darkHold;
-        private bool hasLight, wasPlaced, blackoutNotified;
+        private bool hasLight, wasPlaced;
+        private int lastBlackoutId = -1;
 
         /// <summary>Fires once at peak darkness of a host-synchronized blackout (for Blackout "Musical Chairs").</summary>
         public event System.Action BlackoutPeak;
@@ -159,7 +160,7 @@ namespace ARPartyHorror.Haunt
             BodycamDarknessSettings.RoomLight = 1f;
             BodycamDarknessSettings.Interference = 0f;
             BodycamDarknessSettings.EnvironmentDepthTexture = null;
-            BodycamDarknessSettings.HumanStencilTexture = null;
+            BodycamDarknessSettings.HasDisplayMatrix = false;
             Shader.SetGlobalVector(RoomId, Vector4.zero);
         }
 
@@ -177,7 +178,7 @@ namespace ARPartyHorror.Haunt
             occlusionManager = cam != null ? cam.GetComponent<AROcclusionManager>() : null;
             hasLight = wasPlaced = false;
             BodycamDarknessSettings.EnvironmentDepthTexture = null;
-            BodycamDarknessSettings.HumanStencilTexture = null;
+            BodycamDarknessSettings.HasDisplayMatrix = false;
             Shader.SetGlobalVector(LampId, Vector4.zero);
             if (lamp != null) lamp.enabled = false;
             if (cameraManager == null) return;
@@ -189,6 +190,11 @@ namespace ARPartyHorror.Haunt
 
         private void OnFrame(ARCameraFrameEventArgs args)
         {
+            if (args.displayMatrix.HasValue)
+            {
+                BodycamDarknessSettings.DisplayMatrix = args.displayMatrix.Value;
+                BodycamDarknessSettings.HasDisplayMatrix = true;
+            }
             var light = args.lightEstimation;
             float? seen = RoomLightLogic.Level(light);
             if (seen.HasValue) { level = seen.Value; hasLight = true; }
@@ -234,14 +240,14 @@ namespace ARPartyHorror.Haunt
                 ? RoomLightLogic.Override(message.effect, hostNow, mixer != null && mixer.KidMode) : 1f;
             BodycamDarknessSettings.RoomLight = roomLight;
             BodycamDarknessSettings.EnvironmentDepthTexture = occlusionManager != null ? occlusionManager.environmentDepthTexture : null;
-            BodycamDarknessSettings.HumanStencilTexture = occlusionManager != null ? occlusionManager.humanStencilTexture : null;
 
-            if (playing && roomLight <= 0.30f)
+            int effectId = message?.effect != null ? message.effect.id : -1;
+            if (playing && roomLight <= 0.30f && effectId >= 0)
             {
                 darkHold += Time.unscaledDeltaTime;
-                if (darkHold >= 0.75f && !blackoutNotified) { blackoutNotified = true; BlackoutPeak?.Invoke(); }
+                if (darkHold >= 0.75f && lastBlackoutId != effectId) { lastBlackoutId = effectId; BlackoutPeak?.Invoke(); }
             }
-            else { darkHold = 0f; blackoutNotified = false; }
+            else { darkHold = 0f; }
 
             float ease = 1f - Mathf.Exp(-3f * Time.unscaledDeltaTime);
             shownLevel = Mathf.Lerp(shownLevel, message != null ? message.roomBaseline : level, ease);

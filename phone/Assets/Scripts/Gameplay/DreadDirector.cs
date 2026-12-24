@@ -11,8 +11,8 @@ namespace ARPartyHorror.Haunt
 
     /// <summary>
     /// Pure-C# psychological tension &amp; pacing state machine (EditMode testable).
-    /// Drives earned silences (Hush -> SetSilence), false-relief fakeouts (30%), and escalating horror beats
-    /// instead of isolated random timers.
+    /// Drives earned silences (Hush -> SetSilence), false-relief fakeouts (30%), weighted non-repeating channel picks,
+    /// and escalating horror beats instead of isolated random timers.
     /// </summary>
     public sealed class DreadStateMachine
     {
@@ -34,7 +34,29 @@ namespace ARPartyHorror.Haunt
             falseReliefArmed = false;
         }
 
-        /// <summary>Advances tension &amp; state. Returns true on the exact frame Strike begins, or when a Hush silence-trap opens.</summary>
+        /// <summary>Weighted random channel selection avoiding consecutive repeats.</summary>
+        public static string PickStrikeChannel(FearVector fv, string lastChannel, float roll01)
+        {
+            string[] names = { "audio", "peripheral", "darkness", "gaze" };
+            float[] weights =
+            {
+                Mathf.Max(0.1f, fv.audio) * (lastChannel == "audio" ? 0.25f : 1f),
+                Mathf.Max(0.1f, fv.peripheral) * (lastChannel == "peripheral" ? 0.25f : 1f),
+                Mathf.Max(0.1f, fv.darkness) * (lastChannel == "darkness" ? 0.25f : 1f),
+                Mathf.Max(0.1f, fv.gaze) * (lastChannel == "gaze" ? 0.25f : 1f),
+            };
+            float sum = weights[0] + weights[1] + weights[2] + weights[3];
+            float pick = Mathf.Clamp01(roll01) * sum;
+            float acc = 0f;
+            for (int i = 0; i < names.Length; i++)
+            {
+                acc += weights[i];
+                if (pick <= acc) return names[i];
+            }
+            return names[0];
+        }
+
+        /// <summary>Advances tension &amp; state. Returns true on any state transition.</summary>
         public bool Step(float dt, int stage, float fear01, bool panic, float dice01, out DreadState entered)
         {
             entered = State;
@@ -62,7 +84,6 @@ namespace ARPartyHorror.Haunt
                     if (falseReliefArmed)
                     {
                         falseReliefArmed = false;
-                        // False relief: silence lifts for 3.5s, then strikes during the exhale!
                         Transition(DreadState.Aftermath, 3.5f);
                     }
                     else
@@ -93,15 +114,15 @@ namespace ARPartyHorror.Haunt
 
     /// <summary>
     /// Unified psychological horror conductor on the phone ("Project Nightmare").
-    /// Bridges:
-    /// - Host Director &amp; Dead-Player Ghost cues (you.bag.cues[]) into embodied 3D AR + spatial audio events
-    /// - DreadStateMachine earned silences (AmbientLaneMixer.SetSilence) &amp; Windowed RoomEar "Don't Breathe" silence traps
-    /// - Live adaptive HIVEBaselineProfile.FearVector synced back to the host
-    /// - All-adult unreliable REC HUD &amp; phantom RoomLabels at low Sanity / curses (never touching ALL-STOP or safety banners)
-    /// - Bag-opening vulnerability ambushes, Turn-Away room scar mutations, Blackout "Musical Chairs", and Witness-Only "Behind Your Friend" scares.
+    /// Bridges Host Director &amp; Dead-Player Ghost cues, earned silences with instant BreakSilence(),
+    /// windowed RoomEar silence-traps (visible in MIC ON sign + stopped on app pause), live adaptive FearVector,
+    /// all-adult unreliable REC HUD &amp; phantom RoomLabels, bag-tilt ambushes, blackout mutations, and witness-only scares.
     /// </summary>
     public sealed class DreadDirector : MonoBehaviour
     {
+        /// <summary>True while DreadDirector's windowed silence-trap mic is listening (surfaced in RoomScares' MIC ON sign).</summary>
+        public static bool MicRunning { get; private set; }
+
         private readonly DreadStateMachine fsm = new DreadStateMachine();
         private readonly RoomEar ear = new RoomEar();
         private readonly HashSet<int> handledCues = new HashSet<int>();
@@ -114,19 +135,24 @@ namespace ARPartyHorror.Haunt
         private RoomLight roomLight;
         private RoomHauntEffects room;
         private RoomScares scares;
+        private WallLife wallLife;
         private RoomLabels labels;
         private PeerHeads peerHeads;
         private PeripheralStalker peripheral;
         private RoomScars scars;
 
         private FearVector fearVector = FearVector.Default;
+        private MinotaurView cachedView;
+        private BagState cachedBag;
         private GameObject behindFriendObj;
         private MonsterBody behindFriendBody;
+        private Vector3 behindFriendFloor;
+        private bool behindFriendSnapped;
         private float behindFriendUntil, glitchUntil, nextGlitchAt, nextProfileSync, polaroidResurfaceAt = -1f;
-        private bool hushTrapped, bagWasSideways, bagAmbushReady;
-        private float bagSidewaysFor, nextBeatKnock;
+        private bool hushTrapped, bagWasSideways, bagAmbushReady, wasKid;
+        private float bagSidewaysFor;
         private int lastPhotosTaken;
-        private string lastPhase;
+        private string lastPhase, lastStrikeChannel;
 
         public DreadState State => fsm.State;
         public FearVector LiveFearVector => fearVector;
@@ -139,6 +165,7 @@ namespace ARPartyHorror.Haunt
             RoomLight light,
             RoomHauntEffects effects,
             RoomScares roomScares,
+            WallLife walls,
             RoomLabels roomLabels,
             PeerHeads peers,
             PeripheralStalker stalker,
@@ -155,6 +182,7 @@ namespace ARPartyHorror.Haunt
             roomLight = light;
             room = effects;
             scares = roomScares;
+            wallLife = walls;
             labels = roomLabels;
             peerHeads = peers;
             peripheral = stalker;
@@ -168,12 +196,20 @@ namespace ARPartyHorror.Haunt
                 fearVector = saved.fearVector;
         }
 
-        private void OnDisable() { StopAllHorror(); }
+        private void OnApplicationPause(bool paused)
+        {
+            if (!paused) return;
+            ear.Stop();
+            MicRunning = false;
+        }
+
+        private void OnDisable() { StopAllHorror(resetCycle: true); }
 
         private void OnDestroy()
         {
-            Bind(null, null, null, null, null, null, null, null, null, null, null);
+            Bind(null, null, null, null, null, null, null, null, null, null, null, null);
             ear.Dispose();
+            MicRunning = false;
             RoomHauntEffects.Release(behindFriendObj);
         }
 
@@ -182,9 +218,14 @@ namespace ARPartyHorror.Haunt
             Camera cam = tracker != null ? tracker.TrackedCamera : null;
             MinotaurView view = client != null ? client.View : null;
             bool kid = mixer != null && mixer.KidMode;
-            bool playing = cam != null && RoomHauntLogic.Allowed(view, client != null && (client.ActionsPaused || client.Stopped || client.HostPaused));
+            bool stoppedOrHostPaused = client != null && (client.Stopped || client.HostPaused);
+            bool trackingPaused = client != null && client.ActionsPaused && !stoppedOrHostPaused;
+            bool inRound = view != null && (view.phase == "R1" || view.phase == "R2" || view.phase == "R3");
 
-            if (!playing)
+            // Hide persistent room scars immediately during ALL-STOP, HostPaused, or lost tracking; restore when active.
+            scars?.SetVisible(inRound && !stoppedOrHostPaused && !trackingPaused && !kid);
+
+            if (cam == null || !inRound || stoppedOrHostPaused)
             {
                 if (view == null || view.phase == "LOBBY" || view.phase == "COMPLETE" || view.phase == "FAILED")
                 {
@@ -192,20 +233,37 @@ namespace ARPartyHorror.Haunt
                     handledCues.Clear();
                     polaroidResurfaceAt = -1f;
                 }
-                StopAllHorror();
+                StopAllHorror(resetCycle: true);
                 return;
             }
+
+            if (trackingPaused)
+            {
+                // Freeze the DreadDirector cycle across brief tracking hiccups instead of discarding 60s of tension.
+                StopAllHorror(resetCycle: false);
+                return;
+            }
+
+            if (kid && !wasKid) StopAllHorror(resetCycle: true);
+            wasKid = kid;
 
             if (view.phase != lastPhase)
             {
                 lastPhase = view.phase;
                 hushTrapped = false;
+                fsm.Reset();
+            }
+
+            if (!ReferenceEquals(view, cachedView))
+            {
+                cachedView = view;
+                cachedBag = BagState.Read(view.raw);
             }
 
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             float now = Time.unscaledTime;
             Vector3 eye = cam.transform.position, forward = cam.transform.forward;
-            BagState bag = BagState.Read(view.raw);
+            BagState bag = cachedBag;
             int stage = WallLife.Stage(view.phase);
             int sanity = bag != null ? bag.sanity : 100;
             bool panic = bag != null && bag.panic;
@@ -218,7 +276,7 @@ namespace ARPartyHorror.Haunt
                 client.SendFearProfile(fearVector.audio, fearVector.peripheral, fearVector.darkness, fearVector.gaze);
             }
 
-            // Track new polaroid photos so we can resurface a mutated version 50s later!
+            // Track new polaroid photos so we can resurface a mutated version 45-70s later!
             if (scares != null && scares.PhotosTaken > lastPhotosTaken)
             {
                 lastPhotosTaken = scares.PhotosTaken;
@@ -236,81 +294,100 @@ namespace ARPartyHorror.Haunt
                 foreach (BagCue cue in bag.cues)
                 {
                     if (!handledCues.Add(cue.id)) continue;
-                    ExecuteHostCue(cue, eye, forward, kid);
+                    ExecuteHostCue(cue, eye, forward, cam.projectionMatrix, kid, view);
                 }
             }
 
             // 2. Step peripheral phantoms & haunted ceiling baits.
-            if (!kid) peripheral?.Step(dt, eye, forward);
+            if (!kid) peripheral?.Step(dt, eye, forward, cam);
             else peripheral?.StopAll();
 
-            // 3. Step Witness-Only "Behind Your Friend" apparition.
+            // 3. Step Witness-Only "Behind Your Friend" apparition (test against stored floor + chest height, trigger head-snap ONCE).
             if (behindFriendObj != null && behindFriendObj.activeSelf)
             {
                 if (now >= behindFriendUntil || kid) behindFriendObj.SetActive(false);
-                else if (behindFriendBody != null && Vector3.Angle(forward, behindFriendBody.transform.position - eye) < 16f)
+                else if (!behindFriendSnapped && behindFriendBody != null)
                 {
-                    behindFriendBody.TriggerHeadSnap(1f);
-                    behindFriendUntil = Mathf.Min(behindFriendUntil, now + 0.55f);
-                    BodycamDarknessSettings.PulseDropout(0.45f);
+                    Vector3 chest = behindFriendFloor + Vector3.up * (behindFriendBody.Height * 0.65f);
+                    if (Vector3.Angle(forward, chest - eye) < 16f)
+                    {
+                        behindFriendSnapped = true;
+                        behindFriendBody.TriggerHeadSnap(1f);
+                        behindFriendUntil = Mathf.Min(behindFriendUntil, now + 0.65f);
+                        BodycamDarknessSettings.PulseDropout(0.45f);
+                        HauntSounds.Play("sting", 0.6f, chest);
+                    }
                 }
             }
 
-            // 4. Advance DreadStateMachine (earned silences, extra footsteps, silence-traps, and strikes).
             if (kid)
             {
-                mixer?.SetSilence(false);
-                mixer?.SetPhantomFollower(false);
-                ClearUnreliableHud();
                 ear.Stop();
+                MicRunning = false;
                 return;
             }
 
-            if (fsm.Step(dt, stage, fear01, panic, (float)rng.NextDouble(), out DreadState entered))
-                OnEnterState(entered, eye, forward, stage);
+            // 4. Advance DreadStateMachine (hold before Hush/Strike if another scare or busy hold is active).
+            bool otherScareBusy = RoomScareLogic.Busy(view) ||
+                                  (scares != null && scares.Active != RoomScare.None) ||
+                                  (wallLife != null && wallLife.Active != WallScene.None) ||
+                                  (room != null && room.SpiritShowing);
+            bool holdBeforeStrike = otherScareBusy && (fsm.State == DreadState.Stalked || fsm.State == DreadState.Hush);
+            if (!holdBeforeStrike && fsm.Step(dt, stage, fear01, panic, (float)rng.NextDouble(), out DreadState entered))
+                OnEnterState(entered, eye, forward, cam.projectionMatrix, stage);
 
             mixer?.SetSilence(fsm.WantsSilence);
             mixer?.SetPhantomFollower(fsm.WantsPhantomFollower || panic, Mathf.Lerp(0.45f, 0.9f, fear01));
 
-            // Windowed RoomEar "Don't Breathe" Silence-Trap during Hush (strictly disabled in Camazotz rounds).
+            // Windowed RoomEar "Don't Breathe" Silence-Trap during Hush (strictly disabled in Camazotz rounds; shown in MIC ON sign).
             bool canListen = fsm.State == DreadState.Hush && !hushTrapped && RoomScareLogic.MayListen(view) &&
                              CamazotzMicrophone.Allowed && (scares == null || scares.Active == RoomScare.None);
             if (canListen)
             {
                 BodycamDarknessSettings.PulseFrost(0.35f);
-                bool deaf = room != null && now - Mathf.Max(room.WhisperedAt, HauntSounds.SpokeAt) < 1.8f;
+                bool deaf = room != null && now - Mathf.Max(room.WhisperedAt, HauntSounds.SpokeAt) < 2.0f;
                 Heard heard = ear.Listen(now, deaf);
+                MicRunning = ear.Running;
                 if (heard == Heard.Speech || heard == Heard.Scream)
                 {
                     hushTrapped = true;
                     ear.Stop();
+                    MicRunning = false;
                     fearVector.RecordOutcome("audio", true, fsm.StateAge);
                     TriggerSilenceTrapPunishment(eye, forward);
                 }
             }
-            else ear.Stop();
+            else
+            {
+                ear.Stop();
+                MicRunning = false;
+            }
 
             // 5. Bag-Opening Vulnerability Ambush (RecHudOverlay.Turned != 0 means phone is sideways in the bag!).
-            StepBagVulnerability(dt, eye, forward);
+            StepBagVulnerability(dt, eye, forward, cam.projectionMatrix);
 
             // 6. All-Adult Unreliable REC HUD & Phantom RoomLabels at low Sanity / curses (never touches ALL-STOP!).
             StepUnreliableUi(now, eye, forward, sanity, panic, bag);
         }
 
-        private void OnEnterState(DreadState state, Vector3 eye, Vector3 forward, int stage)
+        private void OnEnterState(DreadState state, Vector3 eye, Vector3 forward, Matrix4x4 proj, int stage)
         {
             if (state == DreadState.Hush)
             {
                 hushTrapped = false;
-                // Heavy pacing steps outside the nearest real doorway right as the room drops dead silent.
+                // Play the pacing step right as hush begins (before silence fully fades in).
                 Vector3 doorAt = NearestDoorOrBehind(eye, forward);
                 HauntSounds.Play("step-heavy", 0.55f, doorAt);
             }
             else if (state == DreadState.Strike)
             {
-                string channel = fearVector.StrongestChannel();
-                if (channel == "peripheral" && peripheral != null && peripheral.TriggerPeripheral(eye, forward)) return;
-                if (stage >= 2 && peripheral != null && rng.Next(3) == 0 && peripheral.TriggerCeilingBait(eye, forward)) return;
+                // Break silence immediately so the strike sound is never muted by the Hush fade!
+                mixer?.BreakSilence();
+                if (!hushTrapped) fearVector.RecordOutcome("audio", false, -1f); // quiet hush -> slightly decay audio bias
+                string channel = DreadStateMachine.PickStrikeChannel(fearVector, lastStrikeChannel, (float)rng.NextDouble());
+                lastStrikeChannel = channel;
+                if (channel == "peripheral" && peripheral != null && peripheral.TriggerPeripheral(eye, forward, proj)) return;
+                if (stage >= 2 && peripheral != null && (channel == "gaze" || rng.Next(3) == 0) && peripheral.TriggerCeilingBait(eye, forward)) return;
                 if (channel == "audio")
                 {
                     AudioClip wh = HauntSounds.Clip("whisper");
@@ -321,7 +398,7 @@ namespace ARPartyHorror.Haunt
                 {
                     BodycamDarknessSettings.SputterFlicker = 0.55f;
                     BodycamDarknessSettings.PulseChroma(0.4f, 1.4f);
-                    if (peripheral != null) peripheral.TriggerPeripheral(eye, forward);
+                    peripheral?.TriggerPeripheral(eye, forward, proj);
                 }
             }
         }
@@ -329,7 +406,7 @@ namespace ARPartyHorror.Haunt
         private void TriggerSilenceTrapPunishment(Vector3 eye, Vector3 forward)
         {
             Vector3 doorAt = NearestDoorOrBehind(eye, forward);
-            mixer?.SetSilence(false);
+            mixer?.BreakSilence();
             HauntSounds.Play("door-slam", 0.95f, doorAt);
             BodycamDarknessSettings.PulseChroma(0.75f, 1.0f);
             BodycamDarknessSettings.PulseDropout(0.5f);
@@ -339,9 +416,10 @@ namespace ARPartyHorror.Haunt
             fsm.ForceStrike(2.5f);
         }
 
-        private void ExecuteHostCue(BagCue cue, Vector3 eye, Vector3 forward, bool kid)
+        private void ExecuteHostCue(BagCue cue, Vector3 eye, Vector3 forward, Matrix4x4 proj, bool kid, MinotaurView view)
         {
             if (cue == null || kid) return;
+            mixer?.BreakSilence();
             switch (cue.kind)
             {
                 case "taunt":
@@ -353,8 +431,35 @@ namespace ARPartyHorror.Haunt
                     TriggerBriefHudGlitch("WATCHING", 1.2f, false, false);
                     break;
                 }
+                case "whisper":
+                {
+                    Vector3 at = TryNodeWorld(cue.nodeId, out Vector3 nodeFloor) ? nodeFloor + Vector3.up * 1.45f : NearestDoorOrBehind(eye, forward);
+                    AudioClip wh = HauntSounds.Clip("whisper");
+                    if (wh != null) mixer?.PlayFrom(wh, at, 0.65f, true);
+                    else HauntSounds.Play("whisper", 0.65f, at);
+                    break;
+                }
+                case "hallucination":
+                {
+                    if (!RoomScareLogic.Busy(view))
+                    {
+                        peripheral?.TriggerPeripheral(eye, forward, proj);
+                        BodycamDarknessSettings.PulseChroma(0.35f, 1.4f);
+                    }
+                    break;
+                }
+                case "mom":
+                {
+                    if (cue.stage >= 2)
+                    {
+                        BodycamDarknessSettings.PulseChroma(cue.stage >= 3 ? 0.45f : 0.2f, 1.5f);
+                        if (cue.stage >= 3) TriggerBriefHudGlitch("NOT MOM", 1.1f, false, false);
+                    }
+                    break;
+                }
                 case "behind_friend":
                 {
+                    if (RoomScareLogic.Busy(view)) break;
                     Vector3 spot = Vector3.zero;
                     bool placed = false;
                     if (peerHeads != null && peerHeads.TryGetPeerWorldPose(cue.targetId, out Vector3 peerPos, out Vector3 peerFwd))
@@ -369,6 +474,7 @@ namespace ARPartyHorror.Haunt
                 }
                 case "doppelganger":
                 {
+                    if (RoomScareLogic.Busy(view)) break;
                     Vector3 floor = TryNodeWorld(cue.nodeId, out Vector3 nodeFloor) ? nodeFloor : room != null ? room.FeetTowards(eye, -forward) : eye + forward * 2.4f;
                     peerHeads?.SpawnDoppelganger(cue.targetId, cue.targetName, floor, eye);
                     AudioClip wh = HauntSounds.Clip("whisper");
@@ -379,7 +485,6 @@ namespace ARPartyHorror.Haunt
                 {
                     Vector3 doorAt = NearestDoorOrBehind(eye, forward);
                     HauntSounds.Play("knock", 0.95f, doorAt);
-                    nextBeatKnock = Time.unscaledTime + 0.45f;
                     StartCoroutine(DelayedKnocks(doorAt));
                     room?.ShowSurface(RoomSurfaceEffect.Shadow, doorAt, (eye - doorAt).normalized, 1.1f, eye);
                     break;
@@ -389,9 +494,7 @@ namespace ARPartyHorror.Haunt
                     AudioClip wh = HauntSounds.Clip("whisper");
                     if (wh != null) mixer?.PlayBehindEar(wh, 0.85f);
                     BodycamDarknessSettings.PulseFrost(0.6f);
-                    Vector3 corner = room != null && room.Memory.Scan.corners.Count > 0
-                        ? new Vector3(room.Memory.Scan.corners[0].x, eye.y, room.Memory.Scan.corners[0].z)
-                        : eye - forward * 2f;
+                    Vector3 corner = BestCornerInView(eye, forward);
                     peerHeads?.SpawnGhostPeek(cue.fromId, corner, eye);
                     break;
                 }
@@ -417,15 +520,26 @@ namespace ARPartyHorror.Haunt
                 case "ghost_lights":
                     BodycamDarknessSettings.SputterFlicker = 0.7f;
                     break;
+                default:
+                    Debug.LogWarning("[DreadDirector] unknown host cue kind: " + cue.kind);
+                    break;
             }
         }
 
         private System.Collections.IEnumerator DelayedKnocks(Vector3 at)
         {
             yield return new WaitForSecondsRealtime(0.42f);
-            if (this != null && isActiveAndEnabled) HauntSounds.Play("knock", 0.95f, at);
+            if (this != null && isActiveAndEnabled && client != null && !client.Stopped && !client.HostPaused)
+            {
+                mixer?.BreakSilence();
+                HauntSounds.Play("knock", 0.95f, at);
+            }
             yield return new WaitForSecondsRealtime(0.42f);
-            if (this != null && isActiveAndEnabled) HauntSounds.Play("knock", 1.0f, at);
+            if (this != null && isActiveAndEnabled && client != null && !client.Stopped && !client.HostPaused)
+            {
+                mixer?.BreakSilence();
+                HauntSounds.Play("knock", 1.0f, at);
+            }
         }
 
         private void SpawnBehindFriend(Vector3 floor, Vector3 eye)
@@ -438,12 +552,14 @@ namespace ARPartyHorror.Haunt
             behindFriendBody.Still = true;
             behindFriendBody.Posture = MonsterPosture.FacingCorner;
             behindFriendBody.EyeShine = 1.6f;
+            behindFriendFloor = floor;
+            behindFriendSnapped = false;
             behindFriendBody.Pose(eye, floor, 0.2f);
             behindFriendUntil = Time.unscaledTime + 7.5f;
             HauntSounds.Play("whisper", 0.55f, floor + Vector3.up * 1.5f);
         }
 
-        private void StepBagVulnerability(float dt, Vector3 eye, Vector3 forward)
+        private void StepBagVulnerability(float dt, Vector3 eye, Vector3 forward, Matrix4x4 proj)
         {
             bool sideways = RecHudOverlay.Turned != 0;
             if (sideways)
@@ -452,7 +568,7 @@ namespace ARPartyHorror.Haunt
                 if (bagSidewaysFor > 1.4f && !bagAmbushReady)
                 {
                     bagAmbushReady = true;
-                    // Approaching bare footsteps stop right in front of you while you're fumbling in your bag!
+                    mixer?.BreakSilence();
                     HauntSounds.Play("step-heavy", 0.75f, eye + forward * 1.4f);
                 }
             }
@@ -461,7 +577,7 @@ namespace ARPartyHorror.Haunt
                 bagAmbushReady = false;
                 bagSidewaysFor = 0f;
                 scars?.PlaceScarOnWallBehind(room, eye, -forward, RoomScarKind.WetHandprints);
-                peripheral?.TriggerPeripheral(eye, forward);
+                peripheral?.TriggerPeripheral(eye, forward, proj);
                 BodycamDarknessSettings.PulseChroma(0.4f, 1.8f);
             }
             else bagSidewaysFor = 0f;
@@ -519,7 +635,7 @@ namespace ARPartyHorror.Haunt
             Camera cam = tracker != null ? tracker.TrackedCamera : null;
             if (cam == null || mixer != null && mixer.KidMode) return;
             Vector3 eye = cam.transform.position, fwd = cam.transform.forward;
-            // Synchronized Blackout "Musical Chairs": silently mutate the room while pitch black!
+            mixer?.BreakSilence();
             scars?.PlaceScarOnWallBehind(room, eye, fwd, RoomScarKind.TallyScratches);
             labels?.FlashPhantomLabel("BEHIND YOU", eye - fwd * 2f, 3.0f);
             HauntSounds.Play("creak", 0.7f, NearestDoorOrBehind(eye, fwd));
@@ -529,6 +645,25 @@ namespace ARPartyHorror.Haunt
         private void OnPeripheralResolved(bool caught, float reactionSec)
         {
             fearVector.RecordOutcome("peripheral", caught, reactionSec);
+        }
+
+        private Vector3 BestCornerInView(Vector3 eye, Vector3 forward)
+        {
+            if (room != null && room.Memory.Scan.corners.Count > 0)
+            {
+                float bestAngle = float.MaxValue;
+                Vector3 best = default;
+                foreach (Vector3 c in room.Memory.Scan.corners)
+                {
+                    Vector3 up = new Vector3(c.x, eye.y, c.z);
+                    float dist = Vector3.Distance(eye, up);
+                    if (dist < 1.0f || dist > 6f) continue;
+                    float ang = Vector3.Angle(forward, up - eye);
+                    if (ang < bestAngle) { bestAngle = ang; best = up; }
+                }
+                if (bestAngle < float.MaxValue) return best;
+            }
+            return eye + Vector3.ProjectOnPlane(forward, Vector3.up).normalized * 2.2f;
         }
 
         private Vector3 NearestDoorOrBehind(Vector3 eye, Vector3 forward)
@@ -565,10 +700,11 @@ namespace ARPartyHorror.Haunt
             return false;
         }
 
-        public void StopAllHorror()
+        public void StopAllHorror(bool resetCycle = true)
         {
-            fsm.Reset();
+            if (resetCycle) fsm.Reset();
             ear.Stop();
+            MicRunning = false;
             mixer?.SetSilence(false);
             mixer?.SetPhantomFollower(false);
             peripheral?.StopAll();

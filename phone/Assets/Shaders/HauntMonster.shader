@@ -55,9 +55,6 @@ Shader "Hidden/Haunt/Monster"
             // The real room, set for every monster by RoomLight.cs. All zero (editor pictures, no AR) means "as painted".
             float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
             float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
-            float4 _HauntDepthOn;  // x: env depth on  y: human stencil on
-            TEXTURE2D(_HauntEnvDepth); SAMPLER(sampler_HauntEnvDepth);
-            TEXTURE2D(_HauntHumanStencil); SAMPLER(sampler_HauntHumanStencil);
 
             struct Attributes { float3 p : POSITION; float3 n : NORMAL; float4 c : COLOR; };
             struct Varyings
@@ -139,22 +136,6 @@ Shader "Hidden/Haunt/Monster"
             #endif
                 if (_Veiled > 0.5)
                     clip(_HauntLens - length((i.sp.xy / i.sp.w - _HauntLensAt.xy) * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
-                // Real-world ARCore depth & human-stencil occlusion: monsters hide naturally behind real furniture & friends.
-                if (_HauntDepthOn.x > 0.5 || _HauntDepthOn.y > 0.5)
-                {
-                    float2 suv = saturate(i.sp.xy / max(i.sp.w, 1e-4));
-                    float fragDist = length(GetCameraPositionWS() - i.ws);
-                    if (_HauntDepthOn.x > 0.5)
-                    {
-                        float envD = SAMPLE_TEXTURE2D(_HauntEnvDepth, sampler_HauntEnvDepth, suv).r;
-                        if (envD > 0.2 && envD + 0.14 < fragDist) clip(-1.0);
-                    }
-                    if (_HauntDepthOn.y > 0.5 && fragDist > 1.35)
-                    {
-                        float hum = SAMPLE_TEXTURE2D(_HauntHumanStencil, sampler_HauntHumanStencil, suv).r;
-                        if (hum > 0.5) clip(-1.0);
-                    }
-                }
                 float3 w = pow(abs(normalize(i.nOS)), 4.0);
                 w /= w.x + w.y + w.z;
                 half3 base = skin(i.os * _Tile + _Seed, w);

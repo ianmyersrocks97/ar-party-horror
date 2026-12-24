@@ -1,4 +1,5 @@
 using System;
+using System.Collections.Generic;
 using UnityEngine;
 
 namespace ARPartyHorror.Haunt
@@ -66,10 +67,12 @@ namespace ARPartyHorror.Haunt
         private static readonly int FaceHorrorId = Shader.PropertyToID("_FaceHorror"), FaceUvId = Shader.PropertyToID("_FaceUv"), FaceTexId = Shader.PropertyToID("_FaceTex");
 
         private readonly BobbleSpring spring = new BobbleSpring();
+        private readonly List<Material> ownedMaterials = new List<Material>();
         private GameObject rig;
         private Material faceMaterial;
         private CardLook builtLook;
         private Texture2D builtFace;
+        private float builtMirrorFlip = 1f;
         private bool built;
         private float clock;
         private Quaternion smoothedLook = Quaternion.identity;
@@ -77,14 +80,15 @@ namespace ARPartyHorror.Haunt
         public bool Built => built;
         public Material FaceMaterial => faceMaterial;
 
-        public void Configure(CardLook look, Texture2D faceTex, float scaleMultiplier)
+        public void Configure(CardLook look, Texture2D faceTex, float scaleMultiplier, bool mirroredForSelf = false)
         {
-            if (built && builtLook.Equals(look) && ReferenceEquals(builtFace, faceTex))
+            float flip = mirroredForSelf ? 1f : -1f;
+            if (built && builtLook.Equals(look) && ReferenceEquals(builtFace, faceTex) && Mathf.Approximately(builtMirrorFlip, flip))
             {
                 transform.localScale = Vector3.one * (BaseHeadMeters * scaleMultiplier);
                 return;
             }
-            Rebuild(look, faceTex, scaleMultiplier);
+            Rebuild(look, faceTex, scaleMultiplier, flip);
         }
 
         /// <summary>Swaps only the selfie texture without rebuilding the mesh.</summary>
@@ -92,7 +96,9 @@ namespace ARPartyHorror.Haunt
         {
             builtFace = faceTex;
             if (faceMaterial == null) return;
-            faceMaterial.SetVector(FaceUvId, new Vector4(BadgeSelfie.EyeUvY, BadgeSelfie.ChinUvY, BadgeSelfie.FaceHalfU, faceTex != null ? 1f : 0f));
+            Vector4 uv = faceMaterial.GetVector(FaceUvId);
+            uv.w = faceTex != null ? 1f : 0f;
+            faceMaterial.SetVector(FaceUvId, uv);
             if (faceTex != null)
             {
                 faceMaterial.SetTexture(FaceTexId, faceTex);
@@ -108,19 +114,15 @@ namespace ARPartyHorror.Haunt
                 faceMaterial.SetVector(FaceHorrorId, new Vector4(Mathf.Clamp01(eyeDarken), Mathf.Clamp01(desat), Mathf.Clamp01(warp), clock));
         }
 
-        /// <summary>Clips the head cleanly behind a real mirror/window opening so it lives inside the glass.</summary>
+        /// <summary>Clips the head cleanly behind a real mirror/window opening so it lives inside the glass (only affects this rig's cloned materials).</summary>
         public void EmbedInOpening(Vector3 centre, Vector3 inward, Vector2 halfSize)
         {
-            if (rig == null) return;
-            foreach (var mr in rig.GetComponentsInChildren<MeshRenderer>())
-                if (mr != null && mr.sharedMaterial != null) WallMounts.Cut(mr.sharedMaterial, centre, inward, halfSize);
+            foreach (Material m in ownedMaterials) if (m != null) WallMounts.Cut(m, centre, inward, halfSize);
         }
 
         public void ClearOpening()
         {
-            if (rig == null) return;
-            foreach (var mr in rig.GetComponentsInChildren<MeshRenderer>())
-                if (mr != null && mr.sharedMaterial != null) WallMounts.Uncut(mr.sharedMaterial);
+            foreach (Material m in ownedMaterials) if (m != null) WallMounts.Uncut(m);
         }
 
         /// <summary>Updates position, look direction (with optional uncanny lag), and spring bobble.</summary>
@@ -137,16 +139,17 @@ namespace ARPartyHorror.Haunt
             transform.rotation = smoothedLook * Quaternion.Euler(spring.TiltDegrees);
         }
 
-        private void Rebuild(CardLook look, Texture2D faceTex, float scaleMultiplier)
+        private void Rebuild(CardLook look, Texture2D faceTex, float scaleMultiplier, float mirrorFlip)
         {
             Clear();
             builtLook = look;
             builtFace = faceTex;
+            builtMirrorFlip = mirrorFlip;
+            transform.localScale = Vector3.one * (BaseHeadMeters * scaleMultiplier);
             rig = new GameObject("HeadRig");
             rig.transform.SetParent(transform, false);
-            faceMaterial = CardRig.BuildHeadOnly(rig.transform, look, faceTex);
+            faceMaterial = CardRig.BuildHeadOnly(rig.transform, look, faceTex, mirrorFlip, ownedMaterials);
             foreach (var mr in rig.GetComponentsInChildren<MeshRenderer>()) mr.gameObject.layer = 2; // Ignore Raycast
-            transform.localScale = Vector3.one * (BaseHeadMeters * scaleMultiplier);
             spring.Reset();
             built = true;
         }
@@ -155,7 +158,8 @@ namespace ARPartyHorror.Haunt
         {
             built = false;
             if (rig != null) RoomHauntEffects.Release(rig);
-            if (faceMaterial != null) RoomHauntEffects.Release(faceMaterial);
+            foreach (Material m in ownedMaterials) RoomHauntEffects.Release(m);
+            ownedMaterials.Clear();
             rig = null;
             faceMaterial = null;
         }

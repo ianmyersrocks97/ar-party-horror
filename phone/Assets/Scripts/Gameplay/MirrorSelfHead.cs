@@ -58,6 +58,8 @@ namespace ARPartyHorror.Haunt
         private GameObject lurker;
         private MonsterBody lurkerBody;
         private Texture2D localSelfie;
+        private MinotaurView cachedView;
+        private BagState cachedBag;
         private float nextSelfieCheck, dwellSeconds, lurkerRise;
         private bool showing;
 
@@ -115,15 +117,15 @@ namespace ARPartyHorror.Haunt
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
             dwellSeconds += dt;
             EnsureHead();
-            head.Configure(card.Look, localSelfie, BobbleHead.MirrorScale);
+            head.Configure(card.Look, localSelfie, BobbleHead.MirrorScale, mirroredForSelf: true);
             if (!head.gameObject.activeSelf) head.gameObject.SetActive(true);
             showing = true;
 
             Vector2 opening = new Vector2(Mathf.Max(0.18f, mirror.width * 0.5f - 0.02f), Mathf.Max(0.22f, mirror.height * 0.5f - 0.02f));
             head.EmbedInOpening(mirror.centre, mirror.inward, opening);
 
-            BagState bag = view != null ? BagState.Read(view.raw) : null;
-            int sanity = bag != null ? bag.sanity : 100;
+            if (!ReferenceEquals(view, cachedView)) { cachedView = view; cachedBag = view != null ? BagState.Read(view.raw) : null; }
+            int sanity = cachedBag != null ? cachedBag.sanity : 100;
             int stage = WallLife.Stage(view?.phase);
             bool kid = mixer != null && mixer.KidMode;
             MirrorHeadLogic.HorrorOf(sanity, stage, kid, out float turnSpeed, out float eyeDarken, out float desat, out float warp);
@@ -155,7 +157,7 @@ namespace ARPartyHorror.Haunt
             float bestScore = float.MaxValue;
             foreach (RoomFeature f in room.Memory.Scan.features)
             {
-                if (f.kind != FeatureKind.Mirror && f.kind != FeatureKind.Window) continue;
+                if (!f.Sure || (f.kind != FeatureKind.Mirror && f.kind != FeatureKind.Window)) continue;
                 float dist = Vector3.Distance(eye, f.centre);
                 if (dist < MirrorHeadLogic.MinMeters || dist > MirrorHeadLogic.MaxMeters) continue;
                 if (Vector3.Dot(eye - f.centre, f.inward) < 0.25f) continue;

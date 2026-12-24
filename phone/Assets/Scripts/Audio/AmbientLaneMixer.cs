@@ -270,6 +270,7 @@ namespace ARPartyHorror.Haunt
             _behindEarDuration = Mathf.Max(0.5f, durationSeconds);
             _behindEarAge = 0f;
             UpdateBehindEar(0f);
+            HauntSounds.MarkSpoke();
             _behindEar.Play();
         }
 
@@ -281,6 +282,9 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>"silence" lane: drop every other bed out (the hush before a reveal). KID: slow fade.</summary>
         public void SetSilence(bool on) { _silenceTarget = on ? 1f : 0f; }
+
+        /// <summary>Instantly lifts silence before a strike/punishment cue so the scare sound is never muted by the hush fade.</summary>
+        public void BreakSilence() { _silence = _silenceTarget = 0f; }
 
         /// <summary>Gives a lane a sound when no recording was assigned to it.</summary>
         public void FillEmptyLane(string laneId, params AudioClip[] clips)
@@ -320,13 +324,22 @@ namespace ARPartyHorror.Haunt
             PlayFrom(PickClip(lane), worldPos, volume * lane.baseVolume * (kidMode && laneId == "grain" ? KidGrainScale : 1f), lane.spatial);
         }
 
+        bool WallBlocks(Vector3 from, Vector3 to)
+        {
+            if (wallMask.value == 0) return false;
+            Vector3 way = to - from;
+            float dist = way.magnitude;
+            if (dist <= 0.25f) return false;
+            // End 0.15m before the source so sounds placed directly on the front face of a wall aren't self-occluded.
+            return Physics.Linecast(from, from + way * ((dist - 0.15f) / dist), wallMask, QueryTriggerInteraction.Ignore);
+        }
+
         /// <summary>One clip from a place in the room.</summary>
         public void PlayFrom(AudioClip clip, Vector3 worldPos, float volume, bool spatial = true)
         {
             if (clip == null) return;
             if (listener == null && Camera.main != null) listener = Camera.main.transform;
-            bool blocked = spatial && listener != null && wallMask.value != 0 &&
-                Physics.Linecast(listener.position, worldPos, wallMask, QueryTriggerInteraction.Ignore);
+            bool blocked = spatial && listener != null && WallBlocks(listener.position, worldPos);
 
             float vol = Mathf.Clamp01(volume) * (1f - _silence) * (1f - _stopMute) *
                 (blocked ? occlusionVolumeScale : 1f);
@@ -460,7 +473,7 @@ namespace ARPartyHorror.Haunt
                 {
                     var voice = _spatialOneShotPool[i];
                     if (voice.Source == null || !voice.Spatial || !voice.Source.isPlaying || voice.LowPass == null) continue;
-                    bool blocked = Physics.Linecast(listener.position, voice.Source.transform.position, wallMask, QueryTriggerInteraction.Ignore);
+                    bool blocked = WallBlocks(listener.position, voice.Source.transform.position);
                     float wantCutoff = blocked ? occludedCutoffHz : openCutoffHz;
                     voice.LowPass.cutoffFrequency = Mathf.Lerp(voice.LowPass.cutoffFrequency, wantCutoff, 0.5f);
                 }
@@ -471,7 +484,7 @@ namespace ARPartyHorror.Haunt
                 _occlusionCursor = (_occlusionCursor + 1) % lanes.Length;
                 var lane = lanes[_occlusionCursor];
                 if (lane?.source == null || !lane.spatial) continue;
-                bool blocked = Physics.Linecast(listener.position, lane.source.transform.position, wallMask, QueryTriggerInteraction.Ignore);
+                bool blocked = WallBlocks(listener.position, lane.source.transform.position);
                 lane.occlusion = Mathf.MoveTowards(lane.occlusion, blocked ? 1f : 0f, 0.5f);
                 return;
             }

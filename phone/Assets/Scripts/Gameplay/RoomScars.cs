@@ -16,10 +16,20 @@ namespace ARPartyHorror.Haunt
 
         private readonly List<GameObject> pool = new List<GameObject>();
         private readonly Dictionary<RoomScarKind, Texture2D> textures = new Dictionary<RoomScarKind, Texture2D>();
+        private readonly System.Random rng = new System.Random();
         private Material sharedMat;
         private int cursor;
+        private bool visible = true;
 
         public int ActiveCount { get; private set; }
+
+        public void SetVisible(bool show)
+        {
+            if (visible == show) return;
+            visible = show;
+            for (int i = 0; i < pool.Count; i++)
+                if (pool[i] != null) pool[i].SetActive(show && i < ActiveCount);
+        }
 
         public bool PlaceScarOnWallBehind(RoomHauntEffects room, Vector3 eye, Vector3 forward, RoomScarKind kind)
         {
@@ -31,14 +41,20 @@ namespace ARPartyHorror.Haunt
             {
                 WallPanel w = walls[i];
                 if (w.fresh || w.inward == Vector3.zero) continue;
-                Vector3 mid = (w.a + w.b) * 0.5f;
-                mid.y = (room.Memory.Scan.hasFloor ? room.Memory.Scan.floorY : eye.y - 1.4f) + 1.35f;
-                Vector3 to = mid - eye;
+                Vector3 along = w.b - w.a;
+                along.y = 0f;
+                float len = along.magnitude;
+                if (len < 0.4f) continue;
+                // Random jitter along wall and height so scars spread naturally instead of stacking on one spot.
+                float t = Mathf.Lerp(0.2f, 0.8f, (float)rng.NextDouble());
+                Vector3 pos = Vector3.Lerp(w.a, w.b, t);
+                pos.y = (room.Memory.Scan.hasFloor ? room.Memory.Scan.floorY : eye.y - 1.4f) + Mathf.Lerp(0.95f, 1.75f, (float)rng.NextDouble());
+                Vector3 to = pos - eye;
                 float dist = to.magnitude;
                 if (dist < 0.8f || dist > 5.5f) continue;
                 // Strictly behind or out of current view so it appears silently when the player turns back!
                 if (Vector3.Angle(forward, to) < 70f) continue;
-                if (dist < best) { best = dist; bestAt = mid; bestN = w.inward.normalized; }
+                if (dist < best) { best = dist; bestAt = pos; bestN = w.inward.normalized; }
             }
             if (best == float.MaxValue) return false;
             return PlaceAt(bestAt, bestN, kind);
@@ -55,7 +71,7 @@ namespace ARPartyHorror.Haunt
             var block = new MaterialPropertyBlock();
             block.SetTexture("_MainTex", TextureOf(kind));
             mr.SetPropertyBlock(block);
-            quad.SetActive(true);
+            quad.SetActive(visible);
             ActiveCount = Mathf.Min(MaxScars, ActiveCount + 1);
             return true;
         }

@@ -76,9 +76,10 @@ namespace ARPartyHorror.Haunt.Bodycam
         /// <summary>0..1 steady static while the phone has lost its place. Unlike Dropout it does not decay.</summary>
         public static float Interference;
 
-        /// <summary>ARCore live environment depth &amp; human stencil textures for volumetric darkness &amp; real occlusion (null on unsupported phones).</summary>
+        /// <summary>ARCore live environment depth texture and its display transform matrix (null/false on unsupported phones).</summary>
         public static Texture EnvironmentDepthTexture;
-        public static Texture HumanStencilTexture;
+        public static Matrix4x4 DisplayMatrix = Matrix4x4.identity;
+        public static bool HasDisplayMatrix;
 
         /// <summary>Depth-based hallway fog density (per metre beyond 1.4m) and effective flashlight reach in metres.</summary>
         public static float DepthFogDensity = 0.24f;

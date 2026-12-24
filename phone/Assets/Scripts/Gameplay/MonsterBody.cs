@@ -105,6 +105,7 @@ namespace ARPartyHorror.Haunt
         private Material material, shadowMat;
         private static Texture2D shadowTex;
         private float age, form, slump, headSnapRad, headSnapDecay;
+        private bool veiled, embedded;
 
         public string Key { get; private set; }
         public float Height { get; private set; }
@@ -133,23 +134,33 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>Drawn only inside the warding lens (see RoomScares).</summary>
-        public bool Veiled { set { if (material != null) material.SetFloat("_Veiled", value ? 1f : 0f); } }
+        public bool Veiled
+        {
+            set
+            {
+                veiled = value;
+                if (material != null) material.SetFloat("_Veiled", value ? 1f : 0f);
+                UpdateShadowVisibility();
+            }
+        }
 
         /// <summary>Comes out of a real wall: only what is on this side is drawn. With an opening it is also seen behind it, through the opening.</summary>
         public void Embed(Vector3 at, Vector3 inward, Vector2 opening = default)
         {
+            embedded = true;
             if (material != null) WallMounts.Cut(material, at, inward, opening);
+            UpdateShadowVisibility();
         }
 
         /// <summary>A statue: no breath, no sway. <see cref="Pose"/> moves it.</summary>
         public bool Still { get; set; }
 
-        /// <summary>Puts it somewhere at once, facing the player, at another moment of its movement. Unlike Stand it may come close.</summary>
+        /// <summary>Puts it somewhere at once, facing the player (or away when FacingCorner), at another moment of its movement.</summary>
         /// <param name="lean">Degrees it bends forward over its feet.</param>
         public void Pose(Vector3 eye, Vector3 floor, float moment, float lean = 0f)
         {
             if (model == null) return;
-            Vector3 look = eye - floor;
+            Vector3 look = Posture == MonsterPosture.FacingCorner ? floor - eye : eye - floor;
             look.y = 0f;
             model.SetPositionAndRotation(floor, look.sqrMagnitude < 0.0001f ? model.rotation : Quaternion.LookRotation(look, Vector3.up) * Quaternion.Euler(lean, 0f, 0f));
             age = moment;
@@ -322,6 +333,15 @@ namespace ARPartyHorror.Haunt
             float stiff = Posture == MonsterPosture.FacingCorner || Posture == MonsterPosture.FrozenMidStride ? 1f : 0f;
             float snap = Posture == MonsterPosture.FacingCorner ? headSnapRad : headSnapRad;
             material.SetVector("_Posture", new Vector4(snap, crouch, stiff, EyeShine));
+            UpdateShadowVisibility();
+        }
+
+        private void UpdateShadowVisibility()
+        {
+            if (contactShadow == null) return;
+            bool show = !veiled && !embedded && form > 0.05f;
+            if (contactShadow.activeSelf != show) contactShadow.SetActive(show);
+            if (show && shadowMat != null) shadowMat.color = new Color(1f, 1f, 1f, Mathf.Clamp01(form));
         }
 
         /// <summary>
@@ -367,7 +387,7 @@ namespace ARPartyHorror.Haunt
         {
             Leave();
             Key = null;
-            Stunned = Alert = false;
+            Stunned = Alert = veiled = embedded = false;
             form = slump = 0f;
             if (model != null) Kill(model.gameObject);
             if (material != null) Kill(material);

@@ -7,29 +7,48 @@ using UnityEngine;
 namespace ARPartyHorror.Haunt
 {
     /// <summary>
+    /// Pure-C# peer-pose coordinate math (EditMode testable).
+    /// Canonical room space is -Z forward into the room (matching PlaySpace.cs &amp; RoomPackageV2).
+    /// </summary>
+    public static class PeerHeadMath
+    {
+        public static Vector3 CanonicalForwardFromRotation(Quaternion roomRot) => roomRot * Vector3.back;
+
+        /// <summary>Exponentially smooths network world positions, snapping immediately across teleports/realignments &gt; 1 m.</summary>
+        public static Vector3 SmoothPosition(Vector3 current, Vector3 target, bool hasCurrent, float dt)
+        {
+            if (!hasCurrent || Vector3.Distance(current, target) > 1.0f) return target;
+            return Vector3.Lerp(current, target, 1f - Mathf.Exp(-10f * Mathf.Clamp(dt, 0.001f, 0.1f)));
+        }
+    }
+
+    /// <summary>
     /// Linked-phone peer tracker and 3D selfie-painted bobble-head renderer.
     /// Continuously ingests `peerHeads` (and `partyPoses`) in the shared room frame so every phone knows who is where
     /// and renders an extra-large (1.5x) bobbling 3D head painted with each player's aligned selfie when looking at them.
+    /// Respects Wave 13+ raw-pose privacy by falling back cleanly to public `nodeId` positions when raw `position` is omitted.
     /// Also powers Selfie-Head Doppelgangers, Dead-Player Ghost peeks, and Asymmetric "Behind Your Friend" scares.
     /// </summary>
     public sealed class PeerHeads : MonoBehaviour
     {
-        public const float StaleSeconds = 4f, HeadHeightOffset = 0.14f, DoppelgangerSeconds = 16f, GhostPeekSeconds = 5.5f;
+        public const float StaleSeconds = 4f, HeadHeightOffset = 0.14f, NodeHeadHeight = 1.55f, DoppelgangerSeconds = 16f, GhostPeekSeconds = 5.5f, FaceRetrySeconds = 8f;
 
         private sealed class Peer
         {
-            public string id, name, faceId, fetchedFaceId;
+            public string id, name, upperName, nodeId, faceId, fetchedFaceId;
             public CardLook look;
-            public bool hasLook, hasPose, downed;
-            public Vector3 roomPos;
+            public bool hasLook, hasPose, hasSmoothPos, downed;
+            public Vector3 roomPos, smoothWorldPos;
             public Quaternion roomRot = Quaternion.identity;
-            public float lastSeenAt;
+            public float lastSeenAt, nextFaceRetryAt;
             public Texture2D faceTex;
             public BobbleHead head;
             public TextMesh label;
         }
 
         private readonly Dictionary<string, Peer> peers = new Dictionary<string, Peer>(StringComparer.Ordinal);
+        private readonly HashSet<string> activeIds = new HashSet<string>(StringComparer.Ordinal);
+        private readonly List<string> toPrune = new List<string>();
         private MinotaurClient client;
         private RoomLocationTracker tracker;
         private RoomLocationPoseSource poseSource;
@@ -38,7 +57,7 @@ namespace ARPartyHorror.Haunt
         private BobbleHead doppelHead, ghostHead;
         private TextMesh doppelLabel;
         private Vector3 doppelAt, ghostAt;
-        private string doppelName, doppelTargetId;
+        private string doppelName;
         private float doppelUntil, ghostUntil, doppelStared;
         private bool doppelSnapped;
 
@@ -69,23 +88,34 @@ namespace ARPartyHorror.Haunt
         private void OnDestroy()
         {
             Bind(null, null, null);
-            foreach (Peer p in peers.Values)
-            {
-                Things.Kill(p.faceTex);
-                if (p.head != null) RoomHauntEffects.Release(p.head.gameObject);
-            }
+            foreach (Peer p in peers.Values) DisposePeer(p);
             peers.Clear();
             if (doppelHead != null) RoomHauntEffects.Release(doppelHead.gameObject);
             if (ghostHead != null) RoomHauntEffects.Release(ghostHead.gameObject);
+        }
+
+        private static void DisposePeer(Peer p)
+        {
+            Things.Kill(p.faceTex);
+            p.faceTex = null;
+            if (p.head != null) RoomHauntEffects.Release(p.head.gameObject);
+            p.head = null;
         }
 
         /// <summary>Returns a tracked teammate's current world-space head position and forward look vector (for Behind-Your-Friend scares).</summary>
         public bool TryGetPeerWorldPose(string playerId, out Vector3 worldPos, out Vector3 worldForward)
         {
             worldPos = worldForward = default;
-            if (string.IsNullOrEmpty(playerId) || !peers.TryGetValue(playerId, out Peer p) || !p.hasPose) return false;
-            if (Time.unscaledTime - p.lastSeenAt > StaleSeconds) return false;
-            return TryToWorld(p.roomPos, p.roomRot, out worldPos, out worldForward);
+            if (string.IsNullOrEmpty(playerId) || !peers.TryGetValue(playerId, out Peer p)) return false;
+            if (p.hasPose && Time.unscaledTime - p.lastSeenAt <= StaleSeconds)
+                return TryToWorld(p.roomPos, p.roomRot, out worldPos, out worldForward);
+            if (!string.IsNullOrEmpty(p.nodeId) && TryNodeWorld(p.nodeId, out Vector3 nodeFloor))
+            {
+                worldPos = nodeFloor + Vector3.up * NodeHeadHeight;
+                worldForward = Vector3.forward;
+                return true;
+            }
+            return false;
         }
 
         /// <summary>Spawns a pale, uncanny Doppelganger wearing a teammate's exact 3D selfie head + floating name tag.</summary>
@@ -104,15 +134,14 @@ namespace ARPartyHorror.Haunt
                 doppelLabel.font = Resources.Load<Font>("Badge/Roboto-Bold");
                 doppelLabel.fontSize = 48;
                 doppelLabel.characterSize = 0.01f;
-                doppelLabel.color = new Color(0.92f, 0.95f, 0.98f);
-                RoomLabels.Take(doppelLabel, false);
+                RoomLabels.Take(doppelLabel, false, true);
             }
-            doppelHead.Configure(look, face, BobbleHead.PeerScale * 1.12f);
+            doppelHead.Configure(look, face, BobbleHead.PeerScale * 1.12f, mirroredForSelf: false);
             doppelHead.SetHorror(0.85f, 0.72f, 0.45f);
             doppelHead.gameObject.SetActive(true);
             doppelAt = worldFloor + Vector3.up * 1.55f;
-            doppelName = !string.IsNullOrEmpty(displayName) ? displayName.ToUpperInvariant() : (src?.name ?? "FRIEND").ToUpperInvariant();
-            doppelTargetId = playerId;
+            doppelName = !string.IsNullOrEmpty(displayName) ? displayName.ToUpperInvariant() : (src?.upperName ?? "FRIEND");
+            doppelLabel.color = new Color(0.92f, 0.95f, 0.98f); // reset from red after prior snaps
             doppelLabel.text = doppelName;
             doppelLabel.gameObject.SetActive(true);
             doppelStared = 0f;
@@ -132,7 +161,7 @@ namespace ARPartyHorror.Haunt
                 ghostHead = new GameObject("GhostPeerHead").AddComponent<BobbleHead>();
                 ghostHead.transform.SetParent(transform, false);
             }
-            ghostHead.Configure(look, src?.faceTex, BobbleHead.PeerScale * 1.05f);
+            ghostHead.Configure(look, src?.faceTex, BobbleHead.PeerScale * 1.05f, mirroredForSelf: false);
             ghostHead.SetHorror(0.95f, 0.92f, 0.35f);
             ghostHead.gameObject.SetActive(true);
             ghostAt = worldPos;
@@ -151,18 +180,26 @@ namespace ARPartyHorror.Haunt
         {
             if (view?.raw?["players"] is not JArray players) return;
             string me = client != null ? client.PlayerId : null;
+            activeIds.Clear();
             foreach (JToken t in players)
             {
                 if (!(t is JObject o)) continue;
                 string id = BreatherShopLogic.SafeString(o["id"]);
                 if (string.IsNullOrEmpty(id) || id == me) continue;
+                activeIds.Add(id);
                 Peer p = GetOrCreate(id);
-                p.name = BreatherShopLogic.SafeString(o["name"]) ?? p.name ?? "Player";
+                string nextName = BreatherShopLogic.SafeString(o["name"]);
+                if (!string.IsNullOrEmpty(nextName) && nextName != p.name) { p.name = nextName; p.upperName = nextName.ToUpperInvariant(); }
+                p.nodeId = BreatherShopLogic.SafeString(o["nodeId"]) ?? p.nodeId;
                 p.downed = BreatherShopLogic.SafeBool(o["downed"], false);
                 if (CardLook.TryRead(o["look"], out CardLook look)) { p.look = look; p.hasLook = true; }
                 string face = BagState.FacePhotoOf(o);
-                if (face != p.faceId) { p.faceId = face; RequestFace(p); }
+                if (face != p.faceId) { p.faceId = face; p.nextFaceRetryAt = 0f; RequestFace(p); }
             }
+            // Prune departed peers so textures and GameObjects don't leak across party changes.
+            toPrune.Clear();
+            foreach (string id in peers.Keys) if (!activeIds.Contains(id)) toPrune.Add(id);
+            foreach (string id in toPrune) { DisposePeer(peers[id]); peers.Remove(id); }
         }
 
         private void OnPeerHeads(MinotaurPeerHeads msg)
@@ -174,8 +211,9 @@ namespace ARPartyHorror.Haunt
             {
                 if (h == null || string.IsNullOrEmpty(h.playerId) || h.playerId == me) continue;
                 Peer p = GetOrCreate(h.playerId);
-                if (!string.IsNullOrEmpty(h.name)) p.name = h.name;
-                if (h.facePhoto != p.faceId && !string.IsNullOrEmpty(h.facePhoto)) { p.faceId = h.facePhoto; RequestFace(p); }
+                if (!string.IsNullOrEmpty(h.name) && h.name != p.name) { p.name = h.name; p.upperName = h.name.ToUpperInvariant(); }
+                if (!string.IsNullOrEmpty(h.nodeId)) p.nodeId = h.nodeId;
+                if (h.facePhoto != p.faceId && !string.IsNullOrEmpty(h.facePhoto)) { p.faceId = h.facePhoto; p.nextFaceRetryAt = 0f; RequestFace(p); }
                 ApplyPose(p, h.position, h.rotation, h.trackingState, now);
             }
         }
@@ -212,12 +250,18 @@ namespace ARPartyHorror.Haunt
                 if (p.head != null) p.head.SetFaceTexture(null);
                 return;
             }
-            if (p.fetchedFaceId == p.faceId || client == null) return;
+            if (p.fetchedFaceId == p.faceId || client == null || Time.unscaledTime < p.nextFaceRetryAt) return;
             string want = p.faceId;
             p.fetchedFaceId = want;
             client.FetchFacePhoto(want, tex =>
             {
-                if (this == null || p.faceId != want) { Things.Kill(tex); return; }
+                if (this == null || !peers.ContainsKey(p.id) || p.faceId != want) { Things.Kill(tex); return; }
+                if (tex == null)
+                {
+                    p.fetchedFaceId = null;
+                    p.nextFaceRetryAt = Time.unscaledTime + FaceRetrySeconds;
+                    return;
+                }
                 Things.Kill(p.faceTex);
                 p.faceTex = tex;
                 if (p.head != null) p.head.SetFaceTexture(tex);
@@ -239,10 +283,26 @@ namespace ARPartyHorror.Haunt
             int active = 0;
             foreach (Peer p in peers.Values)
             {
-                Vector3 worldPos = default, worldFwd = Vector3.forward;
-                bool live = p.hasPose && !p.downed && now - p.lastSeenAt <= StaleSeconds && TryToWorld(p.roomPos, p.roomRot, out worldPos, out worldFwd);
+                if (!string.IsNullOrEmpty(p.faceId) && p.fetchedFaceId != p.faceId && now >= p.nextFaceRetryAt) RequestFace(p);
+                Vector3 rawWorldPos = default, worldFwd = Vector3.forward;
+                bool live = false;
+                if (!p.downed)
+                {
+                    if (p.hasPose && now - p.lastSeenAt <= StaleSeconds && TryToWorld(p.roomPos, p.roomRot, out rawWorldPos, out worldFwd))
+                    {
+                        rawWorldPos += Vector3.up * HeadHeightOffset;
+                        live = true;
+                    }
+                    else if (!string.IsNullOrEmpty(p.nodeId) && TryNodeWorld(p.nodeId, out Vector3 nodeFloor))
+                    {
+                        rawWorldPos = nodeFloor + Vector3.up * NodeHeadHeight;
+                        worldFwd = (eye - rawWorldPos).sqrMagnitude > 0.01f ? (eye - rawWorldPos).normalized : Vector3.forward;
+                        live = true;
+                    }
+                }
                 if (!live)
                 {
+                    p.hasSmoothPos = false;
                     if (p.head != null && p.head.gameObject.activeSelf) p.head.gameObject.SetActive(false);
                     continue;
                 }
@@ -258,15 +318,17 @@ namespace ARPartyHorror.Haunt
                     p.label.fontSize = 44;
                     p.label.characterSize = 0.009f;
                     p.label.color = new Color(0.84f, 0.94f, 0.88f, 0.88f);
-                    RoomLabels.Take(p.label, false);
+                    RoomLabels.Take(p.label, false, true); // rank 2, in-view only (never steals goal edge slots)
                 }
                 CardLook look = p.hasLook ? p.look : new CardLook(0, 0, 0);
-                p.head.Configure(look, p.faceTex, BobbleHead.PeerScale);
+                p.head.Configure(look, p.faceTex, BobbleHead.PeerScale, mirroredForSelf: false);
                 if (!p.head.gameObject.activeSelf) p.head.gameObject.SetActive(true);
-                Vector3 at = worldPos + Vector3.up * HeadHeightOffset;
-                p.head.Pose(at, worldFwd, dt, 8f);
-                p.label.text = (p.name ?? "PLAYER").ToUpperInvariant();
-                p.label.transform.position = at + Vector3.up * 0.34f;
+                p.smoothWorldPos = PeerHeadMath.SmoothPosition(p.smoothWorldPos, rawWorldPos, p.hasSmoothPos, dt);
+                p.hasSmoothPos = true;
+                p.head.Pose(p.smoothWorldPos, worldFwd, dt, 8f);
+                string wantLabel = p.upperName ?? "PLAYER";
+                if (p.label.text != wantLabel) p.label.text = wantLabel;
+                p.label.transform.position = p.smoothWorldPos + Vector3.up * 0.34f;
             }
             TrackedPeerCount = active;
 
@@ -322,9 +384,9 @@ namespace ARPartyHorror.Haunt
             if (pkg == null || loc == null) return false;
             if (!pkg.TryCanonicalRoomPointToUnityRoom(roomPos, out Vector3 localPos, tracker.LastFrameConvention)) return false;
             if (!loc.TryRoomToWorldPosition(localPos, out worldPos)) return false;
-            Vector3 aheadRoom = roomPos + roomRot * Vector3.forward;
-            if (pkg.TryCanonicalRoomPointToUnityRoom(aheadRoom, out Vector3 localAhead, tracker.LastFrameConvention) &&
-                loc.TryRoomToWorldPosition(localAhead, out Vector3 worldAhead))
+            Vector3 canonicalFwd = PeerHeadMath.CanonicalForwardFromRotation(roomRot);
+            if (pkg.TryCanonicalRoomDirectionToUnityRoom(canonicalFwd, out Vector3 localFwd, tracker.LastFrameConvention) &&
+                loc.TryRoomToWorldPosition(localPos + localFwd, out Vector3 worldAhead))
             {
                 Vector3 d = worldAhead - worldPos;
                 if (d.sqrMagnitude > 0.0001f) worldFwd = d.normalized;
@@ -332,9 +394,21 @@ namespace ARPartyHorror.Haunt
             return true;
         }
 
+        private bool TryNodeWorld(string nodeId, out Vector3 worldPos)
+        {
+            worldPos = default;
+            RoomPackageV2 pkg = poseSource?.ActivePackage;
+            RoomGameLocation loc = tracker?.GameLocation;
+            if (pkg?.nodeBindings == null || loc == null) return false;
+            foreach (RoomNodeBindingV2 n in pkg.nodeBindings)
+                if (n != null && n.nodeId == nodeId)
+                    return loc.TryRoomToWorldPosition(n.GetUnityRoomPosition(pkg, tracker.LastFrameConvention), out worldPos);
+            return false;
+        }
+
         private Peer GetOrCreate(string id)
         {
-            if (!peers.TryGetValue(id, out Peer p)) peers[id] = p = new Peer { id = id };
+            if (!peers.TryGetValue(id, out Peer p)) peers[id] = p = new Peer { id = id, upperName = "PLAYER" };
             return p;
         }
 
@@ -348,7 +422,10 @@ namespace ARPartyHorror.Haunt
         {
             TrackedPeerCount = 0;
             foreach (Peer p in peers.Values)
+            {
+                p.hasSmoothPos = false;
                 if (p.head != null && p.head.gameObject.activeSelf) p.head.gameObject.SetActive(false);
+            }
             StopApparitions();
         }
     }

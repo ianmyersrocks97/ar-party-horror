@@ -614,7 +614,7 @@ namespace ARPartyHorror.Haunt
             if (looking) words = heardFor > 0f ? "IT HEARD YOU" : hand.Charge > 0f ? "HOLD STILL" : "SOMETHING IS HERE\nFind it through the lens";
             else if (picture != null && photoAge < RoomScareLogic.PhotoSeconds && !string.IsNullOrEmpty(resurfacedNote)) words = resurfacedNote;
             // Two lines are what fits above the haunt's own words.
-            if (ear.Running) words = words.Length == 0 ? "MIC ON" : words.Contains("\n") ? words.Replace("\n", " · MIC ON\n") : words + " · MIC ON";
+            if (ear.Running || DreadDirector.MicRunning) words = words.Length == 0 ? "MIC ON" : words.Contains("\n") ? words.Replace("\n", " · MIC ON\n") : words + " · MIC ON";
             float develop = photoAge / RoomScareLogic.PhotoSeconds;
             bool showPhoto = picture != null && develop < 1f;
             if (canvas == null)

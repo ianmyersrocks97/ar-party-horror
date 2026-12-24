@@ -1,5 +1,4 @@
 using System;
-using System.Collections.Generic;
 using ARPartyHorror.Haunt;
 using ARPartyHorror.Haunt.Tutorial;
 using Newtonsoft.Json.Linq;
@@ -44,7 +43,7 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
-        public void DreadStateMachine_EntersEarnedSilenceAndSupportsFalseRelief()
+        public void DreadStateMachine_EntersEarnedSilenceSupportsFalseReliefAndAvoidsRepeats()
         {
             var fsm = new DreadStateMachine();
             Assert.AreEqual(DreadState.Calm, fsm.State);
@@ -58,11 +57,17 @@ namespace ARPartyHorror.Tests
             Assert.IsTrue(sawHush, "Expected DreadStateMachine to enter Hush (SetSilence)");
             Assert.IsTrue(sawStrike, "Expected DreadStateMachine to reach Strike");
 
-            // False relief dice (< 0.30) transitions Hush -> Aftermath instead of immediate Strike.
             fsm.Reset();
             while (fsm.State != DreadState.Hush) fsm.Step(0.25f, 3, 0.9f, true, 0.1f, out _);
             while (fsm.State == DreadState.Hush) fsm.Step(0.25f, 3, 0.9f, true, 0.1f, out _);
             Assert.AreEqual(DreadState.Aftermath, fsm.State);
+
+            // Equal weights should distribute across channels instead of always picking audio.
+            var fv = FearVector.Default;
+            string p1 = DreadStateMachine.PickStrikeChannel(fv, "audio", 0.5f);
+            string p2 = DreadStateMachine.PickStrikeChannel(fv, p1, 0.85f);
+            Assert.AreNotEqual("audio", p1);
+            Assert.AreNotEqual(p1, p2);
         }
 
         [Test]
@@ -80,14 +85,50 @@ namespace ARPartyHorror.Tests
         }
 
         [Test]
-        public void PeripheralStalkerLogic_SpawnsOutOfDirectGazeAndVanishesWhenLookedAt()
+        public void PeripheralStalkerLogic_FitsInsidePortraitFovAndVanishesWhenLookedAt()
         {
-            Vector3 dir = PeripheralStalkerLogic.PeripheralDirection(Vector3.forward, 1, 34f);
+            // Portrait phone projection: 60 deg vertical FOV, 9:16 aspect -> ~18.7 deg half horizontal FOV.
+            Matrix4x4 portraitProj = Matrix4x4.Perspective(60f, 9f / 16f, 0.1f, 50f);
+            float halfH = PeripheralStalkerLogic.HalfHorizontalDegrees(portraitProj);
+            Assert.Greater(halfH, 16f);
+            Assert.Less(halfH, 21f);
+
+            Vector3 dir = PeripheralStalkerLogic.PeripheralDirection(Vector3.forward, 1, 0.5f, halfH);
             float spawnAngle = Vector3.Angle(Vector3.forward, dir);
-            Assert.GreaterOrEqual(spawnAngle, PeripheralStalkerLogic.SpawnMinDegrees - 0.1f);
-            Assert.LessOrEqual(spawnAngle, PeripheralStalkerLogic.SpawnMaxDegrees + 0.1f);
-            Assert.IsFalse(PeripheralStalkerLogic.CaughtInDirectGaze(Vector3.zero, Vector3.forward, dir * 2.5f));
-            Assert.IsTrue(PeripheralStalkerLogic.CaughtInDirectGaze(Vector3.zero, dir, dir * 2.5f));
+            Assert.Less(spawnAngle, halfH, "Spawn must be visibly inside the portrait viewport");
+            Assert.Greater(spawnAngle, halfH * PeripheralStalkerLogic.VanishShare);
+            Assert.IsFalse(PeripheralStalkerLogic.CaughtInDirectGaze(Vector3.zero, Vector3.forward, dir * 2.5f, halfH));
+            Assert.IsTrue(PeripheralStalkerLogic.CaughtInDirectGaze(Vector3.zero, dir, dir * 2.5f, halfH));
+        }
+
+        [Test]
+        public void PeerHeadMath_CanonicalForwardIsMinusZAndSmoothingSnapsTeleports()
+        {
+            Assert.AreEqual(Vector3.back, PeerHeadMath.CanonicalForwardFromRotation(Quaternion.identity));
+            Vector3 rotated = PeerHeadMath.CanonicalForwardFromRotation(Quaternion.Euler(0f, 90f, 0f));
+            Assert.Less(Vector3.Distance(rotated, Vector3.left), 0.001f);
+
+            Vector3 smooth = PeerHeadMath.SmoothPosition(Vector3.zero, new Vector3(0.5f, 0f, 0f), true, 0.05f);
+            Assert.Greater(smooth.x, 0.05f);
+            Assert.Less(smooth.x, 0.45f);
+
+            Vector3 snapped = PeerHeadMath.SmoothPosition(Vector3.zero, new Vector3(2.5f, 0f, 0f), true, 0.05f);
+            Assert.AreEqual(2.5f, snapped.x, 0.001f);
+        }
+
+        [Test]
+        public void BadgeSelfie_ComputesAspectAccurateHalfUAndGeneratesGuide()
+        {
+            float halfU = BadgeSelfie.HalfUForHead(0.16f, 0.05f, -0.05f, 1.41f);
+            Assert.GreaterOrEqual(halfU, 0.16f);
+            Assert.LessOrEqual(halfU, 0.22f);
+
+            Texture2D guide = BadgeSelfie.AlignmentGuide(256, 182);
+            Assert.IsNotNull(guide);
+            Assert.AreEqual(256, guide.width);
+            Assert.AreEqual(182, guide.height);
+            Color32 eyePx = guide.GetPixel(128, Mathf.RoundToInt(BadgeSelfie.EyeUvY * 182));
+            Assert.Greater(eyePx.a, 0);
         }
 
         [Test]
@@ -109,18 +150,6 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual("behind_friend", bag.cues[0].kind);
             Assert.AreEqual("p2", bag.cues[0].targetId);
             Assert.AreEqual("abc123face", BagState.FacePhotoOf((JObject)((JArray)snap["players"])[0]));
-        }
-
-        [Test]
-        public void BadgeSelfie_GeneratesAlignmentGuideWithCanonicalFeatures()
-        {
-            Texture2D guide = BadgeSelfie.AlignmentGuide(256, 182);
-            Assert.IsNotNull(guide);
-            Assert.AreEqual(256, guide.width);
-            Assert.AreEqual(182, guide.height);
-            // Eye-line pixel at center-x, EyeUvY should be drawn (non-zero alpha).
-            Color32 eyePx = guide.GetPixel(128, Mathf.RoundToInt(BadgeSelfie.EyeUvY * 182));
-            Assert.Greater(eyePx.a, 0);
         }
     }
 }

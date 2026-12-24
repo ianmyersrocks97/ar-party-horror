@@ -622,7 +622,7 @@ namespace ARPartyHorror
             }
             if (peerHeads != null) peerHeads.Bind(minotaurClient, locationTracker, poseSource);
             if (peripheralStalker != null) peripheralStalker.Bind(roomEffects);
-            if (dreadDirector != null) dreadDirector.Bind(minotaurClient, locationTracker, poseSource, ambientMixer, roomLight, roomEffects, roomScares, roomLabels, peerHeads, peripheralStalker, roomScars);
+            if (dreadDirector != null) dreadDirector.Bind(minotaurClient, locationTracker, poseSource, ambientMixer, roomLight, roomEffects, roomScares, wallLife, roomLabels, peerHeads, peripheralStalker, roomScars);
             if (sounds != null) sounds.Bind(minotaurClient, ambientMixer, roomScares);
             if (nightController != null) nightController.Bind(minotaurClient, ambientMixer, roomLight, playerCard, tutorial);
             if (capture != null) capture.Bind(minotaurClient, handsFreeController);

@@ -82,6 +82,7 @@ namespace ARPartyHorror.Haunt
 
         private static readonly List<TextMesh> taken = new List<TextMesh>();
         private static readonly HashSet<TextMesh> prompts = new HashSet<TextMesh>();
+        private static readonly HashSet<TextMesh> quietPeers = new HashSet<TextMesh>();
         private readonly List<Name> names = new List<Name>();
         private readonly List<Rect> placed = new List<Rect>();
         private readonly List<Text> pool = new List<Text>();
@@ -114,8 +115,8 @@ namespace ARPartyHorror.Haunt
             scares = s;
         }
 
-        /// <summary>From now on these words are drawn here. Cheap to call every frame.</summary>
-        public static void Take(TextMesh words, bool prompt = false)
+        /// <summary>From now on these words are drawn here. Cheap to call every frame. quietPeer = rank 2, in-view only.</summary>
+        public static void Take(TextMesh words, bool prompt = false, bool quietPeer = false)
         {
             if (words == null) return;
             var own = words.GetComponent<MeshRenderer>();
@@ -123,6 +124,7 @@ namespace ARPartyHorror.Haunt
             own.forceRenderingOff = true;   // "enabled" stays what the presenters say it is
             taken.Add(words);
             if (prompt) prompts.Add(words);
+            if (quietPeer) quietPeers.Add(words);
         }
 
         private void LateUpdate()
@@ -156,12 +158,13 @@ namespace ARPartyHorror.Haunt
             for (int i = taken.Count - 1; i >= 0; i--)
             {
                 TextMesh words = taken[i];
-                if (words == null) { prompts.Remove(words); taken.RemoveAt(i); continue; }
+                if (words == null) { prompts.Remove(words); quietPeers.Remove(words); taken.RemoveAt(i); continue; }
                 if (!words.gameObject.activeInHierarchy || string.IsNullOrWhiteSpace(words.text) || !words.GetComponent<MeshRenderer>().enabled) continue;
                 Vector3 at = words.transform.position;
                 names.Add(new Name
                 {
-                    text = words.text, at = at, color = words.color, meters = Vector3.Distance(eye, at), rank = prompts.Contains(words) ? 0 : 1,
+                    text = words.text, at = at, color = words.color, meters = Vector3.Distance(eye, at),
+                    rank = prompts.Contains(words) ? 0 : quietPeers.Contains(words) ? 2 : 1,
                     monster = words.TryGetComponent(out MonsterBody body) && body.Key != null,
                 });
             }

@@ -301,9 +301,10 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>
         /// Builds only the 3D head (plus hair and face/head gear) at canonical head scale (eyes at origin, facing +Z).
-        /// When <paramref name="faceTex"/> is non-null, enables HAUNT_FACE on the head material to project the aligned selfie onto the 3D mesh.
+        /// Clones every material into <paramref name="ownedMaterials"/> so WallMounts.Cut never mutates shared Things.Materials,
+        /// applies per-head aspect-accurate FaceHalfU, signed <paramref name="mirrorFlip"/> (+1 mirror, -1 peer), and hat _Cut.
         /// </summary>
-        public static Material BuildHeadOnly(Transform stage, CardLook look, Texture2D faceTex)
+        public static Material BuildHeadOnly(Transform stage, CardLook look, Texture2D faceTex, float mirrorFlip, List<Material> ownedMaterials)
         {
             ThingRoster roster = Things.Roster;
             look = look.Tidy();
@@ -317,41 +318,55 @@ namespace ARPartyHorror.Haunt
 
             bool clip = job.slug == "flower-clip" || job.slug == "music-clip", cap = job.slug == "nurse-cap", hat = job.slot == "hat" && !clip, helmet = job.slot == "face";
             float line = head.crown * (cap ? 0.6f : 0.42f), wide = head.Wide(line), deep = head.Front(line) - head.Back(line), middle = (head.Front(line) + head.Back(line)) * 0.5f;
+            float cut = hat && !cap ? stage.position.y + (line + 0.05f) * stage.lossyScale.y : helmet ? stage.position.y + 0.42f * stage.lossyScale.y : 100000f;
+            float halfU = BadgeSelfie.HalfUForHead(head.w, head.eye, head.chin, BadgePrint.PhotoAspect) * (mirrorFlip >= 0f ? 1f : -1f);
 
-            Dress block = default;
-            if (look.tone > 0) { block.tone = skin; block.toneWas = Rgb(head.tone); }
-            if (head.hairTone != null && (style != null || look.hairColor > 0)) { block.hair = hair; block.hairWas = Rgb(head.hairTone); }
-            Transform headTr = Put(headSlug, body, s, new Vector3(0f, -head.eye * s, -midZ * s), block);
-            Material faceMat = null;
-            if (headTr != null)
+            Material CloneMats(Transform part, Color? toneCol = null, Color? toneWas = null, Color? hairCol = null, Color? hairWas = null, float cutY = 100000f)
             {
-                var mr = headTr.GetComponentInChildren<MeshRenderer>();
-                if (mr != null && mr.sharedMaterial != null)
+                if (part == null) return null;
+                Material first = null;
+                foreach (var r in part.GetComponentsInChildren<MeshRenderer>())
                 {
-                    faceMat = new Material(mr.sharedMaterial) { name = "SelfieHead_" + headSlug };
-                    if (look.tone > 0) { faceMat.SetColor("_Tone", skin); faceMat.SetColor("_ToneWas", Rgb(head.tone)); }
-                    if (head.hairTone != null && (style != null || look.hairColor > 0)) { faceMat.SetColor("_Hair", hair); faceMat.SetColor("_HairWas", Rgb(head.hairTone)); }
-                    // Canonical object-space bounds for HAUNT_FACE projection (model space before scaling by s).
-                    faceMat.SetVector("_FaceBounds", new Vector4(head.eye, head.chin, head.w * 0.5f, midZ));
-                    faceMat.SetVector("_FaceUv", new Vector4(BadgeSelfie.EyeUvY, BadgeSelfie.ChinUvY, BadgeSelfie.FaceHalfU, faceTex != null ? 1f : 0f));
-                    faceMat.SetVector("_FaceHorror", Vector4.zero);
-                    if (faceTex != null)
-                    {
-                        faceMat.SetTexture("_FaceTex", faceTex);
-                        faceMat.EnableKeyword("HAUNT_FACE");
-                    }
-                    foreach (var r in headTr.GetComponentsInChildren<MeshRenderer>())
-                    {
-                        r.sharedMaterial = faceMat;
-                        r.SetPropertyBlock(null);
-                    }
+                    if (r == null || r.sharedMaterial == null) continue;
+                    var m = new Material(r.sharedMaterial) { name = "HeadMat_" + part.name };
+                    if (toneCol.HasValue && toneWas.HasValue) { m.SetColor("_Tone", toneCol.Value); m.SetColor("_ToneWas", toneWas.Value); }
+                    if (hairCol.HasValue && hairWas.HasValue) { m.SetColor("_Hair", hairCol.Value); m.SetColor("_HairWas", hairWas.Value); }
+                    m.SetFloat("_Cut", cutY);
+                    r.sharedMaterial = m;
+                    r.SetPropertyBlock(null);
+                    ownedMaterials?.Add(m);
+                    if (first == null) first = m;
+                }
+                return first;
+            }
+
+            Transform headTr = Put(headSlug, body, s, new Vector3(0f, -head.eye * s, -midZ * s));
+            Material faceMat = CloneMats(
+                headTr,
+                look.tone > 0 ? skin : (Color?)null,
+                look.tone > 0 ? Rgb(head.tone) : (Color?)null,
+                head.hairTone != null && (style != null || look.hairColor > 0) ? hair : (Color?)null,
+                head.hairTone != null && (style != null || look.hairColor > 0) ? Rgb(head.hairTone) : (Color?)null,
+                cut);
+            if (faceMat != null)
+            {
+                faceMat.SetVector("_FaceBounds", new Vector4(head.eye, head.chin, head.w * 0.5f, midZ));
+                faceMat.SetVector("_FaceUv", new Vector4(BadgeSelfie.EyeUvY, BadgeSelfie.ChinUvY, halfU, faceTex != null ? 1f : 0f));
+                faceMat.SetVector("_FaceHorror", Vector4.zero);
+                if (faceTex != null)
+                {
+                    faceMat.SetTexture("_FaceTex", faceTex);
+                    faceMat.EnableKeyword("HAUNT_FACE");
                 }
             }
             if (style != null)
-                Put(style, body, new Vector3(Mathf.Max(0.86f, head.Wide(0.2f)) * 1.03f, head.crown / 0.8025f, (head.Front(0.1f) - head.Back(0.1f)) / 1.2817f * 1.04f),
-                    new Vector3(0f, 0.02f, (head.Front(0.1f) + head.Back(0.1f)) * 0.5f), new Dress { tone = hair, toneWas = new Color(0.5f, 0.5f, 0.5f) });
-            if (job.slot == "eyes") Put(job.slug, body, Vector3.one, new Vector3(0f, 0f, face + 0.02f));
-            else if (hat && !clip) Put(job.slug, body, Vector3.one * (Mathf.Max(wide * 1.1f, deep * 0.94f) * (style != null ? 1.05f : 1f)), new Vector3(0f, line, middle));
+            {
+                Transform hairTr = Put(style, body, new Vector3(Mathf.Max(0.86f, head.Wide(0.2f)) * 1.03f, head.crown / 0.8025f, (head.Front(0.1f) - head.Back(0.1f)) / 1.2817f * 1.04f),
+                    new Vector3(0f, 0.02f, (head.Front(0.1f) + head.Back(0.1f)) * 0.5f));
+                CloneMats(hairTr, hair, new Color(0.5f, 0.5f, 0.5f), null, null, cut);
+            }
+            if (job.slot == "eyes") CloneMats(Put(job.slug, body, Vector3.one, new Vector3(0f, 0f, face + 0.02f)));
+            else if (hat && !clip) CloneMats(Put(job.slug, body, Vector3.one * (Mathf.Max(wide * 1.1f, deep * 0.94f) * (style != null ? 1.05f : 1f)), new Vector3(0f, line, middle)));
             return faceMat;
         }
 
@@ -407,7 +422,8 @@ namespace ARPartyHorror.Haunt
         private float nextSendAt, nextPhotoAt, nextFaceAt, settledAt;
         private object drawnFrom;
         private string toldStarter;
-        private bool introduced, faceDirty;
+        private byte[] cachedFaceBytes;
+        private bool introduced, faceDirty, faceCacheLoaded;
 
         public CardLook Look { get; private set; }
         public bool EditorOpen => editor != null && editor.IsOpen;
@@ -477,19 +493,18 @@ namespace ARPartyHorror.Haunt
             }
             if (Time.unscaledTime >= nextFaceAt)
             {
-                byte[] faceBytes = BadgeSelfie.LoadFaceBytes();
+                if (!faceCacheLoaded) { cachedFaceBytes = BadgeSelfie.LanShareConsented ? BadgeSelfie.LoadFaceBytes() : null; faceCacheLoaded = true; }
+                bool consented = BadgeSelfie.LanShareConsented && cachedFaceBytes != null;
                 bool hostHasFace = me?["facePhoto"] != null && me["facePhoto"].Type == JTokenType.String && !string.IsNullOrEmpty((string)me["facePhoto"]);
-                if (faceBytes != null && (!hostHasFace || faceDirty))
+                if (consented && (!hostHasFace || faceDirty))
                 {
                     nextFaceAt = Time.unscaledTime + 6f;
-                    faceDirty = false;
-                    client.SendFacePhoto(faceBytes);
+                    client.SendFacePhoto(cachedFaceBytes, ok => { if (ok) faceDirty = false; });
                 }
-                else if (faceBytes == null && (hostHasFace || faceDirty))
+                else if (!consented && (hostHasFace || faceDirty))
                 {
                     nextFaceAt = Time.unscaledTime + 6f;
-                    faceDirty = false;
-                    client.DeleteFacePhoto();
+                    client.DeleteFacePhoto(ok => { if (ok) faceDirty = false; });
                 }
             }
             if (!lobby || client.LocalTracking != HauntTracking.Tracking) return;
@@ -624,7 +639,7 @@ namespace ARPartyHorror.Haunt
             editor = gameObject.AddComponent<BadgeEditor>();
             editor.Build(root);
             editor.Changed += Wear;
-            editor.SelfieChanged += _ => { faceDirty = true; nextFaceAt = 0f; SelfieUpdated?.Invoke(); };
+            editor.SelfieChanged += bytes => { cachedFaceBytes = bytes; faceCacheLoaded = true; faceDirty = true; nextFaceAt = 0f; SelfieUpdated?.Invoke(); };
             editor.Done += Close;
             editor.PowerOf = id => PowerText(client != null ? client.View?.raw : null, id);
         }

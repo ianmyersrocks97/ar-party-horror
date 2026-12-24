@@ -37,7 +37,7 @@ namespace ARPartyHorror.Haunt
     [Serializable] public sealed class MinotaurPoseError { public string code; public string message; public string sampleFrameId; public string expectedFrameId; }
     [Serializable] public sealed class MinotaurPeerPose { public string playerId; public float[] position; public float[] rotation; public string trackingState; public double timestampMs; }
     [Serializable] public sealed class MinotaurPartyPoses { public string roomId; public string frameId; public int mapRevision; public MinotaurPeerPose[] poses; public double serverTimeMs; }
-    [Serializable] public sealed class MinotaurPeerHead { public string playerId; public string name; public float[] position; public float[] rotation; public string trackingState; public string facePhoto; public double timestampMs; }
+    [Serializable] public sealed class MinotaurPeerHead { public string playerId; public string name; public string nodeId; public float[] position; public float[] rotation; public string trackingState; public string facePhoto; public double timestampMs; }
     [Serializable] public sealed class MinotaurPeerHeads { public string roomId; public string frameId; public int mapRevision; public MinotaurPeerHead[] heads; public double serverTimeMs; }
     [Serializable]
     public sealed class MinotaurPoseUpdatePayload
@@ -848,19 +848,21 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>Aligned selfie face JPEG for linked-phone 3D head painting (LAN-only, RAM-only on host).</summary>
-        public void SendFacePhoto(byte[] jpg)
+        public void SendFacePhoto(byte[] jpg, Action<bool> done = null)
         {
-            if (jpg != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostFacePhoto(jpg));
+            if (jpg != null && _seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(PostFacePhoto(jpg, done));
+            else done?.Invoke(false);
         }
 
-        public void DeleteFacePhoto()
+        public void DeleteFacePhoto(Action<bool> done = null)
         {
-            if (_seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(DeleteFacePhotoRequest());
+            if (_seat != null && !string.IsNullOrEmpty(_seat.secret) && isActiveAndEnabled) StartCoroutine(DeleteFacePhotoRequest(done));
+            else done?.Invoke(false);
         }
 
         public void FetchFacePhoto(string id, Action<Texture2D> done)
         {
-            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(_baseUrl) || !isActiveAndEnabled) { done?.Invoke(null); return; }
+            if (string.IsNullOrEmpty(id) || string.IsNullOrEmpty(_baseUrl) || _seat == null || string.IsNullOrEmpty(_seat.secret) || !isActiveAndEnabled) { done?.Invoke(null); return; }
             StartCoroutine(GetFacePhoto(id, done));
         }
 
@@ -969,7 +971,7 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        IEnumerator PostFacePhoto(byte[] jpg)
+        IEnumerator PostFacePhoto(byte[] jpg, Action<bool> done)
         {
             using (var req = new UnityWebRequest(_baseUrl + "/api/unified/face-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "POST"))
             {
@@ -977,17 +979,20 @@ namespace ARPartyHorror.Haunt
                 req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
                 req.timeout = 10;
                 yield return req.SendWebRequest();
-                if (req.result != UnityWebRequest.Result.Success) Debug.LogWarning("[MinotaurClient] face photo not sent: " + req.error);
+                bool ok = req.result == UnityWebRequest.Result.Success;
+                if (!ok) Debug.LogWarning("[MinotaurClient] face photo not sent: " + req.error);
+                done?.Invoke(ok);
             }
         }
 
-        IEnumerator DeleteFacePhotoRequest()
+        IEnumerator DeleteFacePhotoRequest(Action<bool> done)
         {
             using (var req = new UnityWebRequest(_baseUrl + "/api/unified/face-photo/" + UnityWebRequest.EscapeURL(_seat.playerId), "DELETE"))
             {
                 req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
                 req.timeout = 10;
                 yield return req.SendWebRequest();
+                done?.Invoke(req.result == UnityWebRequest.Result.Success);
             }
         }
 
@@ -995,6 +1000,7 @@ namespace ARPartyHorror.Haunt
         {
             using (var req = UnityWebRequest.Get(_baseUrl + "/api/unified/face-photo/" + UnityWebRequest.EscapeURL(id)))
             {
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
                 req.timeout = 10;
                 yield return req.SendWebRequest();
                 if (req.result != UnityWebRequest.Result.Success) { done?.Invoke(null); yield break; }

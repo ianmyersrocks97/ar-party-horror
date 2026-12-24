@@ -126,7 +126,7 @@ namespace ARPartyHorror.Haunt
             return true;
         }
 
-        private static bool MayBeCut(FeatureKind kind) => kind == FeatureKind.Window || kind == FeatureKind.Door || kind == FeatureKind.Doorway ||
+        private static bool MayBeCut(FeatureKind kind) => kind == FeatureKind.Window || kind == FeatureKind.Mirror || kind == FeatureKind.Door || kind == FeatureKind.Doorway ||
             kind == FeatureKind.Shelf || kind == FeatureKind.Cabinet || kind == FeatureKind.Curtain;
 
         private static bool Hit(Shot shot, Vector3 on, Vector3 n, float u, float v, out Vector3 at)

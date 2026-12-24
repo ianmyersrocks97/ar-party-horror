@@ -35,7 +35,9 @@ Shader "Hidden/Haunt/BodycamDarkness"
             float4 _HP6; // x chroma bleed      y room light taken away   zw unused
             float4 _HP7; // x env depth on      y depth fog density       z flashlight range (m)  w frost
             float4 _HTint;
-            TEXTURE2D(_HauntEnvDepth); SAMPLER(sampler_HauntEnvDepth);
+            float4 _HauntDepthOn; // x depth on  y walking visibility floor (0.22 adult, 0.40 kid)
+            float4x4 _HauntDisplayMatrix;
+            TEXTURE2D_FLOAT(_HauntEnvDepth); SAMPLER(sampler_HauntEnvDepth);
 
             // Dave Hoskins hash (no sin(): stable on mobile precision).
             float Hash13(float3 p3)
@@ -135,18 +137,21 @@ Shader "Hidden/Haunt/BodycamDarkness"
                 float depthFog = 1.0;
                 if (_HP7.x > 0.5)
                 {
-                    float rawDepth = SAMPLE_TEXTURE2D(_HauntEnvDepth, sampler_HauntEnvDepth, sampleUV).r;
+                    // Apply ARCore displayMatrix so portrait rotation/crop aligns depth pixels to the camera feed.
+                    float2 depthUV = saturate(mul(_HauntDisplayMatrix, float4(sampleUV.x, 1.0 - sampleUV.y, 1.0, 0.0)).xy);
+                    float rawDepth = SAMPLE_TEXTURE2D(_HauntEnvDepth, sampler_HauntEnvDepth, depthUV).r;
                     if (rawDepth > 0.15 && rawDepth < 20.0)
                     {
                         float d = clamp(rawDepth, 0.2, 12.0);
                         depthReach = 1.0 / (1.0 + pow(d / max(_HP7.z, 1.2), 2.1));
-                        depthFog = lerp(0.18, 1.0, exp(-_HP7.y * max(d - 1.35, 0.0)));
+                        depthFog = lerp(0.32, 1.0, exp(-_HP7.y * max(d - 1.35, 0.0)));
                     }
                 }
                 float lit = _HP5.x + _HP0.z * cone * flicker * depthReach * (1.0 - _HP5.x);
-                float gain = lerp(1.0, lit * depthFog, _HP0.y);
+                float walkFloor = max(0.20, _HauntDepthOn.y);
+                float gain = max(lerp(1.0, lit * depthFog, _HP0.y), walkFloor);
                 gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y * depthReach; // slightly blown hot spot on nearby surfaces
-                col *= gain * (1.0 - _HP6.y); // room-wide blackout or flicker from the host
+                col *= gain * max(0.20, 1.0 - _HP6.y); // room-wide blackout or flicker from the host (never fully black)
 
                 // ---- bodycam grade: ACES-ish blown highlights, desaturate -------------------------------
                 float3 graded = AcesFilm(col * _HP3.z);

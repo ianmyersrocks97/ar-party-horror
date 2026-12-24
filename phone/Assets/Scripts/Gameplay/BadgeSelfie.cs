@@ -12,11 +12,27 @@ namespace ARPartyHorror.Haunt
     public static class BadgeSelfie
     {
         public const int MaxHigh = 512;
-        /// <summary>Canonical facial alignment coordinates in the captured selfie (0..1 from bottom-left).</summary>
-        public const float EyeUvY = 0.56f, ChinUvY = 0.22f, MouthUvY = 0.34f, FaceHalfU = 0.27f;
+        /// <summary>Canonical facial alignment coordinates in the captured 1.41-aspect selfie (0..1 from bottom-left).</summary>
+        public const float EyeUvY = 0.56f, ChinUvY = 0.22f, MouthUvY = 0.34f, FaceHalfU = 0.185f;
         public const int FaceUploadSize = 256;
+        private const string LanConsentPref = "haunt.selfie.lanConsent";
         private static string FilePath => Path.Combine(Application.persistentDataPath, "badge-selfie.jpg");
         private static Texture2D cachedGuide;
+
+        /// <summary>True only when the player took a selfie under the LAN sharing notice (never auto-uploads pre-v33 selfies).</summary>
+        public static bool LanShareConsented
+        {
+            get => PlayerPrefs.GetInt(LanConsentPref, 0) == 1;
+            set { PlayerPrefs.SetInt(LanConsentPref, value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Aspect-accurate horizontal UV half-span matching a head mesh's measured width/(eye-chin) ratio.</summary>
+        public static float HalfUForHead(float width, float eyeY, float chinY, float photoAspect)
+        {
+            float span = Mathf.Max(0.05f, eyeY - chinY);
+            float u = (EyeUvY - ChinUvY) * width / (2f * span * Mathf.Max(0.5f, photoAspect));
+            return Mathf.Clamp(u, 0.13f, 0.23f);
+        }
 
         /// <summary>Where an upright picture finds its pixels in the camera's: the picture's point (x, y), from 0 to 1 and from the bottom left, is at + right * x + up * y.</summary>
         public struct Crop { public Vector2 at, right, up; public Vector2Int size; }
@@ -110,7 +126,7 @@ namespace ARPartyHorror.Haunt
             var photo = new Texture2D(crop.size.x, crop.size.y, TextureFormat.RGB24, false) { name = "Selfie", wrapMode = TextureWrapMode.Clamp };
             photo.SetPixels32(Cut(camera.GetPixels32(), camera.width, camera.height, crop));
             photo.Apply(false, false);
-            try { File.WriteAllBytes(FilePath, photo.EncodeToJPG(88)); return photo; }
+            try { File.WriteAllBytes(FilePath, photo.EncodeToJPG(88)); LanShareConsented = true; return photo; }
             catch (Exception e) { Debug.LogWarning("[Badge] selfie not saved: " + e.Message); Things.Kill(photo); return null; }
         }
 
@@ -145,6 +161,7 @@ namespace ARPartyHorror.Haunt
 
         public static bool Delete()
         {
+            LanShareConsented = false;
             try { File.Delete(FilePath); return true; }
             catch (Exception e) { Debug.LogWarning("[Badge] selfie not deleted: " + e.Message); return false; }
         }

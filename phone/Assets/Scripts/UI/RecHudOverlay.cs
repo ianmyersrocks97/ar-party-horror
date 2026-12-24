@@ -85,6 +85,7 @@ namespace ARPartyHorror.Haunt
         public static bool GlitchActive, TimecodeReversed, FakeZeroBattery;
         public static string GlitchModeLabel;
         int _turnedNow;
+        bool _lastFakeZeroBattery;
 
         void TurnAllStop()
         {
@@ -119,10 +120,12 @@ namespace ARPartyHorror.Haunt
                 _mode.color = allowGlitch && !string.IsNullOrEmpty(GlitchModeLabel) ? new Color(1f, 0.35f, 0.3f) : new Color(0.8f, 1f, 0.85f);
             }
 
-            if (Time.realtimeSinceStartup >= _nextBatteryAt)
+            bool fakeBatNow = allowGlitch && FakeZeroBattery;
+            if (Time.realtimeSinceStartup >= _nextBatteryAt || fakeBatNow != _lastFakeZeroBattery)
             {
+                _lastFakeZeroBattery = fakeBatNow;
                 _nextBatteryAt = Time.realtimeSinceStartup + 2f;
-                if (allowGlitch && FakeZeroBattery)
+                if (fakeBatNow)
                 {
                     _battery.text = "BAT 00%";
                     _battery.color = new Color(1f, 0.2f, 0.18f);
