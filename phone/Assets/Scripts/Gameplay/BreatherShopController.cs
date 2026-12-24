@@ -1045,13 +1045,12 @@ namespace ARPartyHorror.Haunt
         {
             if (count <= 0) return;
             const float gap = 0.015f;
-            float totalGap = gap * Mathf.Max(0, count - 1);
-            float rowHeight = Mathf.Max(0.05f, (1f - totalGap) / count);
+            int columns = count > 5 ? 2 : 1, rows = (count + columns - 1) / columns; // the four old goods and up to five of the bag
+            float rowHeight = Mathf.Max(0.05f, (1f - gap * (rows - 1)) / rows), wide = (1f - gap * (columns - 1)) / columns;
             for (int i = 0; i < count && i < pool.Count; i++)
             {
-                float y1 = 1f - i * (rowHeight + gap);
-                float y0 = Mathf.Max(0f, y1 - rowHeight);
-                B4Ui.Anchor((RectTransform)pool[i].button.transform, 0f, y0, 1f, y1);
+                float x0 = i % columns * (wide + gap), y1 = 1f - i / columns * (rowHeight + gap);
+                B4Ui.Anchor((RectTransform)pool[i].button.transform, x0, Mathf.Max(0f, y1 - rowHeight), x0 + wide, y1);
             }
         }
 

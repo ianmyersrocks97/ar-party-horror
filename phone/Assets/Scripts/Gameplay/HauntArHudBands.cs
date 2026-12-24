@@ -37,6 +37,8 @@ namespace ARPartyHorror.Haunt
     /// ONE BAG (hosts with bagVersion 1; BagController 445, its opening ring and inside 491)
     ///   Bag handle                                            0 .. 0.085           0.32..0.63  between the timecode and ALL-STOP
     ///   Tag of the held item with USE                         0.262 .. 0.322       0.36..0.97  right of CANCEL, over PICK UP / DELIVER / REVIVE
+    ///   Bag SHOUT / POWER papers (rounds only)               0.170..0.253/0.082..0.165  0.645..0.97  SHOUT hides while REVIVE shows
+    ///   Bag CALL FOR HELP (only while downed)                 0.095 .. 0.25        0.05..0.95  in place of both papers
     ///   The held item itself (a picture, takes no touch)      0 .. 0.325           0..0.62     behind everything else
     ///   Notes and effects                                     the quick-use bar's band (0.325 or 0.43, 0.07 high), which is hidden then
     ///

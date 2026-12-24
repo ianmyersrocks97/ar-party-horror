@@ -213,7 +213,7 @@ namespace ARPartyHorror.Haunt
             }
             Heard heard = Heard.Nothing;
             if (Active != RoomScare.None && RoomScareLogic.MayListen(view) && CamazotzMicrophone.Allowed)
-                heard = ear.Listen(Time.unscaledTime, room != null && Time.unscaledTime - room.WhisperedAt < 2f);
+                heard = ear.Listen(Time.unscaledTime, room != null && Time.unscaledTime - Mathf.Max(room.WhisperedAt, HauntSounds.SpokeAt) < 2f);
             else ear.Stop();
             Advance(Mathf.Min(Time.deltaTime, 0.1f), cam.transform.position, cam.transform.forward, view, heard);
             Show();
@@ -312,6 +312,7 @@ namespace ARPartyHorror.Haunt
             lunge = -1f;
             leaving = false;
             hand.Clear();
+            HauntSounds.Play(scare == RoomScare.Lens ? "reveal" : scare == RoomScare.Statue ? "mon-stone" : "creak", 0.7f, feet + Vector3.up);
             return true;
         }
 
@@ -341,6 +342,7 @@ namespace ARPartyHorror.Haunt
                 BodycamDarknessSettings.PulseChroma(0.7f, 0.8f);
                 if (mixer != null) { mixer.Scare(0.7f, 0.8f); mixer.HapticPulse(); }
                 if (room != null) room.Whisper(eye + forward, 1f);
+                HauntSounds.Play("sting", 0.8f, eye + forward);
             }
             else if (hand.Full)
             {
@@ -370,7 +372,8 @@ namespace ARPartyHorror.Haunt
                 if (closeSeen < 1.2f) return;
                 leaving = true;   // it got there. Look away once more and it is gone.
                 BodycamDarknessSettings.PulseChroma(0.5f, 1f);
-                if (mixer != null) mixer.Scare(0.5f);
+                if (mixer != null) { mixer.Scare(0.5f); mixer.HapticPulse(); }
+                HauntSounds.Play("sting", 0.6f, feet + Vector3.up * 1.5f);
                 if (room != null) room.Whisper(feet + Vector3.up * 1.5f, 1f);
                 return;
             }
@@ -383,6 +386,7 @@ namespace ARPartyHorror.Haunt
             feet = to;
             body.Pose(eye, feet, (float)random.NextDouble() * 60f);
             if (moved && room != null) room.Whisper(feet + Vector3.up * 1.5f, 0.3f);
+            if (moved) HauntSounds.Play("scrape", 0.6f, feet);
         }
 
         private void AdvanceDoorway(float dt, Vector3 eye, Vector3 forward, Heard heard)
@@ -398,6 +402,8 @@ namespace ARPartyHorror.Haunt
                     hurry = 1f;
                     BodycamDarknessSettings.PulseChroma(0.3f);
                     if (room != null) room.Whisper(feet + Vector3.up * 1.5f, 0.8f);
+                    if (mixer != null) { mixer.Scare(0.35f, 0.5f); mixer.HapticPulse(40); }
+                    HauntSounds.Play("door-slam", 0.6f, feet + Vector3.up);
                 }
                 else if (age > RoomScareLogic.PeekSeconds) leaving = true;
             }
@@ -560,6 +566,7 @@ namespace ARPartyHorror.Haunt
             photoAge = 0f;
             BodycamDarknessSettings.PulseChroma(0.25f);
             if (mixer != null) mixer.HapticPulse();
+            HauntSounds.Play("clasp", 0.9f);
             if (cam == null) return;
             if (picture == null) picture = new RenderTexture(420, Mathf.RoundToInt(420f / cam.aspect), 24) { name = "Haunt photo" };
             if (lens != null) lens.SetActive(false);

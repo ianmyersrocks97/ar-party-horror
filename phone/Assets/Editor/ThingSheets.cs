@@ -134,6 +134,13 @@ public static class ThingSheets
         Badge("front", new CardLook(46, 24, 1, 62, 7, 9), BadgeEditor.Part.HairColor, 13);
         Badge("back", new CardLook(46, 3, 1, 62, 7, 9), BadgeEditor.Part.Belief, 0, 9f);
         Badge("back2", new CardLook(4, 0, 1), BadgeEditor.Part.Belief, 29, 9f, 0f, 1);
+        // the four longest effects of the game stand on these pages
+        foreach (string id in new[] { "D10", "D101", "D38", "D72" })
+        {
+            string belief = Array.Find(Things.Roster.items, i => i.id == id).belief;
+            int at = new List<BadgePrint.Item>(BadgePrint.ItemsOf(belief)).FindIndex(i => i.id == id);
+            Badge("long-" + id, new CardLook(4, Array.FindIndex(Things.Roster.beliefs, b => b.id == belief), 1), BadgeEditor.Part.Belief, 0, 9f, 0f, at / 4);
+        }
         Badge("starter", new CardLook(46, 16, 1, 62, 7, 9), BadgeEditor.Part.Belief, 0, 9f);
         Badge("turning", new CardLook(20, 8, 40, 0, 3, 5), BadgeEditor.Part.Clip, 19, 0.9f, 0.2f);
         Badge("skin", new CardLook(12, 17, 90, 80, 2, 1), BadgeEditor.Part.Skin, 7, 0f, -0.3f);
@@ -157,6 +164,15 @@ public static class ThingSheets
         typeof(BreatherShopController).GetField("_shopView", Hidden).SetValue(shop, BreatherShopLogic.ParseShopState(raw));
         Call(shop, "RefreshBreatherUi");
         Shot(shop.GetComponentInChildren<Canvas>(true), folder + "/screen-shop.png");
+        // nine rows: the old four and five of the bag, with the longest texts
+        var goods = (Newtonsoft.Json.Linq.JArray)raw["haunt"]["shop"]["catalog"];
+        foreach (string id in new[] { "D84", "D10", "D09", "D101", "D38" })
+            goods.Add(new Newtonsoft.Json.Linq.JObject { ["id"] = "bag:" + id, ["sourceId"] = id, ["name"] = Things.NameOf(id), ["cost"] = 15, ["uses"] = 3, ["effect"] = new List<BadgePrint.Item>(BadgePrint.ItemsOf(Array.Find(Things.Roster.items, i => i.id == id).belief)).Find(i => i.id == id).does });
+        raw["bagVersion"] = 1;
+        raw["you"]["bag"] = Newtonsoft.Json.Linq.JObject.Parse(@"{""slots"":3,""items"":[{""instanceId"":""a"",""typeId"":""D31""}]}");
+        typeof(BreatherShopController).GetField("_shopView", Hidden).SetValue(shop, BreatherShopLogic.ParseShopState(raw));
+        Call(shop, "RefreshBreatherUi");
+        Shot(shop.GetComponentInChildren<Canvas>(true), folder + "/screen-shop-bag.png");
         Call(shop, "RefreshRoundQuickUseUi");
         Shot(shop.GetComponentInChildren<Canvas>(true), folder + "/screen-bag.png");
         shop.gameObject.SetActive(false);
@@ -179,7 +195,7 @@ public static class ThingSheets
         var latch = (BagLatch)Get(bag, "latch");
         void Set(string name, object value) => typeof(BagController).GetField(name, Hidden).SetValue(bag, value);
         string Item(int n, string id, string more) { ThingRoster.Entry e = Array.Find(r.items, i => i.id == id); return "{\"instanceId\":\"b" + n + "\",\"typeId\":\"" + id + "\",\"name\":\"" + e.name + "\"," + more + "}"; }
-        void Screen(string name, string held, string more, int side, float progress, string lifted)
+        void Screen(string name, string held, string more, int side, float progress, string lifted, bool down = false, string jam = null)
         {
             string items = Item(1, "D31", @"""effect"":""Blocks one hit for you or a friend beside you."",""uses"":3,""usesMax"":4,""cost"":10,""target"":""player"",""targets"":[""p1"",""p2""],""usable"":true,""from"":""starter""") + "," +
                 Item(2, "D209", @"""effect"":""Deal 20 damage to a creature within 1 hop."",""uses"":2,""usesMax"":2,""target"":""monster"",""targets"":[],""usable"":false,""why"":""No creature is close enough."",""from"":""shop""") + "," +
@@ -188,8 +204,10 @@ public static class ThingSheets
             var raw = Newtonsoft.Json.Linq.JObject.Parse(@"{""bagVersion"":1,""players"":[{""id"":""p1"",""name"":""Marta""},{""id"":""p2"",""name"":""Joel""}],""you"":{""bag"":{""slots"":5,""heldId"":" + (held == null ? "null" : "\"" + held + "\"") + @",""equipInMs"":0,""sanity"":64,""sanityMax"":100,""items"":[" + items + "]," + more + "}}}");
             Set("noteAt", new Dictionary<int, float>());
             Set("now", 100f);
-            Call(bag, "Read", new MinotaurView { phase = "R2", scenarioId = "H3-02.no-more-hiding", raw = raw });
-            Set("sensor", true); Set("side", side); Set("lifted", lifted); Set("rise", 1f); Set("spin", 25f); Set("raised", 1f);
+            Call(bag, "Read", new MinotaurView { phase = "R2", scenarioId = "H3-02.no-more-hiding", raw = raw, downed = down });
+            Set("told", null);
+            if (jam != null) Call(bag, "OnRefused", "JAMMED", jam, "x");
+            Set("sensor", true); Set("side", side); Set("lifted", lifted); Set("rise", 1f); Set("spin", 25f); Set("raised", down ? 0f : 1f);
             Set("handSlug", Things.SlugOf(held == null ? null : ((BagState)Get(bag, "state")).Find(held).typeId));
             latch.Close();
             latch.Step(0f, false, false, side, true, false);
@@ -209,6 +227,14 @@ public static class ThingSheets
         Screen("hand", "b1", quiet, 0, 0f, null);
         Screen("hand-notes", "b2", full, 0, 0f, null);
         Screen("hand-slips", "b4", full.Replace("\"effects\":[{", "\"off\":[{"), 0, 0f, null);
+        const string calls = @",""spot"":[""peace""],""phrase"":{""text"":""Families can be together forever"",""effect"":""Voices and false views fail on you for 10 seconds, and your last clue is tested."",""cost"":10,""usable"":true,""why"":""""},
+            ""job"":{""name"":""Waiter / Waitress"",""effect"":""Once per haunt you slip away: no noise for 20 seconds and the monster loses you for 5."",""passive"":false,""usable"":true,""why"":""""}";
+        string spent = calls.Replace("\"usable\":true,\"why\":\"\"", "\"usable\":false,\"why\":\"You did this already. Once per haunt.\"").Replace("[\"peace\"]", "[\"bar\",\"cursed\"]");
+        Screen("calls", "b1", full.Replace("31000", "-1") + calls, 0, 0f, null);
+        Screen("calls-spent", "b3", quiet + spent, 0, 0f, null);
+        Screen("jammed", "b1", quiet + calls, 0, 0f, null, false, "The door to the upstairs bathroom is jammed for 12 seconds. Go round, or open it.");
+        Screen("down", "b2", quiet + calls, 0, 0f, null, true);
+        Screen("open-spot", "b1", full.Replace("31000", "-1") + calls, -1, 1f, null);
         Screen("hand-none", null, quiet, 0, 0f, null);
         Screen("pull", "b3", quiet, -1, 0.5f, null);
         Screen("open", "b1", full, -1, 1f, null);

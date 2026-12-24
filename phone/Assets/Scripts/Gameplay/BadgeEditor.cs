@@ -130,6 +130,7 @@ namespace ARPartyHorror.Haunt
             stampAt = Time.unscaledTime;
             stamp.localScale = Vector3.one * 1.9f;
             stamp.gameObject.SetActive(true);
+            HauntSounds.Play("thud", 0.4f);
             Buzz(40);
         }
 
@@ -203,6 +204,7 @@ namespace ARPartyHorror.Haunt
             var shown = BadgePrint.PageOf(look.BeliefId, ref page, out _);
             int row = BadgePrint.RowAt(pixel);
             Buzz(12);
+            HauntSounds.Play("page", 0.4f);
             backOld = true;
             icon = 0;
             if (row < 0 || row >= shown.Count) { page++; return; }
@@ -220,7 +222,7 @@ namespace ARPartyHorror.Haunt
             return pixel.x > 160f && pixel.x < 1340f && pixel.y > 480f && pixel.y < 1420f ? Part.Head : (Part?)null; // the photo and the ID number
         }
 
-        private void Flip(int way) { stage.Flip(way); Buzz(22); Say(); }
+        private void Flip(int way) { stage.Flip(way); Buzz(22); HauntSounds.Play("page"); Say(); }
 
         // ------------------------------------------------------------------ changing
 
@@ -253,6 +255,7 @@ namespace ARPartyHorror.Haunt
             stage.SetClip(index, true);
             ringAt = Time.unscaledTime;
             PlayerPrefs.SetInt(ClipKey, index);
+            HauntSounds.Play("clasp");
             Buzz(12);
             Say();
         }
@@ -437,7 +440,7 @@ namespace ARPartyHorror.Haunt
         {
             Button key = Printed(stepper.transform, "", x, 0.40f, x + 0.10f, 0.68f);
             key.name = name;
-            key.onClick.AddListener(() => { Wear(look.Stepped((int)Editing, by)); Buzz(8); });
+            key.onClick.AddListener(() => { Wear(look.Stepped((int)Editing, by)); Buzz(8); HauntSounds.Play("page", 0.3f); });
             Image pointer = Drawn(key.transform, "Arrow", arrow, Ink);
             Pin(pointer.rectTransform, Vector2.one * 0.5f, Vector2.zero, new Vector2(78f, 62f));
             if (by < 0) pointer.transform.localScale = new Vector3(-1f, 1f, 1f);

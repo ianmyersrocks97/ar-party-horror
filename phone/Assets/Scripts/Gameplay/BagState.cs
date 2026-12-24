@@ -8,13 +8,15 @@ namespace ARPartyHorror.Haunt
     public sealed class BagItem
     {
         public string instanceId, typeId, name, effect, target, why, from;
-        public int uses, usesMax, cost, readyInMs; // uses -1: no limit
+        public int uses, usesMax, cost, readyInMs; // uses -1: no limit; readyInMs -1: not again this round
         public bool passive, usable;
         public List<string> targets = new List<string>();
     }
 
+    /// <summary>The belief's shout or the profession's power.</summary>
+    public sealed class BagCall { public string name, effect, why; public int cost; public bool passive, usable; }
     public sealed class BagFound { public string id, typeId, name; }
-    public sealed class BagEffect { public string id, label; public int msLeft; public bool good; }
+    public sealed class BagEffect { public string id, label; public int msLeft; public bool good; } // msLeft -1: this round, or until used
     public sealed class BagNote { public int id; public string text, kind; } // truth, whisper, info or bad
 
     /// <summary><c>you.bag</c> of a host with bagVersion 1. Broken entries are left out, never thrown.</summary>
@@ -25,6 +27,10 @@ namespace ARPartyHorror.Haunt
         public readonly List<BagItem> items = new List<BagItem>();
         public readonly List<BagFound> here = new List<BagFound>();
         public readonly List<BagEffect> effects = new List<BagEffect>();
+        /// <summary>What lies on this player's own spot, in words, as effects without a clock.</summary>
+        public readonly List<BagEffect> spot = new List<BagEffect>();
+        /// <summary>Null when the host sent none.</summary>
+        public BagCall phrase, job;
         /// <summary>Newest first; the host sends them newest last.</summary>
         public readonly List<BagNote> notes = new List<BagNote>();
 
@@ -51,7 +57,7 @@ namespace ARPartyHorror.Haunt
                 var item = new BagItem
                 {
                     instanceId = id, typeId = type, name = Name(o, type), effect = Str(o, "effect") ?? "", target = Str(o, "target") ?? "none", why = Str(o, "why") ?? "", from = Str(o, "from") ?? "",
-                    uses = Int(o, "uses", 1), usesMax = Int(o, "usesMax", 1), cost = Math.Max(0, Int(o, "cost", 0)), readyInMs = Math.Max(0, Int(o, "readyInMs", 0)),
+                    uses = Int(o, "uses", 1), usesMax = Int(o, "usesMax", 1), cost = Math.Max(0, Int(o, "cost", 0)), readyInMs = Math.Max(-1, Int(o, "readyInMs", 0)),
                     passive = Yes(o, "passive"), usable = Yes(o, "usable"),
                 };
                 if (o["targets"] is JArray targets)
@@ -61,11 +67,22 @@ namespace ARPartyHorror.Haunt
             foreach (JObject o in Each(bag, "here"))
                 if (Str(o, "id") is string id && Str(o, "typeId") is string type) state.here.Add(new BagFound { id = id, typeId = type, name = Name(o, type) });
             foreach (JObject o in Each(bag, "effects"))
-                if (Str(o, "label") is string label) state.effects.Add(new BagEffect { id = Str(o, "id") ?? label, label = label, msLeft = Math.Max(0, Int(o, "msLeft", 0)), good = Yes(o, "good") });
+                if (Str(o, "label") is string label) state.effects.Add(new BagEffect { id = Str(o, "id") ?? label, label = label, msLeft = Math.Max(-1, Int(o, "msLeft", 0)), good = Yes(o, "good") });
             foreach (JObject o in Each(bag, "notes"))
                 if (Str(o, "text") is string text) state.notes.Insert(0, new BagNote { id = Int(o, "id", 0), text = text, kind = Str(o, "kind") ?? "info" });
+            if (bag["spot"] is JArray here)
+                foreach (JToken t in here)
+                    if (BreatherShopLogic.SafeString(t) is string id && SpotWords.TryGetValue(id, out string words)) state.spot.Add(new BagEffect { id = id, label = "HERE: " + words, good = id != "cursed" });
+            state.phrase = Call(bag["phrase"] as JObject, "text");
+            state.job = Call(bag["job"] as JObject, "name");
             return state;
         }
+
+        private static readonly Dictionary<string, string> SpotWords = new Dictionary<string, string>
+            { ["peace"] = "no attacks", ["bar"] = "monsters kept out", ["calm"] = "calm", ["truth"] = "no lies", ["cursed"] = "cursed" };
+
+        private static BagCall Call(JObject o, string name) => o == null || Str(o, name) == null ? null : new BagCall
+            { name = Str(o, name), effect = Str(o, "effect") ?? "", why = Str(o, "why") ?? "", cost = Math.Max(0, Int(o, "cost", 0)), passive = Yes(o, "passive"), usable = Yes(o, "usable") };
 
         /// <summary>The words for a target: a player's name, or a creature's id made readable.</summary>
         public static string TargetName(JObject snapshot, string id, string me)

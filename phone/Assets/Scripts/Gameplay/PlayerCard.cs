@@ -534,6 +534,16 @@ namespace ARPartyHorror.Haunt
                 seats.Add(seat);
             }
 
+            // Under the party: what the volume keys do in a round, and the switch for all sound. Children of the strip, so they come and go with it.
+            Text keys = B4Ui.MakeText(Box(strip.transform, "Volume Keys", new Color(0f, 0f, 0f, 0.45f), 0f, -0.33f, 0.74f, -0.06f), "Words", "In a round: VOLUME DOWN takes a photo, VOLUME UP is the quick move of haunts that have one.", 26, font, TextAnchor.MiddleLeft, Bone);
+            Fit(keys, 16);
+            B4Ui.Anchor(keys.rectTransform, 0.02f, 0.04f, 0.98f, 0.96f);
+            Button sound = B4Ui.MakeButton(strip.transform, "Sound", "", font, Quiet, 0.76f, -0.33f, 1f, -0.06f);
+            Text soundWord = sound.GetComponentInChildren<Text>();
+            soundWord.fontSize = 28;
+            soundWord.text = HauntSounds.Off ? "SOUND: OFF" : "SOUND: ON";
+            sound.onClick.AddListener(() => { HauntSounds.Off = !HauntSounds.Off; soundWord.text = HauntSounds.Off ? "SOUND: OFF" : "SOUND: ON"; HauntSounds.Play("page"); });
+
             strip.SetActive(false);
             editor = gameObject.AddComponent<BadgeEditor>();
             editor.Build(root);

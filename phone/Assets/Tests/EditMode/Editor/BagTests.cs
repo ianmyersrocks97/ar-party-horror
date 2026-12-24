@@ -57,6 +57,36 @@ public sealed class BagTests
     }
 
     [Test]
+    public void ShoutPowerAndSpotAreReadAndMinusOneStays()
+    {
+        BagState bag = Read(@"{""items"":[{""instanceId"":""a"",""typeId"":""D31"",""readyInMs"":-1}],""effects"":[{""id"":""half"",""label"":""Half harm"",""msLeft"":-1,""good"":true}],
+            ""spot"":[""peace"",""cursed"",""new kind"",7],""phrase"":{""text"":""Om"",""effect"":""Calm."",""cost"":10,""usable"":false,""why"":""Next round again.""},
+            ""job"":{""name"":""Teacher"",""effect"":""Always on."",""passive"":true,""usable"":false,""why"":""It works by itself.""}}");
+        Assert.That(bag.items[0].readyInMs, Is.EqualTo(-1));
+        Assert.That(bag.effects[0].msLeft, Is.EqualTo(-1));
+        Assert.That(bag.spot.Select(s => s.good), Is.EqualTo(new[] { true, false }), "an unknown kind is left out");
+        Assert.That(bag.phrase.name, Is.EqualTo("Om"));
+        Assert.That(bag.phrase.why, Is.EqualTo("Next round again."));
+        Assert.That(bag.phrase.cost, Is.EqualTo(10));
+        Assert.That(bag.job.passive, Is.True);
+        BagState old = Read(@"{""phrase"":null,""job"":""?"",""spot"":{}}");
+        Assert.That(old.phrase, Is.Null);
+        Assert.That(old.job, Is.Null);
+        Assert.That(old.spot, Is.Empty);
+    }
+
+    [Test]
+    public void TheShopKeepsTheBagsOwnGoods()
+    {
+        BreatherShopView shop = BreatherShopLogic.ParseShopState(JObject.Parse(@"{""bagVersion"":1,""haunt"":{""phase"":""BREATHER_1"",""shop"":{""open"":true,""catalog"":[{""id"":""bag:D31"",""sourceId"":""D31"",""name"":""Kara"",""cost"":15,""uses"":3,""effect"":""Blocks one hit.""}]}},
+            ""you"":{""coins"":20,""hp"":60,""shopItems"":[],""bag"":{""slots"":2,""items"":[]}}}"));
+        Assert.That(shop.catalog.Single().id, Is.EqualTo("bag:D31"));
+        Assert.That(shop.catalog[0].effect, Is.EqualTo("Blocks one hit."));
+        Assert.That(Things.Icon(Things.SlugOf(shop.catalog[0].sourceId)), Is.Not.Null);
+        Assert.That(BreatherShopLogic.CanBuy(shop, "bag:D31", out _), Is.True);
+    }
+
+    [Test]
     public void TargetsAreCalledByTheirNames()
     {
         JObject raw = JObject.Parse(@"{""players"":[{""id"":""p2"",""name"":""Joel""}]}");
@@ -165,6 +195,10 @@ public sealed class BagTests
         Assert.That(Meet(BagController.TagBand, BagController.HandleBand), Is.False);
         Assert.That(BagController.TagBand.yMax, Is.LessThan(BreatherShopLogic.QuickUseMinY(null)), "under the notes");
         Assert.That(BagController.TagBand.xMin, Is.GreaterThan(0.34f), "right of CANCEL");
+        foreach (HudBand mine in new[] { BagController.ShoutBand, BagController.PowerBand, BagController.SosBand })
+            foreach (HudBand other in new[] { stop, clock, BagController.TagBand, BagController.HandleBand }) Assert.That(Meet(mine, other), Is.False);
+        Assert.That(Meet(BagController.ShoutBand, BagController.PowerBand), Is.False);
+        Assert.That(BagController.ShoutBand.xMin, Is.GreaterThan(0.62f), "right of the item in the hand");
     }
 
     [Test]

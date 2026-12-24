@@ -302,7 +302,7 @@ namespace ARPartyHorror.Haunt
             }
             if (bestPatch <= 0f) return;
             var effect = kid ? RoomSurfaceEffect.Ripple : (RoomSurfaceEffect)random.Next(bestWall ? 3 : 2);
-            ShowSurface(effect, bestAt, bestNormal, bestPatch, eye);
+            if (ShowSurface(effect, bestAt, bestNormal, bestPatch, eye)) HauntSounds.Play(bestWall ? "scrape" : "drip", 0.5f, bestAt);
         }
 
         public bool ShowSurface(RoomSurfaceEffect effect, Vector3 at, Vector3 normal, float size, Vector3 eye)

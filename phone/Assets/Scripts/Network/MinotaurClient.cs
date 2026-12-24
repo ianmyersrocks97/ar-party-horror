@@ -814,12 +814,12 @@ namespace ARPartyHorror.Haunt
             });
 
         // ---- the bag (hosts with bagVersion 1) ----
-        /// <summary>type is bagHold ("none" puts away), bagUse, bagTake or bagDrop. Returns why it was not sent, or null.</summary>
+        /// <summary>type is bagHold ("none" puts away), bagUse, bagTake or bagDrop; bagSay, bagJob and bagSos have no item. Returns why it was not sent, or null.</summary>
         public string Bag(string type, string itemId, string targetId = null, Action<string> sentAs = null)
         {
             TrySend(type, out string why, o =>
             {
-                o["itemId"] = itemId;
+                if (itemId != null) o["itemId"] = itemId;
                 if (!string.IsNullOrEmpty(targetId)) o["targetId"] = targetId;
                 sentAs?.Invoke((string)o["commandId"]);
             });

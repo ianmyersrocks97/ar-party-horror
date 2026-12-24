@@ -222,12 +222,12 @@ namespace ARPartyHorror.Haunt
             if (listener == null) return;
             _lastStepPos = listener.position;
 
+            // The ears are on the phone, or directions mean nothing: every other listener is switched off.
             var al = listener.GetComponent<AudioListener>();
-            if (al == null && FindObjectOfType<AudioListener>() == null)
-            {
-                al = listener.gameObject.AddComponent<AudioListener>();
-            }
-            var host = al != null ? al.gameObject : (FindObjectOfType<AudioListener>()?.gameObject ?? gameObject);
+            if (al == null) al = listener.gameObject.AddComponent<AudioListener>();
+            foreach (var other in FindObjectsOfType<AudioListener>()) other.enabled = other == al;
+            al.enabled = true;
+            var host = al.gameObject;
             _listenerLowPass = host.GetComponent<AudioLowPassFilter>();
             if (_listenerLowPass == null) _listenerLowPass = host.AddComponent<AudioLowPassFilter>();
             _listenerLowPass.cutoffFrequency = openCutoffHz;
@@ -252,24 +252,52 @@ namespace ARPartyHorror.Haunt
         public void SetSilence(bool on) { _silenceTarget = on ? 1f : 0f; }
 
         /// <summary>Gives a lane a sound when no recording was assigned to it.</summary>
-        public void FillEmptyLane(string laneId, AudioClip clip)
+        public void FillEmptyLane(string laneId, params AudioClip[] clips)
         {
-            if (_byId.TryGetValue(laneId, out var lane) && (lane.clips == null || lane.clips.Length == 0)) lane.clips = new[] { clip };
+            if (_byId.TryGetValue(laneId, out var lane) && (lane.clips == null || lane.clips.Length == 0)) lane.clips = clips;
+        }
+
+        /// <summary>A bed: a lane's loop and how loud it is at level 1.</summary>
+        public void SetBed(string laneId, AudioClip loop, float volume)
+        {
+            FillEmptyLane(laneId, loop);
+            if (_byId.TryGetValue(laneId, out var lane)) lane.baseVolume = volume;
+        }
+
+        public void SetSteps(AudioClip[] wood) { if (stepWood == null || stepWood.Length == 0) stepWood = wood; }
+
+        /// <summary>Null: no breathing and no own footsteps, outside a round.</summary>
+        public void SetBreathing(AudioClip loop)
+        {
+            if (breathingLoop == loop || _breath == null) return;
+            breathingLoop = loop;
+            _breath.Stop();
+            _breath.clip = loop;
+            if (loop != null) _breath.Play();
+        }
+
+        /// <summary>Head-locked one-shot.</summary>
+        public void PlayFlat(AudioClip clip, float volume)
+        {
+            if (clip != null && _oneShot != null) { _oneShot.volume = 1f - _stopMute; _oneShot.PlayOneShot(clip, volume); }
         }
 
         /// <summary>One-shot at a world position on a spatial lane with wall-occlusion low-pass filtering.</summary>
         public void PlayAt(string laneId, Vector3 worldPos, float volume = 1f)
         {
             if (!LaneAllowed(laneId) || !_byId.TryGetValue(laneId, out var lane)) return;
-            var clip = PickClip(lane);
-            if (clip == null) return;
+            PlayFrom(PickClip(lane), worldPos, volume * lane.baseVolume * (kidMode && laneId == "grain" ? KidGrainScale : 1f), lane.spatial);
+        }
 
+        /// <summary>One clip from a place in the room.</summary>
+        public void PlayFrom(AudioClip clip, Vector3 worldPos, float volume, bool spatial = true)
+        {
+            if (clip == null) return;
             if (listener == null && Camera.main != null) listener = Camera.main.transform;
-            bool blocked = lane.spatial && listener != null && wallMask.value != 0 &&
+            bool blocked = spatial && listener != null && wallMask.value != 0 &&
                 Physics.Linecast(listener.position, worldPos, wallMask, QueryTriggerInteraction.Ignore);
 
-            float vol = Mathf.Clamp01(volume) * lane.baseVolume * (1f - _silence) * (1f - _stopMute) *
-                (kidMode && laneId == "grain" ? KidGrainScale : 1f) *
+            float vol = Mathf.Clamp01(volume) * (1f - _silence) * (1f - _stopMute) *
                 (blocked ? occlusionVolumeScale : 1f);
 
             EnsureSpatialOneShotPool();
@@ -278,9 +306,9 @@ namespace ARPartyHorror.Haunt
             ref SpatialOneShotVoice voice = ref _spatialOneShotPool[idx];
             if (voice.Source == null) return;
 
-            voice.Spatial = lane.spatial;
+            voice.Spatial = spatial;
             voice.Source.transform.position = worldPos;
-            voice.Source.spatialBlend = lane.spatial ? 1f : 0f;
+            voice.Source.spatialBlend = spatial ? 1f : 0f;
             voice.Source.volume = vol;
             if (voice.LowPass != null)
             {
@@ -311,22 +339,21 @@ namespace ARPartyHorror.Haunt
             return true;
         }
 
-        /// <summary>Gentle haptic. No amplitude control on Handheld, so KID=gentle means rarer + never during a scare.</summary>
-        public void HapticPulse()
+        /// <summary>Gentle haptic: short, never twice in a row, and not while a scare still rings. KID=gentle means rarer.</summary>
+        public void HapticPulse(long milliseconds = 60)
         {
             float gap = kidMode ? 2.5f : 0.6f;
             if (Time.unscaledTime - _lastHapticAt < gap || _scareDuck > 0.2f) return;
             if (!LaneAllowed("haptics")) return;
             _lastHapticAt = Time.unscaledTime;
-#if UNITY_ANDROID || UNITY_IOS
-            Handheld.Vibrate();
-#endif
+            BadgeEditor.Buzz(milliseconds);
         }
 
         // =================================================================== update
 
         void Update()
         {
+            if (AudioListener.pause) return; // a paused loop looks stopped and would start over
             float dt = Time.unscaledDeltaTime;
             float fade = kidMode ? Mathf.Max(KidMinFadeSeconds, 0.001f) : 0.6f; // KID dimming: slow-soft
 
@@ -420,6 +447,7 @@ namespace ARPartyHorror.Haunt
             var flat = new Vector3(p.x - _lastStepPos.x, 0f, p.z - _lastStepPos.z);
             _lastStepPos = p;
             if (flat.magnitude > 1f) { _stepAccum = 0f; return; } // teleport / relocalise jump: no footstep burst
+            if (breathingLoop == null || flat.magnitude < 0.25f * Time.unscaledDeltaTime) return; // a hand that trembles does not walk
             _stepAccum += flat.magnitude;
             if (_stepAccum < strideMeters) return;
             _stepAccum -= strideMeters;

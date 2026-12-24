@@ -1132,6 +1132,9 @@ namespace ARPartyHorror.Haunt
 
         // =================================================================== ui state
 
+        /// <summary>The bag's papers make room for REVIVE.</summary>
+        internal bool ReviveShown => reviveButton != null && reviveButton.gameObject.activeInHierarchy;
+
         void RefreshUi()
         {
             _uiDirty = false;

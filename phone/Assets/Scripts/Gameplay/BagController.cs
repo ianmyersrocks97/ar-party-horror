@@ -16,8 +16,9 @@ namespace ARPartyHorror.Haunt
         public const float UseSeconds = 0.6f, PullEnough = 0.07f; // screen heights
         public const int Places = 6;
         private const int ChipSize = 25;
-        public static readonly HudBand HandleBand = new HudBand(0.32f, 0f, 0.63f, 0.085f), TagBand = new HudBand(0.36f, 0.262f, 0.97f, 0.322f);
-        private const float HandHigh = 0.325f, NoteSeconds = 9f, RefusalSeconds = 3.5f;
+        public static readonly HudBand HandleBand = new HudBand(0.32f, 0f, 0.63f, 0.085f), TagBand = new HudBand(0.36f, 0.262f, 0.97f, 0.322f),
+            PowerBand = new HudBand(0.645f, 0.082f, 0.97f, 0.165f), ShoutBand = new HudBand(0.645f, 0.170f, 0.97f, 0.253f), SosBand = new HudBand(0.05f, 0.095f, 0.95f, 0.25f);
+        private const float HandHigh = 0.325f, NoteSeconds = 9f, RefusalSeconds = 3.5f, SosSeconds = 5f; // the host takes one call for help in 5 s
         private const float Edge = 0.085f; // ALL-STOP and the camera hole keep the ends of the turned screen
         private const string InkTag = "<color=#1a2f73>";
         private static readonly Color Paper = new Color(0.97f, 0.95f, 0.90f), Dark = new Color(0.27f, 0.24f, 0.31f), Pale = new Color(0.86f, 0.84f, 0.92f),
@@ -27,6 +28,7 @@ namespace ARPartyHorror.Haunt
 
         private sealed class Slip { public GameObject root; public RawImage paper; public Text head, words; }
         private sealed class Spot { public GameObject root, tag; public Image box; public Text name, empty; }
+        private sealed class Calling { public GameObject root; public Image head, fill; public Text word, name, effect; public string type; public bool pressing, used; public float held; }
         private sealed class Lying { public GameObject root; public RawImage icon; public Text name; public Button take; public string id; }
 
         private readonly BagLatch latch = new BagLatch();
@@ -42,7 +44,9 @@ namespace ARPartyHorror.Haunt
         private Vector2 lean;
         private bool held, sensor;
         private float pull, pullShown;
-        private string aim, askedAs, refusal = "";
+        private string aim, askedAs, asked, refusal = "";
+        private BagNote told; // a refusal with no paper of its own
+        private float toldAt, sosAt = -10f;
         // the hand
         private string handSlug, handId;
         private float raised, useHeld;
@@ -55,6 +59,10 @@ namespace ARPartyHorror.Haunt
         private BagStage stage;
         private RenderTexture handPicture, bagPicture;
         private Font typed, pen;
+        private readonly Calling shout = new Calling { type = "bagSay" }, power = new Calling { type = "bagJob" };
+        private OfferingInteractionController shared;
+        private Button sosKey;
+        private Text sosWord;
         private GameObject play, tag_, useKey, pullHint, bagView, sheet, closeKey;
         private RawImage handWindow, bagWindow;
         private RectTransform turned, hintTurned, sanityFill;
@@ -86,7 +94,7 @@ namespace ARPartyHorror.Haunt
             Rest();
         }
 
-        private void OnApplicationPause(bool away) { LetGo(); pressing = false; }
+        private void OnApplicationPause(bool away) { LetGo(); pressing = shout.pressing = power.pressing = false; }
 
         // ------------------------------------------------------------------ every frame
 
@@ -111,14 +119,24 @@ namespace ARPartyHorror.Haunt
             if (view != null && latest.hp < lastHp) latch.Hit();
             lastHp = latest.hp;
             view = latest;
+            BagState before = state;
             state = BagState.Read(latest.raw);
             readAt = now;
             nextWords = 0f;
-            if (hauntRead != latest.hauntRevision) { hauntRead = latest.hauntRevision; noteAt.Clear(); }
+            bool sameHaunt = hauntRead == latest.hauntRevision;
+            if (!sameHaunt) { hauntRead = latest.hauntRevision; noteAt.Clear(); }
             if (state == null) return;
+            if (before != null && sameHaunt) Sound(HauntSoundLogic.OfBag(before, state));
             foreach (BagNote n in state.notes) if (!noteAt.ContainsKey(n.id)) noteAt[n.id] = now;
             Place(placed, state);
             if (state.Find(lifted) == null) lifted = null;
+        }
+
+        private static void Sound(string name)
+        {
+            if (name == null) return;
+            HauntSounds.Play(name);
+            if (HauntSoundLogic.IsUse(name)) HauntSounds.Pulse(45);
         }
 
         public static void Place(string[] placed, BagState state)
@@ -149,7 +167,7 @@ namespace ARPartyHorror.Haunt
         {
             bool open = latch.IsOpen;
             latch.Step(dt, held, pull >= PullEnough, side, sensor, false);
-            if (open != latch.IsOpen) { BadgeEditor.Buzz(open ? 15 : 45); lifted = null; held = pressing = false; nextWords = 0f; }
+            if (open != latch.IsOpen) { if (open) BadgeEditor.Buzz(15); else HauntSounds.Pulse(45); HauntSounds.Play(open ? "bag-close" : "bag-open"); lifted = null; held = pressing = false; nextWords = 0f; }
             pullShown = Mathf.Lerp(pullShown, held ? Mathf.Clamp(pull, 0f, 0.13f) : 0f, Mathf.Min(1f, dt * 14f));
             rise = Mathf.MoveTowards(rise, lifted != null || now < handleShownUntil ? 1f : 0f, dt * 5f);
             spin += dt * 38f;
@@ -165,9 +183,11 @@ namespace ARPartyHorror.Haunt
             else if (item != null)
             {
                 float wait = EquipLeft / 1000f;
-                raised = wait > 0f ? Mathf.Max(raised, 1f - wait) : Mathf.MoveTowards(raised, 1f, dt * 4f);
+                raised = view.downed ? Mathf.MoveTowards(raised, 0f, dt * 2f) : wait > 0f ? Mathf.Max(raised, 1f - wait) : Mathf.MoveTowards(raised, 1f, dt * 4f);
             }
 
+            Hold(shout, state.phrase, dt);
+            Hold(power, state.job, dt);
             useHeld = pressing && !used && WhyNot(item) == null ? useHeld + Mathf.Min(dt, 0.1f) : 0f;
             useFill.fillAmount = useHeld / UseSeconds;
             if (useHeld < UseSeconds) return;
@@ -176,7 +196,21 @@ namespace ARPartyHorror.Haunt
             Send("bagUse", item.instanceId, Aim(item));
         }
 
+        private void Hold(Calling call, BagCall what, float dt)
+        {
+            call.held = call.pressing && !call.used && WhyNot(what) == null ? call.held + Mathf.Min(dt, 0.1f) : 0f;
+            call.fill.fillAmount = call.held / UseSeconds;
+            if (call.held < UseSeconds) return;
+            call.used = true;
+            BadgeEditor.Buzz(35);
+            Send(call.type, null);
+        }
+
+        private string WhyNot(BagCall what) => what == null || what.passive ? "" : !what.usable ? (what.why.Length > 0 ? what.why : "Not now.") : Paused;
+        private string Paused => client != null && client.ActionsPaused ? "Wait: " + client.PauseReason.ToLowerInvariant() + "." : null;
+
         private float EquipLeft => Mathf.Max(0f, state.equipInMs - (now - readAt) * 1000f);
+        /// <summary>0 when over, and for -1, which has no clock.</summary>
         private int Seconds(int ms) => Mathf.CeilToInt(Mathf.Max(0f, ms - (now - readAt) * 1000f) / 1000f);
         private bool Refused => now < refusedAt + RefusalSeconds;
 
@@ -185,10 +219,11 @@ namespace ARPartyHorror.Haunt
         {
             if (item == null || item.passive) return "";
             if (EquipLeft > 0f) return "Getting it ready...";
+            if (item.readyInMs < 0) return "Used up for this round.";
             if (Seconds(item.readyInMs) > 0) return "Ready again in " + Seconds(item.readyInMs) + " s";
             if (!item.usable) return item.why.Length > 0 ? item.why : "Not now.";
             if (item.target != "none" && item.targets.Count == 0) return "Nobody to use it on.";
-            return client != null && client.ActionsPaused ? "Wait: " + client.PauseReason.ToLowerInvariant() + "." : null;
+            return Paused;
         }
 
         /// <summary>The chosen target while it is still legal, else the host's best one.</summary>
@@ -200,17 +235,41 @@ namespace ARPartyHorror.Haunt
             if (item == null || item.targets.Count < 2) return;
             aim = item.targets[(item.targets.IndexOf(Aim(item)) + 1) % item.targets.Count];
             BadgeEditor.Buzz(8);
+            HauntSounds.Play("page", 0.3f);
             nextWords = 0f;
         }
 
         private void Send(string type, string itemId, string target = null)
         {
+            asked = type;
             string why = client.Bag(type, itemId, target, id => askedAs = id);
             if (why != null) Refuse(why == "TRACKING_PAUSED" ? "The phone lost the room. Hold it up and look around." : why == "HOST_PAUSED" ? "The host is away. Wait a moment." : "Not now.");
         }
 
-        private void OnRefused(string code, string message, string commandId) { if (commandId != null && commandId == askedAs) Refuse(string.IsNullOrEmpty(message) ? "Not now." : message); }
-        private void Refuse(string message) { refusal = message; refusedAt = now; nextWords = 0f; BadgeEditor.Buzz(60); }
+        private void OnRefused(string code, string message, string commandId)
+        {
+            if (string.IsNullOrEmpty(message)) message = "Not now.";
+            if (code == "JAMMED") Tell(message, "jammed"); // a step, asked for by the room tracking and not by this bag
+            else if (commandId != null && commandId == askedAs) Refuse(message);
+        }
+
+        private void Refuse(string message)
+        {
+            if (asked == "bagSos") sosAt = -10f;
+            if (asked == "bagSay" || asked == "bagJob" || asked == "bagSos" || state?.Held == null) Tell(message, "refused");
+            if (asked == "bagSay" || asked == "bagJob" || asked == "bagSos") return;
+            refusal = message; refusedAt = now; nextWords = 0f; BadgeEditor.Buzz(60);
+        }
+
+        private void Tell(string message, string kind) { told = new BagNote { text = message, kind = kind }; toldAt = now; nextWords = 0f; BadgeEditor.Buzz(60); }
+
+        private void CallForHelp()
+        {
+            if (state == null || view == null || !view.downed || now < sosAt + SosSeconds) return;
+            sosAt = now;
+            nextWords = 0f;
+            Send("bagSos", null);
+        }
 
         // ------------------------------------------------------------------ hide and clean up
 
@@ -218,7 +277,8 @@ namespace ARPartyHorror.Haunt
         {
             latch.Close();
             LetGo();
-            pressing = false;
+            pressing = shout.pressing = power.pressing = false;
+            told = null;
             pullShown = raised = 0f;
             handId = handSlug = lifted = null;
             if (play.activeSelf) play.SetActive(false);
@@ -296,14 +356,26 @@ namespace ARPartyHorror.Haunt
 
             float band = BreatherShopLogic.QuickUseMinY(view);
             bool room = !BreatherShopLogic.IsBreatherPhase(view.phase); // the shop covers the band then; the bag itself still has them
-            int effects = room ? Mathf.Min(state.effects.Count, chips.Length) : 0, shown = 0;
+            bool rounds = BreatherShopLogic.IsRoundPhase(view.phase), down = view.downed;
+            if (shared == null) shared = FindObjectOfType<OfferingInteractionController>();
+            SayCall(shout, rounds && !down && !(shared != null && shared.ReviveShown) ? state.phrase : null, "SHOUT"); // a friend on the floor comes first
+            SayCall(power, rounds && !down ? state.job : null, "POWER");
+            if (sosKey.gameObject.activeSelf != (rounds && down)) sosKey.gameObject.SetActive(rounds && down);
+            sosKey.interactable = now >= sosAt + SosSeconds;
+            sosWord.text = sosKey.interactable ? "CALL FOR HELP" : "THEY HEARD YOU";
+
+            var marks = new List<BagEffect>(state.spot);
+            marks.AddRange(state.effects);
+            int effects = room ? Mathf.Min(marks.Count, chips.Length) : 0, shown = 0;
             for (int i = 0; i < chips.Length; i++)
             {
-                SayEffect(chips[i], i < effects ? state.effects[i] : null, i == chips.Length - 1 ? state.effects.Count - chips.Length : 0);
+                SayEffect(chips[i], i < effects ? marks[i] : null, i == chips.Length - 1 ? marks.Count - chips.Length : 0);
                 B4Ui.Anchor((RectTransform)chips[i].transform.parent, 0.60f, band + 0.0475f - i * 0.0235f, 0.97f, band + 0.0695f - i * 0.0235f);
             }
+            if (told != null && now > toldAt + NoteSeconds * 0.6f) told = null;
             for (int i = 0; i < slips.Length; i++)
             {
+                if (i == 0 && told != null) { SayNote(slips[0], told); B4Ui.Anchor((RectTransform)slips[0].root.transform, 0.03f, band, effects > 0 ? 0.59f : 0.495f, band + 0.0695f); continue; }
                 BagNote note = room && shown < state.notes.Count && (i == 0 || effects == 0) ? state.notes[shown++] : null;
                 if (note != null && (!noteAt.TryGetValue(note.id, out float at) || now > at + NoteSeconds)) note = null;
                 SayNote(slips[i], note);
@@ -330,6 +402,20 @@ namespace ARPartyHorror.Haunt
             useWord.color = ready ? Color.white : new Color(1f, 1f, 1f, 0.6f);
         }
 
+        private void SayCall(Calling call, BagCall what, string word)
+        {
+            if (what != null && what.passive) what = null;
+            if (call.root.activeSelf != (what != null)) call.root.SetActive(what != null);
+            if (what == null) return;
+            string why = WhyNot(what);
+            call.word.text = why != null ? word : "HOLD: " + word + (what.cost > 0 ? "  -" + what.cost + " SANITY" : "");
+            call.head.color = why == null ? BadgeEditor.Red : new Color(0.42f, 0.40f, 0.39f);
+            call.name.text = what.name;
+            call.name.color = why == null ? BadgeEditor.Ink : BadgeEditor.Print;
+            call.effect.text = why ?? what.effect;
+            call.effect.color = why == null ? BadgeEditor.Print : BadgeEditor.Red;
+        }
+
         private static string Uses(BagItem item) => item.uses < 0 ? "no limit" : item.uses == 1 ? "1 use" : item.uses + " uses";
 
         private void SayPull()
@@ -345,9 +431,9 @@ namespace ARPartyHorror.Haunt
         {
             if (slip.root.activeSelf != (note != null)) slip.root.SetActive(note != null);
             if (note == null) return;
-            bool whisper = note.kind == "whisper", bad = note.kind == "bad", truth = note.kind == "truth";
+            bool whisper = note.kind == "whisper", bad = note.kind == "bad" || note.kind == "jammed" || note.kind == "refused", truth = note.kind == "truth";
             slip.paper.color = whisper ? Dark : Paper;
-            slip.head.text = whisper ? "A WHISPER. MAYBE A LIE." : truth ? "TRUE" : bad ? "BAD NEWS" : "NOTE";
+            slip.head.text = whisper ? "A WHISPER. MAYBE A LIE." : truth ? "TRUE" : note.kind == "jammed" ? "THE DOOR IS JAMMED" : note.kind == "refused" ? "NOT NOW" : bad ? "BAD NEWS" : "NOTE";
             slip.head.color = whisper ? new Color(0.75f, 0.62f, 0.88f) : truth ? Good : bad ? BadgeEditor.Red : BadgeEditor.Print;
             slip.words.text = note.text;
             slip.words.color = whisper ? Pale : bad ? BadgeEditor.Red : BadgeEditor.Ink;
@@ -361,7 +447,7 @@ namespace ARPartyHorror.Haunt
             if (effect == null) return;
             box.GetComponent<Image>().color = effect.good ? new Color(0.06f, 0.24f, 0.13f, 0.92f) : new Color(0.38f, 0.05f, 0.07f, 0.92f);
             int left = Seconds(effect.msLeft);
-            chip.text = (effect.good ? "+ " : "! ") + effect.label + (left > 0 ? "  " + left + " s" : "") + (more > 0 ? "  (+" + more + ")" : "");
+            chip.text = (effect.good ? "+ " : "! ") + effect.label + (left > 0 ? "  " + left + " s" : effect.msLeft < 0 ? "  this round" : "") + (more > 0 ? "  (+" + more + ")" : "");
             chip.fontSize = ChipSize;
             chip.fontSize = Mathf.Clamp(Mathf.FloorToInt(ChipSize * chip.rectTransform.rect.width / Mathf.Max(1f, chip.preferredWidth)), 13, ChipSize); // one line
         }
@@ -401,7 +487,9 @@ namespace ARPartyHorror.Haunt
             sheet.SetActive(up != null);
             if (up != null) SaySheet(up);
             for (int i = 0; i < bagSlips.Length; i++) SayNote(bagSlips[i], up == null && i < state.notes.Count ? state.notes[i] : null);
-            for (int i = 0; i < bagChips.Length; i++) SayEffect(bagChips[i], up == null && i < state.effects.Count ? state.effects[i] : null, i == bagChips.Length - 1 ? state.effects.Count - bagChips.Length : 0);
+            var marks = new List<BagEffect>(state.spot);
+            marks.AddRange(state.effects);
+            for (int i = 0; i < bagChips.Length; i++) SayEffect(bagChips[i], up == null && i < marks.Count ? marks[i] : null, i == bagChips.Length - 1 ? marks.Count - bagChips.Length : 0);
 
             bool full = state.items.Count >= state.slots, tell = Refused && up == null;
             for (int i = 0; i < lying.Length; i++)
@@ -460,6 +548,7 @@ namespace ARPartyHorror.Haunt
             if (state?.Find(placed[place]) == null) return;
             lifted = placed[place];
             rise = spin = 0f;
+            HauntSounds.Play("page", 0.5f);
             BadgeEditor.Buzz(12);
             nextWords = 0f;
         }
@@ -474,11 +563,12 @@ namespace ARPartyHorror.Haunt
             handleShownUntil = ofHandle ? now + 1.8f : -1f; // a new handle is held up for a moment
             lifted = null;
             PlayerPrefs.SetString(ofHandle ? HandleKey : InsideKey, all[next].id);
+            HauntSounds.Play("clasp", 0.4f);
             BadgeEditor.Buzz(8);
             nextWords = 0f;
         }
 
-        private void Pulled(Vector2 by) { held = true; pull = by.y; }
+        private void Pulled(Vector2 by) { if (!held) HauntSounds.Play("zip", 0.4f); held = true; pull = by.y; }
         private void LetGo() { held = false; pull = 0f; nextWords = 0f; }
 
         // ------------------------------------------------------------------ building
@@ -525,9 +615,46 @@ namespace ARPartyHorror.Haunt
             hold.Pressed += () => { pressing = true; used = false; };
             hold.Released += () => pressing = false;
 
+            BuildCall(shout, ShoutBand);
+            BuildCall(power, PowerBand);
+            Transform help = Sheet(play.transform, "Call For Help", SosBand.xMin, SosBand.yMin, SosBand.xMax, SosBand.yMax);
+            Transform cry = PlayerCard.Box(help, "Red", BadgeEditor.Red, 0.02f, 0.08f, 0.98f, 0.92f);
+            sosWord = Words(cry, "Word", "", 92, typed, Color.white, 0.03f, 0.36f, 0.97f, 0.96f);
+            sosWord.fontStyle = FontStyle.Bold;
+            Words(cry, "What", "Everybody hears you and learns where you lie.", 44, pen, Paper, 0.03f, 0.05f, 0.97f, 0.38f);
+            sosKey = help.gameObject.AddComponent<Button>();
+            sosKey.targetGraphic = cry.GetComponent<Image>();
+            sosKey.onClick.AddListener(CallForHelp);
+
             for (int i = 0; i < slips.Length; i++) slips[i] = Note(play.transform, 34, 0.71f);
             for (int i = 0; i < chips.Length; i++) chips[i] = Chip(play.transform);
             play.SetActive(false);
+        }
+
+        /// <summary>The whole paper is the button: the fill runs over its head while a finger holds it.</summary>
+        private void BuildCall(Calling call, HudBand at)
+        {
+            Transform t = Sheet(play.transform, call.type, at.xMin, at.yMin, at.xMax, at.yMax);
+            call.root = t.gameObject;
+            call.head = PlayerCard.Box(t, "Head", BadgeEditor.Red, 0f, 0.80f, 1f, 1f).GetComponent<Image>();
+            call.head.raycastTarget = false;
+            call.fill = Drawn(call.head.transform, "Fill", BadgeEditor.Ink);
+            call.word = Words(call.head.transform, "Word", "", 25, typed, Color.white, 0.03f, 0f, 0.97f, 1f);
+            call.word.fontStyle = FontStyle.Bold;
+            call.name = Left(Words(t, "Name", "", 36, pen, BadgeEditor.Ink, 0.04f, 0.57f, 0.97f, 0.80f), TextAnchor.MiddleLeft);
+            call.effect = Left(Words(t, "Effect", "", 25, typed, BadgeEditor.Print, 0.04f, 0.02f, 0.97f, 0.57f), TextAnchor.UpperLeft);
+            var hold = call.root.AddComponent<B4HoldButton>();
+            hold.Pressed += () => { call.pressing = true; call.used = false; };
+            hold.Released += () => call.pressing = false;
+        }
+
+        private static Image Drawn(Transform parent, string name, Color color)
+        {
+            Image bar = Disc(parent, name, color, 0f);
+            bar.sprite = Sprite.Create(Texture2D.whiteTexture, new Rect(0f, 0f, 4f, 4f), Vector2.one * 0.5f);
+            B4Ui.Anchor(bar.rectTransform, 0f, 0f, 1f, 1f);
+            bar.type = Image.Type.Filled; bar.fillMethod = Image.FillMethod.Horizontal; bar.fillAmount = 0f;
+            return bar;
         }
 
         private void BuildHint(Transform root)
