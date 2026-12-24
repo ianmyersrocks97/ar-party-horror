@@ -2230,6 +2230,9 @@ export function mountUnifiedPanel(
   summary.dataset.unifiedSummary = '';
   const playersBox = el('div');
   playersBox.dataset.unifiedPlayers = '';
+  // The evening: who is not ready, the merchant between rounds, the recap at the end.
+  const nightBox = el('div');
+  nightBox.setAttribute('data-role', 'unified-night');
 
   // Live 2D SVG floorplan & telemetry overlay
   const mapWrap = el('div', undefined, 'ub-map-wrap');
@@ -2311,6 +2314,22 @@ export function mountUnifiedPanel(
     ? latest.players.filter((p) => p && p.connected && typeof p.micStatus === 'string' && p.micStatus !== 'ok')
       .map((p) => String(p.name || p.id) + ' (' + micLabel(p.micStatus) + ')')
     : [];
+  // Once somebody has marked ready, Start names the others first. Phones without the button never hold anyone up.
+  const notReady = () => {
+    const n = latest && latest.phase === 'PREP' ? latest.night : null;
+    return n && Array.isArray(n.waiting) && Array.isArray(n.players) && n.players.some((p) => p.ready) ? n.waiting.map(String) : [];
+  };
+  const nightBtn = (label, role) => {
+    const b = el('button', label);
+    b.type = 'button';
+    b.disabled = true;
+    b.setAttribute('data-role', role);
+    return b;
+  };
+  const nextBtn = nightBtn('Next haunt', 'btn-next-haunt');
+  const skipLessonBtn = nightBtn("Skip Mom's lessons", 'btn-skip-tutorial');
+  const kidBtn = nightBtn('Kid mode: off', 'btn-kid');
+  const pickBtn = nightBtn('Let the items choose', 'btn-pick-math');
   const skipBreatherBtn = el('button', 'Skip Breather');
   skipBreatherBtn.type = 'button';
   skipBreatherBtn.disabled = true;
@@ -2384,12 +2403,14 @@ export function mountUnifiedPanel(
     banner,
     summary,
     playersBox,
+    nightBox,
     el('h3', 'Live Floorplan & Telemetry'),
     mapWrap,
     msg,
     row(stopBtn),
     row(secret, resumeBtn, beginBtn, startBtn, startAnywayBtn, skipBreatherBtn),
     row(...lightBtns),
+    row(nextBtn, skipLessonBtn, kidBtn, pickBtn),
     row(hauntLabel, hauntSelect, gameTypeLabel, gameTypeSelect, switchHauntBtn),
     el('h3', 'Recent Events'),
     eventsBox,
@@ -2510,7 +2531,13 @@ export function mountUnifiedPanel(
     beginBtn.disabled = !(liveReady && latest.phase === 'LOBBY');
     startBtn.disabled = !(liveReady && latest.phase === 'PREP');
     startAnywayBtn.disabled = startBtn.disabled;
-    if (!micUnready().length) startAnywayBtn.hidden = true;
+    if (!micUnready().length && !notReady().length) startAnywayBtn.hidden = true;
+    const night = latest && latest.night;
+    nextBtn.disabled = !(liveReady && night && (latest.phase === 'COMPLETE' || latest.phase === 'FAILED'));
+    skipLessonBtn.disabled = !(liveReady && night && night.tutorial);
+    kidBtn.disabled = !(hasSecret && night);
+    kidBtn.textContent = 'Kid mode: ' + (night && night.kid ? 'on' : 'off');
+    pickBtn.disabled = !(liveReady && night && night.pickMode === 'host' && latest.phase === 'LOBBY');
     for (const b of lightBtns) b.disabled = !(latest && /^R[123]$/.test(latest.phase) && !latest.hostPaused);
     skipBreatherBtn.disabled = !(liveReady && (latest.phase === 'BREATHER_1' || latest.phase === 'BREATHER_2'));
     hauntSelect.disabled = !inLobby;
@@ -4417,6 +4444,53 @@ export function mountUnifiedPanel(
     eventsBox.replaceChildren(...entries.map((ev) => el('div', wave13 ? ev : formatEventLine(ev), 'ub-event')));
   }
 
+  // MyR5, the alien merchant. Drawn here, so there is no picture to load.
+  function merchantFace() {
+    const svg = svgEl('svg', { viewBox: '0 0 64 64', width: '72', height: '72', role: 'img', 'aria-label': 'MyR5 the merchant' });
+    svg.appendChild(svgEl('ellipse', { cx: '32', cy: '30', rx: '20', ry: '25', fill: '#86efac' }));
+    svg.appendChild(svgEl('ellipse', { cx: '23', cy: '31', rx: '5', ry: '9', fill: '#052e16', transform: 'rotate(-24 23 31)' }));
+    svg.appendChild(svgEl('ellipse', { cx: '41', cy: '31', rx: '5', ry: '9', fill: '#052e16', transform: 'rotate(24 41 31)' }));
+    svg.appendChild(svgEl('path', { d: 'M27 46q5 4 10 0', stroke: '#052e16', 'stroke-width': '2', fill: 'none' }));
+    return svg;
+  }
+  function renderNight(s) {
+    const n = s.night;
+    if (!n || typeof n !== 'object') return nightBox.replaceChildren();
+    const kids = [];
+    const line = (text, role) => { const d = el('div', text); if (role) d.setAttribute('data-role', role); kids.push(d); return d; };
+    if ((s.phase === 'LOBBY' || s.phase === 'PREP') && Array.isArray(n.waiting)) {
+      line(n.waiting.length ? 'Not ready yet: ' + n.waiting.join(', ') : 'Everyone is ready.', 'night-waiting');
+    }
+    if (s.phase === 'LOBBY') line(n.pickMode === 'math' ? "The party's items choose the haunt." : 'The haunt was chosen here.', 'night-pick');
+    if (n.tutorial) line('Mom is teaching. ' + n.tutorial.cues.length + ' lessons.', 'night-tutorial');
+    if (n.reveal && nowFn() >= n.reveal.atMs) line(n.reveal.line + ' ' + n.reveal.genre + '.', 'night-reveal');
+    if (n.merchant) {
+      const box = line(undefined, 'night-merchant');
+      box.appendChild(merchantFace());
+      box.appendChild(el('strong', n.merchant.name + ': "' + n.merchant.line + '"'));
+      for (const g of Array.isArray(n.shop) ? n.shop : []) box.appendChild(badge(g.name + ' ' + g.cost + 'c', 'meta'));
+    }
+    const r = n.recap;
+    if (r) {
+      kids.push(el('h3', (r.won ? 'You beat ' : 'You lost to ') + r.name));
+      line('Best moment: ' + r.best, 'night-best');
+      for (const p of r.players) {
+        const d = line(undefined, 'night-recap');
+        d.appendChild(el('strong', p.name + ' '));
+        d.appendChild(badge(p.title, 'ok'));
+        for (const [count, one, many] of [[p.objectives, 'task', 'tasks'], [p.revives, 'revive', 'revives'], [p.downs, 'time down', 'times down'], [p.ghostActs, 'haunting', 'hauntings']]) {
+          if (count) d.appendChild(badge(count + ' ' + (count === 1 ? one : many), 'meta'));
+        }
+        if (p.items.length) d.appendChild(badge('used ' + p.items.map((i) => i.name + (i.uses > 1 ? ' x' + i.uses : '')).join(', '), 'meta'));
+        d.appendChild(badge('+' + p.coins + 'c', 'meta'));
+        d.appendChild(badge('+' + p.xp + ' XP', 'meta'));
+        if (p.rankUp) d.appendChild(badge('Level ' + p.rank + '!', 'ok'));
+      }
+      for (const lie of r.falseWhispers) line('A lie told to ' + lie.name + ': "' + lie.text + '"', 'night-lie');
+    }
+    nightBox.replaceChildren(...kids);
+  }
+
   function render(s) {
     latest = s;
     lastGoodAt = nowFn();
@@ -5095,15 +5169,25 @@ export function mountUnifiedPanel(
         if (typeof p.professionId === 'string' && p.professionId.trim().length > 0) {
           d.appendChild(badge(p.professionId, 'meta'));
         }
-        if (typeof p.coins === 'number' && Number.isFinite(p.coins)) {
-          d.appendChild(badge(String(p.coins) + 'c', 'meta'));
+        const mine = s.night && Array.isArray(s.night.players) ? s.night.players.find((q) => q.id === p.id) : null;
+        const coins = mine ? mine.coins : p.coins;
+        if (typeof coins === 'number' && Number.isFinite(coins)) {
+          d.appendChild(badge(String(coins) + 'c', 'meta'));
         }
         if (typeof p.itemCount === 'number' && Number.isFinite(p.itemCount)) {
           d.appendChild(badge(String(p.itemCount) + (p.itemCount === 1 ? ' item' : ' items'), 'meta'));
         }
+        if (mine) {
+          if (s.phase === 'LOBBY' || s.phase === 'PREP') d.appendChild(badge(mine.ready ? 'ready' : 'not ready', mine.ready ? 'ok' : 'warn'));
+          d.appendChild(badge('level ' + mine.rank, 'meta'));
+          if (mine.held) d.appendChild(badge('holds ' + mine.held, 'meta'));
+          if (mine.ghost) d.appendChild(badge('ghost', 'bad'));
+          if (mine.hacking) d.appendChild(badge('hacking the shop', 'warn'));
+        }
         return d;
       }),
     );
+    renderNight(s);
     renderEvents(s);
     syncButtonStates();
     renderMap();
@@ -5192,7 +5276,7 @@ export function mountUnifiedPanel(
     await refresh();
   };
 
-  async function runHostAction(action, label) {
+  async function runHostAction(action, label, path = '/api/unified/action', body = undefined) {
     const hostSecret = secret.value.trim();
     if (!hostSecret) {
       secret.value = '';
@@ -5210,8 +5294,8 @@ export function mountUnifiedPanel(
     try {
       const { data: r } = await call(
         'POST',
-        '/api/unified/action',
-        { action, stopGeneration: latest.stopGeneration },
+        path,
+        body || { action, stopGeneration: latest.stopGeneration },
         { 'X-Haunt-Host-Secret': hostSecret },
       );
       say(label + ' succeeded (phase ' + (r && r.phase ? r.phase : 'updated') + ')', 'ok', 'action');
@@ -5237,13 +5321,20 @@ export function mountUnifiedPanel(
   };
   startBtn.onclick = () => {
     const unready = micUnready();
-    if (!unready.length) return startRound();
+    const waiting = notReady();
+    if (!unready.length && !waiting.length) return startRound();
     startAnywayBtn.hidden = false;
     startAnywayBtn.disabled = false;
+    if (!unready.length) return say('Not ready: ' + waiting.join(', ') + '. Wait for them, or press Start anyway.', 'err', 'action');
     say('Not ready: ' + unready.join(', ') + '. Ask them to tap Test microphone, or press Start anyway.', 'err', 'action');
   };
   startAnywayBtn.onclick = startRound;
   skipBreatherBtn.onclick = () => runHostAction('skipBreather', 'Skip Breather');
+  const nightAction = (body, label) => runHostAction(body.action, label, '/api/unified/night', body);
+  nextBtn.onclick = () => nightAction({ action: 'next' }, 'Next haunt');
+  skipLessonBtn.onclick = () => nightAction({ action: 'skipTutorial' }, 'Skip lessons');
+  kidBtn.onclick = () => nightAction({ action: 'kid', on: !(latest && latest.night && latest.night.kid) }, 'Kid mode');
+  pickBtn.onclick = () => nightAction({ action: 'pick', mode: 'math' }, 'Let the items choose');
 
   switchHauntBtn.onclick = async () => {
     const hostSecret = secret.value.trim();

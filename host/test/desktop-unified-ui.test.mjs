@@ -4518,3 +4518,35 @@ test('Console: Scarecrow shows who watches, too many eyes, the lash, rooted, kno
   assert.match(container.allText(), /Too many eyes: it lashes out/);
   assert.match(container.allText(), /A knot is cut/);
 });
+
+test('Console: the night shows ready marks, purses, the merchant, and a recap, and Start names who is not ready', async (t) => {
+  const { panel, container, currentStatus } = w12Harness({});
+  t.after(() => panel.dispose());
+  const [a, b] = currentStatus.players;
+  const xss = '<img src=x onerror=1>';
+  currentStatus.phase = 'PREP';
+  currentStatus.night = {
+    version: 1, kid: false, pickMode: 'math', waiting: [xss], tutorial: null, reveal: null, merchant: null, recap: null, shop: [],
+    players: [{ id: a.id, ready: true, rank: 2, coins: 35, held: 'Brick' }, { id: b.id, ready: false, rank: 1, coins: 0, held: null, ghost: true }],
+  };
+  await panel.refresh();
+  const players = container.findByDataset('unifiedPlayers').allText();
+  assert.match(players, /35c[\s\S]*level 2[\s\S]*holds Brick/);
+  assert.match(players, /not ready[\s\S]*ghost/);
+  container.findByDataset('unifiedHostSecret').value = 'k';
+  await container.findByAttr('data-role', 'btn-start').onclick();
+  assert.ok(container.findByDataset('unifiedMessage').textContent.includes('Not ready: ' + xss), 'as text, never as markup');
+  assert.equal(container.findByAttr('data-role', 'btn-start-anyway').hidden, false);
+  currentStatus.phase = 'BREATHER_1';
+  Object.assign(currentStatus.night, { merchant: { name: 'MyR5', line: 'You died twice. Buy this.' }, shop: [{ name: 'Brick', cost: 20 }] });
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'night-merchant').allText(), /You died twice\. Buy this\.[\s\S]*Brick 20c/);
+  currentStatus.phase = 'COMPLETE';
+  Object.assign(currentStatus.night, { merchant: null, recap: {
+    won: true, name: 'the Mimic', best: 'Ann brought Sam back.', falseWhispers: [{ name: 'Sam', text: 'The cellar is safe.' }],
+    players: [{ name: 'Ann', title: 'Lifesaver', objectives: 2, revives: 1, downs: 0, ghostActs: 0, items: [{ name: 'Brick', uses: 2 }], coins: 20, xp: 120, rank: 2, rankUp: true }],
+  } });
+  await panel.refresh();
+  assert.match(container.findByAttr('data-role', 'unified-night').allText(), /You beat the Mimic[\s\S]*Ann brought Sam back[\s\S]*Lifesaver[\s\S]*used Brick x2[\s\S]*\+120 XP[\s\S]*Level 2![\s\S]*A lie told to Sam/);
+  assert.equal(container.findByAttr('data-role', 'btn-next-haunt').disabled, false);
+});

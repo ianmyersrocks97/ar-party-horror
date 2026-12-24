@@ -495,6 +495,19 @@ const BagCommandSchema = z.discriminatedUnion('type', [
   action('bagSay'),
   action('bagJob').extend({ targetId: entityId.optional() }),
   action('bagSos'),
+  action('bagHack').extend({ on: z.boolean().optional() }),
+  // The night: what a dead player does, who is ready, and the host's own switches (haunt-night.js).
+  action('ghostAct').extend({ act: z.string().regex(/^[a-z]{1,16}$/), targetId: entityId.optional() }),
+  action('nightReady').extend({ ready: z.boolean().optional() }),
+  action('nightKid').extend({ on: z.boolean() }),
+  action('nightSkip'),
+  action('nightNext'),
+]);
+const NightActionSchema = z.discriminatedUnion('action', [
+  z.object({ action: lit('kid'), on: z.boolean() }).strict(),
+  z.object({ action: lit('skipTutorial') }).strict(),
+  z.object({ action: lit('next') }).strict(),
+  z.object({ action: lit('pick'), mode: z.enum(['math', 'host']) }).strict(),
 ]);
 const LookSchema = z.object({
   type: lit('setLook'), ...kitEnvelope,
@@ -925,7 +938,8 @@ export function registerUnifiedHaunt(
 ): UnifiedHauntHandle {
   const repoRoot = findRepoRoot(options.appRoot);
   const { createHaunt, ATTACK_CONFIG: minotaurAttack } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
-  const { withBag } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-bag.js'));
+  const { BAG_ITEMS } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-bag.js'));
+  const { withNight, createNight, pickHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-night.js'));
   const { createDraculaHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'dracula-haunt.js'));
   const { createQueenHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'queen-haunt.js'));
   const { createTalosHaunt } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'talos-haunt.js'));
@@ -1003,8 +1017,13 @@ export function registerUnifiedHaunt(
     : defaultLayout.roomId;
 
   // The bag brings the shop with it: Minotaur and Demon have their own, every other engine gets the shared one.
+  // The night around it keeps coins and XP while engines come and go. In memory only.
+  let night = createNight();
   const createHauntInstance = (type: HauntType) =>
-    withBag(createBareHaunt(type), type, { seed: Number.isInteger(options.seed) ? options.seed : crypto.randomInt(1, 2 ** 31) });
+    withNight(createBareHaunt(type), type, {
+      seed: Number.isInteger(options.seed) ? options.seed : crypto.randomInt(1, 2 ** 31),
+      night, clock: now, onLights: () => Boolean(atmosphere.trigger('flicker', now())),
+    });
   // Belief, job and starting item from the card, told to the engine whenever a seat or a card is new.
   const packBag = (target: any, s: SessionEntry) =>
     s.look && target.setLoadout(s.playerId, { belief: s.look.belief, profession: s.look.profession, starter: s.starter });
@@ -1062,6 +1081,9 @@ export function registerUnifiedHaunt(
   }
 
   let hauntType: HauntType = initialHauntType;
+  // 'math': the party's things choose the haunt when the host begins. 'host': somebody chose it in the console.
+  let pickMode: 'math' | 'host' = options.hauntType ? 'host' : 'math';
+  let lastPick: any = null;
   let haunt = createHauntInstance(hauntType);
   // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
   let hauntRevision = 1;
@@ -1488,6 +1510,8 @@ export function registerUnifiedHaunt(
       // A room can outlive its last party, even during play or ALL-STOP.
       // Retain the room and selections. Rebuild all run-scoped state only
       // once every seat, including any outstanding reservation, has gone.
+      night = Object.assign(createNight(), { kid: night.kid });
+      lastPick = null;
       haunt = createHauntInstance(hauntType);
       hauntRevision++;
       reset = true;
@@ -1727,6 +1751,20 @@ export function registerUnifiedHaunt(
         }))
       : [];
     const phase = haunt.getPhase();
+    const purses = haunt.nightPurses();
+    const nightStatus = refSnap?.night
+      ? {
+          ...refSnap.night,
+          pickMode,
+          pick: lastPick,
+          // The console is the host's own screen and the party's TV: it shows coins and the thing in each hand.
+          players: refSnap.night.players.map((p: any) => ({
+            ...p, coins: purses[p.id] ?? 0,
+            held: BAG_ITEMS[refSnap.players.find((q: any) => q.id === p.id)?.bagHeld]?.name ?? null,
+          })),
+          shop: refSnap.night.merchant ? refSnap.haunt?.shop?.catalog ?? [] : [],
+        }
+      : null;
     const roundMatch = /^R(\d+)$/.exec(phase);
     const round = roundMatch ? Number(roundMatch[1]) : null;
     const scenarioId = refSnap?.scenarioId ?? defaultScenarioId(hauntType);
@@ -1848,6 +1886,7 @@ export function registerUnifiedHaunt(
       gameTypeWalkLog: gameTypeResolution.walkLog,
       availableGameTypes,
       gameTypeState: publicGameTypeState(),
+      night: nightStatus,
       scenarioId,
       phase,
       round,
@@ -1900,7 +1939,7 @@ export function registerUnifiedHaunt(
       landmarkCount: activePackage.landmarks.length,
       nodeBindingCount: activePackage.nodeBindings.length,
       connectedClients: joinedClientsCount(),
-      players,
+      players: players.map((p: any) => ({ ...p, look: sessions.get(p.id)?.look, lookPhoto: sessions.get(p.id)?.photo?.id })),
       serverTimeMs: t,
     });
   });
@@ -1938,6 +1977,113 @@ export function registerUnifiedHaunt(
     res.setHeader('Cache-Control', 'private, max-age=86400, immutable');
     res.type('image/png').send(photo.png);
   });
+
+  /** Puts the chosen haunt and game type in place. Everyone keeps their seat. Returns a sentence when it failed. */
+  function installSelection(
+    rawHauntType: HauntType | undefined, nextType: HauntType, nextResolution: any,
+    nextRequestedGameType: string, gameTypeGiven: boolean, nextSumS: number, t: number,
+  ): string | null {
+    if (rawHauntType !== undefined) {
+      const prevHostId: string | null = haunt.getHost();
+      const prevSnap = isWave13(hauntType) ? haunt.getSnapshot(null) : prevHostId ? haunt.getSnapshot(prevHostId) : null;
+      const prevTrackingByPlayer = new Map<string, 'tracking' | 'limited' | 'lost'>();
+      if (Array.isArray(prevSnap?.players)) {
+        for (const p of prevSnap.players) {
+          if (
+            p &&
+            typeof p.id === 'string' &&
+            (p.trackingState === 'tracking' || p.trackingState === 'limited' || p.trackingState === 'lost')
+          ) {
+            prevTrackingByPlayer.set(p.id, p.trackingState);
+          }
+        }
+      }
+
+      const nextHaunt = createHauntInstance(nextType);
+      const orderedSessions: SessionEntry[] = [];
+      if (prevHostId && sessions.has(prevHostId)) {
+        orderedSessions.push(sessions.get(prevHostId)!);
+      }
+      for (const session of sessions.values()) {
+        if (session.playerId !== prevHostId) {
+          orderedSessions.push(session);
+        }
+      }
+
+      for (const session of orderedSessions) {
+        const added = nextHaunt.addPlayer({ id: session.playerId, name: session.name });
+        if (!added?.ok) {
+          return `Failed to transfer player ${session.playerId} to ${nextType}`;
+        }
+        packBag(nextHaunt, session);
+        const profession = prevSnap?.players?.find((p: any) => p.id === session.playerId)?.professionId;
+        if (typeof profession === 'string') { // chosen in this lobby, so it moves along
+          nextHaunt.dispatch(session.playerId, { type: 'selectProfession', commandId: internalCommandId('carry'), stopGeneration: 0, professionId: profession }, t);
+        }
+        const isConnected = Boolean(session.socket && session.socket.connected);
+        if (!isConnected) {
+          nextHaunt.setConnected(session.playerId, false, t);
+        }
+        const sockEntry = session.socket ? clients.get(session.socket) : undefined;
+        const trackingState = prevTrackingByPlayer.get(session.playerId) ?? sockEntry?.lastPose?.trackingState ?? session.trackingState;
+        session.trackingState = trackingState;
+        if (trackingState !== 'tracking') {
+          nextHaunt.setTrackingState(session.playerId, trackingState, t);
+        }
+      }
+
+      if (nextType !== hauntType) for (const session of sessions.values()) delete session.micStatus;
+      hauntType = nextType;
+      haunt = nextHaunt;
+      hauntRevision++;
+      // A switch may shorten the reconnect deadline for an already-disconnected seat.
+      if (isWave13(hauntType) && pruneExpiredSessions(t, true)) {
+        nextResolution = resolveActiveGameType(nextRequestedGameType, nextType, sessions.size, nextSumS);
+      }
+    }
+
+    requestedGameType = gameTypeGiven ? nextRequestedGameType : 'default';
+    requestedSumS = nextSumS;
+    gameTypeResolution = nextResolution;
+    const playerIds = Array.from(sessions.keys()).sort();
+    gameTypeOverlay = buildGameTypeOverlay(
+      gameTypeResolution,
+      hauntType,
+      Math.max(1, sessions.size),
+      requestedSumS,
+      t,
+      playerIds,
+    );
+    overlayLog.length = 0;
+    syncOverlayPlayers(t);
+
+    for (const clientEntry of clients.values()) {
+      clientEntry.lastSnap = null;
+      if (rawHauntType !== undefined) resetPoseWindow(clientEntry);
+    }
+    return null;
+  }
+
+  const swapHaunt = (type: HauntType, t: number) => {
+    const chosen = requestedGameType !== 'default'; // a game type picked on the console stays
+    const wanted = chosen ? requestedGameType : DEFAULT_HAUNT_GAME_TYPE[type] ?? 'default';
+    return installSelection(type, type, resolveActiveGameType(wanted, type, Math.max(1, sessions.size), requestedSumS), wanted, chosen, requestedSumS, t);
+  };
+  /** The party's things and professions choose the haunt, just before it begins. False when the haunt stays as it is. */
+  function rollHaunt(t: number): boolean {
+    if (pickMode !== 'math' || haunt.getPhase() !== 'LOBBY' || haunt.isHostPaused()) return false;
+    const pick = pickHaunt(haunt.nightCards(), { played: night.played });
+    if (!pick || !AVAILABLE_HAUNTS.includes(pick.type)) return false;
+    lastPick = pick;
+    night.how = 'math';
+    return pick.type !== hauntType && swapHaunt(pick.type, t) === null;
+  }
+  /** After the end: a fresh lobby with the same players, coins and XP. */
+  function nextHaunt(t: number): boolean {
+    if (!['COMPLETE', 'FAILED'].includes(haunt.getPhase()) || swapHaunt(hauntType, t) !== null) return false;
+    broadcastSnapshots(true);
+    return true;
+  }
 
   app.post('/api/unified/switch-haunt', (req: Request, res: Response) => {
     if (!isAuthorizedEditor(req)) {
@@ -1994,80 +2140,15 @@ export function registerUnifiedHaunt(
     }
 
     const t = now();
-    if (rawHauntType !== undefined) {
-      const prevHostId: string | null = haunt.getHost();
-      const prevSnap = isWave13(hauntType) ? haunt.getSnapshot(null) : prevHostId ? haunt.getSnapshot(prevHostId) : null;
-      const prevTrackingByPlayer = new Map<string, 'tracking' | 'limited' | 'lost'>();
-      if (Array.isArray(prevSnap?.players)) {
-        for (const p of prevSnap.players) {
-          if (
-            p &&
-            typeof p.id === 'string' &&
-            (p.trackingState === 'tracking' || p.trackingState === 'limited' || p.trackingState === 'lost')
-          ) {
-            prevTrackingByPlayer.set(p.id, p.trackingState);
-          }
-        }
-      }
-
-      const nextHaunt = createHauntInstance(nextType);
-      const orderedSessions: SessionEntry[] = [];
-      if (prevHostId && sessions.has(prevHostId)) {
-        orderedSessions.push(sessions.get(prevHostId)!);
-      }
-      for (const session of sessions.values()) {
-        if (session.playerId !== prevHostId) {
-          orderedSessions.push(session);
-        }
-      }
-
-      for (const session of orderedSessions) {
-        const added = nextHaunt.addPlayer({ id: session.playerId, name: session.name });
-        if (!added?.ok) {
-          res.status(500).json({ error: `Failed to transfer player ${session.playerId} to ${nextType}` });
-          return;
-        }
-        packBag(nextHaunt, session);
-        const isConnected = Boolean(session.socket && session.socket.connected);
-        if (!isConnected) {
-          nextHaunt.setConnected(session.playerId, false, t);
-        }
-        const sockEntry = session.socket ? clients.get(session.socket) : undefined;
-        const trackingState = prevTrackingByPlayer.get(session.playerId) ?? sockEntry?.lastPose?.trackingState ?? session.trackingState;
-        session.trackingState = trackingState;
-        if (trackingState !== 'tracking') {
-          nextHaunt.setTrackingState(session.playerId, trackingState, t);
-        }
-      }
-
-      if (nextType !== hauntType) for (const session of sessions.values()) delete session.micStatus;
-      hauntType = nextType;
-      haunt = nextHaunt;
-      hauntRevision++;
-      // A switch may shorten the reconnect deadline for an already-disconnected seat.
-      if (isWave13(hauntType) && pruneExpiredSessions(t, true)) {
-        nextResolution = resolveActiveGameType(nextRequestedGameType, nextType, sessions.size, nextSumS);
-      }
+    const failed = installSelection(rawHauntType, nextType, nextResolution, nextRequestedGameType, rawGameType !== undefined, nextSumS, t);
+    if (failed) {
+      res.status(500).json({ error: failed });
+      return;
     }
-
-    requestedGameType = rawGameType !== undefined ? rawGameType.trim().toLowerCase() : 'default';
-    requestedSumS = nextSumS;
-    gameTypeResolution = nextResolution;
-    const playerIds = Array.from(sessions.keys()).sort();
-    gameTypeOverlay = buildGameTypeOverlay(
-      gameTypeResolution,
-      hauntType,
-      Math.max(1, sessions.size),
-      requestedSumS,
-      t,
-      playerIds,
-    );
-    overlayLog.length = 0;
-    syncOverlayPlayers(t);
-
-    for (const clientEntry of clients.values()) {
-      clientEntry.lastSnap = null;
-      if (rawHauntType !== undefined) resetPoseWindow(clientEntry);
+    if (rawHauntType !== undefined) {
+      pickMode = 'host';
+      night.how = 'host';
+      lastPick = null;
     }
 
     broadcastSnapshots(true);
@@ -2110,9 +2191,10 @@ export function registerUnifiedHaunt(
       return;
     }
     const t = now();
-    const stopGeneration = req.body.stopGeneration as number;
+    let stopGeneration = req.body.stopGeneration as number;
     let result: any;
     try {
+      if (action === 'begin' && stopGeneration === getHauntStopGeneration() && rollHaunt(t)) stopGeneration = getHauntStopGeneration();
       result = haunt.dispatch(
         hostId,
         { type: action, commandId: internalCommandId('http-action'), stopGeneration },
@@ -2138,6 +2220,34 @@ export function registerUnifiedHaunt(
       phase: haunt.getPhase(),
       stopGeneration: getHauntStopGeneration(),
     });
+  });
+
+  // The host's switches for the evening: children's mode, skip the lessons, back to the lobby, and who picks the haunt.
+  app.post('/api/unified/night', (req: Request, res: Response) => {
+    if (!isActiveHostSecret(req)) {
+      res.status(403).json({ error: 'Forbidden: host-only action requires active host secret' });
+      return;
+    }
+    const parsed = NightActionSchema.safeParse(req.body);
+    if (!parsed.success) {
+      res.status(400).json({ error: 'action must be kid (with on), skipTutorial, next or pick (with mode math or host)' });
+      return;
+    }
+    const body = parsed.data;
+    const t = now();
+    let result: any = { ok: true };
+    if (body.action === 'next') {
+      if (!nextHaunt(t)) result = { ok: false, error: { code: 'WRONG_PHASE', message: 'The haunt is not over yet.' } };
+    } else if (body.action === 'pick') {
+      pickMode = body.mode;
+      if (body.mode === 'host') { night.how = 'host'; lastPick = null; }
+    } else result = haunt.hostNight(body.action, body.action === 'kid' ? body.on : undefined);
+    if (!result.ok) {
+      res.status(409).json({ error: result.error.message, code: result.error.code });
+      return;
+    }
+    broadcastSnapshots(true);
+    res.json({ ok: true, phase: haunt.getPhase(), pickMode, kid: night.kid });
   });
 
   app.post('/api/unified/atmosphere', (req: Request, res: Response) => {
@@ -2447,6 +2557,10 @@ export function registerUnifiedHaunt(
       }
 
       let dispatchPayload: any = parsedCmd.data;
+      if (parsedCmd.data.type === 'nightNext' && st.playerId === haunt.getHost() && parsedCmd.data.stopGeneration === prevGen && nextHaunt(t)) return;
+      if (parsedCmd.data.type === 'begin' && st.playerId === haunt.getHost() && parsedCmd.data.stopGeneration === prevGen && rollHaunt(t)) {
+        dispatchPayload = { ...parsedCmd.data, stopGeneration: getHauntStopGeneration() };
+      }
       // Older clients send a damage amount on boss hits. Validate the original frame for
       // compatibility, then leave damage, item modifiers, range and phase rules to the engine.
       // Minotaur alone requires an explicit amount even on its internal dispatch API.
@@ -2871,6 +2985,7 @@ export function registerUnifiedHaunt(
     try {
       const t = now();
       pruneExpiredSessions(t);
+      haunt.setLight(atmosphere.level(t));
       haunt.advanceTo(t);
       advanceOverlay(t);
       broadcastSnapshots(false);

@@ -51,6 +51,12 @@ export function createAtmosphere(random: () => number = Math.random) {
 
   return {
     trigger,
+    /** Room light 0..1 with a running blackout in it, or null while no phone has measured the room. */
+    level(t: number): number | null {
+      if (!phones.size) return null;
+      const dark = override && t >= override.startsAtMs && t <= override.startsAtMs + override.durationMs;
+      return baseline * (dark ? override!.blackoutFactor : 1);
+    },
     report(phoneId: string, sample: LightSample, t: number): void {
       const kept = (phones.get(phoneId) ?? []).filter((s) => t - s.t <= WINDOW_MS).slice(-31);
       kept.push({ ...sample, t });

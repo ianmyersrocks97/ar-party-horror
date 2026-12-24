@@ -8,6 +8,8 @@
  *   starter     picked on the back of the badge, put in the bag in the lobby
  *   found       players x 3 + 2 things lie at spots of the house; only the player standing there sees them
  *   shout, job  one shout per belief and one power or passive per profession, written in the same verbs
+ *   light       dark rooms take Sanity, bright ones give it back; at the floor a player panics (setLight, panic)
+ *   mid-round   BAAL-lance buys at full price, Programmer and Scientist hack a discount first (bagHack)
  *   director    private true or false whispers, curses, fear, jammed doors: the work the wards and truth items are for
  *
  * Seams in an engine: _live()/_core() the state object, _drop(attack, reason), optional _free(player), and guard()/force()
@@ -36,7 +38,16 @@ const BOSS_HOLD_MS = 1000;   // LOCKED: a boss shakes off a long freeze after 1 
 const EVENT_MS = [30000, 55000]; // OPEN: Director pace per player
 const MAX_NOTES = 6;
 const MAX_REPLAYS = 32;
-const COMMANDS = ['bagHold', 'bagUse', 'bagTake', 'bagDrop', 'bagSay', 'bagJob', 'bagSos'];
+const COMMANDS = ['bagHold', 'bagUse', 'bagTake', 'bagDrop', 'bagSay', 'bagJob', 'bagSos', 'bagHack'];
+const LIGHT = { dark: 0.25, bright: 0.55, step: 2 };  // DRAFT: room light 0..1, and the Sanity it takes or gives every 10 s
+const PANIC_END = 50;        // DRAFT: panic starts at the floor (30, the spec's 0 is out of reach) and ends here (the spec's floor + 20)
+const LANCE = 'belief-17';   // LOCKED: BAAL-lance shops during a round at full price
+const HACKERS = ['profession-56', 'profession-54']; // DRAFT: Programmer and Scientist are the spec's "Hacker"
+const HACK_CAP = 30;         // LOCKED: 1% off per second, at most 30%
+const HACK_COOLDOWN = 60000; // DRAFT
+const HACK_NOISE = 5000;     // DRAFT: a hack is heard every 5 s
+const HACK_FREE = ['reportMotion', 'reportSound', 'trackingState', 'holdAck', 'selectProfession', 'allStop', 'resume']; // anything else a player does breaks the hack
+const KID_DECK = ['whisper', 'whisper', 'curse', 'sluggish', 'confused', 'spot', 'jam']; // DRAFT: no taunts, no false friends, no grabs
 const SHOP_PRICE = [30, 20, 20, 30, 20]; // DRAFT: ward, water, sound, weapon, healing
 /** Old engines whose boss is struck by a command of its own. */
 const HIT = { dracula: 'hitDracula', queen: 'hitQueen', talos: 'hitTalos', minotaur: 'hitMinotaur' };
@@ -83,6 +94,7 @@ const PASSIVE = (item) => item.does.startsWith('passive:');
 const freshSeat = () => ({
   belief: null, job: null, starter: null, items: [], heldId: null, heldAt: 0, fx: {}, notes: [], san: SANITY, lastSan: null, seen: [],
   node: null, movedAt: -1e9, movedBefore: -1e9, tick: 0, claim: null, told: 0, nextAt: null, plan: null, said: 0, jobAt: null, once: {}, down: false,
+  level: 1, panic: false, scares: 0, hack: null, hackAt: 0,
 });
 
 function withBag(bare, type, options = {}) {
@@ -94,8 +106,11 @@ function withBag(bare, type, options = {}) {
   };
   const haunt = DATA.haunts[type] || { name: 'the monster', win: 'Do what the round asks.', danger: 'It hunts you.' };
   const seed = (Number.isInteger(options.seed) ? options.seed : 1) >>> 0;
-  const fresh = () => ({ seats: {}, n: 0, rng: (seed ^ 0x9e3779b9) >>> 0, reached: 0, phase: 'LOBBY', found: [], zones: [], stunUntil: 0, lure: null, taunt: null, stuck: {}, trail: [] });
+  const fresh = () => ({ seats: {}, n: 0, rng: (seed ^ 0x9e3779b9) >>> 0, reached: 0, phase: 'LOBBY', found: [], zones: [], stunUntil: 0, lure: null, taunt: null, stuck: {}, trail: [], claims: [] });
   let bag = fresh();
+  let light = null; // 0..1 once a phone has measured the room
+  const kid = () => Boolean(options.night?.kid);
+  const levelOf = (id, belief) => (options.levelOf ? options.levelOf(id, belief) : 1);
 
   // ------------------------------------------------------------ small readers
   const S = () => core();
@@ -130,7 +145,7 @@ function withBag(bare, type, options = {}) {
     const charms = s.items.filter((i) => DATA.items[i.t].does === 'passive:room' || DATA.items[i.t].does.startsWith('passive:room ')).length;
     return Math.min(SLOTS_MAX, SLOTS + cleared) + perk(s, 'slots') + (on(s, 'room') ? 1 : 0) + charms;
   };
-  const until = (secs, own) => (secs === 'R' ? ROUND : now() + Math.round(Number(secs) * 1000 * (own ? 1.1 : 1)));
+  const until = (secs, own) => (secs === 'R' ? ROUND : now() + Math.round(Number(secs) * 1000 * (1 + (own || 0) / 10)));
 
   function sanity(p) { return typeof p.sanity === 'number' ? p.sanity : seat(p).san; }
   function setSanity(p, v) {
@@ -175,7 +190,11 @@ function withBag(bare, type, options = {}) {
     if ((kind === 'truth' && on(s, 'confused')) || (kind !== 'bad' && on(s, 'garbled'))) text = text.replace(/[a-z]{4,}/g, (w) => w[0] + '.'.repeat(w.length - 1));
     s.notes.push({ id: ++bag.n, text, kind });
     if (s.notes.length > MAX_NOTES) s.notes.shift();
-    if (claim !== undefined) s.claim = { text: said, real: claim };
+    if (claim !== undefined) {
+      s.claim = { text: said, real: claim };
+      bag.claims.push({ to: p.id, text: said, real: claim });
+      if (bag.claims.length > 40) bag.claims.shift();
+    }
     return true;
   }
   const tell = (list, text, kind) => { for (const p of list) note(p, text, kind); return true; };
@@ -418,7 +437,9 @@ function withBag(bare, type, options = {}) {
     guard: (c, kinds, secs) => put(c, [c.p], `guard-${kinds}`, secs, { guard: wide(kinds), label: `Safe from ${kinds.split('+').join(', ')}` }),
     hide: (c, w, secs, still) => {
       const end = until(secs, c.own);
-      for (const q of who(c, w)) { seat(q).fx.hide = { until: end, still: Boolean(still) }; loseSight(q, end); }
+      const list = who(c, w).filter((q) => !seat(q).panic && !seat(q).hack);
+      if (!list.length) return c.s.hack ? 'You glow while you hack. Stop first.' : 'You are too loud to hide. Calm down first.';
+      for (const q of list) { seat(q).fx.hide = { until: end, still: Boolean(still) }; loseSight(q, end); }
       return true;
     },
     lose: (c, secs) => VERBS.hide(c, 'me', secs),
@@ -431,7 +452,7 @@ function withBag(bare, type, options = {}) {
     hit: (c, n, secs) => {
       const id = c.targetId || targets(c.p)[0];
       if (!id) return 'No monster is close enough.';
-      const r = strike(c, id, Number(n) * (c.own ? 1.1 : 1));
+      const r = strike(c, id, Number(n) * (1 + (c.own || 0) / 10));
       if (!r.ok) return r.error.message;
       if (secs > 0) pin(id, Number(secs));
       c.hit = { targetId: id, damage: r.damage };
@@ -632,10 +653,11 @@ function withBag(bare, type, options = {}) {
   }
 
   // ------------------------------------------------------------ things
-  const own = (s, t) => Boolean(s.belief) && DATA.items[t].belief === s.belief;
+  /** The level (1 to 3) that counts for a thing of your own belief, 0 for any other. LOCKED: +1 use per level and +10% on level 1. DRAFT: +20%, +30%. */
+  const own = (s, t) => (s.belief && DATA.items[t].belief === s.belief ? s.level || 1 : 0);
   function make(s, t, from) {
     const d = DATA.items[t];
-    return { id: `bag-${++bag.n}`, t, uses: d.uses < 0 ? -1 : d.uses + (own(s, t) ? 1 : 0), readyAt: 0, from };
+    return { id: `bag-${++bag.n}`, t, uses: d.uses < 0 ? -1 : d.uses + own(s, t), readyAt: 0, from };
   }
   function lay(t, nodeId, item) { const f = { id: `found-${++bag.n}`, t, nodeId, item: item || null }; bag.found.push(f); return f; }
   function scatter(count) {
@@ -655,7 +677,7 @@ function withBag(bare, type, options = {}) {
     bag.rng = rng;
     for (const [id, was] of keep) {
       const s = (bag.seats[id] = freshSeat());
-      Object.assign(s, { belief: was.belief, job: was.job, starter: was.starter });
+      Object.assign(s, { belief: was.belief, job: was.job, starter: was.starter, level: levelOf(id, was.belief) });
       giveStarter(s);
     }
   }
@@ -666,6 +688,7 @@ function withBag(bare, type, options = {}) {
     const s = bag.seats[pid];
     if (!s) return api;
     s.belief = belief;
+    if (bag.reached < 2) s.level = levelOf(pid, belief);
     s.job = DATA.jobs[profession] ? profession : null;
     const next = DATA.items[starter] && DATA.items[starter].belief === belief ? starter : null;
     if (next !== s.starter && (bag.reached < 2 || (next && !s.starter))) { s.starter = next; giveStarter(s); }
@@ -676,8 +699,8 @@ function withBag(bare, type, options = {}) {
   // ------------------------------------------------------------ the Director
   function schedule(s) {
     const shaken = (s.lastSan ?? SANITY) <= FLOOR + 5 ? 0.5 : 1; // low Sanity: it finds you twice as often
-    s.nextAt = now() + Math.round((EVENT_MS[0] + rand() * (EVENT_MS[1] - EVENT_MS[0])) * shaken);
-    s.plan = pick(DECK);
+    s.nextAt = now() + Math.round((EVENT_MS[0] + rand() * (EVENT_MS[1] - EVENT_MS[0])) * shaken * (kid() ? 1.5 : 1));
+    s.plan = pick(kid() ? KID_DECK : DECK);
   }
   function whisper(p, s) {
     const mon = monsterNode();
@@ -689,8 +712,8 @@ function withBag(bare, type, options = {}) {
     const lines = [];
     if (mon) lines.push([`${cap(haunt.name)} is in ${label(real ? mon : spot)}.`, real || spot === mon]);
     if (f) lines.push([`Something useful lies in ${label(real ? f.nodeId : spot)}.`, real || bag.found.some((x) => x.nodeId === spot)]);
-    if (mate) lines.push([`${mate.name}: I am in ${label(real ? nodeOf(mate) : spot)}. Come.`, real || nodeOf(mate) === spot]);
-    if (prey) lines.push([real === (prey === p) ? 'It is coming for you.' : 'It does not want you now.', real]);
+    if (mate && !kid()) lines.push([`${mate.name}: I am in ${label(real ? nodeOf(mate) : spot)}. Come.`, real || nodeOf(mate) === spot]);
+    if (prey && !kid()) lines.push([real === (prey === p) ? 'It is coming for you.' : 'It does not want you now.', real]);
     const [text, truth] = lines.length ? pick(lines) : ['You are not alone in here.', true];
     if (!truth && warded(s, ['sight'])) return note(p, 'A false voice broke on your ward.');
     return note(p, text, 'whisper', truth);
@@ -698,6 +721,7 @@ function withBag(bare, type, options = {}) {
   function direct(p, s) {
     const plan = s.plan;
     schedule(s);
+    s.scares += 1;
     const at = nodeOf(p);
     if (plan === 'whisper' || plan === 'taunt') {
       if (warded(s, ['whisper'])) return note(p, 'Something tried to whisper to you. Your ward held.');
@@ -729,6 +753,7 @@ function withBag(bare, type, options = {}) {
     for (const p of S().players.values()) {
       const s = bag.seats[p.id] || (bag.seats[p.id] = freshSeat());
       if (!p.bag || p.bag.seat !== s) Object.defineProperty(p, 'bag', { value: { seat: s, guard: (n) => guarded(p, n) }, configurable: true, writable: true }); // never serialised
+      if (p.name === undefined && engineSeat(p)) Object.defineProperty(p, 'name', { value: engineSeat(p).name, configurable: true, writable: true }); // Minotaur keeps names in its movement engine too
       Object.defineProperty(p, 'bagRoom', { value: Math.max(0, slots(p) - s.items.length), configurable: true, writable: true });
     }
   }
@@ -750,7 +775,7 @@ function withBag(bare, type, options = {}) {
     bag.reached = Math.max(bag.reached, at);
     if (PLAY.includes(ph)) for (const p of party()) { const c = perk(seat(p), 'coins'); if (c) pay(p, c); schedule(seat(p)); }
     if (ph.startsWith('BREATHER')) for (const p of party()) { addSanity(p, 30); if (perk(seat(p), 'breather', 2)) for (const q of here(p)) addSanity(q, 10); }
-    if (MOM[ph]) tell(party(), `Mom: ${pick(MOM[ph])}`);
+    if (MOM[ph]) tell(party(), `Mom: ${pick(MOM[kid() ? 'PREP' : ph])}`); // for children she stays Mom
     if (ph === 'COMPLETE') tell(party(), `You beat ${haunt.name}.`, 'truth');
     if (ph === 'FAILED') tell(party(), `It won. Next time: ${haunt.win}`, 'truth');
   }
@@ -758,6 +783,7 @@ function withBag(bare, type, options = {}) {
     const from = s.node;
     s.node = at;
     if (from === null) return;
+    if (s.panic) noise(p);
     const running = t - s.movedAt < RUN_MS;
     s.movedAt = t;
     if (running) for (const k of ['walk', 'light']) if (on(s, k)) { delete s.fx[k]; note(p, k === 'light' ? 'You ran. Your light is out.' : 'You ran. The calm is gone.', 'bad'); }
@@ -769,6 +795,38 @@ function withBag(bare, type, options = {}) {
       if (q) { if (q.nodeId !== undefined) q.nodeId = at; if (engineSeat(q)) engineSeat(q).nodeId = at; seat(q).node = at; }
     }
   }
+  // ------------------------------------------------------------ panic, and the shop in the middle of a round
+  function panics(p, s) {
+    const san = sanity(p);
+    if (!s.panic && san <= FLOOR) {
+      s.panic = true;
+      if (on(s, 'hide')) { delete s.fx.hide; if (brain()) brain().unignorePlayer(p.id); }
+      if (!on(s, 'sight') && !warded(s, ['sight'])) s.fx.sight = { until: now() + BAD.sight[1] * 1000, fake: pick(Object.keys(DATA.items)) };
+      note(p, 'You panic. You are loud and cannot hide. Find light, or a calm spot.', 'bad');
+    } else if (s.panic && san >= PANIC_END) { s.panic = false; note(p, 'You breathe again. The panic is over.'); }
+  }
+  const hackPct = (s) => (s.hack ? Math.min(HACK_CAP, Math.floor((now() - s.hack.at) / 1000)) : 0);
+  function endHack(p, s, why) {
+    if (!s.hack) return;
+    s.hack = null;
+    s.hackAt = now() + HACK_COOLDOWN;
+    if (!why) return;
+    noise(p);
+    tell(party(), `The shop caught ${p.name} hacking.`, 'bad');
+  }
+  function hacking(p, s, t) {
+    if (!s.hack) return;
+    if (p.downed || !p.connected || p.hp < s.hack.hp || nodeOf(p) !== s.hack.nodeId || !PLAY.includes(phase())) return endHack(p, s, true);
+    s.hack.hp = p.hp;
+    if (t >= s.hack.loud) { s.hack.loud = t + HACK_NOISE; noise(p); }
+  }
+  const hackBlocked = (s) => {
+    if (!HACKERS.includes(s.job)) return 'Only a Programmer or a Scientist can hack the shop.';
+    if (!PLAY.includes(phase())) return 'You can only hack during a round.';
+    return now() < s.hackAt ? `The shop is watching. Ready in ${Math.ceil((s.hackAt - now()) / 1000)} seconds.` : null;
+  };
+  const shopOpen = (s) => phase().startsWith('BREATHER') || (PLAY.includes(phase()) && (s.belief === LANCE || Boolean(s.hack)));
+
   function sync() {
     const ph = phase();
     if (ph === 'LOBBY' && bag.reached > 0) startOver();
@@ -796,6 +854,7 @@ function withBag(bare, type, options = {}) {
       const s = seat(p);
       const at = nodeOf(p);
       if (s.node !== at) moved(p, s, at, t);
+      hacking(p, s, t);
       const san = sanity(p);
       if (play && s.lastSan !== null && san < s.lastSan && san > 0) { // the haunt itself took Sanity: the shields give part of it back
         const loss = s.lastSan - san;
@@ -815,10 +874,13 @@ function withBag(bare, type, options = {}) {
         if ((k === 'walk' || k === 'sit') && !p.downed) { addSanity(p, 20); note(p, 'You are calm again.'); }
       }
       if (!play || p.downed || !p.connected) continue;
+      panics(p, s);
       if (s.nextAt !== null && t >= s.nextAt) direct(p, s);
       if (t - s.tick < TICK_MS) continue;
       s.tick = t;
       if (on(s, 'light')) addSanity(p, 5);
+      else if (light !== null && light < LIGHT.dark) addSanity(p, kid() ? -LIGHT.step / 2 : -LIGHT.step, true);
+      if (light !== null && light > LIGHT.bright) addSanity(p, LIGHT.step);
       if (zone(at, 'calm')) addSanity(p, 10);
       if (on(s, 'curse')) addSanity(p, -5, true);
       if (zone(at, 'cursed')) { addSanity(p, -5, true); note(p, 'This spot is cursed.', 'bad'); }
@@ -942,6 +1004,14 @@ function withBag(bare, type, options = {}) {
         if (r.ok) s.jobAt = job(s).once;
         return r;
       }
+      case 'bagHack': {
+        if (cmd.on === false) { if (!s.hack) return fail('NOT_HACKING', 'You are not hacking.'); endHack(p, s); return ok(); }
+        const no = s.hack ? 'You are hacking already.' : hackBlocked(s);
+        if (no) return fail('NOT_USABLE', no);
+        if (on(s, 'hide')) { delete s.fx.hide; if (brain()) brain().unignorePlayer(p.id); }
+        s.hack = { at: now(), hp: p.hp, nodeId: nodeOf(p), loud: now() };
+        return ok({ capMs: HACK_CAP * 1000 });
+      }
       default: // bagSos
         if (now() - (s.once.sos ?? -1e9) < 5000) return fail('TOO_FAST', 'They heard you. Wait a moment.');
         s.once.sos = now();
@@ -958,16 +1028,18 @@ function withBag(bare, type, options = {}) {
     const ids = [first(/ward:|guard:|half:/, 'D84'), 'COM-01', first(/call|stun|soothe|quiet/, 'D09'), first(/^hit:/, 'COM-24'), first(/hp:|san:/, 'COM-67')];
     return [...new Set(ids)].map((t) => {
       const d = DATA.items[t];
-      return { id: `bag:${t}`, sourceId: t, name: d.name, cost: SHOP_PRICE[ids.indexOf(t)], uses: d.uses + (own(s, t) ? 1 : 0), target: d.target, effect: d.text };
+      return { id: `bag:${t}`, sourceId: t, name: d.name, cost: SHOP_PRICE[ids.indexOf(t)], uses: d.uses + own(s, t), target: d.target, effect: d.text };
     });
   }
   function buy(p, s, cmd) {
-    if (!phase().startsWith('BREATHER')) return fail('WRONG_PHASE', 'The shop is only open between rounds.');
+    if (!shopOpen(s)) return fail('WRONG_PHASE', 'The shop is only open between rounds.');
     const g = goods(s).find((x) => x.id === cmd.itemId);
     if (!g) return fail('INVALID_ITEM', 'The shop does not sell that.');
     if (s.items.length + shopItems(p).length >= slots(p)) return fail('BAG_FULL', 'Your bag is full.');
-    if ((purse(p).coins || 0) < g.cost) return fail('INSUFFICIENT_COINS', `You need ${g.cost} coins.`);
-    pay(p, -g.cost);
+    const cost = Math.ceil(g.cost * (1 - hackPct(s) / 100));
+    if ((purse(p).coins || 0) < cost) return fail('INSUFFICIENT_COINS', `You need ${cost} coins.`);
+    pay(p, -cost);
+    endHack(p, s); // one hack, one thing
     const it = make(s, g.sourceId, 'found');
     s.items.push(it);
     return ok({ item: { instanceId: it.id, id: g.id, sourceId: g.sourceId, name: g.name, uses: it.uses }, coins: purse(p).coins });
@@ -994,6 +1066,7 @@ function withBag(bare, type, options = {}) {
     try { r = base.dispatch(pid, cmd, real); } finally { if (swing) delete st.blow; }
     const q = player(pid);
     if (r.ok && !r.replayed && q && bag.seats[pid]) {
+      if (!HACK_FREE.includes(cmd.type)) endHack(q, seat(q), true);
       if (swing) landed(seat(q));
       quicken(q, r);
       const t = perk(seat(q), 'taught');
@@ -1014,6 +1087,7 @@ function withBag(bare, type, options = {}) {
     let r = refuse(p, cmd);
     if (r) return r;
     r = cmd.type === 'shopBuy' ? buy(p, seat(p), cmd) : command(p, seat(p), cmd);
+    if (r.ok && ['bagUse', 'bagTake', 'bagDrop', 'bagJob'].includes(cmd.type)) endHack(p, s, true);
     s.seen.push([cmd.commandId, clone(r)]);
     if (s.seen.length > MAX_REPLAYS) s.seen.shift();
     sync();
@@ -1051,6 +1125,8 @@ function withBag(bare, type, options = {}) {
       })),
       spot: ['peace', 'bar', 'calm', 'truth', 'cursed'].filter((k) => zone(nodeOf(p), k)),
       notes: s.notes.slice(),
+      panic: s.panic,
+      shop: { open: shopOpen(s), midRound: shopOpen(s) && !phase().startsWith('BREATHER'), hack: HACKERS.includes(s.job) ? { active: Boolean(s.hack), percent: hackPct(s), max: HACK_CAP, usable: !s.hack && !hackBlocked(s), why: s.hack ? '' : hackBlocked(s) || '' } : null },
       phrase: v ? { text: v.phrase, effect: v.text, cost: v.cost, usable: !sayBlocked(p, s), why: sayBlocked(p, s) || '' } : null,
       job: j ? { name: j.name, effect: j.text, passive: !j.once, usable: !jobBlocked(s), why: jobBlocked(s) || '' } : null,
     };
@@ -1089,6 +1165,10 @@ function withBag(bare, type, options = {}) {
     sync();
     return api;
   };
+  /** Room light 0..1 from the phones; null while nobody has measured it. */
+  api.setLight = (level) => { light = Number.isFinite(level) ? level : null; };
+  /** For haunt-night.js only. */
+  api._bag = { S, now, phase, player, party, seat, nodeOf, open, label, pick, on, warded, note, tell, addSanity, pay, purse, place, refuse, sync, claims: () => bag.claims };
   sync();
   return api;
 }
