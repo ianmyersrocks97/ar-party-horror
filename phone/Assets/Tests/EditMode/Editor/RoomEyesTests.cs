@@ -204,14 +204,57 @@ public sealed class RoomEyesTests
             Assert.That(cabinet.transform.position.z, Is.EqualTo(3f).Within(0.001f));
             Assert.That(cabinet.ItemAt.z, Is.InRange(3f, 3f + WallCabinet.Deep), "the item sits inside the wall");
             Assert.That(words.transform.position.z, Is.LessThan(3f), "its words hang in front of the wall");
-            Transform item = cabinet.transform.Find("Thing truth-notebook");
             cabinet.Step(new Vector3(0f, 1.4f, -1f), Vector3.forward, 0.1f);
-            Assert.That(item.gameObject.activeSelf, Is.False);
+            Assert.That(cabinet.transform.Find("Thing truth-notebook"), Is.Null, "not even loaded");
             for (int i = 0; i < 20; i++) cabinet.Step(new Vector3(0f, 1.4f, 1.5f), Vector3.forward, 0.1f);
             Assert.That(cabinet.Opened, Is.EqualTo(1f));
-            Assert.That(item.gameObject.activeSelf, Is.True);
+            Transform item = cabinet.transform.Find("Thing truth-notebook");
+            Assert.That(item != null && item.gameObject.activeInHierarchy, Is.True);
+            int before = Things.Pooled;
+            for (int i = 0; i < 20; i++) cabinet.Step(new Vector3(0f, 1.4f, -3f), Vector3.forward, 0.1f);
+            Assert.That(cabinet.Shows, Is.False);
+            Assert.That(Things.Pooled, Is.EqualTo(Mathf.Min(before + 1, Things.PoolMax)));
+            cabinet.Step(new Vector3(0f, 1.4f, 1.5f), Vector3.forward, 0.1f);
+            Assert.That(cabinet.transform.Find("Thing truth-notebook"), Is.SameAs(item), "the same object again");
         }
         finally { Object.DestroyImmediate(words.gameObject); }
+    }
+
+    [Test]
+    public void ABoxHoldsNothingUntilTheHostSaysWhat()
+    {
+        RoomMemory memory = Known(Wall(-2f, 3f, 2f, 3f));
+        WallMounts.Room = memory.Scan;
+        var root = new GameObject("root");
+        var camera = new GameObject("eye").AddComponent<Camera>();
+        camera.transform.position = new Vector3(0f, 1.3f, 1.5f);
+        ThingBody.Eye = camera;
+        var client = new GameObject("client").AddComponent<MinotaurClient>();
+        var boxes = new HauntBoxes();
+        void Say(string box, string here)
+        {
+            boxes.Read(BagState.Read(Newtonsoft.Json.Linq.JObject.Parse("{'bagVersion':1,'you':{'bag':{'boxes':[" + box + "],'here':[" + here + "]}}}")));
+            for (int i = 0; i < 20; i++)
+                boxes.Place(root.transform, client, camera, new Dictionary<string, int>(), (string id, out Vector3 at) => { at = new Vector3(0f, 0f, 2f); return true; }, (at, n) => at);
+        }
+        try
+        {
+            Say("{'id':'box-1','nodeId':'hall','state':'UNOPENED'}", "");
+            var cabinet = root.GetComponentInChildren<WallCabinet>();
+            Assert.That(cabinet.Mount, Is.Not.Null, "in the wall");
+            Assert.That(cabinet.Faced && cabinet.Opened == 0f && !cabinet.Shows, Is.True, "shut, and nothing loaded");
+            Say("{'id':'box-1','nodeId':'hall','state':'SPAWNED'}", "{'id':'found-1','typeId':'D209','name':'The Brick','boxId':'box-1'}");
+            cabinet.Step(camera.transform.position, Vector3.forward, 0.1f);
+            Assert.That(root.GetComponentInChildren<WallCabinet>(), Is.SameAs(cabinet), "the same cabinet");
+            Assert.That(cabinet.Shows, Is.True);
+            Say("{'id':'box-1','nodeId':'hall','state':'LOOTED'}", "");
+            cabinet.Step(camera.transform.position, Vector3.forward, 0.1f);
+            Assert.That(cabinet.Shows, Is.False);
+            Assert.That(cabinet.Searched, Is.True);
+            boxes.Read(null);
+            Assert.That(boxes.Count + root.transform.childCount, Is.Zero);
+        }
+        finally { ThingBody.Eye = null; Object.DestroyImmediate(root); Object.DestroyImmediate(camera.gameObject); Object.DestroyImmediate(client.gameObject); }
     }
 
     [Test]
@@ -225,6 +268,7 @@ public sealed class RoomEyesTests
                 if (entry.slug == null || Resources.Load<GameObject>("Things/" + entry.slug) == null) continue;
                 WallCabinet cabinet = WallCabinet.Make(root.transform, entry.slug);
                 cabinet.Hang(new WallMount { at = Vector3.zero, inward = Vector3.forward }, Vector3.zero, Vector3.forward);
+                cabinet.Step(Vector3.forward, Vector3.back, 0.1f);
                 Transform item = cabinet.transform.Find("Thing " + entry.slug);
                 foreach (MeshRenderer part in item.GetComponentsInChildren<MeshRenderer>(true))
                     foreach (Vector3 corner in part.GetComponent<MeshFilter>().sharedMesh.vertices)

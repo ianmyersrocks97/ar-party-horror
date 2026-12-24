@@ -118,7 +118,8 @@ namespace ARPartyHorror.Haunt
 
     /// <summary>
     /// A small old cupboard sunk 30 cm into a real wall, only its frame standing out. Light leaks from it; it opens when somebody comes
-    /// close and shows what is inside. Without a wall near by the same cupboard stands on the floor.
+    /// close and shows what is inside; only then is that object loaded, and it goes back to the pool when the door shuts. Without a wall
+    /// near by the same cupboard stands on the floor.
     /// </summary>
     public sealed class WallCabinet : MonoBehaviour
     {
@@ -132,24 +133,34 @@ namespace ARPartyHorror.Haunt
         private Material wood, paint, halo;
         private Transform hinge, model, stand;
         private GameObject shade;
+        private string slug;
         private float open;
         private bool heard;
+
+        /// <summary>The host has not said yet what is in it: the door waits.</summary>
+        public bool Locked;
+        /// <summary>It was searched: the door stays open, so everybody sees that.</summary>
+        public bool Searched;
+        /// <summary>The player stands before it and looks at it.</summary>
+        public bool Faced { get; private set; }
+        public bool Shows => model != null;
 
         public WallMount Mount { get; private set; }
         public bool Placed { get; private set; }
         public float Opened => open;
-        public Vector3 ItemAt => model != null ? model.position : transform.position;
+        public Vector3 ItemAt => model != null ? model.position : transform.TransformPoint(0f, 0f, -Deep * 0.48f);
         public Vector3 Top => transform.position + Vector3.up * (Half.y + 0.1f) + transform.forward * 0.08f;
 
         public static WallCabinet Make(Transform parent, string slug)
         {
             var cabinet = new GameObject("Wall cabinet").AddComponent<WallCabinet>();
             cabinet.transform.SetParent(parent, false);
-            cabinet.Build(slug);
+            cabinet.slug = slug;
+            cabinet.Build();
             return cabinet;
         }
 
-        private void Build(string slug)
+        private void Build()
         {
             Shader shader = Shader.Find(ShaderName);
             if (shader == null) { Debug.LogWarning("[WallCabinet] " + ShaderName + " is not in the build."); return; }
@@ -161,8 +172,30 @@ namespace ARPartyHorror.Haunt
             hinge.localPosition = new Vector3(-Half.x + Rim * 0.6f, 0f, 0.03f);
             stand = Part("Foot", foot);
 
-            GameObject made = slug != null ? Things.Make(slug, transform) : null;
-            if (made == null) return;
+        }
+
+        /// <summary>Another object, or null for none.</summary>
+        public void Put(string next)
+        {
+            if (next == slug) return;
+            Clear();
+            slug = next;
+        }
+
+        private void Clear()
+        {
+            if (model == null) return;
+            Things.GiveBack(slug, model.gameObject);
+            model = null;
+            RoomHauntEffects.Release(paint);
+            paint = null;
+        }
+
+        /// <summary>Sets the object on the bottom board.</summary>
+        private void Stock()
+        {
+            GameObject made = Things.Borrow(slug, transform);
+            if (made == null) { slug = null; return; }
             model = made.transform;
             paint = new Material(made.GetComponentInChildren<MeshRenderer>().sharedMaterial);
             foreach (var part in made.GetComponentsInChildren<MeshRenderer>()) part.sharedMaterial = paint;
@@ -175,6 +208,7 @@ namespace ARPartyHorror.Haunt
             model.localScale = Vector3.one * scale;
             box = Reach();
             model.localPosition = new Vector3(-box.center.x, -Half.y + Board - box.min.y, -Deep * 0.48f - box.center.z);
+            Cut(paint);
         }
 
         /// <summary>The item's box as it is turned, in the cabinet's own space, with the item's middle at zero.</summary>
@@ -259,18 +293,22 @@ namespace ARPartyHorror.Haunt
         {
             if (wood == null) return;
             float away = Vector3.ProjectOnPlane(eye - transform.position, Vector3.up).magnitude;
-            bool wanted = open > 0f ? away < OpenMeters + 0.8f : away < OpenMeters && Vector3.Angle(forward, transform.position - eye) < 35f;
+            Faced = away < OpenMeters && Vector3.Angle(forward, transform.position - eye) < 35f;
+            bool wanted = Locked ? false : Searched || (open > 0f ? away < OpenMeters + 0.8f : Faced);
             open = Mathf.MoveTowards(open, wanted ? 1f : 0f, dt / 1.4f);
             if (wanted && !heard) HauntSounds.Play("creak", 0.6f, transform.position);
             heard = wanted;
             hinge.localRotation = Quaternion.Euler(0f, -112f * Mathf.SmoothStep(0f, 1f, open), 0f);   // towards the player
             Vector3 lamp = transform.TransformPoint(new Vector3(0f, Half.y * 0.55f, -Deep * 0.35f));
             wood.SetVector(LampId, new Vector4(lamp.x, lamp.y, lamp.z, 0.55f + 0.6f * open));
-            if (model != null) model.gameObject.SetActive(open > 0f);   // the spec: nothing is seen before somebody stands close
+            // Nothing is there before somebody opens, and nothing stays when nobody is near.
+            if (open <= 0f || away > OpenMeters + 2f) Clear();
+            else if (model == null && slug != null && Things.Fetch(slug)) Stock();
         }
 
         private void OnDestroy()
         {
+            Clear();
             RoomHauntEffects.Release(wood);
             RoomHauntEffects.Release(paint);
             RoomHauntEffects.Release(halo);

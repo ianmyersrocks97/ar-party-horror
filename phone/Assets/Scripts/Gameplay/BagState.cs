@@ -15,7 +15,9 @@ namespace ARPartyHorror.Haunt
 
     /// <summary>The belief's shout or the profession's power.</summary>
     public sealed class BagCall { public string name, effect, why; public int cost; public bool passive, usable; }
-    public sealed class BagFound { public string id, typeId, name; }
+    public sealed class BagFound { public string id, typeId, name, boxId; } // boxId: null when it lies on the floor
+    /// <summary>A cabinet somewhere in the house. What is in it is only told, in <see cref="BagState.here"/>, once it is open and this player near.</summary>
+    public sealed class BagBox { public string id, nodeId, state; public bool scare; public bool Shut => state == "UNOPENED"; }
     public sealed class BagEffect { public string id, label; public int msLeft; public bool good; } // msLeft -1: this round, or until used
     public sealed class BagNote { public int id; public string text, kind; public bool IsBrokenHack => kind == "bad" && text.StartsWith("The shop caught ", StringComparison.Ordinal); } // truth, whisper, info or bad
     public sealed class BagHack { public bool active, usable; public int percent, max; public string why; }
@@ -27,6 +29,7 @@ namespace ARPartyHorror.Haunt
         public string heldId;
         public readonly List<BagItem> items = new List<BagItem>();
         public readonly List<BagFound> here = new List<BagFound>();
+        public readonly List<BagBox> boxes = new List<BagBox>();
         public readonly List<BagEffect> effects = new List<BagEffect>();
         /// <summary>What lies on this player's own spot, in words, as effects without a clock.</summary>
         public readonly List<BagEffect> spot = new List<BagEffect>();
@@ -69,7 +72,10 @@ namespace ARPartyHorror.Haunt
                 state.items.Add(item);
             }
             foreach (JObject o in Each(bag, "here"))
-                if (Str(o, "id") is string id && Str(o, "typeId") is string type) state.here.Add(new BagFound { id = id, typeId = type, name = Name(o, type) });
+                if (Str(o, "id") is string id && Str(o, "typeId") is string type) state.here.Add(new BagFound { id = id, typeId = type, name = Name(o, type), boxId = Str(o, "boxId") });
+            foreach (JObject o in Each(bag, "boxes"))
+                if (Str(o, "id") is string id && Str(o, "nodeId") is string node && Str(o, "state") is string now && !state.boxes.Exists(b => b.id == id))
+                    state.boxes.Add(new BagBox { id = id, nodeId = node, state = now, scare = Yes(o, "scare") });
             foreach (JObject o in Each(bag, "effects"))
                 if (Str(o, "label") is string label) state.effects.Add(new BagEffect { id = Str(o, "id") ?? label, label = label, msLeft = Math.Max(-1, Int(o, "msLeft", 0)), good = Yes(o, "good") });
             foreach (JObject o in Each(bag, "notes"))

@@ -118,7 +118,9 @@ namespace ARPartyHorror.Haunt
         private readonly List<Slot> slots = new List<Slot>();
         private readonly Dictionary<string, int> crowd = new Dictionary<string, int>(StringComparer.Ordinal);
         private readonly List<PropSighting> props = new List<PropSighting>();
-        private readonly List<ThingBody> propBodies = new List<ThingBody>();
+        private readonly Dictionary<string, ThingBody> propBodies = new Dictionary<string, ThingBody>(StringComparer.Ordinal);
+        private readonly HauntBoxes boxes = new HauntBoxes();
+        private readonly List<string> gone = new List<string>();
         private object readFrom;
         private Vector3 middle;
 
@@ -132,7 +134,8 @@ namespace ARPartyHorror.Haunt
         private void OnDisable()
         {
             foreach (Slot slot in slots) Hide(slot);
-            HideProps(0);
+            HideProps();
+            boxes.Hide();
         }
 
         private void LateUpdate()
@@ -147,6 +150,7 @@ namespace ARPartyHorror.Haunt
                 {
                     HauntMonstersLogic.Read(view?.raw, view?.phase, seen);
                     HauntPropsLogic.Read(view?.raw, view?.phase, props);
+                    boxes.Read(view != null && BagController.ShowsIn(view.phase) ? BagState.Read(view.raw) : null);
                 }
             }
 
@@ -154,9 +158,10 @@ namespace ARPartyHorror.Haunt
             bool show = camera != null && Located();
             foreach (Slot slot in slots)
                 if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
-            if (!show) { HideProps(0); return; }
+            if (!show) { HideProps(); boxes.Hide(); return; }
             FindMiddle();
             PlaceProps();
+            boxes.Place(transform, client, camera, crowd, TryLocate, (floor, n) => Beside(floor, n, 0.9f, WallCabinet.Half.x));
 
             crowd.Clear();
             float step = MonsterBody.Paused ? 0f : WalkSpeed * Time.unscaledDeltaTime;
@@ -186,24 +191,25 @@ namespace ARPartyHorror.Haunt
         private void PlaceProps()
         {
             crowd.Clear();
-            int used = 0;
             foreach (PropSighting prop in props)
             {
                 if (!TryLocate(prop.nodeId, out Vector3 floor)) continue;
                 crowd.TryGetValue(prop.nodeId, out int n);
                 crowd[prop.nodeId] = n + 1;
-                if (used == propBodies.Count)
+                if (!propBodies.TryGetValue(prop.id, out ThingBody body))
                 {
-                    propBodies.Add(new GameObject("Haunt Prop").AddComponent<ThingBody>());
-                    propBodies[used].transform.SetParent(transform, false);
+                    propBodies[prop.id] = body = new GameObject("Haunt Prop").AddComponent<ThingBody>();
+                    body.transform.SetParent(transform, false);
                 }
-                ThingBody body = propBodies[used++];
                 if (!body.gameObject.activeSelf) body.gameObject.SetActive(true);
                 body.Show(prop.slug);
                 // In the wall next to the place; without one, a big step aside so no boss stands on it.
                 body.Place(floor, Beside(floor, n, 0.9f, WallCabinet.Half.x));
             }
-            HideProps(used);
+            // Somebody took it: the cabinet goes, the others stay where they hang.
+            gone.Clear();
+            foreach (string id in propBodies.Keys) if (!props.Exists(p => p.id == id)) gone.Add(id);
+            foreach (string id in gone) { Things.Kill(propBodies[id].gameObject); propBodies.Remove(id); }
         }
 
         /// <summary>
@@ -233,10 +239,10 @@ namespace ARPartyHorror.Haunt
             middle = count > 0 ? sum / count : Vector3.zero;
         }
 
-        private void HideProps(int from)
+        private void HideProps()
         {
-            for (int i = from; i < propBodies.Count; i++)
-                if (propBodies[i] != null && propBodies[i].gameObject.activeSelf) propBodies[i].gameObject.SetActive(false);
+            foreach (ThingBody body in propBodies.Values)
+                if (body != null && body.gameObject.activeSelf) body.gameObject.SetActive(false);
         }
 
         private bool Seen(string id)

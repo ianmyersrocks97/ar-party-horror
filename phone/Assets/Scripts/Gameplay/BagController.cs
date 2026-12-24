@@ -253,6 +253,9 @@ namespace ARPartyHorror.Haunt
             nextWords = 0f;
         }
 
+        /// <summary>Tapped in the room instead of in the bag. A refusal is shown the same way.</summary>
+        public void Take(string foundId) { if (client != null) Send("bagTake", foundId); }
+
         private void Send(string type, string itemId, string target = null)
         {
             asked = type;

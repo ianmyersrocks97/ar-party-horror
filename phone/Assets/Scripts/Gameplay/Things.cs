@@ -102,6 +102,56 @@ namespace ARPartyHorror.Haunt
             return root;
         }
 
+        // ------------------------------------------------------------------ objects in the room: loaded when needed, used again
+
+        public const int PoolMax = 6;
+        private static readonly Dictionary<string, ResourceRequest[]> Coming = new Dictionary<string, ResourceRequest[]>(StringComparer.Ordinal);
+        private static readonly List<(string slug, GameObject root)> Idle = new List<(string, GameObject)>();
+
+        /// <summary>How many objects wait to be used again.</summary>
+        public static int Pooled => Idle.Count;
+
+        /// <summary>Asks for a model and its pictures without stopping the game for them; true once they are here.</summary>
+        public static bool Fetch(string slug)
+        {
+            if (!Application.isPlaying) return true;
+            if (!Coming.TryGetValue(slug, out ResourceRequest[] parts))
+                Coming[slug] = parts = new[]
+                {
+                    Resources.LoadAsync<GameObject>("Things/" + slug), Resources.LoadAsync<Texture2D>("Things/" + slug + "-skin"), Resources.LoadAsync<Texture2D>("Things/" + slug + "-mask"),
+                };
+            return Array.TrueForAll(parts, p => p.isDone);
+        }
+
+        /// <summary>An object as from Make, but one that was given back before if there is one.</summary>
+        public static GameObject Borrow(string slug, Transform parent)
+        {
+            Idle.RemoveAll(i => i.root == null);
+            int at = Idle.FindIndex(i => i.slug == slug);
+            if (at < 0) return Make(slug, parent);
+            GameObject root = Idle[at].root;
+            Idle.RemoveAt(at);
+            root.transform.SetParent(parent, false);
+            root.transform.localPosition = Vector3.zero;
+            root.transform.localRotation = Quaternion.identity;
+            root.transform.localScale = Vector3.one;
+            root.SetActive(true);
+            return root;
+        }
+
+        public static void GiveBack(string slug, GameObject root)
+        {
+            if (root == null) return;
+            root.SetActive(false);
+            root.transform.SetParent(null, false);
+            if (Materials.TryGetValue(slug, out Material material))
+                foreach (var part in root.GetComponentsInChildren<MeshRenderer>(true)) part.sharedMaterial = material;
+            Idle.Add((slug, root));
+            if (Idle.Count <= PoolMax) return;
+            Kill(Idle[0].root);
+            Idle.RemoveAt(0);
+        }
+
         /// <summary>Small see-through picture of a model for buttons. Drawn once, on first use.</summary>
         public static Texture2D Icon(string slug)
         {
@@ -235,6 +285,7 @@ namespace ARPartyHorror.Haunt
         {
             if (slug == Slug) return;
             Slug = slug;
+            if (slug != null && Cabinet != null) { Cabinet.Put(slug); return; }
             if (Cabinet != null) Things.Kill(Cabinet.gameObject);
             Cabinet = null;
             Let();
@@ -245,6 +296,12 @@ namespace ARPartyHorror.Haunt
         public void Place(Vector3 floor, Vector3 aside)
         {
             if (Slug == null) return;
+            Hang(floor, aside);
+        }
+
+        /// <summary>The cabinet of a box: it hangs there whether or not something is in it.</summary>
+        public void Hang(Vector3 floor, Vector3 aside)
+        {
             if (Cabinet == null) Cabinet = WallCabinet.Make(transform, Slug);
             if (mount != null && (around - floor).sqrMagnitude > MovedMeters * MovedMeters) Let();   // another place, or the room was corrected
             if (mount == null && Time.unscaledTime >= nextLook)
