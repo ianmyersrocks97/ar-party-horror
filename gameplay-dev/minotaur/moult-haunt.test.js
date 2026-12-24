@@ -656,7 +656,7 @@ test('MOULT_ALL_FROZEN: every living hero frozen with no pending thaw; tutorial 
   assert.equal(lossOf(g), 'PARTY_WIPED');
 });
 
-test('solo: every beam freeze thaws itself after 10000 ms, so a solo is never all-frozen', () => {
+test('solo: every beam freeze thaws itself after SOLO_THAW_MS, and then no beam holds you for SOLO_SAFE_MS, so a solo is never all-frozen', () => {
   const g = makeHarness({ players: ['p1'] });
   startR1(g);
   driveRound(g, 'BREATHER_1');
@@ -676,6 +676,11 @@ test('solo: every beam freeze thaws itself after 10000 ms, so a solo is never al
   g.advance(1);
   assert.deepEqual(g.hz('p1').frozen, []);
   assert.equal(logHas(g, 'player-thawed', (e) => e.reason === 'solo-thaw'), true);
+  g.mutate((cp) => { cp.beam = { id: 'beam-z', targetIds: ['p1'], startedAt: cp.vt, resolveAt: cp.vt + 100, tutorial: false, gen: cp.stopGeneration }; });
+  g.advance(100);
+  assert.deepEqual(g.hz('p1').frozen, []); // time to run
+  g.advance(M.SOLO_SAFE_MS);
+  g.mutate((cp) => { cp.beam = null; });
   g.mutate((cp) => { cp.beam = { id: 'beam-y', targetIds: ['p1'], startedAt: cp.vt, resolveAt: cp.vt + 100, tutorial: false, gen: cp.stopGeneration }; });
   g.advance(100);
   assert.deepEqual(g.hz('p1').frozen, ['p1']); // a second freeze thaws again (unlimited)

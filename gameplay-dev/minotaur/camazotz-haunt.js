@@ -253,7 +253,8 @@ function createCamazotzHaunt(options = {}) {
   const lightMs = () => (soloHard() ? LIGHT_SOLO_MS : LIGHT_MS);
   const gapMs = () => (S.solo ? GAP_SOLO_MS : GAP_MS);
   const beatMs = () => (S.solo ? BEAT_SOLO_MS : BEAT_MS);
-  const batCap = () => Math.min(MAX_LIVE_BATS, Math.max(BAT_CAP_MIN, S.N * 2 + 1));
+  const batCap = () => Math.min(MAX_LIVE_BATS, options.enemyCap ? options.enemyCap() : Infinity, // a small room holds fewer
+    Math.max(BAT_CAP_MIN, S.N * 2 + 1));
   const needed = () => (activeLogicalPhase() === 'R2' ? PRACTICE_COUNT : LIGHT_COUNT);
   const riteId = () => `light-a${S.rite.attempt}`;
   const holdsOrdered = () => kit.holdEntriesByPriority().map(([, ch]) => ch);

@@ -679,9 +679,11 @@ function withBag(bare, type, options = {}) {
   const shuffled = (list) => { const l = [...list]; for (let i = l.length - 1; i > 0; i--) { const j = Math.floor(rand() * (i + 1)); [l[i], l[j]] = [l[j], l[i]]; } return l; };
   /** Before round 1: one box at every spot, then second ones, and the sure things dealt out among them. */
   function stock() {
-    const spots = shuffled(open().map((n) => n.id));
+    // The walked room says where a cabinet has a place; without one it is every spot of the haunt.
+    const places = (options.boxPlaces ? options.boxPlaces() : []).filter((id) => open().some((n) => n.id === id));
+    const spots = shuffled(places.length ? places : open().map((n) => n.id));
     if (!spots.length) return;
-    const count = Math.max(spots.length, Math.min(BOXES_MAX, party().length * 4 + 4));
+    const count = places.length ? Math.min(BOXES_MAX, places.length) : Math.max(spots.length, Math.min(BOXES_MAX, party().length * 4 + 4));
     bag.boxes = Array.from({ length: count }, (_, i) => ({ id: `box-${i + 1}`, nodeId: spots[i % spots.length], t: null, state: 'UNOPENED' }));
     for (const b of shuffled(bag.boxes).slice(0, party().length * 2)) b.t = anything();
   }

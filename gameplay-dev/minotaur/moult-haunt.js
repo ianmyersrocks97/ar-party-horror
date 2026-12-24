@@ -69,7 +69,8 @@ const R3_GREY_STAGGER_MS = 600; // DESIGN DRAFT (stagger lesson): spawn serial s
 const R3_GREY_STAGGER_SLOTS = 3;
 const R3_REFILL_FIRST_MS = 10000; // first refill, offset from the first beam (6 s) and the beam beat
 const TUTORIAL_FREEZE_MS = 5000; // DESIGN DRAFT: R1 tutorial freeze thaws itself
-const SOLO_THAW_MS = 10000; // DESIGN DRAFT: nobody can thaw a solo
+const SOLO_THAW_MS = 7000; // DESIGN DRAFT: nobody can thaw a solo
+const SOLO_SAFE_MS = 15000; // 23 Dec phone test: every proof draws a beam, so a lone player was frozen most of the round
 const WRONG_CAP = 3; // DESIGN DRAFT: tier cap, third wrong naming completes the moult
 const WRONG_TIER_GAIN = 1; // SOURCE wrongTakenTierGain (DRAFT)
 const RECOVERY_LOSS = 3; // overseer ruling: the third recovery loses
@@ -97,7 +98,7 @@ const R1_GREY_COUNT = 3;
 // greys = refill target, holdMs = evidence hold, beatMs = beam cadence (after the first beam at entry + 6 s), atkMs = an R3 greyling's
 // first attack after it spawns (overseer r2: 2 s at N >= 4, the reviewer's measured set; gentler below so a split duo is not wiped).
 const R3_BY_N = [null,
-  { greys: 1, holdMs: 30000, beatMs: 45000, atkMs: 7000, refillMs: 30000 }, // solo: hard. Nothing to wait for (no vote), so its length is the work itself
+  { greys: 1, holdMs: 30000, beatMs: 45000, atkMs: 10000, refillMs: 40000 }, // solo: hard. Nothing to wait for (no vote), so its length is the work itself
   { greys: 2, holdMs: 21000, beatMs: 14000, atkMs: 5000, refillMs: 20000 },
   { greys: 3, holdMs: 24000, beatMs: 15000, atkMs: 3500, refillMs: 15000 },
   { greys: 6, holdMs: 28000, beatMs: 15000, atkMs: 2000, refillMs: 15000 },
@@ -268,7 +269,7 @@ function createMoultHaunt(options = {}) {
   const callerHold = (p) => { const h = S.holds.get(p.id); return h && h.kind === 'moult-name' ? h : null; };
   const shielded = (p, tellAt) => { const h = callerHold(p); return Boolean(h && (tellAt === undefined || h.startedAt < tellAt)); };
   // Beam victims ignore tracking blips: a hero is a valid beam target while connected, up and not protected (>= 2500 ms lost).
-  const beamEligible = (p, tellAt) => p.connected && !p.downed && !p.frozen && !p.trackingImmune && !shielded(p, tellAt);
+  const beamEligible = (p, tellAt) => p.connected && !p.downed && !p.frozen && !(S.solo && S.vt < (p.thawedAt ?? -Infinity) + SOLO_SAFE_MS) && !p.trackingImmune && !shielded(p, tellAt);
   const ableHeroes = () => playersSorted().filter(isAble);
   const isSuppressed = () => damageWindow.suppressed(S.boss, S.vt);
   const isBossDone = () => S.boss.named;
@@ -499,6 +500,7 @@ function createMoultHaunt(options = {}) {
     p.frozenTutorial = false;
     p.frozenAt = null;
     p.thawAt = null;
+    if (reason === 'solo-thaw') p.thawedAt = S.vt;
     log('player-thawed', { playerId: p.id, reason });
   }
 
@@ -526,7 +528,7 @@ function createMoultHaunt(options = {}) {
   }
 
   // R3 support count: solo is NOT the easy mode (a lone hero fights three), parties fight one more than their size.
-  const r3GreyTarget = () => r3GreysFor(S.N);
+  const r3GreyTarget = () => Math.min(r3GreysFor(S.N), options.enemyCap ? options.enemyCap() : Infinity); // a small room holds fewer
 
   // Two independent clocks, never caught up: the beam beat and the greyling refill.
   function beat() {
@@ -1589,6 +1591,7 @@ module.exports = {
   R3_GREY_STAGGER_MS,
   R3_GREY_STAGGER_SLOTS,
   TUTORIAL_FREEZE_MS,
+  SOLO_SAFE_MS,
   SOLO_THAW_MS,
   WRONG_CAP,
   WRONG_TIER_GAIN,

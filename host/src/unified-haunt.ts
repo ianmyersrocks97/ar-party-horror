@@ -16,6 +16,8 @@ import {
   type RoomNodeBindingV2,
   type RoomPackageV2,
 } from './room-package-v2.js';
+import { SPATIAL_CONFIG, checkClearance, dist, distribute, drawSpace, scannedRoom, shortageWords } from './play-space.js';
+import type { RoomGeometryProvider, ScannedSpace, Space, Spot, XZ } from './play-space.js';
 import { resolveSpatialNode } from './spatial-node-resolver.js';
 import { createRoomEyes, EyesBusy, type RoomEyes } from './room-eyes.js';
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from './lan-discovery.js';
@@ -1016,6 +1018,9 @@ export function registerUnifiedHaunt(
     ? validateRoomPackageV2(options.roomPackage)
     : roomPackageV2FromSandboxLayout(defaultLayout);
 
+  // Where monsters and cabinets have room in the floor that was walked. Null: nobody measured it.
+  let space: WalkedSpace | null = null;
+
   const hauntRoomId = contract.layouts.some((l: any) => l.roomId === activePackage.roomId)
     ? activePackage.roomId
     : defaultLayout.roomId;
@@ -1026,6 +1031,7 @@ export function registerUnifiedHaunt(
   const createHauntInstance = (type: HauntType) =>
     withNight(createBareHaunt(type), type, {
       seed: Number.isInteger(options.seed) ? options.seed : crypto.randomInt(1, 2 ** 31),
+      boxPlaces: () => (space ? space.items.slice(0, space.budget.items).map((s) => s.nodeId) : []),
       night, clock: now, onLights: () => Boolean(atmosphere.trigger('flicker', now())),
     });
   // Belief, job and starting item from the card, told to the engine whenever a seat or a card is new.
@@ -1037,6 +1043,7 @@ export function registerUnifiedHaunt(
       seed: Number.isInteger(options.seed) ? options.seed : 1,
       startAt: now(),
       positions: positionsFromPackage(activePackage),
+      enemyCap: () => space?.budget.enemies ?? Infinity,
       ...(options.trackingImmunityDelayMs !== undefined ? { trackingImmunityDelayMs: options.trackingImmunityDelayMs } : {}),
     };
     if (type === 'dracula') {
@@ -1612,8 +1619,9 @@ export function registerUnifiedHaunt(
     res.json(activePackage);
   });
 
-  function installRoomPackage(pkg: RoomPackageV2, res: Response): void {
+  function installRoomPackage(pkg: RoomPackageV2, res: Response, walked: WalkedSpace | null = null): void {
     activePackage = pkg;
+    space = walked;
     // Kit engines use logical hops. The host resolves their coordinates from activePackage.
     haunt.setPositions?.(positionsFromPackage(pkg));
     if (isWave13(hauntType)) {
@@ -1678,7 +1686,13 @@ export function registerUnifiedHaunt(
 
   // The room scan that needs no PC map: any seated player walks the floor once in the lobby.
   const floorPoint = z.tuple([z.number().finite().min(-25).max(25), z.number().finite().min(-25).max(25)]);
-  const RoomScanSchema = z.object({ min: floorPoint, max: floorPoint, path: z.array(floorPoint).max(256).optional() }).strict()
+  const meters = z.number().finite().min(-25).max(25);
+  const SeenSpaceSchema = z.object({
+    floors: z.array(z.array(floorPoint).min(3).max(64)).max(12), tables: z.array(z.array(floorPoint).min(3).max(32)).max(24),
+    walls: z.array(z.tuple([meters, meters, meters, meters])).max(64), openings: z.array(z.tuple([meters, meters, z.number().min(0).max(10)])).max(64),
+    ceiling: z.number().min(0.5).max(20).optional(), compact: z.boolean().optional(),
+  }).strict();
+  const RoomScanSchema = z.object({ min: floorPoint, max: floorPoint, path: z.array(floorPoint).max(256).optional(), space: SeenSpaceSchema.optional() }).strict()
     .refine((s) => s.min.every((v, i) => v <= s.max[i]! && s.max[i]! - v <= 40), 'min must not exceed max')
     .refine((s) => (s.path ?? []).every((p) => p.every((v, i) => v >= s.min[i]! - 0.01 && v <= s.max[i]! + 0.01)), 'path must lie in the scan');
   app.put('/api/rooms/:roomId/scan', roomJsonParser, (req: Request, res: Response) => {
@@ -1698,7 +1712,42 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Invalid room scan' });
       return;
     }
-    installRoomPackage(roomPackageV2FromScan(defaultLayout, scan.data as any, crypto.randomBytes(32).toString('hex'), activePackage.mapRevision + 1), res);
+    const { path, space: seen } = scan.data as { path?: XZ[]; space?: ScannedSpace & { compact?: boolean } };
+    const frameId = crypto.randomBytes(32).toString('hex');
+    const pack = (roomy?: (p: XZ) => boolean) => roomPackageV2FromScan(defaultLayout, scan.data as any, frameId, activePackage.mapRevision + 1, roomy);
+    // A phone from before version 30 does not say what it saw: then the room is played as it is.
+    if (!seen || !path?.length) { installRoomPackage(pack(), res); return; }
+    const room = scannedRoom(path, seen);
+    const found = distribute(room, { seed: crypto.randomInt(1, 2 ** 31), compact: Boolean(seen.compact) });
+    if (found.area.state === 'INSUFFICIENT_SPACE') {
+      res.status(422).json({ error: shortageWords(found.area.reasons), state: found.area.state, reasons: found.area.reasons });
+      return;
+    }
+    const pkg = pack((p) => checkClearance(found.area.floor, p, SPATIAL_CONFIG.wallMarginMeters));
+    const open = pkg.nodeBindings.filter((n) => !n.forbidden);
+    const nodeOf = (p: XZ) => open.reduce((a, b) => (dist(p, [a.position[0]!, a.position[2]!]) <= dist(p, [b.position[0]!, b.position[2]!]) ? a : b)).nodeId;
+    installRoomPackage(pkg, res, { frameId, room, found, budget: found.budget, items: found.items.map((s) => ({ ...s, nodeId: nodeOf(s.at) })) });
+  });
+
+  app.get('/api/rooms/:roomId/space', (req: Request, res: Response) => {
+    if (!matchesRoomId(req, res)) return;
+    if (!space) { res.status(404).json({ error: 'Nobody has measured this room' }); return; }
+    const flat = (s: Spot) => ({ x: s.at[0], z: s.at[1], nx: s.inward[0], nz: s.inward[1], on: s.on, height: s.height });
+    const { area } = space.found;
+    res.json({
+      frameId: space.frameId, state: area.state, reasons: area.reasons, areaSqM: area.areaSqM, widthM: area.widthM, budget: space.budget,
+      enemies: space.found.enemies.map(flat), items: space.items.map(flat),
+      pacing: {
+        safeRadius: SPATIAL_CONFIG.playerSafeRadiusEnemy, speed: SPATIAL_CONFIG.baseEnemySpeed, graceFront: SPATIAL_CONFIG.minGracePeriodFrontSec,
+        graceRear: SPATIAL_CONFIG.minGracePeriodRearSec, viewHalfAngle: SPATIAL_CONFIG.viewHalfAngleDeg,
+      },
+    });
+  });
+  // The same as a picture, for tuning: floor, furniture, safe zone and every place.
+  app.get('/api/rooms/:roomId/space.svg', (req: Request, res: Response) => {
+    if (!matchesRoomId(req, res)) return;
+    if (!space) { res.status(404).json({ error: 'Nobody has measured this room' }); return; }
+    res.type('image/svg+xml').send(drawSpace(space.room, space.found));
   });
 
   // What is in the picture a phone takes of the room: windows, doors, shelves, vents. The picture is looked at and forgotten.
@@ -3090,6 +3139,9 @@ export interface UnifiedLanServer {
   whenReady: Promise<{ port: number; udpPort: number | null }>;
   close: () => Promise<void>;
 }
+
+/** The floor one phone walked, measured, with places that everybody's phone uses. */
+interface WalkedSpace { frameId: string; room: RoomGeometryProvider; found: Space; budget: { enemies: number; items: number }; items: (Spot & { nodeId: string })[] }
 
 export function createUnifiedLanServer(options: UnifiedLanServerOptions = {}): UnifiedLanServer {
   const host = options.host ?? '127.0.0.1';

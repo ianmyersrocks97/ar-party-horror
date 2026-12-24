@@ -991,7 +991,7 @@ function createLloronaHaunt(options = {}) {
     }
     r.verse += 1;
     r.stage = 'stage-3';
-    const k = Math.min(rosterN() * SURGE_PER_SEAT + SURGE_FLAT, SURGE_CAP) + (S.solo ? SOLO_SURGE_EXTRA : 0);
+    const k = Math.min(Math.min(rosterN() * SURGE_PER_SEAT + SURGE_FLAT, SURGE_CAP) + (S.solo ? SOLO_SURGE_EXTRA : 0), options.enemyCap ? options.enemyCap() : Infinity); // a small room holds fewer
     for (let i = 0; i < k; i += 1) spawnShadow(true);
     log('VERSE_DONE', { playerId: pid, verse: done, of: stagesTotal(), surge: k });
     return ok({ completed: false, verseDone: true, verse: r.verse, of: stagesTotal(), surge: k, attemptId: riteId(), nodeId: MIRROR_NODE });

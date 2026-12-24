@@ -102,7 +102,7 @@ function withNight(bare, type, options = {}) {
   const night = options.night || createNight();
   const clock = options.clock || Date.now;
   const wallet = (id) => night.players[id] || (night.players[id] = { coins: 0, xp: {} });
-  const api = withBag(bare, type, { seed: options.seed, night, levelOf: (id, belief) => levelFor(night.players[id]?.xp[belief]) });
+  const api = withBag(bare, type, { seed: options.seed, night, boxPlaces: options.boxPlaces, levelOf: (id, belief) => levelFor(night.players[id]?.xp[belief]) });
   const b = api._bag;
   if (!b) return api;
   const base = { dispatch: api.dispatch, advanceTo: api.advanceTo, getSnapshot: api.getSnapshot, checkpoint: api.checkpoint, restore: api.restore, reset: api.reset };

@@ -658,7 +658,7 @@ export function roomPackageV2FromSandboxLayout(layout: any): RoomPackageV2 {
  * over that floor: a place somebody stood on is never inside or behind a wall. Phones that send no path get the grid, drawn in from
  * the edge. The forbidden ones go behind the walls so nobody is warned off floor they really have.
  */
-export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]; max: [number, number]; path?: [number, number][] }, frameId: string, mapRevision: number): RoomPackageV2 {
+export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]; max: [number, number]; path?: [number, number][] }, frameId: string, mapRevision: number, roomy?: (p: Spot) => boolean): RoomPackageV2 {
   const pkg = roomPackageV2FromSandboxLayout(layout);
   const [x0, x1] = atLeast(scan.min[0], scan.max[0]);
   const [z0, z1] = atLeast(scan.min[1], scan.max[1]);
@@ -670,7 +670,9 @@ export function roomPackageV2FromScan(layout: any, scan: { min: [number, number]
   };
   const across = axis(0);
   const deep = axis(2);
-  const places = placesOnWalk(open.map((n) => [across(n), deep(n)]), scan.path ?? []) ?? placesInBox(open.map((n) => [across(n), deep(n)]), x0, x1, z0, z1);
+  const grid = open.map((n): Spot => [across(n), deep(n)]);
+  // Best on floor with air around it: not in a passage, not against the furniture.
+  const places = (roomy && placesOnWalk(grid, (scan.path ?? []).filter(roomy))) ?? placesOnWalk(grid, scan.path ?? []) ?? placesInBox(grid, x0, x1, z0, z1);
   const spacing = closest(places);
   const beyond = 1.6;
   const at = new Map<string, [number, number, number]>();

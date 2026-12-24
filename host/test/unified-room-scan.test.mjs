@@ -79,3 +79,45 @@ test('without a path nothing stands on the edge of the scan', async (t) => {
   }
   assert.equal((await put(room, { min: [-2, -4], max: [2, 0.4], path: [[9, 9]] }, seat(host))).status, 400);
 });
+
+// ------------------------------------------------------------------ version 30: the phone also says what it saw
+const rect = (x0, z0, x1, z1) => [[x0, z0], [x1, z0], [x1, z1], [x0, z1]];
+const four = (x0, z0, x1, z1) => [[x0, z0, x1, z0], [x1, z0, x1, z1], [x1, z1, x0, z1], [x0, z1, x0, z0]];
+const living = { floors: [rect(-2, -4, 2, 0)], walls: four(-2, -4, 2, 0), tables: [rect(-0.5, -2.4, 0.5, -1.6)], openings: [[-2, -2, 1.2]] };
+
+test('a measured room: everybody gets the same places, and loot hangs only there', async (t) => {
+  const { room, phones: [host] } = await party(t, 'moult', 11, ['Host', 'Friend']);
+  const base = `http://127.0.0.1:${room.port}/api/rooms/${room.pkg.roomId}`;
+  assert.equal((await fetch(`${base}/space`)).status, 404);
+  const res = await put(room, { ...boxOf(loop), space: living }, seat(host));
+  assert.equal(res.status, 200, await res.clone().text());
+  const space = await (await fetch(`${base}/space`)).json();
+  assert.equal(space.frameId, room.pkg.frameId);
+  assert.equal(space.state, 'VALID');
+  assert.ok(space.enemies.length >= 3 && space.items.length >= space.budget.items);
+  for (const s of [...space.enemies, ...space.items]) assert.ok(Math.abs(s.x) < 2.05 && s.z > -4.05 && s.z < 0.05, JSON.stringify(s));
+  assert.match(await (await fetch(`${base}/space.svg`)).text(), /^<svg/);
+  await host.phase('begin', 'PREP');
+  await host.phase('start', 'R1');
+  const { boxes } = host.last.you.bag;
+  assert.equal(boxes.length, space.budget.items);
+});
+
+test('a hallway is refused with the numbers, and played small only when asked for', async (t) => {
+  const { room, phones: [host] } = await party(t, 'minotaur', 11, ['Host']);
+  const before = room.pkg.frameId;
+  const hall = walk([0, 0], [0, -4]);
+  const space = { floors: [rect(-0.45, -4.4, 0.45, 0)], walls: four(-0.45, -4.4, 0.45, 0), tables: [], openings: [] };
+  const no = await put(room, { ...boxOf(hall), space }, seat(host));
+  assert.equal(no.status, 422);
+  const why = await no.json();
+  assert.equal(why.reasons[0].reason, 'TOO_NARROW');
+  assert.match(why.error, /^Too narrow: 0\.[89] of 1\.5 m\./);
+  assert.equal(room.pkg.frameId, before);
+  assert.equal((await put(room, { ...boxOf(hall), space: { ...space, compact: true } }, seat(host))).status, 200);
+  assert.notEqual(room.pkg.frameId, before);
+  assert.equal((await (await fetch(`http://127.0.0.1:${room.port}/api/rooms/${room.pkg.roomId}/space`)).json()).state, 'FALLBACK_COMPACT_MODE');
+  assert.equal((await put(room, boxOf(loop), seat(host))).status, 200);
+  assert.equal((await fetch(`http://127.0.0.1:${room.port}/api/rooms/${room.pkg.roomId}/space`)).status, 404);
+  assert.equal((await put(room, { ...boxOf(loop), space: { ...living, floors: [[[0, 0]]] } }, seat(host))).status, 400);
+});
