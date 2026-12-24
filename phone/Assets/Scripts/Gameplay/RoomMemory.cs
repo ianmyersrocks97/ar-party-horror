@@ -158,12 +158,36 @@ namespace ARPartyHorror.Haunt
                 if (--known.hits <= 0) { features.Remove(known); features.Add(seen); }
                 return;
             }
-            float part = 1f / (Mathf.Min(known.hits, 5) + 1f);
+            known.hits = Mathf.Min(known.hits + 1, 8);
+            if (seen.partial)
+            {
+                if (known.partial) Join(known, seen);
+                return;   // a whole one is known already: half of it adds nothing
+            }
+            if (known.partial)
+            {
+                seen.hits = known.hits;
+                features[features.IndexOf(known)] = seen;
+                return;
+            }
+            float part = 1f / (Mathf.Min(known.hits, 6));
             known.centre = Vector3.Lerp(known.centre, seen.centre, part);
             known.inward = Vector3.Slerp(known.inward, seen.inward, part);
             known.width = Mathf.Lerp(known.width, seen.width, part);
             known.height = Mathf.Lerp(known.height, seen.height, part);
-            known.hits = Mathf.Min(known.hits + 1, 8);
+        }
+
+        /// <summary>Two halves of one thing: from the outermost left to the outermost right.</summary>
+        private static void Join(RoomFeature a, RoomFeature b)
+        {
+            float x = Vector3.Dot(b.centre - a.centre, a.Right);
+            float left = Mathf.Min(-a.width * 0.5f, x - b.width * 0.5f), right = Mathf.Max(a.width * 0.5f, x + b.width * 0.5f);
+            float low = Mathf.Min(a.centre.y - a.height * 0.5f, b.centre.y - b.height * 0.5f), high = Mathf.Max(a.centre.y + a.height * 0.5f, b.centre.y + b.height * 0.5f);
+            if (!RoomSight.Fits(a.kind, right - left, high - low)) return;
+            a.centre += a.Right * ((left + right) * 0.5f);
+            a.centre.y = (low + high) * 0.5f;
+            a.width = right - left;
+            a.height = high - low;
         }
 
         private static float Overlap(RoomFeature a, RoomFeature b)

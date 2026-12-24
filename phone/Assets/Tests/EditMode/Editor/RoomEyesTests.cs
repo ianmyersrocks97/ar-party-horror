@@ -86,7 +86,7 @@ public sealed class RoomEyesTests
         Assert.That(window.width, Is.EqualTo(1f).Within(0.12f));
         Assert.That(window.height, Is.EqualTo(1.2f).Within(0.15f));
         Assert.That(window.inward, Is.EqualTo(Vector3.back));
-        Assert.That(RoomSight.TryLay(walls, shot, FeatureKind.Window, 0f, top, right, bottom, out _), Is.False, "cut off by the picture's edge");
+        Assert.That(RoomSight.TryLay(walls, shot, FeatureKind.Window, 0f, top, 1f, bottom, out _), Is.False, "neither end is in the picture");
         Assert.That(RoomSight.TryLay(walls, shot, FeatureKind.Switch, left, top, right, bottom, out _), Is.False, "no light switch is a metre wide");
         Assert.That(RoomSight.TryLay(new List<WallPanel>(), shot, FeatureKind.Window, left, top, right, bottom, out _), Is.False);
     }
@@ -127,6 +127,23 @@ public sealed class RoomEyesTests
         Assert.That(memory.Scan.features[0].kind, Is.EqualTo(FeatureKind.Mirror), "outvoted");
         memory.Clear();
         Assert.That(memory.Scan.features, Is.Empty);
+    }
+
+    [Test]
+    public void TwoHalvesMakeAWindow()
+    {
+        RoomMemory memory = Known(Wall(-2f, 3f, 2f, 3f));
+        RoomFeature left = On(FeatureKind.Window, new Vector3(-0.2f, 1.5f, 3f), 0.8f, 1f), right = On(FeatureKind.Window, new Vector3(0.2f, 1.5f, 3f), 0.8f, 1f);
+        left.partial = right.partial = true;
+        memory.Spot(left);
+        memory.Spot(right);
+        memory.Settle(0.2f);
+        RoomFeature window = memory.Scan.features[0];
+        Assert.That(window.width, Is.EqualTo(1.2f).Within(0.001f));
+        Assert.That(window.centre.x, Is.EqualTo(0f).Within(0.001f));
+        memory.Spot(On(FeatureKind.Window, new Vector3(0.02f, 1.5f, 3f), 1.1f, 1f));
+        memory.Settle(0.2f);
+        Assert.That(memory.Scan.features[0].width, Is.EqualTo(1.1f).Within(0.001f), "the whole one decides");
     }
 
     [Test]

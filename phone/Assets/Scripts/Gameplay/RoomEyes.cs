@@ -22,6 +22,8 @@ namespace ARPartyHorror.Haunt
         public Vector3 inward;     // out of the wall, into the room
         public float width, height;
         public int hits;
+        /// <summary>Its end was outside the picture so far: it is at least this wide.</summary>
+        public bool partial;
         /// <summary>One picture may be wrong; two from different moments that agree are believed.</summary>
         public bool Sure => hits >= 2;
         public Vector3 Right => Vector3.Cross(Vector3.up, -inward);
@@ -85,7 +87,9 @@ namespace ARPartyHorror.Haunt
         public static bool TryLay(List<WallPanel> walls, Shot shot, FeatureKind kind, float left, float top, float right, float bottom, out RoomFeature found)
         {
             found = null;
-            if (left < Edge || right > 1f - Edge) return false;   // half a window says nothing about where the window ends
+            // A phone held upright rarely gets a whole window in: one end may be missing, the next pictures add it.
+            bool cut = left < Edge || right > 1f - Edge;
+            if (cut && (left < Edge && right > 1f - Edge || !MayBeCut(kind))) return false;
             float u = (left + right) * 0.5f, v = (top + bottom) * 0.5f;
             Vector3 middle = shot.Ray(u, v);
             float best = float.MaxValue;
@@ -116,9 +120,12 @@ namespace ARPartyHorror.Haunt
             if (!Fits(kind, width, height)) return false;
             Vector3 centre = (l + r) * 0.5f;
             centre.y = (t.y + b.y) * 0.5f;
-            found = new RoomFeature { kind = kind, centre = centre, inward = inward, width = width, height = height, hits = 1 };
+            found = new RoomFeature { kind = kind, centre = centre, inward = inward, width = width, height = height, hits = 1, partial = cut };
             return true;
         }
+
+        private static bool MayBeCut(FeatureKind kind) => kind == FeatureKind.Window || kind == FeatureKind.Door || kind == FeatureKind.Doorway ||
+            kind == FeatureKind.Shelf || kind == FeatureKind.Cabinet || kind == FeatureKind.Curtain;
 
         private static bool Hit(Shot shot, Vector3 on, Vector3 n, float u, float v, out Vector3 at)
         {
