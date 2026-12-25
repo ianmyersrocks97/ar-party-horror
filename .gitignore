@@ -46,3 +46,6 @@ npm-debug.log*
 
 # Object detector weights (npm run setup in /eyes fetches them)
 /eyes/models/
+
+__pycache__/
+*.pyc

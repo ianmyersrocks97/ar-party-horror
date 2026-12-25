@@ -85,6 +85,8 @@ export class MotionBricksBridge {
   private framesEmitted = 0;
   private avgGenMs = 0;
   private lastSendAt = 0;
+  private inFlight = false;
+  private inFlightSince = 0;
   private currentRoomId = '';
   private closed = false;
 
@@ -101,6 +103,10 @@ export class MotionBricksBridge {
     if (this.enabled) {
       this.start();
     }
+  }
+
+  public isReady(): boolean {
+    return this.ready && this.proc !== null && !this.proc.killed;
   }
 
   public getStatus(): MotionBricksStatus {
@@ -135,6 +141,14 @@ export class MotionBricksBridge {
         env: { ...process.env, PYTHONUNBUFFERED: '1' },
       });
       this.proc = child;
+      // N3: Handle async stdin EPIPE errors so a sidecar crash NEVER brings down the game host!
+      child.stdin?.on('error', (err) => {
+        this.ready = false;
+        this.inFlight = false;
+        this.engine = 'offline-fallback';
+        this.lastError = `stdin error: ${err.message}`;
+        this.log(`${this.lastError}; phones falling back to offline MotionBricks bank.`);
+      });
       const rl = readline.createInterface({ input: child.stdout });
       rl.on('line', (line) => this.handleLine(line));
       child.stderr.on('data', (buf) => {
@@ -144,6 +158,7 @@ export class MotionBricksBridge {
       child.on('exit', (code, sig) => {
         this.proc = null;
         this.ready = false;
+        this.inFlight = false;
         this.engine = 'offline-fallback';
         if (!this.closed) {
           this.lastError = `sidecar exited (code=${code ?? 'null'}, sig=${sig ?? 'none'})`;
@@ -153,6 +168,7 @@ export class MotionBricksBridge {
       child.on('error', (err) => {
         this.proc = null;
         this.ready = false;
+        this.inFlight = false;
         this.lastError = err.message;
         this.log(`spawn error: ${err.message}`);
       });
@@ -182,7 +198,9 @@ export class MotionBricksBridge {
       this.log(`error: ${this.lastError}`);
       return;
     }
-    if (msg.type === 'poses' && Array.isArray(msg.monsters) && msg.monsters.length > 0) {
+    if (msg.type === 'poses') {
+      this.inFlight = false;
+      if (!Array.isArray(msg.monsters) || msg.monsters.length === 0) return;
       if (typeof msg.genMs === 'number') {
         this.avgGenMs = this.framesEmitted === 0 ? msg.genMs : this.avgGenMs * 0.9 + msg.genMs * 0.1;
       }
@@ -196,22 +214,26 @@ export class MotionBricksBridge {
     }
   }
 
-  /** Push active monster targets to the sidecar. Safe to call every host tick; rate-limited internally. */
+  /** Push active monster targets to the sidecar. Safe to call every host tick; single in-flight backpressure prevents queue blowup (N4). */
   public step(roomId: string, nowMs: number, paused: boolean, monsters: MonsterMotionInput[]): void {
     this.currentRoomId = roomId;
-    if (!this.ready || !this.proc || !this.proc.stdin || this.proc.stdin.destroyed) return;
+    if (!this.ready || !this.proc || !this.proc.stdin || this.proc.stdin.destroyed || !this.proc.stdin.writable) return;
     if (paused || monsters.length === 0) return;
+    if (this.inFlight && nowMs - this.inFlightSince < 2000) return;
     if (nowMs - this.lastSendAt < this.intervalMs) return;
     this.lastSendAt = nowMs;
+    this.inFlight = true;
+    this.inFlightSince = nowMs;
+    const cap = this.engine.endsWith(':cpu') ? 2 : 6; // N4: keep CPU inference well under phone 450ms timeout
     try {
       const payload = JSON.stringify({
         type: 'step',
         nowMs,
-        monsters: monsters.slice(0, 6), // cap live neural streaming to top 6 active monsters
+        monsters: monsters.slice(0, cap),
       });
       this.proc.stdin.write(payload + '\n');
     } catch {
-      // Pipe broken; exit handler will downgrade cleanly to offline fallback.
+      this.inFlight = false;
     }
   }
 

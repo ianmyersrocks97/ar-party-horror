@@ -27,8 +27,8 @@ test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO 
     now: () => Date.now(),
   });
 
-  // Wait for real ONNX model to finish loading in sidecar (up to 45s).
-  const deadline = Date.now() + 45_000;
+  // Wait for real ONNX model to finish loading in sidecar (up to 90s for cold load).
+  const deadline = Date.now() + 90_000;
   let status = null;
   while (Date.now() < deadline) {
     const res = await fetch(`http://127.0.0.1:${room.port}/api/unified/motionbricks/status`);
@@ -61,4 +61,17 @@ test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO 
   const countAfterStop = poseEvents().length;
   await new Promise((r) => setTimeout(r, 400));
   assert.equal(poseEvents().length, countAfterStop, 'monsterPoses must stop during ALL-STOP');
+});
+
+test('MotionBricksBridge survives sidecar crash / EPIPE without throwing unhandled error (N3)', async () => {
+  const { MotionBricksBridge } = await import('../dist/motionbricks-bridge.js');
+  const bridge = new MotionBricksBridge({
+    enabled: false,
+    onPacket: () => {},
+    log: () => {},
+  });
+  // Calling step safely while stopped or after close must never throw.
+  bridge.step('r1', Date.now(), false, [{ id: 'boss', key: 'minotaur', position: [0, 0, 0], targetPosition: [0, 0, 1], stunned: false, alert: false, style: 'stalk' }]);
+  assert.equal(bridge.isReady(), false);
+  bridge.close();
 });

@@ -3363,8 +3363,10 @@ export function registerUnifiedHaunt(
       advanceOverlay(t);
       broadcastSnapshots(false);
       pumpAtmosphere(t);
-      const mbPaused = Boolean(haunt.isHostPaused()) || currentPhase() === 'STOPPED';
-      motionBricks.step(activePackage.roomId, t, mbPaused, mbPaused ? [] : collectActiveMonstersForMotionBricks());
+      if (motionBricks.isReady()) {
+        const mbPaused = Boolean(haunt.isHostPaused()) || currentPhase() === 'STOPPED';
+        motionBricks.step(activePackage.roomId, t, mbPaused, mbPaused ? [] : collectActiveMonstersForMotionBricks());
+      }
     } catch (err) {
       console.error('[UnifiedHaunt] tick error:', err);
     }

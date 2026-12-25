@@ -37,6 +37,8 @@ class MonsterTrack:
     cursor: int = 0
     last_gen_style: str = ""
     last_seen_ms: float = 0.0
+    last_pos_xz: Tuple[float, float] = (0.0, 0.0)
+    still_ms: float = 0.0
 
 
 def _build_target_window(
@@ -75,7 +77,7 @@ def run_sidecar(mb_root: Path, hz: int) -> None:
     sys.stdout.flush()
 
     tracks: Dict[str, MonsterTrack] = {}
-    step_frames = max(1, round(SAMPLE_RATE / max(5, min(30, hz))))
+    default_step_frames = max(1, round(SAMPLE_RATE / max(5, min(30, hz))))
 
     for raw_line in sys.stdin:
         line = raw_line.strip()
@@ -98,31 +100,46 @@ def run_sidecar(mb_root: Path, hz: int) -> None:
         for m in monsters[:6]:
             mid = str(m.get("id") or "")
             mkey = str(m.get("key") or "m-zombie")
-            style = str(m.get("style") or "idle")
+            req_style = str(m.get("style") or "idle")
             if not mid:
                 continue
             active_ids.add(mid)
 
             pos_arr = m.get("position") or [0.0, 0.0, 0.0]
             tgt_arr = m.get("targetPosition") or [0.0, 0.0, 1.5]
-            dx = float(tgt_arr[0]) - float(pos_arr[0])
-            dz = float(tgt_arr[2]) - float(pos_arr[2])
+            px, pz = float(pos_arr[0]), float(pos_arr[2])
+            dx = float(tgt_arr[0]) - px
+            dz = float(tgt_arr[2]) - pz
             heading = math.atan2(dx, dz) if (dx * dx + dz * dz) > 1e-4 else 0.0
 
             tr = tracks.get(mid)
             if tr is None:
-                tr = MonsterTrack(monster_id=mid, key=mkey, style=style, last_seen_ms=now_ms)
-                _, hip0, d0 = horror_style_recipe(style, 0.0)
+                tr = MonsterTrack(monster_id=mid, key=mkey, style=req_style, last_seen_ms=now_ms, last_pos_xz=(px, pz))
+                _, hip0, d0 = horror_style_recipe(req_style, 0.0)
                 seed = engine.make_pose((0.0, 0.0), heading, hip0, d0)
                 tr.history = [seed, seed, seed, seed]
                 tracks[mid] = tr
+                dt_ms = 1000.0 / max(5, min(30, hz))
+            else:
+                dt_ms = max(16.0, min(250.0, now_ms - tr.last_seen_ms))
+                moved_sq = (px - tr.last_pos_xz[0]) ** 2 + (pz - tr.last_pos_xz[1]) ** 2
+                if moved_sq > 0.0025:
+                    tr.still_ms = 0.0
+                    tr.last_pos_xz = (px, pz)
+                else:
+                    tr.still_ms += dt_ms
 
+            # N8: Don't stride forever on the spot when a monster hasn't changed nodes for > 1.5s.
+            style = "idle" if (req_style in ("stalk", "shamble") and tr.still_ms > 1500.0) else req_style
             tr.key = mkey
             tr.style = style
             tr.last_seen_ms = now_ms
 
+            # N8: Advance by real elapsed time at 30 Hz and record EVERY intermediate frame into history.
+            step_frames = max(1, min(6, int(round(dt_ms * 0.001 * SAMPLE_RATE)))) if dt_ms > 0 else default_step_frames
+
             remaining = len(tr.queue_pos) - tr.cursor
-            need_gen = remaining <= 6 or tr.last_gen_style != style
+            need_gen = remaining <= max(6, step_frames + 2) or tr.last_gen_style != style
             if need_gen:
                 tr.phase += 1.65
                 targets = _build_target_window(engine, tr.history[-1][0], heading, style, tr.phase)
@@ -142,16 +159,16 @@ def run_sidecar(mb_root: Path, hz: int) -> None:
             if not tr.queue_pos:
                 continue
 
-            idx = min(tr.cursor, len(tr.queue_pos) - 1)
-            cur_p = tr.queue_pos[idx]
-            cur_r = tr.queue_rot[idx]
-            cur_f = tr.queue_foot[idx]
-            tr.cursor = min(len(tr.queue_pos), tr.cursor + step_frames)
-
-            # Record played frames into rolling 4-pose context history.
-            tr.history.append((cur_p, cur_r))
+            end_idx = min(len(tr.queue_pos) - 1, tr.cursor + step_frames - 1)
+            for k in range(tr.cursor, end_idx + 1):
+                tr.history.append((tr.queue_pos[k], tr.queue_rot[k]))
             if len(tr.history) > 8:
                 tr.history = tr.history[-4:]
+
+            cur_p = tr.queue_pos[end_idx]
+            cur_r = tr.queue_rot[end_idx]
+            cur_f = tr.queue_foot[end_idx]
+            tr.cursor = end_idx + 1
 
             tr.seq += 1
             out_list.append({
@@ -166,15 +183,15 @@ def run_sidecar(mb_root: Path, hz: int) -> None:
         for old_id in [k for k, v in tracks.items() if k not in active_ids and (now_ms - v.last_seen_ms) > 15000.0]:
             del tracks[old_id]
 
-        if out_list:
-            payload = {
-                "type": "poses",
-                "serverTimeMs": now_ms,
-                "genMs": round(total_gen_ms / gens, 2) if gens else 0.0,
-                "monsters": out_list,
-            }
-            sys.stdout.write(json.dumps(payload) + "\n")
-            sys.stdout.flush()
+        # Always reply to step so the host clears its single in-flight gate cleanly.
+        payload = {
+            "type": "poses",
+            "serverTimeMs": now_ms,
+            "genMs": round(total_gen_ms / gens, 2) if gens else 0.0,
+            "monsters": out_list,
+        }
+        sys.stdout.write(json.dumps(payload) + "\n")
+        sys.stdout.flush()
 
 
 def main() -> None:

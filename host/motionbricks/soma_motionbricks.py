@@ -154,7 +154,9 @@ class SomaMotionBricksEngine:
         self.haunt_to_model: List[int] = [self.joint_to_idx[nm] for nm in HAUNT_BONES]
         self.right_leg_idx = self.joint_to_idx["RightLeg"]
         self.left_leg_idx = self.joint_to_idx["LeftLeg"]
+        self.foot_joint_idxs = [self.joint_to_idx[n] for n in ("LeftFoot", "LeftToeBase", "RightFoot", "RightToeBase")]
         self.rest_hips_y = float(self.rest_pos[0, 1])
+        self.rest_foot_min_y = float(min(self.rest_pos[idx, 1] for idx in self.foot_joint_idxs))
 
         # Compute SOMA rest facing angle so we normalize all poses cleanly to +Z forward.
         self.rest_heading = _heading_from_legs(self.rest_pos[self.right_leg_idx], self.rest_pos[self.left_leg_idx])
@@ -355,7 +357,11 @@ class SomaMotionBricksEngine:
             d_j = r_norm @ self.rest_rot[mi].T
             deltas_soma.append(d_j)
 
-        hip_dy = float(np.clip(pos[0, 1] - self.rest_hips_y, -0.75, 0.45))
+        # N11: Ground the animated pose relative to its lowest foot/toe joint so feet stay planted
+        # on the AR floor (no sinking 25 cm through the floor on crouch/stun or floating on stalk).
+        anim_foot_min_y = float(min(pos[idx, 1] for idx in self.foot_joint_idxs))
+        grounded_hips_y = float(pos[0, 1]) - (anim_foot_min_y - self.rest_foot_min_y)
+        hip_dy = float(np.clip(grounded_hips_y - self.rest_hips_y, -0.45, 0.08))
         hip_mm = int(round(hip_dy * 1000.0))
         foot_mask = 0
         for bit in range(4):
