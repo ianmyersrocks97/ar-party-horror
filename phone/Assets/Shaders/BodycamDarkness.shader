@@ -149,9 +149,10 @@ Shader "Hidden/Haunt/BodycamDarkness"
                 }
                 float lit = _HP5.x + _HP0.z * cone * flicker * depthReach * (1.0 - _HP5.x);
                 float walkFloor = max(0.20, _HauntDepthOn.y);
-                float gain = max(lerp(1.0, lit * depthFog, _HP0.y), walkFloor);
+                float gain = lerp(1.0, lit * depthFog, _HP0.y);
                 gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y * depthReach; // slightly blown hot spot on nearby surfaces
-                col *= gain * max(0.20, 1.0 - _HP6.y); // room-wide blackout or flicker from the host (never fully black)
+                float totalGain = max(gain * max(0.20, 1.0 - _HP6.y), walkFloor); // single floor on fog + blackout product (never < 0.20 / KidMode)
+                col *= totalGain;
 
                 // ---- bodycam grade: ACES-ish blown highlights, desaturate -------------------------------
                 float3 graded = AcesFilm(col * _HP3.z);

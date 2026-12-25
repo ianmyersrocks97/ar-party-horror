@@ -212,10 +212,21 @@ namespace ARPartyHorror.Haunt
                 smr.receiveShadows = false;
                 smr.updateWhenOffscreen = false;
                 smr.gameObject.layer = 2; // Ignore Raycast
-                Bounds box = smr.sharedMesh != null ? smr.sharedMesh.bounds : smr.localBounds;
-                sculptHeight = Mathf.Max(sculptHeight, box.max.y);
-                box.Expand(look.height * 0.65f);
-                smr.localBounds = box;
+                // N1: Transform mesh bounds into model-local Y-up space (FBX mesh space is Z-up; axis fix sits on node transform).
+                Bounds meshBox = smr.sharedMesh != null ? smr.sharedMesh.bounds : smr.localBounds;
+                Matrix4x4 toModel = model.worldToLocalMatrix * smr.transform.localToWorldMatrix;
+                Vector3 c = meshBox.center, e = meshBox.extents;
+                for (int ix = -1; ix <= 1; ix += 2)
+                    for (int iy = -1; iy <= 1; iy += 2)
+                        for (int iz = -1; iz <= 1; iz += 2)
+                        {
+                            Vector3 corner = toModel.MultiplyPoint3x4(c + new Vector3(ix * e.x, iy * e.y, iz * e.z));
+                            sculptHeight = Mathf.Max(sculptHeight, corner.y);
+                        }
+                // N10: Keep Unity's imported root-bone-space culling bounds and expand them rather than overwriting with mesh space.
+                Bounds cullBox = smr.localBounds;
+                cullBox.Expand(look.height * 0.65f);
+                smr.localBounds = cullBox;
             }
             foreach (var part in model.GetComponentsInChildren<MeshRenderer>())
             {

@@ -217,6 +217,99 @@ namespace ARPartyHorror.Tests
                 Assert.IsTrue(MonsterPoseBank.SampleClip(s, 0.37f, out float hipY, out _, outQ), "Missing clip: " + s);
                 Assert.IsFalse(float.IsNaN(hipY));
                 Assert.Greater(outQ[0].x * outQ[0].x + outQ[0].y * outQ[0].y + outQ[0].z * outQ[0].z + outQ[0].w * outQ[0].w, 0.99f);
+
+                // N6: Verify loop seam (last frame -> frame 0) has no pop (> 28 deg on any bone).
+                var qEnd = new Quaternion[MonsterPoseBank.BoneCount];
+                var qStart = new Quaternion[MonsterPoseBank.BoneCount];
+                MonsterPoseBank.SampleClip(s, 0f, out _, out _, qStart);
+                MonsterPoseBank.SampleClip(s, 100f - (1f / 30f), out _, out _, qEnd); // wrap check
+                // Sample exact clip boundary using a small delta across t=0
+                MonsterPoseBank.SampleClip(s, 0.001f, out _, out _, qStart);
+                MonsterPoseBank.SampleClip(s, -0.001f, out _, out _, qEnd);
+                float maxSeam = 0f;
+                for (int b = 0; b < MonsterPoseBank.BoneCount; b++)
+                    maxSeam = Mathf.Max(maxSeam, Quaternion.Angle(qStart[b], qEnd[b]));
+                Assert.Less(maxSeam, 28f, $"Loop seam pop too large on {s}: {maxSeam:F1} deg");
+            }
+        }
+
+        [Test]
+        public void MotionBricks_AllRiggedMonstersMatchIntendedHeightWithin5Percent()
+        {
+            int checkedRigged = 0;
+            foreach (string key in MonsterBody.Keys)
+            {
+                var go = new GameObject("Test_" + key);
+                try
+                {
+                    MonsterBody body = MonsterBody.Ensure(go, key);
+                    if (body == null || !body.IsRigged) continue;
+                    checkedRigged++;
+                    var smr = go.GetComponentInChildren<SkinnedMeshRenderer>();
+                    Assert.IsNotNull(smr, "Expected SkinnedMeshRenderer on rigged monster " + key);
+                    var baked = new Mesh();
+                    try
+                    {
+                        smr.BakeMesh(baked, true);
+                        Vector3[] verts = baked.vertices;
+                        float minY = float.PositiveInfinity, maxY = float.NegativeInfinity;
+                        Matrix4x4 l2w = smr.transform.localToWorldMatrix;
+                        for (int i = 0; i < verts.Length; i++)
+                        {
+                            float y = l2w.MultiplyPoint3x4(verts[i]).y;
+                            if (y < minY) minY = y;
+                            if (y > maxY) maxY = y;
+                        }
+                        float actualH = maxY - minY;
+                        float ratio = actualH / Mathf.Max(body.Height, 0.01f);
+                        Assert.GreaterOrEqual(ratio, 0.95f, $"{key} too short: actual={actualH:F2}m expected={body.Height:F2}m");
+                        Assert.LessOrEqual(ratio, 1.05f, $"{key} too tall (N1 regression): actual={actualH:F2}m expected={body.Height:F2}m");
+                    }
+                    finally
+                    {
+                        UnityEngine.Object.DestroyImmediate(baked);
+                    }
+                }
+                finally
+                {
+                    UnityEngine.Object.DestroyImmediate(go);
+                }
+            }
+            Assert.GreaterOrEqual(checkedRigged, 32, "Expected all 32+ rigged humanoid monsters to be height-verified");
+        }
+
+        [Test]
+        public void BobbleHead_HatCutTracksWorldPositionInPose()
+        {
+            // Find any hat profession (slot == "hat" and not clip/nurse-cap) to verify N5 dynamic _Cut tracking.
+            int hatIdx = -1;
+            var profs = Things.Roster.professions;
+            for (int i = 0; i < profs.Length; i++)
+            {
+                var p = profs[i];
+                if (p.slot == "hat" && p.slug != "flower-clip" && p.slug != "music-clip" && p.slug != "nurse-cap")
+                {
+                    hatIdx = i;
+                    break;
+                }
+            }
+            Assert.GreaterOrEqual(hatIdx, 0, "Expected at least one hat profession in roster");
+
+            var go = new GameObject("TestHatHead");
+            try
+            {
+                var bh = go.AddComponent<BobbleHead>();
+                var look = new CardLook { head = 0, hair = 0, profession = hatIdx };
+                bh.Configure(look, null, 1.4f, mirroredForSelf: false);
+                Assert.IsNotNull(bh.FaceMaterial);
+                float cutAtZero = bh.FaceMaterial.GetFloat("_Cut");
+                bh.Pose(new Vector3(0f, 1.75f, 0f), Vector3.forward, 0.016f);
+                float cutAtEye = bh.FaceMaterial.GetFloat("_Cut");
+                Assert.Greater(cutAtEye, cutAtZero + 1.5f, "Expected _Cut to rise with world head position so hats never clip teammates' skulls");
+            }
+            finally
+            {
+                UnityEngine.Object.DestroyImmediate(go);
             }
         }
     }

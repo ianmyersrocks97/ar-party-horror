@@ -304,7 +304,14 @@ namespace ARPartyHorror.Haunt
         /// Clones every material into <paramref name="ownedMaterials"/> so WallMounts.Cut never mutates shared Things.Materials,
         /// applies per-head aspect-accurate FaceHalfU, signed <paramref name="mirrorFlip"/> (+1 mirror, -1 peer), and hat _Cut.
         /// </summary>
-        public static Material BuildHeadOnly(Transform stage, CardLook look, Texture2D faceTex, float mirrorFlip, List<Material> ownedMaterials)
+        public static Material BuildHeadOnly(
+            Transform stage,
+            CardLook look,
+            Texture2D faceTex,
+            float mirrorFlip,
+            List<Material> ownedMaterials,
+            out float cutLocalY,
+            List<Material> cutMaterials = null)
         {
             ThingRoster roster = Things.Roster;
             look = look.Tidy();
@@ -318,10 +325,11 @@ namespace ARPartyHorror.Haunt
 
             bool clip = job.slug == "flower-clip" || job.slug == "music-clip", cap = job.slug == "nurse-cap", hat = job.slot == "hat" && !clip, helmet = job.slot == "face";
             float line = head.crown * (cap ? 0.6f : 0.42f), wide = head.Wide(line), deep = head.Front(line) - head.Back(line), middle = (head.Front(line) + head.Back(line)) * 0.5f;
-            float cut = hat && !cap ? stage.position.y + (line + 0.05f) * stage.lossyScale.y : helmet ? stage.position.y + 0.42f * stage.lossyScale.y : 100000f;
+            cutLocalY = hat && !cap ? (line + 0.05f) : helmet ? 0.42f : float.PositiveInfinity;
+            float cut = float.IsInfinity(cutLocalY) ? 100000f : stage.position.y + cutLocalY * stage.lossyScale.y;
             float halfU = BadgeSelfie.HalfUForHead(head.w, head.eye, head.chin, BadgePrint.PhotoAspect) * (mirrorFlip >= 0f ? 1f : -1f);
 
-            Material CloneMats(Transform part, Color? toneCol = null, Color? toneWas = null, Color? hairCol = null, Color? hairWas = null, float cutY = 100000f)
+            Material CloneMats(Transform part, Color? toneCol = null, Color? toneWas = null, Color? hairCol = null, Color? hairWas = null, float cutY = 100000f, bool trackCut = false)
             {
                 if (part == null) return null;
                 Material first = null;
@@ -335,6 +343,7 @@ namespace ARPartyHorror.Haunt
                     r.sharedMaterial = m;
                     r.SetPropertyBlock(null);
                     ownedMaterials?.Add(m);
+                    if (trackCut) cutMaterials?.Add(m);
                     if (first == null) first = m;
                 }
                 return first;
@@ -347,7 +356,8 @@ namespace ARPartyHorror.Haunt
                 look.tone > 0 ? Rgb(head.tone) : (Color?)null,
                 head.hairTone != null && (style != null || look.hairColor > 0) ? hair : (Color?)null,
                 head.hairTone != null && (style != null || look.hairColor > 0) ? Rgb(head.hairTone) : (Color?)null,
-                cut);
+                cut,
+                trackCut: true);
             if (faceMat != null)
             {
                 faceMat.SetVector("_FaceBounds", new Vector4(head.eye, head.chin, head.w * 0.5f, midZ));
@@ -363,7 +373,7 @@ namespace ARPartyHorror.Haunt
             {
                 Transform hairTr = Put(style, body, new Vector3(Mathf.Max(0.86f, head.Wide(0.2f)) * 1.03f, head.crown / 0.8025f, (head.Front(0.1f) - head.Back(0.1f)) / 1.2817f * 1.04f),
                     new Vector3(0f, 0.02f, (head.Front(0.1f) + head.Back(0.1f)) * 0.5f));
-                CloneMats(hairTr, hair, new Color(0.5f, 0.5f, 0.5f), null, null, cut);
+                CloneMats(hairTr, hair, new Color(0.5f, 0.5f, 0.5f), null, null, cut, trackCut: true);
             }
             if (job.slot == "eyes") CloneMats(Put(job.slug, body, Vector3.one, new Vector3(0f, 0f, face + 0.02f)));
             else if (hat && !clip) CloneMats(Put(job.slug, body, Vector3.one * (Mathf.Max(wide * 1.1f, deep * 0.94f) * (style != null ? 1.05f : 1f)), new Vector3(0f, line, middle)));

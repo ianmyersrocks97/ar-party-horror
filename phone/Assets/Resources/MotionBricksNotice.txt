@@ -1,0 +1,11 @@
+Third-Party Model & Software Attribution: NVIDIA MotionBricks
+
+Monster skeletal animation clips and optional LAN host live pose streaming use
+NVIDIA MotionBricks (MotionBricks-SOMA-RP-v1, NVlabs/motionbricks):
+- Software & Runtime Code: Apache License 2.0 (Copyright NVIDIA Corporation & Affiliates)
+- Pretrained SOMA Motion Model: Licensed by NVIDIA Corporation under the NVIDIA Open Model Agreement
+  (https://www.nvidia.com/en-us/agreements/enterprise-software/nvidia-open-model-agreement/)
+- Citation: Wang et al., "MotionBricks: Scalable Real-Time Motions with Modular Latent
+  Generative Model and Smart Primitives", ACM Transactions on Graphics (SIGGRAPH), 2026.
+
+No NVIDIA evaluation-only sample motion (BVH/CSV) files are included in this application.

@@ -25,6 +25,9 @@ namespace ARPartyHorror.Haunt
         private Vector3 hipsRestLocalPos;
         private Quaternion hipsParentRestModelRot = Quaternion.identity;
         private float liveWeight;
+        private float lastLiveHipY;
+        private byte lastLiveMask;
+        private bool hasLastLive;
         private float styleBlend = 1f;
         private string activeStyle = "idle";
         private string prevStyle = "idle";
@@ -110,6 +113,12 @@ namespace ARPartyHorror.Haunt
 
             float now = Time.unscaledTime;
             bool hasLive = MonsterPoseStream.TrySampleLive(monsterId, monsterKey, now, out float liveHipY, out byte liveMask, liveQuats);
+            if (hasLive)
+            {
+                lastLiveHipY = liveHipY;
+                lastLiveMask = liveMask;
+                hasLastLive = true;
+            }
             liveWeight = Mathf.MoveTowards(liveWeight, hasLive ? 1f : 0f, dt * 4f); // 0.25s seamless crossfade
 
             string wantStyle = ChooseStyle(moveSpeed, posture, stunned, alert);
@@ -129,24 +138,25 @@ namespace ARPartyHorror.Haunt
                     bankQuats[i] = Quaternion.Slerp(prevBankQuats[i], bankQuats[i], styleBlend);
             }
 
-            if (!hasLive && !hasBank)
+            bool blendLive = hasLastLive && liveWeight > 0.001f;
+            if (!blendLive && !hasBank)
             {
                 ResetToRest();
                 return;
             }
 
             float hipOffsetY;
-            if (hasLive && hasBank)
+            if (blendLive && hasBank)
             {
-                hipOffsetY = Mathf.Lerp(bankHipY, liveHipY, liveWeight);
-                LastFootContacts = liveWeight > 0.5f ? liveMask : bankMask;
+                hipOffsetY = Mathf.Lerp(bankHipY, lastLiveHipY, liveWeight);
+                LastFootContacts = liveWeight > 0.5f ? lastLiveMask : bankMask;
                 for (int i = 0; i < MonsterPoseBank.BoneCount; i++)
                     blendedQuats[i] = Quaternion.Slerp(bankQuats[i], liveQuats[i], liveWeight);
             }
-            else if (hasLive)
+            else if (blendLive)
             {
-                hipOffsetY = liveHipY;
-                LastFootContacts = liveMask;
+                hipOffsetY = lastLiveHipY;
+                LastFootContacts = lastLiveMask;
                 Array.Copy(liveQuats, blendedQuats, MonsterPoseBank.BoneCount);
             }
             else

@@ -159,7 +159,15 @@ Shader "Hidden/Haunt/Monster"
             #endif
                 if (_Veiled > 0.5)
                     clip(_HauntLens - length((i.sp.xy / i.sp.w - _HauntLensAt.xy) * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
+            #ifdef HAUNT_SKINNED
+                // N9: Derive un-deformed rest-pose normal from screen derivatives of baked rest-pose coordinates
+                // so triplanar blend weights stay locked to the sculpt with zero texture shift on moving limbs.
+                float3 restN = cross(ddx(i.os), ddy(i.os));
+                float restLen = length(restN);
+                float3 w = pow(abs(restLen > 1e-6 ? restN / restLen : normalize(i.nOS)), 4.0);
+            #else
                 float3 w = pow(abs(normalize(i.nOS)), 4.0);
+            #endif
                 w /= w.x + w.y + w.z;
                 half3 base = skin(i.os * _Tile + _Seed, w);
                 half lum = dot(base, half3(0.3, 0.6, 0.1));

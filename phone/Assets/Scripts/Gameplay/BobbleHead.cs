@@ -64,12 +64,14 @@ namespace ARPartyHorror.Haunt
     {
         public const float BaseHeadMeters = 0.22f; // real human temple width ~16-18 cm; base 0.22 m * extra-large scale
         public const float MirrorScale = 1.65f, PeerScale = 1.50f;
-        private static readonly int FaceHorrorId = Shader.PropertyToID("_FaceHorror"), FaceUvId = Shader.PropertyToID("_FaceUv"), FaceTexId = Shader.PropertyToID("_FaceTex");
+        private static readonly int FaceHorrorId = Shader.PropertyToID("_FaceHorror"), FaceUvId = Shader.PropertyToID("_FaceUv"), FaceTexId = Shader.PropertyToID("_FaceTex"), CutId = Shader.PropertyToID("_Cut");
 
         private readonly BobbleSpring spring = new BobbleSpring();
         private readonly List<Material> ownedMaterials = new List<Material>();
+        private readonly List<Material> cutMaterials = new List<Material>();
         private GameObject rig;
         private Material faceMaterial;
+        private float cutLocalY = float.PositiveInfinity;
         private CardLook builtLook;
         private Texture2D builtFace;
         private float builtMirrorFlip = 1f;
@@ -137,6 +139,15 @@ namespace ARPartyHorror.Haunt
                 smoothedLook = clock <= dt * 1.5f ? want : Quaternion.Slerp(smoothedLook, want, 1f - Mathf.Exp(-turnSpeed * dt));
             }
             transform.rotation = smoothedLook * Quaternion.Euler(spring.TiltDegrees);
+            UpdateCutHeight();
+        }
+
+        private void UpdateCutHeight()
+        {
+            if (cutMaterials.Count == 0 || float.IsInfinity(cutLocalY)) return;
+            float worldCut = transform.position.y + cutLocalY * transform.lossyScale.y;
+            for (int i = 0; i < cutMaterials.Count; i++)
+                if (cutMaterials[i] != null) cutMaterials[i].SetFloat(CutId, worldCut);
         }
 
         private void Rebuild(CardLook look, Texture2D faceTex, float scaleMultiplier, float mirrorFlip)
@@ -148,8 +159,9 @@ namespace ARPartyHorror.Haunt
             transform.localScale = Vector3.one * (BaseHeadMeters * scaleMultiplier);
             rig = new GameObject("HeadRig");
             rig.transform.SetParent(transform, false);
-            faceMaterial = CardRig.BuildHeadOnly(rig.transform, look, faceTex, mirrorFlip, ownedMaterials);
+            faceMaterial = CardRig.BuildHeadOnly(rig.transform, look, faceTex, mirrorFlip, ownedMaterials, out cutLocalY, cutMaterials);
             foreach (var mr in rig.GetComponentsInChildren<MeshRenderer>()) mr.gameObject.layer = 2; // Ignore Raycast
+            UpdateCutHeight();
             spring.Reset();
             built = true;
         }
@@ -160,6 +172,8 @@ namespace ARPartyHorror.Haunt
             if (rig != null) RoomHauntEffects.Release(rig);
             foreach (Material m in ownedMaterials) RoomHauntEffects.Release(m);
             ownedMaterials.Clear();
+            cutMaterials.Clear();
+            cutLocalY = float.PositiveInfinity;
             rig = null;
             faceMaterial = null;
         }
