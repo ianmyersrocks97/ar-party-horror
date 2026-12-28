@@ -12,11 +12,19 @@ public sealed class HauntMonstersTests
         foreach (string key in MonsterBody.Keys)
         {
             var owner = new GameObject(key);
-            MonsterBody body = MonsterBody.Ensure(owner, key);
-            Assert.That(body, Is.Not.Null, key);
-            var material = owner.GetComponentInChildren<MeshRenderer>().sharedMaterial;
-            Assert.That(material.GetTexture("_Skin"), Is.Not.Null, key + " skin");
-            Object.DestroyImmediate(owner);
+            try
+            {
+                MonsterBody body = MonsterBody.Ensure(owner, key);
+                Assert.That(body, Is.Not.Null, key);
+                // MotionBricks rigs use a skinned renderer. Other sculpts retain a mesh filter.
+                var rig = owner.GetComponentInChildren<SkinnedMeshRenderer>();
+                Renderer sculpt = rig != null ? (Renderer)rig : owner.GetComponentInChildren<MeshRenderer>();
+                Assert.That(sculpt, Is.Not.Null, key + " renderer");
+                Assert.That(rig != null ? rig.sharedMesh : sculpt.GetComponent<MeshFilter>()?.sharedMesh,
+                    Is.Not.Null, key + " mesh");
+                Assert.That(sculpt.sharedMaterial.GetTexture("_Skin"), Is.Not.Null, key + " skin");
+            }
+            finally { Object.DestroyImmediate(owner); }
         }
     }
 

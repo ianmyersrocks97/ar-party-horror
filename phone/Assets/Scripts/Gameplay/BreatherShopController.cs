@@ -574,6 +574,8 @@ namespace ARPartyHorror.Haunt
 
         // Breather shop UI
         private GameObject _breatherPanel;
+        private InvestigationPanel _casePanel;
+        private bool _readingCase;
         private Text _breatherTimerText;
         private Text _breatherStatsText;
         private Text _breatherEmptyText;
@@ -676,6 +678,7 @@ namespace ARPartyHorror.Haunt
 
         private void ClearView()
         {
+            _casePanel?.Reset();
             _lastView = null;
             _shopView = new BreatherShopView();
             _breatherSnapshotMs = 0;
@@ -718,6 +721,7 @@ namespace ARPartyHorror.Haunt
 
         private void Update()
         {
+            _casePanel?.Tick();
             bool gated = IsCombatGated();
             if (gated != _lastGated)
             {
@@ -822,11 +826,24 @@ namespace ARPartyHorror.Haunt
 
             if (!joined || stopped || string.IsNullOrEmpty(phase))
             {
+                _casePanel?.Show(null, true);
                 HideAllPanels();
                 return;
             }
 
-            if (BreatherShopLogic.IsBreatherPhase(phase))
+            bool breather = BreatherShopLogic.IsBreatherPhase(phase);
+            if (breather) _midRound = false;
+            var item = _midRound ? null : InvestigationLogic.Read(_lastView);
+            if (item != null && _casePanel == null)
+                _casePanel = new InvestigationPanel(_breatherPanel.transform, _canvas.transform,
+                    Resources.Load<Font>("Form/Typewriter") ?? _font, () => _uiDirty = true,
+                    (id, choice) => { if (isActiveAndEnabled && _canvas.enabled && client != null) client.AnswerCase(id, choice); });
+            // A tracking banner covers the round receipt. Reading the 2D case needs no tracking.
+            _readingCase = _casePanel != null && _casePanel.Show(item, breather ? client.HostPaused : client.ActionsPaused);
+            _breatherTitleText.gameObject.SetActive(!breather || item == null);
+            _breatherListRoot.gameObject.SetActive(!_readingCase);
+            _breatherStatsText.gameObject.SetActive(!_readingCase);
+            if (breather)
             {
                 RefreshBreatherUi();
             }
@@ -864,7 +881,7 @@ namespace ARPartyHorror.Haunt
             int count = catalog != null ? catalog.Count : 0;
             if (_breatherTitleText != null)
                 _breatherTitleText.text = _midRound ? "THE SHOP, IN SECRET" : count == 0 ? "BREATHER" : "BREATHER SHOP";
-            bool sells = !string.IsNullOrEmpty(_shopView.merchant);
+            bool sells = !_readingCase && !string.IsNullOrEmpty(_shopView.merchant);
             if (_merchant.activeSelf != sells) _merchant.SetActive(sells);
             if (sells && _merchantFace.texture == null) _merchantFace.texture = MerchantFace();
             if (sells) _merchantLine.text = _shopView.merchant + ": \"" + _shopView.merchantLine + "\"";
@@ -897,6 +914,7 @@ namespace ARPartyHorror.Haunt
                 _breatherEmptyText.gameObject.SetActive(count == 0);
             }
 
+            if (_readingCase) count = 0;
             EnsureSlotPool(_catalogSlots, count, _breatherListRoot, "ShopBtn", OnBuyItemClicked, 28);
             LayoutVerticalSlots(_catalogSlots, count);
 

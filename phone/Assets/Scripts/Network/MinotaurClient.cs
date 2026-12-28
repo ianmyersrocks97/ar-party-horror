@@ -244,7 +244,7 @@ namespace ARPartyHorror.Haunt
         public const long RejoinTtlMs = 10 * 60 * 1000;
         public const string DefaultTributeDoorNodeId = "tribute-door"; // gameplay-dev/minotaur/haunt.js round.doorNodeId
 
-        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "nightReady", "nightKid", "nightSkip", "nightNext", "ghostAct", "setLook", "micStatus", "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
+        static readonly HashSet<string> TrackingAllowed = new HashSet<string> { "caseAnswer", "nightReady", "nightKid", "nightSkip", "nightNext", "ghostAct", "setLook", "micStatus", "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState", "resume" };
         static readonly HashSet<string> HostPausedAllowed = new HashSet<string> { "allStop", "cancel", "cancelRevive", "cancelThaw", "trackingState" };
         static readonly HashSet<string> StoppedAllowed = new HashSet<string> { "allStop", "cancel", "trackingState", "resume" };
 
@@ -1031,6 +1031,13 @@ namespace ARPartyHorror.Haunt
                 o["itemId"] = itemId;
                 if (!string.IsNullOrEmpty(targetId)) o["targetId"] = targetId;
             });
+        }
+
+        public bool AnswerCase(string caseId, string choice)
+        {
+            if (!SharedSessionControls.IsCurrent(this, _view) ||
+                !InvestigationLogic.CanAnswer(_view, JoinGeneration, StopGeneration, caseId, choice)) return false;
+            return Send("caseAnswer", o => { o["caseId"] = caseId; o["choice"] = choice; });
         }
 
         public bool SkipBreather() { return Send("skipBreather"); }
