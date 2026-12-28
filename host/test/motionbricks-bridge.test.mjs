@@ -19,7 +19,9 @@ test('MotionBricks bridge defaults safely to offline fallback without GPU depend
   assert.equal(status.engine, 'offline-fallback');
 });
 
-test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO and halts on ALL-STOP', { skip: !HAS_REAL_MB }, async (t) => {
+const requireCuda = process.env.HAUNT_REQUIRE_CUDA === '1';
+test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO and halts on ALL-STOP', { skip: !HAS_REAL_MB && !requireCuda }, async (t) => {
+  assert.ok(HAS_REAL_MB, 'Missing MotionBricks environment or SOMA model');
   const room = await openRoom(t, 'minotaur', {
     motionBricks: true,
     motionBricksRoot: MB_ROOT,
@@ -38,6 +40,7 @@ test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO 
   }
   assert.ok(status && status.ready, `sidecar failed to become ready: ${JSON.stringify(status)}`);
   assert.match(status.engine, /^motionbricks-soma-fp16:/);
+  if (requireCuda) assert.equal(status.engine, 'motionbricks-soma-fp16:cuda');
 
   const host = await room.join('Alex');
   await host.phase('begin', 'PREP');
@@ -49,6 +52,7 @@ test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO 
   }
   assert.ok(poseEvents().length > 0, 'expected live monsterPoses packet from MotionBricks sidecar');
   const pkt = poseEvents()[0].body;
+  assert.equal(pkt.engine, status.engine);
   assert.ok(Array.isArray(pkt.monsters) && pkt.monsters.length >= 1);
   const boss = pkt.monsters.find((m) => m.id === 'boss');
   assert.ok(boss, 'expected boss pose in monsterPoses');
@@ -61,6 +65,18 @@ test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO 
   const countAfterStop = poseEvents().length;
   await new Promise((r) => setTimeout(r, 400));
   assert.equal(poseEvents().length, countAfterStop, 'monsterPoses must stop during ALL-STOP');
+});
+
+test('sidecar inference errors immediately retire the live engine', async () => {
+  const { MotionBricksBridge } = await import('../dist/motionbricks-bridge.js');
+  const bridge = new MotionBricksBridge({ enabled: false, log: () => {}, onPacket: () => {} });
+  bridge.proc = { killed: false };
+  bridge.handleLine(JSON.stringify({ type: 'ready', engine: 'motionbricks-soma-fp16:cuda' }));
+  assert.equal(bridge.isReady(), true);
+  bridge.handleLine(JSON.stringify({ type: 'error', message: 'CUDA generation failed' }));
+  assert.equal(bridge.isReady(), false);
+  assert.equal(bridge.getStatus().engine, 'offline-fallback');
+  assert.equal(bridge.getStatus().lastError, 'CUDA generation failed');
 });
 
 test('MotionBricks keeps late pose tags tied to the original request and off the phone wire', async () => {

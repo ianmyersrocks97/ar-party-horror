@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAUNT · TV alignment</title>
+<style>
+  * { box-sizing:border-box }
+  :root { color-scheme:dark; --paper:#efe4cd; --gold:#deb16d; --line:#483e31; --muted:#c1b5a1 }
+  body { margin:0; height:100dvh; background:radial-gradient(ellipse at 33% 55%,#30271e 0%,#151312 55%,#0d0d0c);
+    color:var(--paper); font:16px/1.45 system-ui,sans-serif; display:grid; grid-template-rows:72px minmax(0,1fr) }
+  header, .row { display:flex; align-items:center; justify-content:space-between; gap:12px }
+  header { padding:0 3vw; border-bottom:1px solid var(--line) }
+  .brand { font:bold 23px Georgia,serif; letter-spacing:.28em }
+  .tag,output { color:var(--gold); font:600 13px/1.5 monospace; letter-spacing:.12em; text-transform:uppercase }
+  main { display:grid; grid-template-columns:minmax(0,1fr) clamp(330px,31vw,500px); padding:0 3vw; gap:3vw; min-height:0 }
+  #stage { display:grid; place-items:center; min-height:0; min-width:0 }
+  #square { position:relative; aspect-ratio:1; background:#24201c; outline:1px solid #e3c79799;
+    box-shadow:0 0 0 9px #171410,0 0 0 10px var(--line); display:grid; place-items:center }
+  #square:before { content:""; position:absolute; left:0; right:0; top:-31px; height:11px;
+    background:linear-gradient(var(--gold),var(--gold)) center/100% 1px no-repeat; border-inline:1px solid var(--gold) }
+  #square:after { content:"22 cm"; position:absolute; top:-36px; background:#211d18; padding-inline:10px;
+    color:var(--gold); font:600 15px monospace }
+  #mark { position:absolute; inset:0; display:block; width:100%; height:100%; visibility:hidden }
+  #square .guide { color:var(--gold); font:36px Georgia,serif; border:1px solid var(--line); transform:rotate(45deg);
+    width:72px; height:72px; text-align:center; line-height:72px }
+  #square .guide span { display:block; transform:rotate(-45deg) }
+  .locked #mark { visibility:visible }
+  .locked #square:before,.locked #square:after,.locked .guide { display:none }
+  aside { align-self:center; max-height:100%; overflow:auto; padding:24px 0; scrollbar-width:thin }
+  h1 { font:normal clamp(32px,3.4vw,60px)/1 Georgia,serif; margin:12px 0 18px; letter-spacing:-.03em }
+  p { color:var(--muted); margin:0 0 16px }
+  strong { color:var(--paper) }
+  #state { padding:12px 0; border-block:1px solid var(--line); color:var(--gold); margin:16px 0 }
+  #state:before { content:"◆"; margin-right:10px; font-size:12px }
+  button { border:1px solid #71614c; color:var(--paper); background:#231f1b; padding:11px 15px; cursor:pointer; font:600 15px system-ui }
+  button:enabled:hover { border-color:var(--paper) }
+  button:disabled { opacity:.46; cursor:default }
+  #lock { color:#191612; background:var(--gold); flex:1 }
+  input { accent-color:var(--gold) }
+  input[type=range] { width:100%; margin:10px 0 16px; cursor:ew-resize }
+  input[type=checkbox] { width:18px; height:18px; margin:3px 10px 0 0; flex-shrink:0 }
+  .check { display:flex; margin:0 0 20px }
+  small { display:block; margin-top:18px; color:var(--muted) }
+  @media (max-width:740px) {
+    main { grid-template-columns:1fr; grid-template-rows:43% minmax(0,1fr); gap:0 }
+    header .tag { display:none }
+    aside { align-self:stretch; padding:8px 8px 24px }
+    h1 { font-size:28px }
+  }
+</style>
+</head>
+<body>
+<header>
+  <span class="brand">HAUNT</span>
+  <span class="tag">Room alignment &nbsp; / &nbsp; TV</span>
+  <button id="fullscreen" type="button">Full screen</button>
+</header>
+<main>
+  <section id="stage" aria-label="TV reference">
+    <div id="square">
+      <div class="guide" aria-hidden="true"><span>✧</span></div>
+      <img id="mark" src="/assets/tv-mark-v1.png" alt="HAUNT alignment picture" draggable="false">
+    </div>
+  </section>
+  <aside>
+    <div id="step" class="tag">01 &nbsp; / &nbsp; Measure</div>
+    <h1 id="title">Set the scale</h1>
+    <p id="guide">First, finish the floor scan on the lead phone. Put this window on the TV, then use a ruler to make the square <strong>exactly 22 cm wide</strong> between the gold ticks.</p>
+    <div id="state" role="status">Loading the picture…</div>
+    <div id="controls">
+      <div class="row"><label for="size">Picture width</label><output id="pixels" for="size"></output></div>
+      <input type="range" id="size" min="100" max="1200" value="480">
+      <label class="check"><input type="checkbox" id="measured">I measured 22 cm with a ruler.</label>
+    </div>
+    <div class="row">
+      <button id="lock" disabled>Lock picture</button>
+      <button id="reset">Reset</button>
+    </div>
+    <small>Moved or resized the display? Reset, measure again and reopen ROOM READY. If the square won’t fit, use phone-to-phone alignment.</small>
+  </aside>
+</main>
+<script>
+'use strict';
+const el = id => document.getElementById(id);
+const stage = el('stage'), square = el('square'), mark = el('mark'), size = el('size');
+const lock = el('lock'), measured = el('measured'), statusText = el('state');
+const intro = el('guide').textContent;
+const scanRequired = 'No active scanner. In the lobby, scan the floor again on the lead phone. Then measure and lock the picture.';
+let owner = null, loaded = false, polling = false, measuredLayout = null;
+function geometry() {
+  const box = square.getBoundingClientRect();
+  return [innerWidth, innerHeight, screen.width, screen.height, screenX, screenY,
+    devicePixelRatio, window.visualViewport?.scale || 1, Number(!!document.fullscreenElement),
+    box.x, box.y, box.width, box.height].join(':');
+}
+function sizePicture() {
+  size.max = String(Math.max(100, Math.floor(Math.min(stage.clientWidth - 40, stage.clientHeight - 90))));
+  square.style.width = size.value + 'px';
+  el('pixels').value = size.value + ' px';
+  measured.checked = false;
+  measuredLayout = null;
+  lock.disabled = true;
+}
+function fits() {
+  return stage.clientHeight >= Number(size.value) + 90 && stage.clientWidth >= Number(size.value) + 40;
+}
+async function calibration(method, body) {
+  const response = await fetch('/api/tv-calibration', {
+    method, cache:'no-store', keepalive:method === 'DELETE',
+    headers:{'Content-Type':'application/json','x-haunt-tv':'1'},
+    body:JSON.stringify(body), signal:AbortSignal.timeout(5000)
+  });
+  if (method === 'POST' && response.status === 409 && (await response.json()).error === 'scan-required') {
+    throw new Error('scan-required');
+  }
+  if (!response.ok) throw new Error('TV calibration unavailable');
+  return response.json();
+}
+function release(revision) {
+  calibration('DELETE', {revision}).catch(() => {
+    if (!owner) statusText.textContent = 'Could not confirm reset. Measure and lock again.';
+  });
+}
+function reset(message, clear = true) {
+  const previous = owner;
+  owner = null;
+  document.body.classList.remove('locked');
+  el('controls').hidden = lock.hidden = false;
+  size.disabled = measured.disabled = false;
+  el('step').textContent = '01 / Measure';
+  el('title').textContent = 'Set the scale';
+  el('guide').textContent = intro;
+  statusText.textContent = message;
+  sizePicture();
+  if (clear && previous?.revision) release(previous.revision);
+}
+function checkLayout(force = false) {
+  if (owner && (force || geometry() !== owner.layout)) reset('Display changed. Measure again.');
+  if (!owner && (force || (measuredLayout && measuredLayout !== geometry()))) sizePicture();
+}
+function show(state) {
+  if (owner.registered === state.registered) return;
+  owner.registered = state.registered;
+  document.body.classList.add('locked');
+  el('controls').hidden = lock.hidden = true;
+  el('step').textContent = state.registered ? '03 / Line up' : '02 / Register';
+  el('title').textContent = state.registered ? 'Line up the phones' : 'Show the lead phone';
+  el('guide').textContent = state.registered
+    ? 'In the lobby, tap JOIN ROOM on each other phone. Start an arm’s length away, aim at the whole picture and hold steady.'
+    : 'On the phone that scanned the floor, tap ROOM READY in the lobby. Start an arm’s length away. Keep all four edges visible and hold steady.';
+  statusText.textContent = state.registered ? 'TV registered to the room' : 'Waiting for the lead phone';
+}
+function updateLock() {
+  lock.disabled = !loaded || !!owner || !measured.checked || !fits();
+}
+size.oninput = sizePicture;
+measured.onchange = () => {
+  measuredLayout = measured.checked ? geometry() : null;
+  updateLock();
+};
+el('reset').onclick = () => reset('Measure the square before locking.');
+el('fullscreen').onclick = async () => {
+  try {
+    if (document.fullscreenElement) await document.exitFullscreen();
+    else await document.documentElement.requestFullscreen();
+  } catch {
+    if (!owner) statusText.textContent = 'Full screen unavailable. Maximize the window instead.';
+  }
+};
+lock.onclick = async () => {
+  checkLayout();
+  if (lock.disabled || !fits()) return;
+  const attempt = {layout:geometry(), failures:0};
+  owner = attempt;
+  lock.disabled = size.disabled = measured.disabled = true;
+  statusText.textContent = 'Locking picture…';
+  try {
+    const state = await calibration('POST', {widthMeters:0.22, artwork:'tv-mark-v1', layout:attempt.layout});
+    if (!state.revision) throw new Error('Missing revision');
+    checkLayout();
+    if (owner !== attempt) return release(state.revision);
+    attempt.revision = state.revision;
+    show(state);
+  } catch (error) {
+    if (owner === attempt) reset(error.message === 'scan-required' ? scanRequired : 'Lock failed. Check the host and room scan.');
+  }
+};
+async function refresh() {
+  checkLayout();
+  const active = owner;
+  if (polling || !active?.revision) return;
+  polling = true;
+  try {
+    const state = await calibration('GET');
+    if (owner !== active) return;
+    active.failures = 0;
+    if (state.revision !== active.revision) {
+      reset(state.leadReady === false ? scanRequired : 'Room or calibration changed. Measure again.', false);
+    } else show(state);
+  } catch {
+    if (owner === active && ++active.failures >= 3) reset('Lost the host. Check the connection and measure again.');
+  } finally { polling = false; }
+}
+window.addEventListener('resize', () => checkLayout(true));
+window.visualViewport?.addEventListener('resize', () => checkLayout(true));
+document.addEventListener('fullscreenchange', () => {
+  el('fullscreen').textContent = document.fullscreenElement ? 'Exit full screen' : 'Full screen';
+  checkLayout(true);
+});
+window.addEventListener('pagehide', () => reset('Measure the square before locking.'));
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+sizePicture();
+mark.decode().then(() => {
+  if (!mark.naturalWidth || mark.naturalWidth !== mark.naturalHeight) throw new Error('Invalid picture');
+  loaded = true;
+  statusText.textContent = 'Measure the square before locking.';
+  updateLock();
+}).catch(() => { statusText.textContent = 'Picture unavailable. Use phone-to-phone alignment.'; });
+setInterval(refresh, 750);
+</script>
+</body>
+</html>

@@ -12,6 +12,7 @@ from __future__ import annotations
 import argparse
 import json
 import math
+import os
 import sys
 import time
 from dataclasses import dataclass, field
@@ -67,7 +68,17 @@ def _build_target_window(
 
 def run_sidecar(mb_root: Path, hz: int) -> None:
     try:
+        import onnxruntime as ort
+        ort.set_default_logger_severity(3)  # avoid per-node diagnostics on the live pipe
         engine = SomaMotionBricksEngine(mb_root, prefer_cuda=True)
+        if os.environ.get("HAUNT_REQUIRE_CUDA") == "1" and engine.provider_name != "CUDAExecutionProvider":
+            raise RuntimeError("CUDA unavailable. Using the phone animation bank.")
+        # Exercise deferred DLL loads and the actual model before advertising readiness.
+        seed = engine.make_pose()
+        targets = _build_target_window(engine, seed[0], 0.0, "stalk", 0.0)
+        pos, rot, foot, _ = engine.generate([seed] * 4, targets, allowed_tokens=(8, 9, 10))
+        if not all(np.isfinite(values).all() for values in (pos, rot, foot)) or len(pos) == 0:
+            raise RuntimeError("SOMA warm-up returned invalid poses")
     except Exception as exc:
         sys.stdout.write(json.dumps({"type": "error", "message": str(exc)}) + "\n")
         sys.stdout.flush()
@@ -153,6 +164,9 @@ def run_sidecar(mb_root: Path, hz: int) -> None:
                     total_gen_ms += gen_ms
                     gens += 1
                 except Exception as exc:
+                    if engine.provider_name == "CUDAExecutionProvider":
+                        print(json.dumps({"type": "error", "message": f"CUDA generation failed: {exc}"}), flush=True)
+                        return
                     sys.stderr.write(f"generate error for {mid}: {exc}\n")
                     continue
 

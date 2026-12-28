@@ -151,9 +151,11 @@ test('Werewolf: the same seats start a new haunt with fresh evidence and no old 
 test('Werewolf: a break pauses pose work and drops late packets until the next round', { timeout: 8000 }, async t => {
   // Pretend the optional GPU worker is ready, including an in-flight reply on the paused tick.
   let pausedTick, priorTag;
+  let maxLive = 0;
   const paused = new Promise(resolve => { pausedTick = resolve; });
   t.mock.method(MotionBricksBridge.prototype, 'isReady', () => true);
   t.mock.method(MotionBricksBridge.prototype, 'step', function (roomId, time, hold, monsters, tag) {
+    maxLive = Math.max(maxLive, monsters.length);
     const packet = { roomId, serverTimeMs: time, engine: hold ? 'late' : 'live', monsters: [] };
     if (priorTag) this.onPacket({ ...packet, engine: 'late' }, priorTag);
     this.onPacket(packet, tag);
@@ -162,6 +164,7 @@ test('Werewolf: a break pauses pose work and drops late packets until the next r
   });
   const { host } = await werewolfBreak(t, { motionBricks: false });
   assert.deepEqual(await paused, []);
+  assert.equal(maxLive, 1, 'only one live pose stream during the pilot');
   const mark = host.events.length;
   await host.phase('skipBreather', 'R2');
   await host.wait('live poses resume', () => host.events.slice(mark)

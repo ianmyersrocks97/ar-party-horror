@@ -14,6 +14,7 @@ import json
 import math
 import os
 import struct
+import sys
 import time
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
@@ -175,14 +176,31 @@ class SomaMotionBricksEngine:
         avail = ort.get_available_providers()
         providers = []
         if prefer_cuda and "CUDAExecutionProvider" in avail:
+            # Only this ONNX process sees HAUNT's private runtime. Keep the
+            # directory handle alive for delayed cuDNN loads during inference.
+            if os.name == "nt":
+                folder = os.environ.get("HAUNT_CUDA_DIR")
+                if folder and not (os.path.isabs(folder) and os.path.isdir(folder)):
+                    print(f"Ignoring invalid HAUNT_CUDA_DIR: {folder}", file=sys.stderr)
+                    folder = None
+                if not folder and os.environ.get("LOCALAPPDATA"):
+                    folder = os.path.join(os.environ["LOCALAPPDATA"], "Haunt", "cuda13")
+                if folder and os.path.isabs(folder) and os.path.isdir(folder):
+                    self._cuda_dir = os.add_dll_directory(folder)
+                    os.environ["PATH"] = folder + os.pathsep + os.environ.get("PATH", "")
             providers.append("CUDAExecutionProvider")
         providers.append("CPUExecutionProvider")
 
         sess_opts = ort.SessionOptions()
+        sess_opts.intra_op_num_threads = 2
+        sess_opts.log_severity_level = 3  # keep provider errors, omit per-node graph warnings
         sess_opts.graph_optimization_level = ort.GraphOptimizationLevel.ORT_ENABLE_ALL
         self.session = ort.InferenceSession(str(onnx_path), sess_options=sess_opts, providers=providers)
         active = self.session.get_providers()
         self.provider_name = active[0] if active else "CPUExecutionProvider"
+        if self.provider_name == "CUDAExecutionProvider":
+            # A failed GPU run must never turn a six-actor GPU job into a CPU job.
+            self.session.disable_fallback()
         self.engine_label = f"motionbricks-soma-fp16:{'cuda' if 'CUDA' in self.provider_name else 'cpu'}"
 
     def make_pose(

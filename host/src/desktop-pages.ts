@@ -56,6 +56,7 @@ export const DESKTOP_HTML = `<!DOCTYPE html>
   <div class="container">
     <h1>AR Party Horror — Desktop Control</h1>
     
+    <!-- tv-setup -->
     <div class="section" id="session-section">
       <h2>1. Start Session</h2>
       <div class="row" id="startRow">

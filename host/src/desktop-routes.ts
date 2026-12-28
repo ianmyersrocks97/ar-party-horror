@@ -279,18 +279,35 @@ export function registerDesktopRoutes(
       gpuBatchViews: runner && reconstructionConfig?.pipeline ? reconstructionConfig.maxFrames : null,
       frameSelection: runner && reconstructionConfig?.pipeline ? 'decode-every-frame-sharpest-time-windows' : 'sampled' });
   });
-  for(const filename of ['haunt-v6-location-test.apk','haunt-v7-full-pass-test.apk','haunt-p3.apk','haunt-p3-v37.apk'])app.get('/downloads/'+filename,(_req,res)=>{
+  for(const filename of ['haunt-v6-location-test.apk','haunt-v7-full-pass-test.apk','haunt-p3.apk','haunt-p3-v37.apk','haunt-p3-v38.apk'])app.get('/downloads/'+filename,(_req,res)=>{
     const apk=join(resolvedAppRoot,'builds','android',filename);
     if(!existsSync(apk))return res.status(404).json({error:'The location test build is not available yet.'});
     addNoStoreHeaders(res);res.type('application/vnd.android.package-archive');res.setHeader('Content-Disposition','attachment; filename="'+filename+'"');res.sendFile(apk);
   });
+
+  const tvEnabled = process.env.HAUNT_TV === '1';
+  if (tvEnabled) {
+    app.get(['/tv', '/assets/tv-mark-v1.png'], (req, res) => {
+      if (!requireLoopback(req, res)) return;
+      const port = req.socket.localPort;
+      if (!['localhost', '127.0.0.1', '[::1]'].some(name => req.headers.host === name + ':' + port)) {
+        return res.status(403).send('Use localhost on the host PC.');
+      }
+      addNoStoreHeaders(res);
+      res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
+      res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; img-src 'self'");
+      res.sendFile(join(resolvedAppRoot, 'host', req.path === '/assets/tv-mark-v1.png' ? 'assets/tv-mark-v1.png' : 'src/tv-page.html'));
+    });
+  }
 
   app.get(["/host", "/map"], (_req, res) => {
     if (!isLoopback(_req)) {
       return res.status(403).send("Forbidden: desktop controls are loopback only");
     }
     addNoStoreHeaders(res);
-    res.type('html').send(DESKTOP_HTML);
+    res.type('html').send(tvEnabled && _req.path === '/host'
+      ? DESKTOP_HTML.replace('<!-- tv-setup -->', '<p><a href="/tv" target="_blank" rel="noopener" style="color:#efd29c">Set up TV alignment &#8599;</a> &nbsp; After the floor scan, have a ruler ready.</p>')
+      : DESKTOP_HTML);
   });
 
   app.post("/api/desktop/parties", async (req, res) => {

@@ -161,7 +161,7 @@ export class MotionBricksBridge {
         this.inFlight = false;
         this.engine = 'offline-fallback';
         if (!this.closed) {
-          this.lastError = `sidecar exited (code=${code ?? 'null'}, sig=${sig ?? 'none'})`;
+          this.lastError ??= `sidecar exited (code=${code ?? 'null'}, sig=${sig ?? 'none'})`;
           this.log(`${this.lastError}; phones falling back to offline MotionBricks bank.`);
         }
       });
@@ -194,6 +194,9 @@ export class MotionBricksBridge {
       return;
     }
     if (msg.type === 'error') {
+      this.ready = false;
+      this.inFlight = false;
+      this.engine = 'offline-fallback';
       this.lastError = typeof msg.message === 'string' ? msg.message : 'unknown sidecar error';
       this.log(`error: ${this.lastError}`);
       return;

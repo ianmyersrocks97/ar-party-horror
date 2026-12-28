@@ -1,4 +1,5 @@
 import { ATMOSPHERE_EFFECTS, LightSampleSchema, createAtmosphere, type AtmosphereEffect } from './atmosphere.js';
+import { registerTvCalibration } from './tv-calibration.js';
 import crypto from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer, type Server as HttpServer } from 'node:http';
@@ -973,6 +974,7 @@ interface SocketState {
     timestampMs: number;
   }>;
   lastPose: {
+    frameId: string;
     position: [number, number, number];
     rotation?: [number, number, number, number];
     trackingState: 'tracking' | 'limited' | 'lost';
@@ -1215,8 +1217,11 @@ export function registerUnifiedHaunt(
       });
     }
     const enemies = Array.isArray(h.enemies) ? h.enemies : (Array.isArray(h.creatures) ? h.creatures : []);
+    // Prioritize the boss. Simultaneous SOMA generations for three actors
+    // exceeded the phone's 450 ms live-pose timeout in the Case File pilot.
+    const liveLimit = caseFile ? 1 : 6;
     for (const e of enemies) {
-      if (out.length >= 6) break;
+      if (out.length >= liveLimit) break;
       if (!e || e.alive === false || typeof e.id !== 'string' || typeof e.nodeId !== 'string') continue;
       const pos = nodePos.get(e.nodeId);
       if (!pos) continue;
@@ -1796,9 +1801,10 @@ export function registerUnifiedHaunt(
     res.json(activePackage);
   });
 
-  function installRoomPackage(pkg: RoomPackageV2, res: Response, walked: WalkedSpace | null = null): void {
+  function installRoomPackage(pkg: RoomPackageV2, res: Response, update: 'landmarks' | { walked?: WalkedSpace; scanLead?: string } = {}): void {
+    if (update !== 'landmarks') resetTv?.(update.scanLead);
     activePackage = pkg;
-    space = walked;
+    space = update === 'landmarks' ? null : update.walked ?? null;
     // Kit engines use logical hops. The host resolves their coordinates from activePackage.
     haunt.setPositions?.(positionsFromPackage(pkg));
     if (isWave13(hauntType)) {
@@ -1880,7 +1886,8 @@ export function registerUnifiedHaunt(
   app.put('/api/rooms/:roomId/scan', roomJsonParser, (req: Request, res: Response) => {
     const seat = sessions.get(String(req.headers['x-haunt-player-id'] ?? ''));
     const secret = req.headers['x-haunt-player-secret'];
-    if (!isAuthorizedEditor(req) && !(seat && typeof secret === 'string' && secretMatches(seat.secret, secret))) {
+    const scanLead = seat && typeof secret === 'string' && secretMatches(seat.secret, secret) ? seat.playerId : undefined;
+    if (!isAuthorizedEditor(req) && !scanLead) {
       res.status(401).json({ error: 'Join the haunt first' });
       return;
     }
@@ -1898,7 +1905,7 @@ export function registerUnifiedHaunt(
     const frameId = crypto.randomBytes(32).toString('hex');
     const pack = (roomy?: (p: XZ) => boolean) => roomPackageV2FromScan(defaultLayout, scan.data as any, frameId, activePackage.mapRevision + 1, roomy);
     // A phone from before version 30 does not say what it saw: then the room is played as it is.
-    if (!seen || !path?.length) { installRoomPackage(pack(), res); return; }
+    if (!seen || !path?.length) { installRoomPackage(pack(), res, { scanLead }); return; }
     const room = scannedRoom(path, seen);
     const found = distribute(room, { seed: crypto.randomInt(1, 2 ** 31), compact: Boolean(seen.compact) });
     if (found.area.state === 'INSUFFICIENT_SPACE') {
@@ -1908,7 +1915,8 @@ export function registerUnifiedHaunt(
     const pkg = pack((p) => checkClearance(found.area.floor, p, SPATIAL_CONFIG.wallMarginMeters));
     const open = pkg.nodeBindings.filter((n) => !n.forbidden);
     const nodeOf = (p: XZ) => open.reduce((a, b) => (dist(p, [a.position[0]!, a.position[2]!]) <= dist(p, [b.position[0]!, b.position[2]!]) ? a : b)).nodeId;
-    installRoomPackage(pkg, res, { frameId, room, found, marks: seen.marks, budget: found.budget, items: found.items.map((s) => ({ ...s, nodeId: nodeOf(s.at) })) });
+    const walked = { frameId, room, found, marks: seen.marks, budget: found.budget, items: found.items.map((s) => ({ ...s, nodeId: nodeOf(s.at) })) };
+    installRoomPackage(pkg, res, { walked, scanLead });
   });
 
   app.get('/api/rooms/:roomId/space', (req: Request, res: Response) => {
@@ -1936,6 +1944,26 @@ export function registerUnifiedHaunt(
     res.status(401).json({ error: 'Join the haunt first' });
     return null;
   };
+  const resetTv = process.env.HAUNT_TV === '1' ? registerTvCalibration(app, {
+    frame: () => activePackage.frameId,
+    seat: (req, res) => {
+      const by = seatOf(req, res);
+      if (by === null || !matchesRoomId(req, res)) return null;
+      if (!sessions.get(by)?.socket?.connected) { res.sendStatus(401); return null; }
+      return by;
+    },
+    hasSeat: id => {
+      pruneExpiredSessions();
+      return sessions.has(id);
+    },
+    alignedPosition: id => {
+      const session = sessions.get(id);
+      const pose = session?.socket && clients.get(session.socket)?.lastPose;
+      return haunt.getPhase() === 'LOBBY' && !haunt.isHostPaused() && session?.trackingState === 'tracking' &&
+        pose && pose.frameId === activePackage.frameId && now() - pose.receivedAt <= 2000 ? pose.position : undefined;
+    },
+  }) : undefined;
+
   app.put('/api/rooms/:roomId/mark', roomJsonParser, (req: Request, res: Response) => {
     const by = seatOf(req, res);
     if (by === null || !matchesRoomId(req, res)) return;
@@ -2032,7 +2060,7 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: graphError });
       return;
     }
-    installRoomPackage(next, res);
+    installRoomPackage(next, res, 'landmarks');
   });
 
   app.get('/api/unified/status', (req: Request, res: Response) => {
@@ -3199,6 +3227,7 @@ export function registerUnifiedHaunt(
       }
 
       entry.lastPose = {
+        frameId: sample.frameId,
         position: sample.position,
         ...(sample.rotation ? { rotation: sample.rotation } : {}),
         trackingState: sample.trackingState,

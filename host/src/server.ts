@@ -321,8 +321,11 @@ httpServer.listen(PORT, HOST, () => {
   }
   console.log(`[AR Party Horror] Host server listening on ${HOST}:${listeningPort}`);
   console.log(`[AR Party Horror] LAN IP: ${localIP}:${listeningPort}`);
-  if (existsSync(join(appRoot, 'builds', 'android', 'haunt-p3-v37.apk'))) {
-    console.log(`[HAUNT] Case File APK: http://${localIP}:${listeningPort}/downloads/haunt-p3-v37.apk`);
+  for (const version of ['v38', 'v37']) {
+    const filename = `haunt-p3-${version}.apk`;
+    if (!existsSync(join(appRoot, 'builds', 'android', filename))) continue;
+    console.log(`[HAUNT] Case File APK: http://${localIP}:${listeningPort}/downloads/${filename}`);
+    break;
   }
   console.log(`[AR Party Horror] Socket.IO ready`);
   console.log(`[AR Party Horror] LAN-only mode - no cloud dependencies`);
