@@ -19,10 +19,14 @@ namespace ARPartyHorror
         public const float ScreenMeters = 0.055f;
         public const string Printed = "room", OnScreen = "screen";
 
+        public const string Tv = "tv-mark-v1";
+        public const float TvMeters = 0.22f;
         private ARTrackedImageManager images;
-        private readonly Texture2D[] pictures = new Texture2D[2];
-        private readonly AddReferenceImageJobState[] adding = new AddReferenceImageJobState[2];
-        private bool scheduled, settled;
+        private float tvUpdatedAt = float.NegativeInfinity;
+        public int TvFrame { get; private set; }
+        private readonly Texture2D[] pictures = new Texture2D[3];
+        private readonly AddReferenceImageJobState[] adding = new AddReferenceImageJobState[3];
+        private readonly bool[] pending = new bool[3];
 
         private void Start()
         {
@@ -30,11 +34,12 @@ namespace ARPartyHorror
             {
                 images = gameObject.AddComponent<ARTrackedImageManager>();   // switches itself off until it has a picture
                 if (!(images.CreateRuntimeLibrary() is MutableRuntimeReferenceImageLibrary library)) return;
-                adding[0] = library.ScheduleAddImageWithValidationJob(pictures[0] = Picture("room-marker"), Printed, MarkerMeters);
-                adding[1] = library.ScheduleAddImageWithValidationJob(pictures[1] = Picture("screen-mark"), OnScreen, ScreenMeters);
+                Add(0, library, "room-marker", Printed, MarkerMeters);
+                Add(1, library, "screen-mark", OnScreen, ScreenMeters);
+                Add(2, library, Tv, Tv, TvMeters);
+                images.trackedImagesChanged += Changed;
                 images.requestedMaxNumberOfMovingImages = 1;
                 images.referenceLibrary = library;
-                scheduled = true;
             }
             catch (Exception e)
             {
@@ -42,28 +47,57 @@ namespace ARPartyHorror
             }
         }
 
+        // A failed or missing third target must leave paper and peer marks usable.
+        private void Add(int index, MutableRuntimeReferenceImageLibrary library, string resource, string name, float width)
+        {
+            try
+            {
+                pictures[index] = Picture(resource);
+                adding[index] = library.ScheduleAddImageWithValidationJob(pictures[index], name, width);
+                pending[index] = true;
+            }
+            catch (Exception e) { Debug.LogWarning("[RoomMarkerSource] " + name + ": " + e.Message); }
+        }
+
+        private void Changed(ARTrackedImagesChangedEventArgs args)
+        {
+            foreach (var image in args.added) Observe(image);
+            foreach (var image in args.updated) Observe(image);
+            foreach (var image in args.removed)
+                if (image.referenceImage.name == Tv) tvUpdatedAt = float.NegativeInfinity;
+        }
+
+        private void Observe(ARTrackedImage image)
+        {
+            if (image.referenceImage.name != Tv) return;
+            TvFrame = Time.frameCount;
+            tvUpdatedAt = image.trackingState == TrackingState.Tracking ? Time.unscaledTime : float.NegativeInfinity;
+        }
+
         public static Texture2D Picture(string resource)
         {
+            var bytes = Resources.Load<TextAsset>(resource).bytes;
             var picture = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            picture.LoadImage(Resources.Load<TextAsset>(resource).bytes);
+            picture.LoadImage(bytes);
             return picture;
         }
 
         private void Update()
         {
-            if (!scheduled || settled || !adding[0].jobHandle.IsCompleted || !adding[1].jobHandle.IsCompleted) return;
-            settled = true;
-            foreach (AddReferenceImageJobState one in adding)
+            for (int i = 0; i < adding.Length; ++i)
             {
-                one.jobHandle.Complete();
-                if (one.status == AddReferenceImageJobStatus.Success) images.enabled = true;
-                else Debug.LogWarning("[RoomMarkerSource] Marker picture refused: " + one.status);
+                if (!pending[i] || !adding[i].jobHandle.IsCompleted) continue;
+                pending[i] = false;
+                adding[i].jobHandle.Complete();
+                if (adding[i].status == AddReferenceImageJobStatus.Success) images.enabled = true;
+                else Debug.LogWarning("[RoomMarkerSource] Marker picture refused: " + adding[i].status);
             }
         }
 
         private void OnDestroy()
         {
-            if (scheduled && !settled) foreach (AddReferenceImageJobState one in adding) one.jobHandle.Complete();
+            if (images != null) images.trackedImagesChanged -= Changed;
+            for (int i = 0; i < adding.Length; ++i) if (pending[i]) adding[i].jobHandle.Complete();
             foreach (Texture2D picture in pictures) if (picture != null) Destroy(picture);
         }
 
@@ -71,7 +105,7 @@ namespace ARPartyHorror
         public bool TryGetMarker(string name, out Matrix4x4 arFromMarker)
         {
             arFromMarker = Matrix4x4.identity;
-            if (!settled || !images.enabled) return false;
+            if (images == null || !images.enabled || name == Tv && Time.unscaledTime - tvUpdatedAt > 0.25f) return false;
             foreach (var image in images.trackables)
             {
                 if (image.trackingState != TrackingState.Tracking || image.referenceImage.name != name) continue;

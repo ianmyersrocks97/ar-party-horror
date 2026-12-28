@@ -928,15 +928,26 @@ namespace ARPartyHorror.Haunt
         /// <summary>Where in the room the mark is that another phone shows right now. 404: nobody holds one still.</summary>
         public void AskMark(Action<long, string> done) => TalkAboutMark(null, done);
 
-        void TalkAboutMark(JObject mine, Action<long, string> done)
+        public void AskTvMark(Action<long, string> done) => TalkAboutMark(null, done, "tv-mark");
+        public void RegisterTvMark(string frame, string revision, Matrix4x4 at, Action<long, string> done)
         {
-            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId) || !isActiveAndEnabled) { done(0, null); return; }
-            StartCoroutine(MarkRequest(mine, done));
+            Quaternion q = at.rotation;
+            TalkAboutMark(new JObject
+            {
+                ["revision"] = revision, ["frameId"] = frame, ["at"] = new JArray(at.m03, at.m13, at.m23),
+                ["turn"] = new JArray(q.x, q.y, q.z, q.w)
+            }, done, "tv-mark");
         }
 
-        IEnumerator MarkRequest(JObject mine, Action<long, string> done)
+        void TalkAboutMark(JObject mine, Action<long, string> done, string route = "mark")
         {
-            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/mark", mine != null ? "PUT" : "GET"))
+            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId) || !isActiveAndEnabled) { done(0, null); return; }
+            StartCoroutine(MarkRequest(mine, done, route));
+        }
+
+        IEnumerator MarkRequest(JObject mine, Action<long, string> done, string route)
+        {
+            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/" + route, mine != null ? "PUT" : "GET"))
             {
                 if (mine != null) req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(mine.ToString(Formatting.None))) { contentType = "application/json" };
                 req.downloadHandler = new DownloadHandlerBuffer();

@@ -187,7 +187,7 @@ namespace ARPartyHorror.Haunt
             launcher.image.color = LinedUp ? Green : Violet;
             Show(sheet, Open);
             if (room != null && room.Eyes != null) room.Eyes.Scanning = Open;
-            if (Open) Advance();
+            if (Open) { Advance(); LookForTv(); }
             if (Showing) HoldMark();
             else LookForMark(joined);
             // What the scanning phone saw, so this one can recognise it.
@@ -259,12 +259,129 @@ namespace ARPartyHorror.Haunt
             client.AskMark((code, json) =>
             {
                 nextMark = Time.unscaledTime + (LinedUp ? 0.9f : 0.3f);
+                if (liningUp && (step != Step.Doorway || !joining)) return;
                 if (code != 200 || with == null || with != tracker.TrackedCamera || !tracker.TrySeeScreenMark(out Matrix4x4 ar) || !TryReadMark(json, frame, out Matrix4x4 at)) return;
                 if (step == Step.Doorway && joining)
                 {
                     if (RoomLayers.TryFromMark(ar, at, out Matrix4x4 found) && tracker.SetLocalRoom(frame, found, 0.05f, 3f)) Close(false);
                 }
                 else if (LinedUp && tracker.LocalFrame == frame) tracker.Layers.SeeMark(ar, at);
+            });
+        }
+
+        // The TV gets a dedicated slot on the host. Never consume the other phone's short-lived mark.
+        private sealed class TvAttempt
+        {
+            public string frame, revision;
+            public Camera camera;
+            public int join, package, epoch, stop, startImage;
+            public bool registering, pending;
+            public long startPicture;
+            public float began;
+            public Matrix4x4 roomFromTv;
+            public readonly TvSightings samples = new TvSightings();
+        }
+
+        private TvAttempt tv;
+        private float nextTv;
+        private string tvHint;
+
+        // Explicitly choosing to line up again must work even with an older doorway lock.
+        public static bool TvSetupAllowed(bool ready, bool joiningAtDoor, bool aligned) =>
+            joiningAtDoor || (ready && aligned);
+
+        private bool CanCheckTv => isActiveAndEnabled && Open && !Showing && Walked && !client.Stopped &&
+            !client.HostPaused && client.IsCurrentSession(client.View) && client.View.phase == "LOBBY" &&
+            TvSetupAllowed(step == Step.Ready, step == Step.Doorway && joining, LinedUp && tracker.HasAlignment);
+
+        private bool CurrentTv(TvAttempt a) => this != null && tv == a && client != null && tracker != null &&
+            CanCheckTv && a.camera != null && tracker.TrackedCamera == a.camera && tracker.TrackingEpoch == a.epoch &&
+            a.join == client.JoinGeneration && a.stop == client.StopGeneration && a.package == client.RoomPackageGeneration &&
+            a.frame == poses.ActivePackage?.frameId && a.registering == (step == Step.Ready);
+
+        private void EndTv(string message, float wait = 2f)
+        {
+            tv = null;
+            tvHint = message;
+            nextTv = Time.unscaledTime + wait;
+        }
+
+        private void LookForTv()
+        {
+            if (!CanCheckTv) { EndTv(null, 0); return; }
+            float now = Time.unscaledTime;
+            if (now < nextTv) return;
+            if (tv != null && (!CurrentTv(tv) || now - tv.began > 4f)) { EndTv(null); return; }
+            if (!tracker.TrySeeTv(out Matrix4x4 ar, out int image, out long picture) || !TvSightings.Upright(ar))
+            {
+                if (tv != null && !tv.pending) EndTv(null, .3f);
+                else if (tv == null) tvHint = null;
+                return;
+            }
+            if (tv == null)
+            {
+                var attempt = new TvAttempt
+                {
+                    camera = tracker.TrackedCamera, epoch = tracker.TrackingEpoch, frame = poses.ActivePackage.frameId,
+                    join = client.JoinGeneration, package = client.RoomPackageGeneration, stop = client.StopGeneration,
+                    registering = step == Step.Ready, pending = true, began = now
+                };
+                tv = attempt;
+                tvHint = "Checking the TV mark. Hold still.";
+                client.AskTvMark((code, json) =>
+                {
+                    if (!CurrentTv(attempt)) return;
+                    if (attempt.registering && code == 200 &&
+                        TvSightings.TryRead(json, attempt.frame, null, false, out _, out _))
+                    {
+                        EndTv("TV ready. Friends can join with the TV mark.", 5f);
+                        return;
+                    }
+                    if (code != 200 || !TvSightings.TryRead(json, attempt.frame, null, attempt.registering,
+                        out attempt.revision, out attempt.roomFromTv))
+                    {
+                        EndTv(attempt.registering ? "Use a fresh TV mark or show your phone mark." :
+                            "Ask the scanner to register the TV or show a phone mark.", 4f);
+                        return;
+                    }
+                    attempt.startImage = Time.frameCount;
+                    attempt.startPicture = picture;
+                    attempt.pending = false;
+                });
+                return;
+            }
+
+            var a = tv;
+            if (a.pending || image <= a.startImage || picture <= a.startPicture || !a.samples.Push(ar, image, picture, now)) return;
+            a.pending = true;
+            if (a.registering)
+            {
+                Matrix4x4 placement = tracker.Layers.ArFromRoom.inverse * a.samples.Average;
+                if (!TvSightings.Upright(placement)) { EndTv("Hold the TV upright."); return; }
+                client.RegisterTvMark(a.frame, a.revision, placement, (code, _) =>
+                {
+                    if (!CurrentTv(a)) return;
+                    if (code == 204) EndTv("TV ready. Friends can join with the TV mark.", 5f);
+                    else EndTv("Could not register the TV. Try again or show your phone mark.");
+                });
+                return;
+            }
+
+            // Recheck the calibration revision immediately before applying the transform.
+            client.AskTvMark((code, json) =>
+            {
+                if (!CurrentTv(a)) return;
+                if (code != 200 || Time.unscaledTime - now > .65f ||
+                    !TvSightings.TryRead(json, a.frame, a.revision, false, out _, out Matrix4x4 at) ||
+                    !TvSightings.Agrees(at, a.roomFromTv) || !tracker.TrySeeTv(out Matrix4x4 visible, out _, out _) ||
+                    !TvSightings.Agrees(visible, a.samples.Average) ||
+                    !RoomLayers.TryFromMark(a.samples.Average, at, out Matrix4x4 found) ||
+                    !tracker.SetLocalRoom(a.frame, found, .05f, 3f))
+                {
+                    EndTv("TV changed or lost. Hold still to try again.");
+                    return;
+                }
+                Close(false);
             });
         }
 
@@ -296,6 +413,7 @@ namespace ARPartyHorror.Haunt
         private void Begin(bool scanAnew)
         {
             if (!Open) { darkness = BodycamDarknessSettings.DarknessStrength; BodycamDarknessSettings.DarknessStrength = 0f; }
+            EndTv(null, 0);
             joining = Walked && !scanAnew;
             refused = false;
             step = LinedUp && !scanAnew ? Step.Ready : Step.Doorway;
@@ -306,12 +424,13 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>Stand in the doorway once more: for a room that sits in the wrong place.</summary>
-        private void LineUpAnew() { step = Step.Doorway; joining = true; trouble = null; }
+        private void LineUpAnew() { EndTv(null, 0); step = Step.Doorway; joining = true; trouble = null; }
 
         /// <summary>Without a finished scan the camera is given back and the haunt is played with buttons, as before.</summary>
         private void Close(bool giveUp)
         {
             if (!Open) return;
+            EndTv(null, 0);
             step = Step.Closed;
             ShowPage(false);
             BodycamDarknessSettings.DarknessStrength = darkness;
@@ -346,12 +465,13 @@ namespace ARPartyHorror.Haunt
             bool door = step == Step.Doorway, inside = step == Step.Ready;
             Set(title, inside ? "You are in the room" : joining ? "Join the room" : door ? "Scan the room: 1 of 2" : "Scan the room: 2 of 2");
             Set(words, problem ?? (inside
-                ? "Bring a friend in: show your mark, and hold it in front of their camera."
+                ? "If you scanned, aim at the calibrated TV mark. Or show your phone mark to a friend."
                 : door
-                ? joining ? "Point the camera at the mark on a friend's phone, a hand away. Or stand in the same doorway as the first player, look straight into the room, tap I'M HERE."
+                ? joining ? (client.View?.phase == "LOBBY" ? "Aim at the TV mark or a friend's phone mark." : "Aim at a friend's phone mark.") +
+                              " Or stand in the same doorway, face the room and tap I'M HERE."
                           : "Stand in the doorway. Hold the phone up, look straight into the room, tap START."
                 : "Walk once around the floor you will play on. Point the phone at every wall, window, door, shelf and vent, from two steps away."));
-            Set(hint, trouble ?? (problem != null ? "" : !ready ? Waiting(cam != null) :
+            Set(hint, trouble ?? (problem != null ? "" : !ready ? Waiting(cam != null) : tvHint != null ? tvHint :
                 inside ? "Holds on to: " + (tracker.Layers.Holding == "" ? "the doorway" : tracker.Layers.Holding) + "." :
                 step == Step.Sending ? "Telling the PC..." :
                 door ? "Ready." : walk.Size.x.ToString("0.0") + " x " + walk.Size.y.ToString("0.0") + " m. " + (RoomEyes.Found(seen) is string found && found != "" ? "Found: " + found + "." : "Look at the walls.")));

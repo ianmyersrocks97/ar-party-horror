@@ -252,6 +252,23 @@ namespace ARPartyHorror
             return ARSession.state == ARSessionState.SessionTracking && roomMarker != null && roomMarker.TryGetMarker(RoomMarkerSource.OnScreen, out arFromMark);
         }
 
+        private long pictureStamp;
+        internal int TrackingEpoch => interruptionSerial;
+        internal bool TrySeeTv(out Matrix4x4 pose, out int markerFrame, out long cameraFrame)
+        {
+            pose = Matrix4x4.identity;
+            markerFrame = 0;
+            cameraFrame = pictureStamp;
+            if (!Solo || !IsActive || arCamera == null || !pictureSeen || pictureAge > 0.25f ||
+                ARSession.state != ARSessionState.SessionTracking || roomMarker == null ||
+                !roomMarker.TryGetMarker(RoomMarkerSource.Tv, out pose)) return false;
+            markerFrame = roomMarker.TvFrame;
+            Vector3 centre = pose.GetColumn(3);
+            Vector3 point = arCamera.WorldToViewportPoint(centre);
+            return point.z > 0f && point.x > 0.08f && point.x < 0.92f && point.y > 0.08f && point.y < 0.92f &&
+                   Vector3.Dot(pose.GetColumn(1), (arCamera.transform.position - centre).normalized) > 0.35f;
+        }
+
         private void DropAnchors()
         {
             foreach (ARAnchor anchor in anchors.Values) if (anchor != null) Destroy(anchor.gameObject);
@@ -466,7 +483,12 @@ namespace ARPartyHorror
             gameLocation?.InvalidateTracking(true);
         }
 
-        private void OnPicture(ARCameraFrameEventArgs _) { pictureSeen = true; pictureAge = 0f; }
+        private void OnPicture(ARCameraFrameEventArgs args)
+        {
+            pictureSeen = true;
+            pictureAge = 0f;
+            pictureStamp = args.timestampNs ?? Time.frameCount;
+        }
 
         private void Update()
         {
