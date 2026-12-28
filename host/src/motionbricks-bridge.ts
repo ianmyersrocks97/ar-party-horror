@@ -38,8 +38,8 @@ export interface MotionBricksBridgeOptions {
   sidecarScript?: string;
   /** Stream rate in Hz (default 20 Hz, smooth 60 FPS slerp on phones). */
   hz?: number;
-  /** Callback invoked when a new multi-monster pose frame is ready to broadcast. */
-  onPacket: (packet: MotionBricksPacket) => void;
+  /** The echoed request tag is host-only and never part of the phone packet. */
+  onPacket: (packet: MotionBricksPacket, tag?: string) => void;
   /** Optional status logger. */
   log?: (msg: string) => void;
 }
@@ -75,7 +75,7 @@ export class MotionBricksBridge {
   private readonly mbRoot: string;
   private readonly sidecarScript: string;
   private readonly intervalMs: number;
-  private readonly onPacket: (packet: MotionBricksPacket) => void;
+  private readonly onPacket: MotionBricksBridgeOptions['onPacket'];
   private readonly log: (msg: string) => void;
 
   private proc: ChildProcess | null = null;
@@ -199,7 +199,8 @@ export class MotionBricksBridge {
       return;
     }
     if (msg.type === 'poses') {
-      this.inFlight = false;
+      // A timed-out request can finish after a replacement has been sent.
+      if (msg.serverTimeMs === this.inFlightSince) this.inFlight = false;
       if (!Array.isArray(msg.monsters) || msg.monsters.length === 0) return;
       if (typeof msg.genMs === 'number') {
         this.avgGenMs = this.framesEmitted === 0 ? msg.genMs : this.avgGenMs * 0.9 + msg.genMs * 0.1;
@@ -210,12 +211,12 @@ export class MotionBricksBridge {
         serverTimeMs: typeof msg.serverTimeMs === 'number' ? msg.serverTimeMs : Date.now(),
         engine: this.engine,
         monsters: msg.monsters,
-      });
+      }, typeof msg.tag === 'string' ? msg.tag : undefined);
     }
   }
 
   /** Push active monster targets to the sidecar. Safe to call every host tick; single in-flight backpressure prevents queue blowup (N4). */
-  public step(roomId: string, nowMs: number, paused: boolean, monsters: MonsterMotionInput[]): void {
+  public step(roomId: string, nowMs: number, paused: boolean, monsters: MonsterMotionInput[], tag?: string): void {
     this.currentRoomId = roomId;
     if (!this.ready || !this.proc || !this.proc.stdin || this.proc.stdin.destroyed || !this.proc.stdin.writable) return;
     if (paused || monsters.length === 0) return;
@@ -229,6 +230,7 @@ export class MotionBricksBridge {
       const payload = JSON.stringify({
         type: 'step',
         nowMs,
+        tag,
         monsters: monsters.slice(0, cap),
       });
       this.proc.stdin.write(payload + '\n');

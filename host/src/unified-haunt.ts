@@ -22,6 +22,7 @@ import { resolveSpatialNode } from './spatial-node-resolver.js';
 import { createRoomEyes, EyesBusy, type RoomEyes } from './room-eyes.js';
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from './lan-discovery.js';
 import { MotionBricksBridge, type MonsterMotionInput } from './motionbricks-bridge.js';
+import { Investigation } from './investigation.js';
 
 const require = createRequire(import.meta.url);
 
@@ -242,6 +243,7 @@ const opaqueId = commandId.regex(/\S/);
 const entityId = z.string().min(1).max(64).regex(/\S/);
 const kitEnvelope = { commandId: opaqueId, stopGeneration: stopGenerationSchema };
 const action = <T extends string>(type: T) => z.object({ type: lit(type), ...kitEnvelope }).strict();
+const CaseAnswerSchema = action('caseAnswer').extend({ caseId: opaqueId, choice: entityId });
 const channel = <T extends string>(type: T) => action(type).extend({ channelId: opaqueId });
 const kitCommandsExceptStrike = [
   action('begin'), action('start'), action('skipBreather'), action('allStop'), action('resume'),
@@ -912,6 +914,8 @@ export interface UnifiedHauntOptions {
   trackingImmunityDelayMs?: number;
   r3SupportCreatures?: boolean;
   motionBricks?: boolean;
+  /** Pilot the private 2D case file in Scarecrow and Werewolf only. */
+  investigation?: boolean;
   motionBricksRoot?: string;
   poseBroadcastIntervalMs?: number;
   dedupeSnapshots?: boolean;
@@ -1138,18 +1142,30 @@ export function registerUnifiedHaunt(
   let haunt = createHauntInstance(hauntType);
   // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
   let hauntRevision = 1;
+  const casesEnabled = options.investigation ?? (process.env.HAUNT_INVESTIGATION !== '0');
+  function newCaseFile() {
+    return casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
+      ? new Investigation(hauntType === 'scarecrow' ? 'alternate' : 'doll') : undefined;
+  }
+  let caseFile = newCaseFile();
 
-  function currentPhase(): string {
-    const hostId = haunt.getHost?.() ?? null;
-    const snap = isWave13(hauntType) ? haunt.getSnapshot?.(null) : (hostId ? haunt.getSnapshot?.(hostId) : haunt.getSnapshot?.(null));
-    return String(snap?.phase ?? snap?.haunt?.phase ?? '');
+  // Gate both new jobs and late replies. A 2D break must not spend the host's pose budget.
+  function pauseMonsterPoses(): boolean {
+    const phase = haunt.getPhase();
+    return haunt.isHostPaused() || phase === 'STOPPED' ||
+      (!!caseFile && (phase === 'BREATHER_1' || phase === 'BREATHER_2'));
+  }
+
+  // Reject work that outlived a fast skip, STOP/resume, or same-scenario rematch.
+  function poseScope(): string {
+    return [hauntRevision, activePackage.mapRevision, haunt.getPhase(), getHauntStopGeneration()].join(':');
   }
 
   const motionBricks = new MotionBricksBridge({
     enabled: options.motionBricks,
     motionBricksRoot: options.motionBricksRoot,
-    onPacket: (packet) => {
-      if (haunt.isHostPaused() || currentPhase() === 'STOPPED') return;
+    onPacket: (packet, tag) => {
+      if (pauseMonsterPoses() || tag !== poseScope()) return;
       io.emit('monsterPoses', packet);
     },
   });
@@ -1478,6 +1494,7 @@ export function registerUnifiedHaunt(
     return {
       ...rawSnap,
       hauntRevision,
+      investigation: caseFile?.view(playerId, haunt.getPhase()),
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
         look: sessions.get(p.id)?.look,
@@ -1668,7 +1685,10 @@ export function registerUnifiedHaunt(
     for (const [deadline, due] of [...batches].sort(([a], [b]) => a - b)) {
       if (typeof haunt.expireSeats === 'function') results.push(haunt.expireSeats(due, deadline));
       else for (const id of due) results.push({ previousHost: id, ...haunt.expireSeat(id, deadline) });
-      for (const id of due) sessions.delete(id);
+      for (const id of due) {
+        sessions.delete(id);
+        caseFile?.forget(id);
+      }
       if (results.some((res) => res.lobbyReset)) break; // the new lobby drops every disconnected reservation
     }
     if (wave13 && !switching) haunt.advanceTo(t);
@@ -1684,6 +1704,7 @@ export function registerUnifiedHaunt(
       reset = true;
     }
     if (reset) {
+      caseFile = newCaseFile();
       // A PREP reset retains connected heroes only, including when the final roster is empty.
       // The old host, replay entries and even some reservations not yet due may be gone.
       const roster = new Set(haunt.getSnapshot(null).players.map((p: any) => p.id));
@@ -2399,6 +2420,7 @@ export function registerUnifiedHaunt(
       hauntType = nextType;
       haunt = nextHaunt;
       hauntRevision++;
+      caseFile = newCaseFile();
       // A switch may shorten the reconnect deadline for an already-disconnected seat.
       if (isWave13(hauntType) && pruneExpiredSessions(t, true)) {
         nextResolution = resolveActiveGameType(nextRequestedGameType, nextType, sessions.size, nextSumS);
@@ -2868,6 +2890,33 @@ export function registerUnifiedHaunt(
       const st = entry;
       if (parsed?.type === 'micStatus') return handleMicStatus(socket, st, parsed);
       if (parsed?.type === 'setLook') return handleLook(socket, st, parsed);
+      if (parsed?.type === 'caseAnswer' && caseFile) {
+        const command = CaseAnswerSchema.safeParse(parsed);
+        if (!command.success) {
+          const id = opaqueId.safeParse(parsed.commandId);
+          return sendError(socket, 'BAD_COMMAND', 'invalid case answer', id.success ? id.data : undefined);
+        }
+        const { commandId, stopGeneration, caseId, choice } = command.data;
+        // A late timer tick must never extend the answer window. Use the same clock as skipBreather.
+        const t = now();
+        const before = haunt.getPhase();
+        pruneExpiredSessions(t);
+        haunt.advanceTo(t);
+        if (before !== haunt.getPhase()) {
+          advanceOverlay(t);
+          broadcastSnapshots(true);
+        }
+        if (st.superseded || sessions.get(st.playerId)?.socket !== socket) return;
+        if (stopGeneration !== getHauntStopGeneration())
+          return sendError(socket, 'STALE_GENERATION', 'case answer from an earlier stop generation', commandId);
+        const phase = haunt.getPhase();
+        if (phase === 'STOPPED') return sendError(socket, 'STOPPED', 'game stopped', commandId);
+        if (haunt.isHostPaused()) return sendError(socket, 'HOST_PAUSED', 'host paused', commandId);
+        if (!caseFile.answer(st.playerId, phase, caseId, choice))
+          return sendError(socket, 'BAD_COMMAND', 'case or choice unavailable', commandId);
+        // Never broadcast another seat's guess or trigger a party-wide refresh on a private action.
+        return sendSnapshot(st, true);
+      }
       const schema = (isWave13(hauntType) ? WAVE13_COMMANDS[hauntType].or(ShopCommandSchema) : LegacyCommandSchema).or(BagCommandSchema);
       const parsedCmd = schema.safeParse(parsed);
       if (!parsedCmd.success) {
@@ -3364,8 +3413,8 @@ export function registerUnifiedHaunt(
       broadcastSnapshots(false);
       pumpAtmosphere(t);
       if (motionBricks.isReady()) {
-        const mbPaused = Boolean(haunt.isHostPaused()) || currentPhase() === 'STOPPED';
-        motionBricks.step(activePackage.roomId, t, mbPaused, mbPaused ? [] : collectActiveMonstersForMotionBricks());
+        const mbPaused = pauseMonsterPoses();
+        motionBricks.step(activePackage.roomId, t, mbPaused, mbPaused ? [] : collectActiveMonstersForMotionBricks(), poseScope());
       }
     } catch (err) {
       console.error('[UnifiedHaunt] tick error:', err);

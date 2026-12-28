@@ -63,6 +63,33 @@ test('MotionBricks live sidecar streams real 188-byte SOMA poses over Socket.IO 
   assert.equal(poseEvents().length, countAfterStop, 'monsterPoses must stop during ALL-STOP');
 });
 
+test('MotionBricks keeps late pose tags tied to the original request and off the phone wire', async () => {
+  const { MotionBricksBridge } = await import('../dist/motionbricks-bridge.js');
+  const requests = [], replies = [];
+  const bridge = new MotionBricksBridge({
+    enabled: false, log: () => {},
+    onPacket: (packet, tag) => replies.push({ packet, tag }),
+  });
+  // Simulate a sidecar which takes longer than the two-second timeout.
+  bridge.proc = { stdin: { writable: true, write: line => requests.push(JSON.parse(line)) } };
+  bridge.handleLine(JSON.stringify({ type: 'ready' }));
+  const monsters = [{ id: 'boss' }];
+  bridge.step('room', 1000, false, monsters, 'R1:0');
+  bridge.step('room', 3100, false, monsters, 'R2:1');
+  assert.deepEqual(requests.map(r => r.tag), ['R1:0', 'R2:1']);
+  const echo = req => bridge.handleLine(JSON.stringify({
+    type: 'poses', serverTimeMs: req.nowMs, tag: req.tag, monsters,
+  }));
+  echo(requests[0]);
+  bridge.step('room', 3200, false, monsters, 'R2:1');
+  assert.equal(requests.length, 2, 'an old reply must not release the new request');
+  echo(requests[1]);
+  bridge.step('room', 3300, false, monsters);
+  echo(requests[2]);
+  assert.deepEqual(replies.map(r => r.tag), ['R1:0', 'R2:1', undefined]);
+  for (const { packet } of replies) assert.equal('tag' in packet, false);
+});
+
 test('MotionBricksBridge survives sidecar crash / EPIPE without throwing unhandled error (N3)', async () => {
   const { MotionBricksBridge } = await import('../dist/motionbricks-bridge.js');
   const bridge = new MotionBricksBridge({

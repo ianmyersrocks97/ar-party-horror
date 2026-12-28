@@ -139,6 +139,8 @@ registerDesktopRoutes(app, io, captureStore, originCallback, mapRunner ?? undefi
 let inUnifiedStop = false;
 const unifiedHaunt = registerUnifiedHaunt(app, io, {
   appRoot,
+  ...(process.env.HAUNT_INVESTIGATION === 'werewolf' || process.env.HAUNT_INVESTIGATION === 'scarecrow'
+    ? { hauntType: process.env.HAUNT_INVESTIGATION } : {}),
   roomId: process.env.HAUNT_ROOM || 'minotaur-room-a',
   seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) || 1,
   authorizeEditor: (req) => {
@@ -319,13 +321,19 @@ httpServer.listen(PORT, HOST, () => {
   }
   console.log(`[AR Party Horror] Host server listening on ${HOST}:${listeningPort}`);
   console.log(`[AR Party Horror] LAN IP: ${localIP}:${listeningPort}`);
+  if (existsSync(join(appRoot, 'builds', 'android', 'haunt-p3-v37.apk'))) {
+    console.log(`[HAUNT] Case File APK: http://${localIP}:${listeningPort}/downloads/haunt-p3-v37.apk`);
+  }
   console.log(`[AR Party Horror] Socket.IO ready`);
   console.log(`[AR Party Horror] LAN-only mode - no cloud dependencies`);
   console.log(`[AR Party Horror] QR endpoint: http://${localIP}:${listeningPort}/party/<CODE>/qr`);
   console.log(`[AR Party Horror] Create party: POST http://${localIP}:${listeningPort}/party/create`);
 });
 
+let shuttingDown = false;
 async function shutdown(): Promise<void> {
+  if (shuttingDown) return;
+  shuttingDown = true;
   console.log("\n[AR Party Horror] Shutting down...");
   
   unifiedHaunt.close();
@@ -339,12 +347,17 @@ async function shutdown(): Promise<void> {
     removePartyStopListener();
   }
   
+  // Socket.IO also closes its attached HTTP server. Drain callbacks before closing SQLite.
+  await io.close();
   captureStore.close();
-  backupDatabase();
-  closeDatabase();
-  io.close();
-  httpServer.close();
-  process.exit(0);
+  try {
+    await backupDatabase();
+  } catch (error) {
+    console.error("[AR Party Horror] Backup failed:", error);
+    process.exitCode = 1;
+  } finally {
+    closeDatabase();
+  }
 }
 
 process.on("SIGINT", async () => {
@@ -357,12 +370,8 @@ process.on("SIGTERM", async () => {
 
 process.on("uncaughtException", (err) => {
   console.error("[AR Party Horror] Uncaught exception:", err);
-  mapRunner?.close();
-  removePartyStopListener?.();
-  captureStore.close();
-  backupDatabase();
-  closeDatabase();
-  process.exit(1);
+  process.exitCode = 1;
+  void shutdown();
 });
 
 process.on("unhandledRejection", (reason) => {

@@ -190,6 +190,8 @@ def run_sidecar(mb_root: Path, hz: int) -> None:
             "genMs": round(total_gen_ms / gens, 2) if gens else 0.0,
             "monsters": out_list,
         }
+        if isinstance(msg.get("tag"), str):
+            payload["tag"] = msg["tag"]
         sys.stdout.write(json.dumps(payload) + "\n")
         sys.stdout.flush()
 

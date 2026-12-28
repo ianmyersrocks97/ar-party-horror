@@ -292,10 +292,10 @@ CREATE TABLE IF NOT EXISTS desktop_controllers (
     db.prepare("UPDATE audit_log SET payload_json = ? WHERE id = ?").run(JSON.stringify(newPayload), entry.id);
   }
 
-  function backupDatabase(): string {
+  async function backupDatabase(): Promise<string> {
     const timestamp = new Date().toISOString().replace(/[:.]/g, "-");
     const backupPath = join(backupDir, `ar-party-horror-${timestamp}.db`);
-    db.backup(backupPath);
+    await db.backup(backupPath);
     return backupPath;
   }
 
