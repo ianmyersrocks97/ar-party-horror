@@ -72,7 +72,7 @@ async function start({ host, guest }) {
 for (const [reason, haunt, options] of [
   ['feature disabled', 'scarecrow', { enabled: false }],
   ['investigation disabled', 'scarecrow', { investigation: false }],
-  ['non-pilot haunt', 'guardian', {}],
+  ['disabled on an expanded haunt', 'guardian', { enabled: false }],
 ]) {
   test('Case director stays off with ' + reason, async t => {
     const { host, guest } = await party(t, haunt, options);
@@ -285,7 +285,7 @@ test('Scarecrow: a local model can change the preview, timer commits that revisi
   for (const phone of phones) await ready(phone);
   const context = JSON.parse(prompt.messages[1].content);
   assert.equal(context.round, 'R2');
-  assert.deepEqual(Object.keys(context).sort(), ['haunt', 'plans', 'pressure', 'round', 'tv']);
+  assert.deepEqual(Object.keys(context).sort(), ['haunt', 'motif', 'plans', 'pressure', 'round', 'setting', 'tv']);
   for (const phone of phones) {
     assert.ok(!JSON.stringify(prompt).includes(phone.last.investigation.caseId));
     assert.ok(!JSON.stringify(prompt).includes(phone.secret));

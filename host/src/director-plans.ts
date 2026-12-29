@@ -1,11 +1,13 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
-import { caseProps, caseRecipe } from './investigation.js';
+import { themes, isHaunt, privateVoices } from './haunt-themes.js';
+import type { HauntType } from './unified-haunt.js';
+import { caseConstraints, caseProps, caseRecipe } from './investigation.js';
 import { echoes } from './echoes.js';
 export const directorInventory = new Map([...echoes].map(([id, e]) => [id, e.asset]));
 
 const context = z.object({
-  haunt: z.enum(['werewolf', 'scarecrow']),
+  haunt: z.custom<HauntType>(isHaunt),
   round: z.enum(['R1', 'R2', 'R3']),
   previous: z.array(z.string()),
   pressure: z.union([z.literal(0), z.literal(1), z.literal(2)]),
@@ -36,7 +38,7 @@ function scene(id: string, budget: 1 | 2 | 3, ...cues: [number, Beat['effect']][
   return { id, beats, budget, swarmLimit: budget === 3 ? 200 : budget === 2 ? 100 : 50 };
 }
 
-const catalog: Record<Context['haunt'], Plan[]> = {
+const originals = {
   werewolf: [
     scene('porch', 1, [7800, 'footsteps'], [18300, 'knock']),
     scene('lost-voice', 1, [9100, 'whisper'], [20100, 'footsteps']),
@@ -55,6 +57,24 @@ const catalog: Record<Context['haunt'], Plan[]> = {
   ],
 };
 
+// Two arrangements per tier. Reuse the reviewed beat timings and vary the
+// lead sound, answer and cadence to match the setting.
+function arrangements(haunt: HauntType) {
+  if (haunt === 'werewolf' || haunt === 'scarecrow') return originals[haunt];
+  const { name, lead } = themes[haunt];
+  const reply = lead === 'knock' ? 'footsteps' : 'knock';
+  const tail = lead === 'whisper' ? 'footsteps' : 'whisper';
+  return [
+    scene(name + '-near', 1, [7200, lead], [18300, reply]),
+    scene(name + '-far', 1, [8900, tail], [17100, lead]),
+    scene(name + '-trace', 2, [6100, lead], [13800, 'shadow'], [19700, tail]),
+    scene(name + '-return', 2, [7400, reply], [11900, lead], [20500, 'shadow']),
+    scene(name + '-rise', 3, [5700, lead], [9900, reply], [13900, 'shadow'], [18700, lead]),
+    scene(name + '-fall', 3, [6200, tail], [11100, lead], [15400, 'shadow'], [21600, reply]),
+  ];
+}
+const catalog = new Map(Object.keys(themes).filter(isHaunt).map(h => [h, arrangements(h)]));
+
 const quiet = (): Plan => ({ id: 'quiet', beats: [], budget: 0, swarmLimit: 0 });
 
 /** Independent copies so a prepared snapshot cannot modify the next scene. */
@@ -62,13 +82,13 @@ export function optionsFor(ctx: Context): Plan[] {
   const parsed = context.safeParse(ctx);
   if (!parsed.success) return [quiet()];
   const { haunt, round, pressure, previous, tv } = parsed.data;
-  const candidates = catalog[haunt].filter(p => p.budget <= 3 - pressure && p.id !== previous.at(-1));
+  const candidates = catalog.get(haunt)!.filter(p => p.budget <= 3 - pressure && p.id !== previous.at(-1));
   // Different first choices between rounds. Prefer an unused scene within a tier.
   if (round === 'R2') candidates.reverse();
   candidates.sort((a, b) => b.budget - a.budget ||
     Number(previous.includes(a.id)) - Number(previous.includes(b.id)));
   const plans: Plan[] = candidates.map(p => ({
-    ...p, beats: p.beats.map(b => ({ ...b })), swarmLimit: tv ? p.swarmLimit : 0,
+    ...p, beats: p.beats.map(b => ({ ...b, effect: privateVoices(haunt) && b.effect !== 'shadow' ? 'footsteps' : b.effect })), swarmLimit: tv ? p.swarmLimit : 0,
   }));
   return [...plans, quiet()];
 }
@@ -136,7 +156,7 @@ async function generate(signal: AbortSignal, properties: Record<string, unknown>
   return undefined;
 }
 
-const story = 'Choose one scene id for a horror game. Werewolf hunts by sound. Scarecrow moves unseen. Build tension over rounds. Pressure 0 is calm, 1 rising, 2 overwhelmed. Give overwhelmed players relief.';
+const story = 'Choose one scene id for a horror game. Build tension over rounds. Pressure 0 is calm, 1 rising, 2 overwhelmed. Give overwhelmed players relief.';
 const words = (...values: string[]) => ({ type: 'string', enum: values });
 const interaction = choice.extend({
   echo: z.string().optional(),
@@ -165,7 +185,8 @@ async function proposeScene(ctx: Context, signal: AbortSignal, reactive: boolean
   const plans = optionsFor(parsed.data);
   const ids = plans.map(p => p.id);
   const properties = { id: words(...ids) };
-  const input = { haunt, round, pressure, tv, plans };
+  const theme = themes[haunt];
+  const input = { haunt, round, pressure, tv, plans, setting: theme.name, motif: echoes.get(theme.room)?.asset };
   if (!reactive) {
     const reply = choice.safeParse(await generate(signal, properties, story, input));
     if (reply.success && ids.includes(reply.data.id)) return reply.data.id;
@@ -198,10 +219,10 @@ export async function proposeInteraction(ctx: Context, signal: AbortSignal, offe
 }
 
 export async function proposePuzzle(haunt: Context['haunt'], signal: AbortSignal) {
+  const limits = caseConstraints(haunt);
   const index = { type: 'integer', enum: [0, 1, 2, 3] };
   const value = await generate(signal, {
-    cause: haunt === 'scarecrow' ? words('both', 'eye') : words('both', 'light', 'eye'),
-    light: words('lit', 'dark'), eye: haunt === 'scarecrow' ? words('unseen') : words('seen', 'unseen'),
+    cause: words(...limits.cause), light: words(...limits.light), eye: words(...limits.eye),
     first: index, second: index,
     retry: words('light', 'eye'),
   }, 'Invent a two-part haunted object puzzle. Pick light and camera states where it moves. Does it need both, or is one sufficient? Choose cause accordingly. Pick a zero-based prop index from each list. Retry varies the follow-up test.',

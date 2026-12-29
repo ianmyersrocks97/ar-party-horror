@@ -1,5 +1,7 @@
 import { randomInt, randomUUID } from 'node:crypto';
 import { z } from 'zod';
+import type { HauntType } from './unified-haunt.js';
+import { caseObjects, type Prop } from './case-objects.js';
 
 type Card = { lit: boolean; watched: boolean; moved: boolean };
 type Step = 1 | 2;
@@ -111,25 +113,38 @@ export const caseRecipe = z.object({
 }).strict();
 export type CaseRecipe = z.infer<typeof caseRecipe>;
 
-type Prop = readonly [name: string, motion: string];
-const props = {
-  doll: [
-    [['doll', 'slides downstairs'], ['mask', 'turns to the door'],
-     ['soldier', 'marches away'], ['hound', 'crawls under the bed']],
-    [['lamb', 'leaves hoofprints'], ['puppet', 'cuts its strings'],
-     ['wolf', 'climbs the wall'], ['bear', 'shuts the door']],
-  ],
-  alternate: [
-    [['crow', 'lands on the cross'], ['hare', 'dives into the straw'],
-     ['owl', 'turns its head'], ['fox', 'slips into the corn']],
-    [['bride', 'lifts her veil'], ['child', 'waves from the field'],
-     ['raven', 'pecks at the glass'], ['horse', 'bolts into the fog']],
-  ],
-} as const;
-
-export function caseProps(haunt: 'werewolf' | 'scarecrow') {
-  const [first, second] = props[haunt === 'werewolf' ? 'doll' : 'alternate'];
+export function caseProps(haunt: HauntType) {
+  const [first, second] = caseObjects[haunt];
   return { first: first.map(([name]) => name), second: second.map(([name]) => name) };
+}
+
+// The reconstruction is separate from combat. Don't reward dropping a light or
+// looking away in a haunt where the players must hold that very condition.
+export function caseConstraints(haunt: HauntType) {
+  const protectLight = ['darkness', 'camazotz', 'deep-one', 'hanged', 'kraken', 'llorona', 'pharaoh', 'star-spawn'].includes(haunt);
+  const protectGaze = ['scarecrow', 'golem', 'mech', 'darkness'].includes(haunt);
+  return {
+    cause: haunt === 'scarecrow' ? ['both', 'eye'] : ['both', 'light', 'eye'],
+    light: protectLight ? ['dark'] : ['lit', 'dark'],
+    eye: protectGaze ? ['unseen'] : ['seen', 'unseen'],
+  };
+}
+
+function authoredStory(haunt: HauntType) {
+  if (haunt === 'werewolf') return stories.doll;
+  if (haunt === 'scarecrow') return stories.alternate;
+  const describe = ([prop, motion]: Prop) => ({
+    title: `The ${prop}`, prop,
+    skip: `A spare candle keeps the ${prop} still.`,
+    hit: `The ${prop} stays still.`,
+    miss: `In the dark and unseen, the ${prop} ${motion}.`,
+  });
+  const [first, second] = caseObjects[haunt];
+  return { 1: describe(first[0]), 2: describe(second[0]) };
+}
+
+export function investigationFor(haunt: HauntType): Investigation {
+  return new Investigation(haunt);
 }
 
 type Challenge = {
@@ -137,7 +152,7 @@ type Challenge = {
   hit: string; miss: string; skip: string;
 };
 
-function compileRecipe(r: CaseRecipe, variant: keyof typeof props) {
+function compileRecipe(r: CaseRecipe, haunt: HauntType) {
   const lit = r.light === 'lit', watched = r.eye === 'seen';
   const rules = {
     both: (c: Card) => c.lit === lit && c.watched === watched,
@@ -183,7 +198,7 @@ function compileRecipe(r: CaseRecipe, variant: keyof typeof props) {
     };
   }
 
-  const [first, second] = props[variant];
+  const [first, second] = caseObjects[haunt];
   const deductionTrial = challenge(first[r.first]!, r.retry, true);
   const retry = challenge(second[r.second]!, r.retry);
   const recall = challenge(second[r.second]!, r.retry === 'light' ? 'eye' : 'light');
@@ -215,7 +230,13 @@ export class Investigation {
   private puzzle?: ReturnType<typeof compileRecipe>;
   private issued = false;
 
-  constructor(private readonly variant: keyof typeof stories = 'doll') {}
+  private readonly haunt: HauntType;
+  private readonly story: ReturnType<typeof authoredStory>;
+
+  constructor(variant: HauntType | keyof typeof stories = 'doll') {
+    this.haunt = variant === 'doll' ? 'werewolf' : variant === 'alternate' ? 'scarecrow' : variant;
+    this.story = authoredStory(this.haunt);
+  }
 
   // One immutable rule for both breaks, including late joins. Forgetting the last
   // notebook must never reopen an authored case for a delayed model response.
@@ -223,9 +244,10 @@ export class Investigation {
     if (this.issued || this.puzzle) return false;
     const parsed = caseRecipe.safeParse(raw);
     if (!parsed.success) return false;
-    // Watching holds the live Scarecrow still. Never teach the opposite in its case file.
-    if (this.variant === 'alternate' && (parsed.data.eye === 'seen' || parsed.data.cause === 'light')) return false;
-    this.puzzle = compileRecipe(parsed.data, this.variant);
+    const limits = caseConstraints(this.haunt);
+    const { eye, cause, light } = parsed.data;
+    if (!limits.eye.includes(eye) || !limits.cause.includes(cause) || !limits.light.includes(light)) return false;
+    this.puzzle = compileRecipe(parsed.data, this.haunt);
     return !!this.puzzle;
   }
 
@@ -245,7 +267,7 @@ export class Investigation {
       options: shuffled((step === 1 ? deductions : predictions(solved)).map(({ id, label }) => ({ id, label }))),
     };
     const { caseId, answer } = trial;
-    const story = stories[this.variant][step];
+    const story = this.story[step];
     const { title, skip, hit, miss } = trial.generated ?? story;
     const outcome = !answer ? skip : answer.correct ? hit : miss;
     if (phase === 'R2' || phase === 'R3') {

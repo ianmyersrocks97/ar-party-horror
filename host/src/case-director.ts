@@ -1,7 +1,8 @@
 import { z } from 'zod';
 import { directorInventory, propose, proposeInteraction, proposePuzzle, responseBeats, selectPlan,
   type Context, type Plan, type Interaction } from './director-plans.js';
-import { Investigation, type CaseRecipe } from './investigation.js';
+import { investigationFor, type Investigation, type CaseRecipe } from './investigation.js';
+import { privateVoices } from './haunt-themes.js';
 import { plannerWarming } from './director-runtime.js';
 import { echoes, offerEchoes, permitted, scheduleEchoes, type EchoCue } from './echoes.js';
 
@@ -49,7 +50,7 @@ export class CaseDirector {
     private readonly ask = propose, private readonly lockPuzzle?: (puzzle: Investigation) => void,
     private readonly used = new Set<string>()) {
     const id = process.env.HAUNT_ECHO_ID?.trim().toUpperCase();
-    if (id && permitted(id, haunt === 'scarecrow')) this.force = id;
+    if (id && permitted(id, haunt)) this.force = id;
   }
 
   private cancel() {
@@ -99,7 +100,7 @@ export class CaseDirector {
   private arm(input: Input, round: Context['round'], scope: string) {
     this.dispose();
     const context = { haunt: this.haunt, round, previous: [...this.previous], pressure: this.pressure, tv: input.tv };
-    const offer = this.slates.get(round) ?? (this.echoEnabled ? offerEchoes(this.used, this.force, this.haunt === 'scarecrow') : []);
+    const offer = this.slates.get(round) ?? (this.echoEnabled ? offerEchoes(this.used, this.force, this.haunt) : []);
     this.slates.set(round, offer);
     this.stage = {
       offer, cues: [],
@@ -164,7 +165,7 @@ export class CaseDirector {
       this.request(stage, input.remaining ?? 0);
       const candidate = this.candidate;
       if (candidate && typeof candidate !== 'string' && 'light' in candidate && next === 'R1') {
-        const puzzle = new Investigation(this.haunt === 'scarecrow' ? 'alternate' : 'doll');
+        const puzzle = investigationFor(this.haunt);
         if (puzzle.installRecipe(candidate)) this.verified = puzzle;
       } else if (candidate && (typeof candidate === 'string' || 'id' in candidate) &&
           !stage.skipped && (input.remaining ?? 0) >= 4000) {
@@ -213,7 +214,7 @@ export class CaseDirector {
         confirmed.includes(id) && (!stage.skipped || id !== this.approved.get(stage.context.round)?.echo || id === this.force));
       stage.cues = limit && input.sockets.every(id => this.ready.get(id)?.echo)
         ? scheduleEchoes(plan, keep) : [];
-      if (this.lockPuzzle && plan.budget && stage.context.round !== 'R1') {
+      if (this.lockPuzzle && plan.budget && !privateVoices(this.haunt) && stage.context.round !== 'R1') {
         stage.hit = responseBeats(plan, true, stage.reaction);
         stage.miss = responseBeats(plan, false, stage.reaction);
       }

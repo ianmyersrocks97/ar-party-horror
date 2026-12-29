@@ -93,7 +93,8 @@ async function hostClick(page, selector) {
 }
 
 export function consoleSuite(title, viewport) {
-test(title, { timeout: 150000 }, async (t) => {
+// Leave each journey's 18 s deadline intact as more haunts join the suite.
+test(title, { timeout: 15000 + 18000 * Object.keys(scenarios).length }, async (t) => {
   // Playwright is optional for the Node-only host. An explicitly configured browser must work.
   const moduleName = process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright';
   try {
@@ -207,11 +208,11 @@ test(title, { timeout: 150000 }, async (t) => {
           await hostClick(page, '[data-role="btn-begin"]');
           await checkPhase('PREP', false);
           await waitText(telemetry, prepText);
-          const directing = haunt === 'scarecrow' && process.env.HAUNT_DIRECTOR === '1' &&
+          const directing = process.env.HAUNT_DIRECTOR === '1' &&
             process.env.HAUNT_INVESTIGATION !== '0';
           if (directing) {
             await waitText(summary, /Director · R1 preview · authored/);
-            await waitText(summary, /Phones · 0\/2 ready · quiet/);
+            await waitText(summary, 'Phones · 0/' + seats + ' ready · quiet');
             if (process.env.HAUNT_GENERATE === '1' && !process.env.HAUNT_DIRECTOR_MODEL)
               await waitText(summary, /Puzzle · authored/);
             if (process.env.HAUNT_ECHOES === '1')

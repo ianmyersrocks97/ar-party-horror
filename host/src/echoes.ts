@@ -1,6 +1,8 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import candidates from './director-candidates.json' with { type: 'json' };
+import { themes, privateVoices } from './haunt-themes.js';
+import type { HauntType } from './unified-haunt.js';
 import type { Plan } from './director-plans.js';
 
 // Tier is a conservative eligibility rule. Profile stays null until measured on hardware.
@@ -17,29 +19,46 @@ if (echoes.size !== all.length || new Set(all.map(e => e.asset)).size !== all.le
     all.filter(e => e.playback === 'sound').length !== 14)
   throw new Error('Incomplete or duplicate HAUNT interactions');
 
-// Scarecrow is a gaze game. Keep the attacking silhouettes out of this pilot.
-export function permitted(id: string, scarecrow: boolean) {
+// Keep false attacks out of gaze, mimicry and hidden-identity games.
+const restrained = new Set(['scarecrow', 'mimic', 'moult', 'hunter', 'flood', 'clown', 'mech', 'kraken', 'guardian', 'golem']);
+const silentRooms = new Set(['R101', 'R102', 'R103', 'R106', 'R107', 'R108', 'R109', 'R111', 'R125', 'R133']);
+// Golem owns red / amber / green. Only neutral dust, vapour, frost and
+// condensation can occupy the room slot, including in a forced preview.
+const golemRooms = new Set(['R101', 'R102', 'R103', 'R106', 'R107', 'R108', 'R109', 'R120', 'R125', 'R133']);
+export function permitted(id: string, haunt: HauntType | boolean) {
   const e = echoes.get(id);
-  return !!e && (!scarecrow || !/^(melee|arm|proj|grab)_|pounce|dive_bomb/.test(e.asset));
+  if (haunt === 'camazotz' && e?.playback !== 'apparition') return silentRooms.has(id) && !!e;
+  if (typeof haunt === 'string' && privateVoices(haunt) && (id === 'R032' || id === 'R033')) return false;
+  if (haunt === 'spitter' && (id === 'R041' || id === 'R045')) return false;
+  if (haunt === 'golem' && e?.playback === 'room' && !golemRooms.has(id)) return false;
+  const careful = typeof haunt === 'boolean' ? haunt : restrained.has(haunt);
+  return !!e && (!careful || !/^(melee|arm|proj|grab)_|pounce|dive_bomb/.test(e.asset));
 }
 
 export type EchoCue = { id: string; atMs: number; budget: number };
 
 // A short, rotating slate keeps the model's prompt bounded. A host override is
 // an exact catalogue ID, never a resource path. It cannot bypass budget or STOP.
-export function offerEchoes(used: Set<string>, override?: string, scarecrow = false) {
+export function offerEchoes(used: Set<string>, override?: string, haunt: HauntType | boolean = false) {
   const offer: string[] = [];
-  if (override && permitted(override, scarecrow)) offer.push(override);
+  if (override && permitted(override, haunt)) offer.push(override);
+  // Offer the local signature first once per rotation, retaining variety.
+  if (typeof haunt === 'string' && !['werewolf', 'scarecrow'].includes(haunt)) {
+    const theme = themes[haunt];
+    for (const id of [theme.room, theme.sound])
+      if (!used.has(id) && !offer.includes(id) && permitted(id, haunt)) offer.push(id);
+  }
   const kinds = ['apparition', 'room', 'sound'] as const;
   const order = randomInt(4) ? kinds : [kinds[2], kinds[0], kinds[1]];
   for (const kind of order) {
-    const pool = all.filter(e => e.playback === kind && permitted(e.id, scarecrow) && !offer.includes(e.id));
+    const pool = all.filter(e => e.playback === kind && permitted(e.id, haunt) && !offer.includes(e.id));
     let available = pool.filter(e => !used.has(e.id));
     if (!available.length) {
       for (const e of pool) used.delete(e.id);
       available = pool;
     }
-    const count = Math.min(kind === 'apparition' ? 4 : 2, available.length);
+    const slots = (kind === 'apparition' ? 4 : 2) - offer.filter(id => id !== override && echoes.get(id)?.playback === kind).length;
+    const count = Math.min(slots, available.length);
     for (let i = 0; i < count; i++) {
       const index = randomInt(i, available.length);
       [available[i], available[index]] = [available[index]!, available[i]!];

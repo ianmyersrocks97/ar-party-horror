@@ -23,7 +23,7 @@ import { resolveSpatialNode } from './spatial-node-resolver.js';
 import { createRoomEyes, EyesBusy, type RoomEyes } from './room-eyes.js';
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from './lan-discovery.js';
 import { MotionBricksBridge, type MonsterMotionInput } from './motionbricks-bridge.js';
-import { Investigation } from './investigation.js';
+import { investigationFor } from './investigation.js';
 import { CaseDirector } from './case-director.js';
 
 const require = createRequire(import.meta.url);
@@ -1154,12 +1154,13 @@ export function registerUnifiedHaunt(
   let swarm: { round: string; start: number; seed: number } | undefined;
   function newCaseFile() {
     director?.dispose();
-    director = directorEnabled && casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
+    const enabled = casesEnabled && (directorEnabled || options.investigation === true || process.env.HAUNT_CASE_FILE === '1' ||
+      hauntType === 'scarecrow' || hauntType === 'werewolf');
+    director = directorEnabled && enabled
       ? new CaseDirector(hauntType, () => ++planRevision, undefined,
           process.env.HAUNT_GENERATE === '1' ? puzzle => { caseFile = puzzle; } : undefined, usedEchoes) : undefined;
     swarm = undefined;
-    return casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
-      ? new Investigation(hauntType === 'scarecrow' ? 'alternate' : 'doll') : undefined;
+    return enabled ? investigationFor(hauntType) : undefined;
   }
   let caseFile = newCaseFile();
 
@@ -1505,7 +1506,7 @@ export function registerUnifiedHaunt(
 
   function swarmCue(playerId: string, socket: Socket) {
     if (!swarmEnabled || !caseFile || !tv || night.kid) return;
-    // Both pilot engines freeze virtual time in PREP, breaks, STOP and host
+    // Haunt engines freeze virtual time in PREP, breaks, STOP and host
     // pause. Arm before play so a late fallback or a slow tick cannot restart
     // the window. Keep the seed independent of the game's private random draws.
     const phase = haunt.getPhase();

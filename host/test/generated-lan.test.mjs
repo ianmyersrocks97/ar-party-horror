@@ -59,7 +59,7 @@ async function prepare(t) {
     const prompt = JSON.parse(body);
     const payload = JSON.parse(prompt.messages[1].content);
     assert.deepEqual(Object.keys(payload).sort(), index === 0
-      ? ['first', 'haunt', 'inspiration', 'second'] : ['haunt', 'plans', 'pressure', 'round', 'tv']);
+      ? ['first', 'haunt', 'inspiration', 'second'] : ['haunt', 'motif', 'plans', 'pressure', 'round', 'setting', 'tv']);
     return { res, payload, reply(value) {
       res.setHeader('Content-Type', 'application/json');
       res.end(JSON.stringify({ done: true, message: { role: 'assistant', content: JSON.stringify(value) } }));

@@ -1,5 +1,7 @@
 # HAUNT v43 · Interaction guide
 
+For all 34 haunts, the current launcher and wall decoration guide, see [v44](case-file-v44.md). This page describes the two original pilots.
+
 [Find an interaction by ID](case-file-v43-catalog.md) · [Source manifest](../host/src/director-candidates.json) · [Puzzle guide](case-file-v42.md)
 
 The director can schedule 349 short, articulated performances by a translucent masked figure and 51 room effects. Of the room effects, 14 are sound only and 37 use visuals. Werewolf allows all 400. Scarecrow allows 331 and excludes attack-like silhouettes that could confuse its gaze mechanic. Echoes are atmosphere. They never deal damage, reveal a solution or change the evidence.

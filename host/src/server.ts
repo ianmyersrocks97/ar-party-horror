@@ -13,13 +13,17 @@ import { mkdirSync, existsSync, statSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { MapRunnerImpl, MapRunner } from "./map-runner.js";
-import { registerUnifiedHaunt } from "./unified-haunt.js";
+import { AVAILABLE_HAUNTS, registerUnifiedHaunt } from "./unified-haunt.js";
 import { startDirectorRuntime } from "./director-runtime.js";
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from "./lan-discovery.js";
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
 const HOST = process.env.HOST || "0.0.0.0";
 
+const startupHaunt = AVAILABLE_HAUNTS.find(h => h === process.env.HAUNT_INVESTIGATION?.toLowerCase());
+if (process.env.HAUNT_CASE_FILE === '1' && !startupHaunt && process.env.HAUNT_INVESTIGATION !== '0')
+  throw new Error('Choose a Case File haunt from ' + AVAILABLE_HAUNTS.join(', '));
+if (startupHaunt) console.log('[Case File] Starting', startupHaunt);
 const app = express();
 app.use('/api/captures/:setId/map-jobs/:jobId/tracking/:trackerId/localize',express.json({limit:'1500kb'}));
 app.use('/api/rooms', express.json({ limit: '2mb' }));
@@ -141,8 +145,7 @@ registerDesktopRoutes(app, io, captureStore, originCallback, mapRunner ?? undefi
 let inUnifiedStop = false;
 const unifiedHaunt = registerUnifiedHaunt(app, io, {
   appRoot,
-  ...(process.env.HAUNT_INVESTIGATION === 'werewolf' || process.env.HAUNT_INVESTIGATION === 'scarecrow'
-    ? { hauntType: process.env.HAUNT_INVESTIGATION } : {}),
+  ...(startupHaunt ? { hauntType: startupHaunt } : {}),
   roomId: process.env.HAUNT_ROOM || 'minotaur-room-a',
   seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) || 1,
   authorizeEditor: (req) => {
@@ -323,7 +326,7 @@ httpServer.listen(PORT, HOST, () => {
   }
   console.log(`[AR Party Horror] Host server listening on ${HOST}:${listeningPort}`);
   console.log(`[AR Party Horror] LAN IP: ${localIP}:${listeningPort}`);
-  for (const version of ['v43', 'v42', 'v41', 'v40', 'v39', 'v38', 'v37']) {
+  for (const version of ['v44', 'v43', 'v42', 'v41', 'v40', 'v39', 'v38', 'v37']) {
     const filename = `haunt-p3-${version}.apk`;
     if (!existsSync(join(appRoot, 'builds', 'android', filename))) continue;
     console.log(`[HAUNT] Case File APK: http://${localIP}:${listeningPort}/downloads/${filename}`);

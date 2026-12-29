@@ -1,3 +1,7 @@
+import { AVAILABLE_HAUNTS } from '../dist/unified-haunt.js';
+import { caseConstraints, caseProps, investigationFor } from '../dist/investigation.js';
+import { proposePuzzle } from '../dist/director-plans.js';
+import { themes, privateVoices } from '../dist/haunt-themes.js';
 import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
@@ -5,8 +9,8 @@ import { test } from 'node:test';
 import { directorInventory, optionsFor, propose, proposeInteraction, selectPlan, responseBeats } from '../dist/director-plans.js';
 import { echoes, offerEchoes, permitted, scheduleEchoes } from '../dist/echoes.js';
 
-test('all twelve scenes preserve later beats and spacing at maximum reaction delay', () => {
-  for (const haunt of ['werewolf', 'scarecrow']) {
+test('all 204 scene arrangements preserve later beats and spacing at maximum reaction delay', () => {
+  for (const haunt of AVAILABLE_HAUNTS) {
     const plans = optionsFor({ haunt, round: 'R2', tv: true, previous: [], pressure: 0 });
     assert.equal(plans.filter(p => p.budget).length, 6);
     for (const plan of plans) {
@@ -37,7 +41,7 @@ test('all 400 echoes remain separate from scene IDs', () => {
 
 test('every authored scene fits its tier and each context offers a safe fallback', () => {
   const scenes = new Set();
-  for (const haunt of ['werewolf', 'scarecrow']) {
+  for (const haunt of AVAILABLE_HAUNTS) {
     for (const round of ['R1', 'R2', 'R3']) {
       for (const pressure of [0, 1, 2]) {
         for (const tv of [false, true]) {
@@ -71,7 +75,7 @@ test('every authored scene fits its tier and each context offers a safe fallback
       }
     }
   }
-  assert.equal(scenes.size, 12);
+  assert.equal(scenes.size, 204);
 });
 
 test('live eligibility wins over stale choices and scene copies cannot change the catalog', () => {
@@ -81,7 +85,7 @@ test('live eligibility wins over stale choices and scene copies cannot change th
   assert.deepEqual(selectPlan({ ...calm, round: 'R2' }, undefined, 3), alternative);
   assert.equal(selectPlan({ ...calm, tv: false }, first.id, 3).swarmLimit, 0);
   assert.equal(selectPlan({ ...calm, pressure: 2 }, first.id, 3).budget, 1);
-  assert.deepEqual(selectPlan({ ...calm, haunt: 'minotaur' }, first.id, 3), quiet);
+  assert.deepEqual(selectPlan({ ...calm, haunt: 'not-a-haunt' }, first.id, 3), quiet);
   for (const unsafe of [undefined, null, false, -1, '3', 2.5, 4, NaN, Infinity]) {
     assert.deepEqual(selectPlan(calm, first.id, unsafe), quiet);
   }
@@ -117,14 +121,45 @@ async function ollama(t, reply) {
 const answer = content => JSON.stringify({ done: true, message: { role: 'assistant', content } });
 const ask = (ctx = calm) => propose(ctx, new AbortController().signal);
 
-test('every interaction can lead a full-budget performance and respects all twelve scene windows', () => {
+test('the model receives only each haunt’s eligible rules, props, setting and slate', async t => {
+  const requests = await ollama(t, res => {
+    const payload = JSON.parse(requests.at(-1).body.messages[1].content);
+    const result = payload.round
+      ? { id: payload.plans[0].id, echo: payload.echoes[0][0], calm: 'whisper', alarm: 'knock', delay: 0 }
+      : { cause: 'both', light: 'dark', eye: 'unseen', first: 2, second: 3, retry: 'eye' };
+    res.end(answer(JSON.stringify(result)));
+  });
+  for (const haunt of AVAILABLE_HAUNTS) {
+    const recipe = await proposePuzzle(haunt, AbortSignal.timeout(5000));
+    assert.ok(investigationFor(haunt).installRecipe(recipe), haunt);
+    const puzzle = requests.at(-1).body;
+    const props = JSON.parse(puzzle.messages[1].content);
+    assert.equal(props.haunt, haunt);
+    assert.deepEqual([props.first, props.second], Object.values(caseProps(haunt)));
+    for (const [key, allowed] of Object.entries(caseConstraints(haunt)))
+      assert.deepEqual(puzzle.format.properties[key].enum, allowed);
+    const ctx = { ...calm, round: 'R2', haunt };
+    const slate = offerEchoes(new Set(), undefined, haunt);
+    const result = await proposeInteraction(ctx, AbortSignal.timeout(5000), slate);
+    assert.equal(result.echo, slate[0]);
+    const scene = JSON.parse(requests.at(-1).body.messages[1].content);
+    assert.equal(scene.setting, themes[haunt].name);
+    assert.equal(scene.motif, echoes.get(themes[haunt].room).asset);
+    assert.deepEqual(scene.echoes.map(([id]) => id), slate);
+    if (privateVoices(haunt)) assert.ok(scene.plans.every(plan =>
+      plan.beats.every(b => b.effect === 'footsteps' || b.effect === 'shadow')));
+  }
+  assert.equal(requests.length, 68);
+});
+
+test('every interaction can lead a full-budget performance and respects all scene windows', () => {
   for (const [id, entry] of echoes) {
     const offer = offerEchoes(new Set(), id);
     assert.equal(offer[0], id);
     assert.equal(new Set(offer).size, offer.length);
     assert.equal(entry.profile, null);
     assert.equal(entry.enabled, true);
-    for (const haunt of ['werewolf', 'scarecrow']) {
+    for (const haunt of AVAILABLE_HAUNTS) {
       for (const plan of optionsFor({ ...calm, haunt, tv: true, previous: [], pressure: 0 })) {
         const cues = scheduleEchoes(plan, offer, id);
         if (plan.budget >= entry.budget) assert.equal(cues[0].id, id);

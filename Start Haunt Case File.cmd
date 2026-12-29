@@ -3,6 +3,7 @@ setlocal
 cd /d "%~dp0host" || exit /b 1
 set "HOST=0.0.0.0"
 set "PORT=3100"
+set "HAUNT_CASE_FILE=1"
 if not defined HAUNT_TV set "HAUNT_TV=1"
 if not defined HAUNT_SWARM set "HAUNT_SWARM=1"
 if not defined HAUNT_DIRECTOR set "HAUNT_DIRECTOR=1"
@@ -22,8 +23,8 @@ if not defined HAUNT_MOTIONBRICKS (
   if not defined HAUNT_REQUIRE_CUDA set "HAUNT_REQUIRE_CUDA=1"
 )
 set "HAUNT_INVESTIGATION=werewolf"
-if /i "%~1"=="scarecrow" set "HAUNT_INVESTIGATION=scarecrow"
-echo HAUNT Case File - %HAUNT_INVESTIGATION%
+if not "%~1"=="" set "HAUNT_INVESTIGATION=%~1"
+echo HAUNT Case File
 echo PC console: http://localhost:3100/host
 if "%HAUNT_DIRECTOR%"=="1" echo Director enabled. Wait for phones and puzzle in PREP. Starting early uses the authored case.
 if "%HAUNT_TV%"=="1" echo Optional TV setup after scanning the room: http://localhost:3100/tv
