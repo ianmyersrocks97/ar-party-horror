@@ -15,6 +15,7 @@ namespace ARPartyHorror.Haunt
         Mesh mesh;
         Material material;
         bool high, mounted;
+        public Vector3? LowAnchor => mounted && !high ? point : (Vector3?)null;
         Vector3 point, normal;
         float next;
 

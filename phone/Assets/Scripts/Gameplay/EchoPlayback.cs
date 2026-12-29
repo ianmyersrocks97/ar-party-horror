@@ -18,6 +18,7 @@ namespace ARPartyHorror.Haunt
         public bool Approaching { get; private set; }
         public bool Ready { get; private set; }
         public int Active => active;
+        public Vector3? Actor => active >= 0 && active < count && slots[active].motion ? (Vector3)basis.GetColumn(3) : (Vector3?)null;
 
         static int Number(JToken token) => token?.Type == JTokenType.Integer && token is JValue v &&
             v.Value is long l && l >= 0 && l <= int.MaxValue ? (int)l :

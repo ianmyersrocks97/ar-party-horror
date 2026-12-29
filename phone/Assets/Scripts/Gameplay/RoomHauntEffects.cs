@@ -167,13 +167,15 @@ namespace ARPartyHorror.Haunt
         public bool SpiritShowing => spirit != null && spirit.activeSelf;
         internal bool DirectorReserved;
         readonly CaseFrieze frieze = new CaseFrieze();
+        internal readonly CaseSet Scenery = new CaseSet();
 
         // TickCase has already validated the live packet, session and local performance tier.
-        internal void Dress(MinotaurView view, Camera camera)
+        internal void Dress(MinotaurView view, Camera camera, bool props, bool animate, Vector3? actor)
         {
             // DirectorReserved suppresses ambient spawns, never static scenery.
             if (!isActiveAndEnabled || camera != cam || !cam || ARSession.state != ARSessionState.SessionTracking) return;
             frieze.Draw(view.scenarioId, Memory.Scan, cam, SurfaceShowing ? surface.transform : null);
+            if (props) Scenery.Draw(Memory.Scan, cam, frieze.LowAnchor, actor, animate);
         }
         internal void YieldToEcho()
         {
@@ -225,6 +227,7 @@ namespace ARPartyHorror.Haunt
         private void OnDestroy()
         {
             frieze.Dispose();
+            Scenery.Dispose();
             Release(surface);
             Release(spirit);
             Release(surfaceMaterial);
@@ -237,6 +240,7 @@ namespace ARPartyHorror.Haunt
         public void UseCamera(Camera next)
         {
             frieze.ClearAnchor();
+            Scenery.Reset();
             HideAll();
             if (cameraManager != null) cameraManager.frameReceived -= OnFrame;
             cam = next;

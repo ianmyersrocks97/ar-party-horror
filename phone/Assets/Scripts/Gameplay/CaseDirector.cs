@@ -24,7 +24,8 @@ namespace ARPartyHorror.Haunt
         public bool ShowScenery(int budget, double now)
         {
             if (budget < 2) sceneryAfter = now + 3;
-            return live && count >= 3 && budget >= 2 && now >= sceneryAfter;
+            // A two-beat shared plan can still dress a cool phone. Keep silence on an empty plan.
+            return live && count > 0 && budget >= 2 && now >= sceneryAfter;
         }
 
         static string Text(JToken token) => (token as JValue)?.Value as string;

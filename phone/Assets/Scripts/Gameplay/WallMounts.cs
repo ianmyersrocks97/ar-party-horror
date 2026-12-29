@@ -150,6 +150,20 @@ namespace ARPartyHorror.Haunt
 
         public WallMount Mount { get; private set; }
         public bool Placed { get; private set; }
+        // Some cabinets stand on feet away from their designated wall or play spot.
+        static readonly List<WallCabinet> Active = new List<WallCabinet>();
+
+        internal static bool Near(Vector3 point, float distance)
+        {
+            foreach (var cabinet in Active)
+            {
+                if (!cabinet || !cabinet.isActiveAndEnabled) continue;
+                var delta = cabinet.transform.position - point;
+                delta.y = 0f;
+                if (delta.sqrMagnitude < distance * distance) return true;
+            }
+            return false;
+        }
         public float Opened => open;
         public Vector3 ItemAt => model != null ? model.position : transform.TransformPoint(0f, 0f, -Deep * 0.48f);
         public Vector3 Top => transform.position + Vector3.up * (Half.y + 0.1f) + transform.forward * 0.08f;
@@ -249,6 +263,7 @@ namespace ARPartyHorror.Haunt
         public void Hang(WallMount mount, Vector3 floor, Vector3 front)
         {
             Mount = mount;
+            if (!Placed) Active.Add(this);
             Placed = true;
             if (mount != null) transform.SetPositionAndRotation(mount.at, mount.Facing);
             else
@@ -311,6 +326,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnDestroy()
         {
+            Active.Remove(this);
             Clear();
             RoomHauntEffects.Release(wood);
             RoomHauntEffects.Release(paint);

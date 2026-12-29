@@ -134,6 +134,19 @@ namespace ARPartyHorror.Haunt
         }
         public const bool HasMusicLane = false;
 
+        // Environmental loops have their own low priority voices, never competing
+        // for a private cue's one-shot slot. Hush and STOP take effect immediately.
+        internal float CaseGain => !isActiveAndEnabled || kidMode || _stopMuteTarget > 0f || _silenceTarget > 0f
+            ? 0f : (1f - _stopMute) * (1f - _silence) * (1f - _scareDuck);
+
+        internal AudioSource CaseVoice(string label)
+        {
+            var source = MakeSource(label, true, 0f);
+            source.priority = 240;
+            source.volume = 0f;
+            return source;
+        }
+
         public void BindClient(MinotaurClient targetClient)
         {
             if (client == targetClient) return;

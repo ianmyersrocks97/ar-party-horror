@@ -26,6 +26,18 @@ namespace ARPartyHorror.Tests.EditMode
         }
 
         [Test]
+        public void LightPlanKeepsLocalArtButEmptyPlanDoesNot()
+        {
+            var director = new CaseDirector();
+            var view = Frame();
+            Assert.True(director.Read(view,1,3,20));
+            Assert.True(director.ShowScenery(2,20));
+            ((JArray)view.raw["caseDirector"]["beats"]).Clear();
+            Assert.True(director.Read(view,1,3,20));
+            Assert.False(director.ShowScenery(3,20));
+        }
+
+        [Test]
         public void ReservedBeatKeepsTheCarvingButLowBudgetRequiresRecovery()
         {
             var director = new CaseDirector();

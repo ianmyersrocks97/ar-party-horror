@@ -1,0 +1,35 @@
+# slug | accent | model (d dungeon, f furniture, h halloween, m medieval, s space) x z extent [yaw pitch roll]
+minotaur|ffb449|dpillar_decorated 0 -4 62|hskull -22 11 15 22|drubble_half 28 3 28|dcandle_triple 17 12 12
+dracula|cc3054|hcoffin_decorated -6 -6 66 -10 93|hcandle_triple 21 8 22|hlantern_standing -32 3 24|hbone_B -15 15 24
+queen|c382cc|sdrill_structure -10 -5 49|scontainers_D 26 -10 22|hbone_C -21 14 22
+talos|fa9b53|dpillar 17 -3 69|dsword_shield -15 -8 42 -9|mresource_stone -24 11 25|dsword_shield_broken 21 9 25 23
+golem|c89575|mresource_stone -20 4 34|dpillar 9 -5 58|drubble_half 24 6 35|dbottle_C_brown -1 11 15
+drowned|53b6c2|dbarrel_small_stack -19 -3 42|mbucket_water 10 6 23|mwaterplant_C 29 -7 25|hbone_A 27 13 20
+clown|f18479|farmchair_pillows -9 -4 47 10|flamp_standing 23 -5 63|hskull -33 10 15 30|fbook_single 14 15 16
+werewolf|bcd5fd|htree_dead_large_decorated -14 -5 70|hskull 8 11 18 -15|hfence_broken 20 -9 42|hbone_A -26 14 22
+cerberus|ec8942|harch_gate 0 -7 76|hskull -21 10 18 -14|hskull_candle 0 10 24|hskull 21 10 18 14
+fairy|b2e799|htree_pine_yellow_small 16 -6 53|htree_pine_orange_small -8 -8 37|hlantern_standing -7 10 23|mwaterlily_A 26 12 20
+demon|f27745|hpost_skull -18 -5 72 70|dbarrel_small 11 -7 26|dcandle_triple -1 8 27|hbone_B 21 13 20
+troll|afbd7c|mbuilding_bridge_A -2 -6 51 90|mbarrel 28 7 25|dcoin_stack_large -1 12 21
+guardian|a3bdaa|dsword_shield_gold 0 -9 57|harch 0 -14 78|drubble_half 21 10 27|dbox_small -27 8 20
+flood|64bcca|mcrate_open -2 -4 36|mladder 18 -12 67 0 7 -15|mbucket_water -27 9 18|mwaterplant_B 28 8 28
+brute|b49975|hgravestone 6 -6 49|drubble_half -18 6 37|hbone_B 19 14 24|hskull -33 11 16
+sage|dfbc67|fshelf_B_large_decorated -8 -9 64|fbook_set 21 10 26|hskull_candle -30 10 22|dbottle_A_labeled_brown 2 12 14
+llorona|9cdae6|hbench 4 -6 65|flamp_table -21 8 21|mwaterlily_B 20 10 23|mwaterplant_A 35 6 15
+leviathan|519cca|dpillar 0 -8 58|mrock_single_C -14 9 23|mrock_single_A 17 9 18
+hunter|dfb275|mweaponrack 0 -9 52|mbucket_arrows 22 7 33|hskull -16 10 17 20
+darkness|cf8854|htree_dead_small -12 -3 72|dcandle_triple 16 3 30|dcandle_melted 30 11 14|dcandle_thin -25 13 20
+pharaoh|f2c164|hcoffin -3 -8 60 0 90|dpillar 28 -3 53|dcoin_stack_large 4 12 27|dbottle_C_brown -29 8 21
+mech|7bcbee|slights -30 -2 47|scargo_B 12 -1 32|scontainers_C -14 7 26|scargo_A 33 9 16
+hanged|c9bbae|hpost 14 0 70 -90|fchair_A_wood -9 0 37 -18|hbone_B 11 15 20|dcandle_melted -32 8 15
+kraken|9676b8|dkeg_decorated -5 0 34|mcrate_A_small 22 -9 20|dbottle_A_green 15 12 16
+shoggoth|8cba95|mrock_single_B -6 -5 35|hskull -12 10 15|dbottle_C_green 9 3 25
+camazotz|d28b63|htree_dead_medium -14 -3 68|mrock_single_B 22 -6 28|hlantern_standing 8 10 23|hbone_C -23 14 19
+moult|b79490|hribcage -9 -1 36 -15|hbone_C -30 13 20|hfence_seperate_broken 5 -14 53|hbone_A -21 -12 25
+star-spawn|ab87ea|srock_B 0 0 33|srocks_A 25 6 26|srock_A -27 -6 23
+lamp|efbd55|hlantern_standing 0 -1 47|dbottle_A_brown -26 -4 30|dcoin_stack_medium 25 10 19|dbottle_B_green -18 12 16
+deep-one|6fc5b4|mcrate_B_big -7 -2 32|mwaterplant_C 20 -3 21|dbottle_C_green 9 11 18
+mimic|87d3d8|slights -29 -6 49|slights 29 -6 49|scontainers_A 0 0 30|scargo_B -18 12 16
+spitter|aebe53|msack -18 -6 28|dbottle_A_green -12 10 21|dbottle_B_green -31 9 18|mwaterplant_B 16 -7 25
+crimson-jack|c94658|hgrave_A_destroyed -11 -7 41|hpumpkin_orange_jackolantern 17 5 26|hbone_C -19 13 24|hcandle_thin 33 9 19
+scarecrow|dab461|hfence_broken 0 -13 73|hpumpkin_orange 20 6 30|hpumpkin_yellow_small -16 7 19|hlantern_standing 0 8 30

@@ -126,6 +126,7 @@ namespace ARPartyHorror.Haunt
         private readonly DreadStateMachine fsm = new DreadStateMachine();
         private readonly CaseDirector caseDirector = new CaseDirector();
         private readonly EchoPlayback echoes = new EchoPlayback();
+        private readonly CaseSoundscape soundscape = new CaseSoundscape();
         private bool lastReady;
         private readonly CaseDirectorAssets caseAssets = new CaseDirectorAssets();
         private bool directedBeat;
@@ -204,6 +205,7 @@ namespace ARPartyHorror.Haunt
         private void OnApplicationPause(bool paused)
         {
             if (!paused) return;
+            soundscape.Stop();
             echoes.Stop();
             ear.Stop();
             MicRunning = false;
@@ -216,10 +218,10 @@ namespace ARPartyHorror.Haunt
         private bool TickCase(MinotaurView view, Camera cam, bool kid)
         {
             if (client == null || !client.IsCurrentSession(view) || client.Stopped || client.HostPaused || kid)
-            { echoes.Stop(); return false; }
+            { soundscape.Stop(); echoes.Stop(); return false; }
             double now = Time.realtimeSinceStartupAsDouble;
             if (!caseDirector.Read(view, client.JoinGeneration, client.StopGeneration, now))
-            { echoes.Stop(); return false; }
+            { soundscape.Stop(); echoes.Stop(); return false; }
 
             bool enabled = !kid && mixer != null && mixer.isActiveAndEnabled;
             int thermal = enabled ? (tracker != null ? tracker.DirectorTier : 1) : 0;
@@ -228,7 +230,8 @@ namespace ARPartyHorror.Haunt
             int budget = caseDirector.Sample(Time.unscaledDeltaTime, thermal, supported);
             bool active = budget > 0 && cam != null && cam.isActiveAndEnabled && !client.ActionsPaused && !AudioListener.pause;
             // A painted wall is static scenery. A teammate's attacks and short holds must not blink it on and off.
-            if (caseDirector.ShowScenery(budget, now) && room != null && active) room.Dress(view, cam);
+            if (room != null && thermal >= 2) room.Scenery.Prepare(view.scenarioId);
+            if (!caseDirector.Live && thermal > 0) soundscape.Prepare(view);
             bool available = active && !CaseDirector.Busy(view) && (scares == null || scares.Active == RoomScare.None);
             bool occupied = (wallLife != null && wallLife.Active != WallScene.None) || (room != null && room.SpiritShowing);
             bool attack = CaseDirector.Threatened(view);
@@ -246,6 +249,20 @@ namespace ARPartyHorror.Haunt
                 // Keep the currently visible scene. Shadow has an authored footfall fallback.
                 caseAssets.Play(effect, mixer, room, cam, door, occupied ? 1 : budget, HauntSoundLogic.Quiet(view));
             }
+            bool duck = !available || attack || reserve || echo || echoes.Approaching;
+            if (caseDirector.Live && active)
+                soundscape.Tick(view,mixer,budget,duck,Time.unscaledDeltaTime);
+            else soundscape.Stop();
+            bool scenery = caseDirector.ShowScenery(budget,now);
+            if (room != null)
+            {
+                bool props = room.Scenery.CanDraw(caseDirector.Revision,budget,scenery,Time.unscaledTime);
+                if (scenery && active)
+                {
+                    props = props && room.Scenery.UpdateNodes(poseSource?.ActivePackage, tracker);
+                    room.Dress(view,cam,props,budget >= 3 && !duck,echoes.Actor);
+                }
+            }
             return reserve || echo;
         }
 
@@ -259,6 +276,7 @@ namespace ARPartyHorror.Haunt
         private void OnDestroy()
         {
             echoes.Dispose();
+            soundscape.Dispose();
             Bind(null, null, null, null, null, null, null, null, null, null, null, null);
             ear.Dispose();
             MicRunning = false;
@@ -363,6 +381,7 @@ namespace ARPartyHorror.Haunt
                 foreach (BagCue cue in bag.cues)
                 {
                     if (!handledCues.Add(cue.id)) continue;
+                    soundscape.DuckPrivate();
                     echoes.Stop();
                     ExecuteHostCue(cue, eye, forward, cam.projectionMatrix, kid, view);
                 }
@@ -781,6 +800,7 @@ namespace ARPartyHorror.Haunt
 
         public void StopAllHorror(bool resetCycle = true)
         {
+            soundscape.Stop();
             echoes.Stop();
             ReserveRoom(false);
             if (resetCycle) fsm.Reset();

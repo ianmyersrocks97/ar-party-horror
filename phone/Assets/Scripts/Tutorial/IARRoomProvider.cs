@@ -16,6 +16,8 @@ namespace ARPartyHorror.Haunt.Tutorial
         public readonly List<Vector3> tables = new List<Vector3>();
         /// <summary>The outlines of the floor and of everything standing on it that has a flat top.</summary>
         public readonly List<Vector3[]> floors = new List<Vector3[]>(), tops = new List<Vector3[]>();
+        /// <summary>Low obstacles between the floor and table range. Local decoration clearance only.</summary>
+        public readonly List<Vector3[]> lowObstacles = new List<Vector3[]>();
         /// <summary>Above the floor; 0 when nobody looked up.</summary>
         public float ceiling;
         /// <summary>Seconds of tracking so far, to tell what was seen lately.</summary>
@@ -25,7 +27,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         /// <summary>Where two walls really meet, from inside the room. y is the floor's business.</summary>
         public readonly List<Vector3> corners = new List<Vector3>();
 
-        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); floors.Clear(); tops.Clear(); ceiling = clock = 0f; features.Clear(); corners.Clear(); }
+        public void Clear() { hasFloor = false; floorY = 0f; walls.Clear(); doors.Clear(); tables.Clear(); floors.Clear(); tops.Clear(); lowObstacles.Clear(); ceiling = clock = 0f; features.Clear(); corners.Clear(); }
 
         public void Copy(RoomScan from)
         {
@@ -37,6 +39,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             tables.AddRange(from.tables);
             floors.AddRange(from.floors);
             tops.AddRange(from.tops);
+            lowObstacles.AddRange(from.lowObstacles);
             ceiling = from.ceiling;
             clock = from.clock;
             features.AddRange(from.features);
