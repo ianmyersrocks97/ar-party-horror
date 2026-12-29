@@ -175,7 +175,8 @@ namespace ARPartyHorror.Haunt
             bool lobby = joined && view.phase == "LOBBY";
             // Back from the background the phone joins again by itself: a short gap must not take the camera away.
             away = joined ? 0f : away + Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (Open && !MayStay(joined, client.Stopped, view?.phase, joining && Walked, away)) Close(true);
+            if (Open && (!MayStay(joined, client.Stopped, view?.phase, joining && Walked, away) ||
+                prepRecovery && joined && !RegistrationPhase(view.phase))) Close(true);
             // Never a dead end once the haunt runs: when this phone is not in the room everybody plays in, or the camera
             // does not find the room again, the haunt goes on with buttons.
             if (!Open && !lobby && view != null && client.IsCurrentSession(view) && tracker.LocalFrame != null)
@@ -196,7 +197,8 @@ namespace ARPartyHorror.Haunt
                 launcherAtBreak = duringBreak;
                 B4Ui.Anchor((RectTransform)launcher.transform, .6f, duringBreak ? .267f : .832f, .95f, duringBreak ? .32f : .885f);
             }
-            bool prepTv = joined && view.phase == "PREP" && Walked && LinedUp && !tracker.HasTvLink && !client.ActionsPaused;
+            bool prepTv = joined && view.phase == "PREP" && Walked && LinedUp && !tracker.HasTvLink &&
+                (lockedDisplay || RetryTv) && !client.ActionsPaused;
             Show(launcher.gameObject, (lobby || back || prepTv) && !client.Stopped && !Open && !paired && poses.ActivePackage != null && !tutorial.Running && !card.EditorOpen);
             string label = LinedUp && (duringBreak || RetryTv) ? "LINE UP AGAIN" : LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
             if (launcherLabel.text != label) launcherLabel.text = label;
@@ -283,7 +285,7 @@ namespace ARPartyHorror.Haunt
                 if (code != 200 || with == null || with != tracker.TrackedCamera || !tracker.TrySeeScreenMark(out Matrix4x4 ar) || !TryReadMark(json, frame, out Matrix4x4 at)) return;
                 if (step == Step.Doorway && joining)
                 {
-                    if (RoomLayers.TryFromMark(ar, at, out Matrix4x4 found) && tracker.SetLocalRoom(frame, found, 0.05f, 3f)) Close(false);
+                    if (RoomLayers.TryFromMark(ar, at, out Matrix4x4 found) && tracker.SetLocalRoom(frame, found, 0.05f, 3f)) FinishAlignment();
                 }
                 else if (LinedUp && tracker.LocalFrame == frame) tracker.Layers.SeeMark(ar, at);
             });
@@ -304,6 +306,7 @@ namespace ARPartyHorror.Haunt
 
         private TvAttempt tv;
         private bool launcherAtBreak;
+        private bool prepRecovery;
         private float nextTv;
         private string tvHint;
         private Image tvNotice;
@@ -466,8 +469,7 @@ namespace ARPartyHorror.Haunt
                     return;
                 }
                 tracker.ConfirmTv(client, a.revision, at);
-                retryTvFrame = null;
-                Close(false);
+                FinishAlignment();
             });
         }
 
@@ -502,6 +504,7 @@ namespace ARPartyHorror.Haunt
             if (!Open) { darkness = BodycamDarknessSettings.DarknessStrength; BodycamDarknessSettings.DarknessStrength = 0f; }
             EndTv(null, 0);
             joining = Walked && !scanAnew;
+            prepRecovery = joining && LinedUp && client.View?.phase == "PREP";
             refused = false;
             step = LinedUp && !scanAnew && !launcherAtBreak && !RetryTv ? Step.Ready : Step.Doorway;
             opened = Time.unscaledTime;
@@ -512,6 +515,12 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>Stand in the doorway once more: for a room that sits in the wrong place.</summary>
         private void LineUpAnew() { EndTv(null, 0); step = Step.Doorway; joining = true; trouble = null; }
+
+        private void FinishAlignment()
+        {
+            retryTvFrame = null;
+            Close(false);
+        }
 
         /// <summary>Without a finished scan the camera is given back and the haunt is played with buttons, as before.</summary>
         private void Close(bool giveUp)
@@ -633,7 +642,7 @@ namespace ARPartyHorror.Haunt
             if (frame != null && (joining ? tracker.SetLocalRoom(frame, walk.ArFromRoom, 0.3f, 8f) : tracker.SetLocalRoom(frame, walk.ArFromRoom)))
             {
                 if (!joining && walkedWith != null && walkedWith == tracker.TrackedCamera) tracker.Zones.CopyFrom(draft);
-                Close(false);
+                FinishAlignment();
                 return;
             }
             step = joining ? Step.Doorway : Step.Walking;

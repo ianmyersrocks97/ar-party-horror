@@ -82,10 +82,12 @@ namespace ARPartyHorror.Tests.EditMode
                 void Call(string name, params object[] args) => typeof(RoomSetup).GetMethod(name, flags).Invoke(setup, args);
                 Field("provider").SetValue(setup, new SimulatedRoomProvider());
                 Field("nextMap").SetValue(setup, float.MaxValue);
+                var button = (Button)Field("launcher").GetValue(setup);
+                Call("Update");
+                Assert.False(button.gameObject.activeSelf, "No TV in this room");
                 Call("CheckRegisteredTv", At(.2f), At(0), "rev");
                 StringAssert.Contains("LINE UP AGAIN", (string)Field("tvHint").GetValue(setup));
                 Call("Update");
-                var button = (Button)Field("launcher").GetValue(setup);
                 Assert.True(button.gameObject.activeSelf);
                 Assert.AreEqual("LINE UP AGAIN", button.GetComponentInChildren<Text>(true).text);
                 Assert.False(setup.Open);
@@ -94,7 +96,15 @@ namespace ARPartyHorror.Tests.EditMode
                 Assert.True((bool)Field("joining").GetValue(setup));
                 Assert.AreSame(package, poses.ActivePackage);
                 Assert.AreEqual("room", tracker.LocalFrame);
-                Call("Close", false);
+                view.phase = "R1";
+                Call("Update");
+                Assert.False(setup.Open, "PREP recovery must yield to the round");
+                view.phase = "PREP";
+                Call("Update");
+                button.onClick.Invoke();
+                Call("FinishAlignment");
+                Assert.IsNull(Field("retryTvFrame").GetValue(setup));
+                Assert.IsNull(Field("tvHint").GetValue(setup));
             }
             finally { Object.DestroyImmediate(root); }
         }
