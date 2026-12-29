@@ -1,4 +1,8 @@
+using System.Reflection;
 using ARPartyHorror.Haunt;
+using ARPartyHorror.Haunt.Tutorial;
+using ARPartyHorror.Spatial;
+using UnityEngine.UI;
 using Newtonsoft.Json.Linq;
 using NUnit.Framework;
 using UnityEngine;
@@ -52,6 +56,47 @@ namespace ARPartyHorror.Tests.EditMode
         public void PassiveRegistrationDoesNotRunDuringPlay(string phase)
         {
             Assert.False(RoomSetup.AutoTvAllowed(phase, true, false, false));
+        }
+
+        [Test]
+        public void PrepDoorwayMismatchOffersLocalRealignmentWithoutResettingTheRoom()
+        {
+            const BindingFlags flags = BindingFlags.Instance | BindingFlags.NonPublic;
+            var root = new GameObject("Guest phone");
+            try
+            {
+                var client = root.AddComponent<MinotaurClient>();
+                var tracker = root.AddComponent<RoomLocationTracker>();
+                var poses = root.AddComponent<RoomLocationPoseSource>();
+                var setup = root.AddComponent<RoomSetup>();
+                setup.Bind(client, tracker, poses, null, root.AddComponent<TutorialStateMachine>(), root.AddComponent<PlayerCard>());
+                var package = new RoomPackageV2 { frameId = "room", reconstructionBackend = "arcore-tracked-scan" };
+                typeof(RoomLocationPoseSource).GetProperty("ActivePackage").SetValue(poses, package);
+                typeof(RoomLocationTracker).GetProperty("LocalFrame").SetValue(tracker, package.frameId);
+                typeof(RoomLocationTracker).GetProperty("Solo").SetValue(tracker, true);
+                typeof(RoomLocationTracker).GetProperty("IsActive").SetValue(tracker, true);
+                typeof(MinotaurClient).GetField("_link", flags).SetValue(client, HauntLinkState.Joined);
+                var view = new MinotaurView { phase = "PREP", joinGeneration = client.JoinGeneration };
+                typeof(MinotaurClient).GetField("_view", flags).SetValue(client, view);
+                FieldInfo Field(string name) => typeof(RoomSetup).GetField(name, flags);
+                void Call(string name, params object[] args) => typeof(RoomSetup).GetMethod(name, flags).Invoke(setup, args);
+                Field("provider").SetValue(setup, new SimulatedRoomProvider());
+                Field("nextMap").SetValue(setup, float.MaxValue);
+                Call("CheckRegisteredTv", At(.2f), At(0), "rev");
+                StringAssert.Contains("LINE UP AGAIN", (string)Field("tvHint").GetValue(setup));
+                Call("Update");
+                var button = (Button)Field("launcher").GetValue(setup);
+                Assert.True(button.gameObject.activeSelf);
+                Assert.AreEqual("LINE UP AGAIN", button.GetComponentInChildren<Text>(true).text);
+                Assert.False(setup.Open);
+                button.onClick.Invoke();
+                Assert.AreEqual("Doorway", Field("step").GetValue(setup).ToString());
+                Assert.True((bool)Field("joining").GetValue(setup));
+                Assert.AreSame(package, poses.ActivePackage);
+                Assert.AreEqual("room", tracker.LocalFrame);
+                Call("Close", false);
+            }
+            finally { Object.DestroyImmediate(root); }
         }
 
         [Test]

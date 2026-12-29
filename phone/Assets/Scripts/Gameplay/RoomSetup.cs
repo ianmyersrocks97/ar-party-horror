@@ -196,8 +196,9 @@ namespace ARPartyHorror.Haunt
                 launcherAtBreak = duringBreak;
                 B4Ui.Anchor((RectTransform)launcher.transform, .6f, duringBreak ? .267f : .832f, .95f, duringBreak ? .32f : .885f);
             }
-            Show(launcher.gameObject, (lobby || back) && !client.Stopped && !Open && !paired && poses.ActivePackage != null && !tutorial.Running && !card.EditorOpen);
-            string label = duringBreak && LinedUp ? "LINE UP AGAIN" : LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
+            bool prepTv = joined && view.phase == "PREP" && Walked && LinedUp && !tracker.HasTvLink && !client.ActionsPaused;
+            Show(launcher.gameObject, (lobby || back || prepTv) && !client.Stopped && !Open && !paired && poses.ActivePackage != null && !tutorial.Running && !card.EditorOpen);
+            string label = LinedUp && (duringBreak || RetryTv) ? "LINE UP AGAIN" : LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
             if (launcherLabel.text != label) launcherLabel.text = label;
             launcher.image.color = LinedUp ? Green : Violet;
             Show(sheet, Open);
@@ -309,6 +310,26 @@ namespace ARPartyHorror.Haunt
         private Text tvNoticeText;
         private float nextDisplayCheck;
         private bool lockedDisplay;
+        private string retryTvFrame;
+        private bool RetryTv => retryTvFrame != null && retryTvFrame == tracker.LocalFrame && !tracker.HasTvLink;
+        private const string RetryHint = "This phone is out of alignment. Tap LINE UP AGAIN.";
+
+        // A doorway estimate is much coarser than a crow sighting. Never reset the shared mark
+        // or silently move this phone's room on the strength of a passive observation.
+        private void CheckRegisteredTv(Matrix4x4 placement, Matrix4x4 registered, string revision)
+        {
+            if (!TvSightings.Agrees(placement, registered))
+            {
+                tracker.ForgetTv();
+                retryTvFrame = tracker.LocalFrame;
+                EndTv(RetryHint, 4f);
+                return;
+            }
+            retryTvFrame = null;
+            tracker.ConfirmTv(client, revision, registered);
+            lockedDisplay = false;
+            EndTv("TV aligned.", 4f);
+        }
 
         // Explicitly choosing to line up again must work even with an older doorway lock.
         public static bool TvSetupAllowed(bool ready, bool joiningAtDoor, bool aligned) =>
@@ -347,10 +368,10 @@ namespace ARPartyHorror.Haunt
             if (tv != null && (!CurrentTv(tv) || now - tv.began > 4f)) { EndTv(null); return; }
             bool visible = tracker.TrySeeTv(out Matrix4x4 ar, out int image, out long picture) && TvSightings.Upright(ar);
             // A locked display can coach the player before recognition. No host request per frame.
-            if (!visible && (tv != null || Open || now < nextDisplayCheck || tracker.HasTvLink))
+            if (!visible && (tv != null || Open || now < nextDisplayCheck))
             {
                 if (tv != null && !tv.pending) EndTv("Keep all four crow corners in view.", .3f);
-                else if (tv == null) tvHint = lockedDisplay || (Open && step == Step.Ready && !tracker.HasTvLink)
+                else if (tv == null) tvHint = RetryTv && !Open ? RetryHint : lockedDisplay || (Open && step == Step.Ready && !tracker.HasTvLink)
                     ? "Aim at the entire crow and hold still." : null;
                 return;
             }
@@ -364,16 +385,21 @@ namespace ARPartyHorror.Haunt
                 };
                 tv = attempt;
                 nextDisplayCheck = now + 5f;
-                if (visible) tvHint = "Crow detected. Hold still.";
+                if (visible && !tracker.HasTvLink) tvHint = "Crow detected. Hold still.";
                 client.AskTvMark((code, json) =>
                 {
                     if (!CurrentTv(attempt)) return;
                     attempt.existing = attempt.registering && code == 200 &&
                         TvSightings.TryRead(json, attempt.frame, null, false, out attempt.revision, out attempt.roomFromTv);
+                    if (attempt.registering && (code == 404 || code == 200 && !attempt.existing))
+                        retryTvFrame = null;
+                    if (attempt.registering && tracker.HasTvLink && (code == 404 ||
+                        code == 200 && (!attempt.existing || !tracker.HasTvRevision(attempt.revision))))
+                        tracker.ForgetTv();
                     lockedDisplay = code == 200 && !tracker.HasTvLink;
                     if (!visible)
                     {
-                        EndTv(lockedDisplay ? "Aim at the whole crow to align the TV." : null, 0);
+                        EndTv(RetryTv ? RetryHint : lockedDisplay ? "Aim at the whole crow to align the TV." : null, 0);
                         return;
                     }
                     if (!Open && attempt.existing && tracker.HasTvRevision(attempt.revision))
@@ -408,15 +434,7 @@ namespace ARPartyHorror.Haunt
                 if (!TvSightings.Upright(placement)) { EndTv("Hold the TV upright."); return; }
                 if (a.existing)
                 {
-                    if (!TvSightings.Agrees(placement, a.roomFromTv))
-                    {
-                        tracker.ForgetTv();
-                        EndTv("TV moved. Reset the picture and lock it again.");
-                        return;
-                    }
-                    tracker.ConfirmTv(client, a.revision, a.roomFromTv);
-                    lockedDisplay = false;
-                    EndTv("TV aligned.", 4f);
+                    CheckRegisteredTv(placement, a.roomFromTv, a.revision);
                     return;
                 }
                 client.RegisterTvMark(a.frame, a.revision, a.connection, placement, (code, _) =>
@@ -448,6 +466,7 @@ namespace ARPartyHorror.Haunt
                     return;
                 }
                 tracker.ConfirmTv(client, a.revision, at);
+                retryTvFrame = null;
                 Close(false);
             });
         }
@@ -484,7 +503,7 @@ namespace ARPartyHorror.Haunt
             EndTv(null, 0);
             joining = Walked && !scanAnew;
             refused = false;
-            step = LinedUp && !scanAnew && !launcherAtBreak ? Step.Ready : Step.Doorway;
+            step = LinedUp && !scanAnew && !launcherAtBreak && !RetryTv ? Step.Ready : Step.Doorway;
             opened = Time.unscaledTime;
             trouble = null;
             tooSmall = false;
