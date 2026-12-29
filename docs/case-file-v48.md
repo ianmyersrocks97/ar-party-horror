@@ -4,7 +4,7 @@
 
 Install [the v48 APK](../builds/android/haunt-p3-v48.apk) over v47 and start [Case File](../Start%20Haunt%20Case%20File.cmd). The launcher prints the LAN URL. On a clean host checkout build the host first with `npm run build` in `host` and put the APK in `builds/android`. APKs stay local. Use the same Wi-Fi for the PC and phones.
 
-For the optional desktop room, open `D:/hive-work/hx-gore-1229/client/WorldTree.local.html` in Chrome on the host PC, press **F8**, enter the code from the host console and select **Pair**. The room also works independently. Grab a limb, slice or fracture the dummy, try the crater tool on the block and drag over the floor. **Reset** releases debris. **F8** exits.
+The optional desktop room moved into the Troll OS sandbox on 29 Dec. Open `http://127.0.0.1:8765/?sandbox=1` in Chrome on the host PC, press **F7**, open **Gore physics** and choose **Spawn dummy**. Under **Pair with HAUNT**, enter the code from the host console and select **Pair**. It also works independently. Turn on **Grab** to pull a limb or drag over the floor, and use **Slice**, **Fracture** or **Carve** on the dummy and the block. **Clear & stop** ends it.
 
 ## Anchor the shop without a ruler
 
@@ -39,7 +39,7 @@ Example recorded from the Unity serializer, in right-handed room metres with Y u
 ## Build and checks
 
 * Android source `85cfd247`, Unity 2022.3.62f3, URP 14, AR Foundation 5.2. The source APK has a dirty suffix from existing XR simulation metadata. The output package is `com.horror.party.p3`, version code 48. Its signing certificate matches v47. The host download matched SHA-256 `BA99599498017315B49C99CF70060EA3E4A7FD78FD840F77E39C7365A56D1DDE`. Both v47 and v48 download routes worked.
-* Desktop branch `hx/gore-1229`, commit `69ef6592`. The offline HTML is a local build. 1,264 Unity EditMode, 455 host and 27 desktop tests passed. The cross-app test used the Unity event fixture on a simulated lead connection, the real host and the built desktop room in Chrome. A desktop impact came back to the phone socket.
+* Desktop room as tested for v48: commit `69ef6592`, since retired. The offline HTML is a local build. 1,264 Unity EditMode, 455 host and 27 desktop tests passed. The cross-app test used the Unity event fixture on a simulated lead connection, the real host and the built desktop room in Chrome. A desktop impact came back to the phone socket.
 * At 1280 × 720, Chrome averaged 60.0 FPS at rest and 57.4 FPS for 600 animation frames with ten fracture/reset cycles. P95 was 16.8 ms in that run. Separate whole-GPU samples ranged from 1,149 to 1,579 MiB including other apps. These samples cannot prove a hard 3 GiB ceiling or sustained 60 FPS.
 * The Unity 6 Render Graph path had a C# compile check only. The installed Unity 6 editor lacks Android support. AR Foundation 6.3 migration, iOS, live hand tracking and phone profiling remain unverified.
 
