@@ -124,6 +124,9 @@ namespace ARPartyHorror.Haunt
         public static bool MicRunning { get; private set; }
 
         private readonly DreadStateMachine fsm = new DreadStateMachine();
+        private readonly CaseDirector caseDirector = new CaseDirector();
+        private readonly CaseDirectorAssets caseAssets = new CaseDirectorAssets();
+        private bool directedBeat;
         private readonly RoomEar ear = new RoomEar();
         private readonly HashSet<int> handledCues = new HashSet<int>();
         private readonly System.Random rng = new System.Random();
@@ -205,6 +208,37 @@ namespace ARPartyHorror.Haunt
 
         private void OnDisable() { StopAllHorror(resetCycle: true); }
 
+        // Keep preparing during the 2D breaks. A disabled phone reports zero so the host can
+        // downgrade the plan for everyone without waiting for a timeout.
+        private bool TickCase(MinotaurView view, Camera cam, bool kid)
+        {
+            if (client == null || !client.IsCurrentSession(view) || client.Stopped || client.HostPaused) return false;
+            double now = Time.realtimeSinceStartupAsDouble;
+            if (!caseDirector.Read(view, client.JoinGeneration, client.StopGeneration, now)) return false;
+
+            bool enabled = !kid && mixer != null && mixer.isActiveAndEnabled;
+            int thermal = enabled ? (tracker != null ? tracker.DirectorTier : 1) : 0;
+            bool supported = false;
+            bool loaded = thermal == 0 || caseAssets.Ready(out supported);
+            int budget = caseDirector.Sample(Time.unscaledDeltaTime, thermal, supported);
+            if (loaded && caseDirector.ReportDue(client.JoinGeneration, client.StopGeneration, now))
+                client.SendDirectorReady(view, caseDirector.Revision, budget);
+
+            bool available = budget > 0 && cam != null && cam.isActiveAndEnabled && !client.ActionsPaused &&
+                !RoomScareLogic.Busy(view) && !AudioListener.pause &&
+                (scares == null || scares.Active == RoomScare.None);
+            string effect = caseDirector.Take(available, out bool reserve);
+            if (effect != null)
+            {
+                Vector3 door = effect == "knock" ? NearestDoorOrBehind(cam.transform.position, cam.transform.forward) : default;
+                bool occupied = (wallLife != null && wallLife.Active != WallScene.None) ||
+                    (room != null && (room.SpiritShowing || room.SurfaceShowing));
+                // Keep the currently visible scene. Shadow has an authored footfall fallback.
+                caseAssets.Play(effect, mixer, room, cam, door, occupied ? 1 : budget);
+            }
+            return reserve;
+        }
+
         private void OnDestroy()
         {
             Bind(null, null, null, null, null, null, null, null, null, null, null, null);
@@ -221,6 +255,7 @@ namespace ARPartyHorror.Haunt
             bool stoppedOrHostPaused = client != null && (client.Stopped || client.HostPaused);
             bool trackingPaused = client != null && client.ActionsPaused && !stoppedOrHostPaused;
             bool inRound = view != null && (view.phase == "R1" || view.phase == "R2" || view.phase == "R3");
+            directedBeat = TickCase(view, cam, kid);
 
             // Hide persistent room scars immediately during ALL-STOP, HostPaused, or lost tracking; restore when active.
             scars?.SetVisible(inRound && !stoppedOrHostPaused && !trackingPaused && !kid);
@@ -282,7 +317,7 @@ namespace ARPartyHorror.Haunt
                 lastPhotosTaken = scares.PhotosTaken;
                 polaroidResurfaceAt = now + 45f + (float)rng.NextDouble() * 25f;
             }
-            if (!kid && polaroidResurfaceAt > 0f && now >= polaroidResurfaceAt)
+            if (!kid && !directedBeat && polaroidResurfaceAt > 0f && now >= polaroidResurfaceAt)
             {
                 polaroidResurfaceAt = -1f;
                 scares?.ResurfaceMutatedPhoto(rng.Next(2) == 0 ? "IT WAS BEHIND YOU" : "IT MOVED IN THE PHOTO");
@@ -296,6 +331,18 @@ namespace ARPartyHorror.Haunt
                     if (!handledCues.Add(cue.id)) continue;
                     ExecuteHostCue(cue, eye, forward, cam.projectionMatrix, kid, view);
                 }
+            }
+
+            // Reserve the planned cue's window without muting private gameplay cues or resetting the cycle.
+            if (directedBeat)
+            {
+                ear.Stop();
+                MicRunning = false;
+                mixer.SetSilence(false);
+                mixer.SetPhantomFollower(false);
+                peripheral?.StopAll();
+                ClearUnreliableHud();
+                return;
             }
 
             // 2. Step peripheral phantoms & haunted ceiling baits.
@@ -624,6 +671,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnTurnedAway(Vector3 behindDir)
         {
+            if (directedBeat) return;
             Camera cam = tracker != null ? tracker.TrackedCamera : null;
             if (cam == null || mixer != null && mixer.KidMode) return;
             RoomScarKind kind = (RoomScarKind)rng.Next(3);
@@ -632,6 +680,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnBlackoutPeak()
         {
+            if (directedBeat) return;
             Camera cam = tracker != null ? tracker.TrackedCamera : null;
             if (cam == null || mixer != null && mixer.KidMode) return;
             Vector3 eye = cam.transform.position, fwd = cam.transform.forward;

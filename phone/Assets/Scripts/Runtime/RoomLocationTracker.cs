@@ -259,6 +259,15 @@ namespace ARPartyHorror
         private string lastTvFrame;
         internal bool NeedsTvAlignment => tvLink == null && LocalFrame != null && lastTvFrame == LocalFrame;
         private readonly TvThermalBudget tvBudget = new TvThermalBudget();
+        // Share Android's rate-limited headroom sample even in a room with no TV.
+        internal int DirectorTier
+        {
+            get
+            {
+                tvBudget.Available(Time.realtimeSinceStartup);
+                return tvBudget.DirectorTier;
+            }
+        }
         private readonly TvSwarm swarm = new TvSwarm();
         internal void ForgetTv()
         {
@@ -592,8 +601,8 @@ namespace ARPartyHorror
             RecordArCameraTransformPose();
             if (tvLink == null) return;
             if (TvTracking && tvBudget.Available(Time.realtimeSinceStartup) &&
-                tvLink.TrySwarm(LocalFrame, TrackingEpoch, Time.realtimeSinceStartupAsDouble, out int seed, out float seconds))
-                swarm.Show(arCamera, Layers.Shown * tvLink.Placement, Layers.Shown.m13, seed, seconds);
+                tvLink.TrySwarm(LocalFrame, TrackingEpoch, Time.realtimeSinceStartupAsDouble, out int seed, out float seconds, out int limit))
+                swarm.Show(arCamera, Layers.Shown * tvLink.Placement, Layers.Shown.m13, seed, seconds, limit);
             else swarm.Hide();
         }
 

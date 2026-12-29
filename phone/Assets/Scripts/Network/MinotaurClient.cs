@@ -42,6 +42,14 @@ namespace ARPartyHorror.Haunt
     [Serializable] public sealed class MinotaurStreamedMonsterPose { public string id; public string key; public string style; public int seq; public string b64; }
     [Serializable] public sealed class MinotaurMonsterPoses { public string roomId; public double serverTimeMs; public string engine; public MinotaurStreamedMonsterPose[] monsters; }
     [Serializable]
+    public sealed class CaseDirectorReady
+    {
+        [JsonProperty("revision")] public int revision;
+        [JsonProperty("stopGeneration")] public int stopGeneration;
+        [JsonProperty("budget")] public int budget;
+    }
+
+    [Serializable]
     public sealed class MinotaurPoseUpdatePayload
     {
         [JsonProperty("frameId")] public string frameId;
@@ -1848,6 +1856,17 @@ namespace ARPartyHorror.Haunt
                 rotation = new[] { rot.x, rot.y, rot.z, rot.w },
                 trackingState = "tracking",
                 timestampMs = (double)SeatStore.NowMs(),
+            });
+        }
+
+        // Capabilities only. Never attach raw sensors, private evidence or device identifiers.
+        internal void SendDirectorReady(MinotaurView view, int revision, int budget)
+        {
+            if (_socket == null || view != _view || !IsCurrentSession(view) || Stopped || HostPaused ||
+                view.stopGeneration != StopGeneration || revision <= 0 || budget < 0 || budget > 3) return;
+            _socket.Emit("directorReady", new CaseDirectorReady
+            {
+                revision = revision, stopGeneration = StopGeneration, budget = budget
             });
         }
 

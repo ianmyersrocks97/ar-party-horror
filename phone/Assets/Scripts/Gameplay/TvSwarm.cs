@@ -14,6 +14,14 @@ namespace ARPartyHorror.Haunt
             return v.Value is int i ? i : -1;
         }
 
+        public static int Limit(MinotaurView view)
+        {
+            if (!(view?.raw?["tvSwarm"] is JObject cue)) return 0;
+            if (cue["limit"] == null) return TvSwarmPaths.Capacity;
+            int n = Number(cue["limit"]);
+            return n == 50 || n == 100 || n == 200 ? n : 0;
+        }
+
         public static bool TryRead(MinotaurView view, string frame, string revision, int stop, double now,
             out int seed, out float seconds)
         {
@@ -71,7 +79,7 @@ namespace ARPartyHorror.Haunt
         float elapsed, last;
         bool failed;
 
-        public void Show(Camera camera, Matrix4x4 mark, float floorY, int id, float seconds)
+        public void Show(Camera camera, Matrix4x4 mark, float floorY, int id, float seconds, int limit)
         {
             if (failed || !camera || !camera.isActiveAndEnabled) return;
             try
@@ -108,7 +116,7 @@ namespace ARPartyHorror.Haunt
                 float next = last + Time.unscaledDeltaTime;
                 last = samples == 1 || seconds > next + .2f ? seconds :
                     Mathf.Max(last, Mathf.Min(seconds + .08f, Mathf.Lerp(next, seconds, .2f)));
-                int count = paths.Fill(mark, last, budget.Limit, matrices, floorY);
+                int count = paths.Fill(mark, last, Mathf.Min(limit, budget.Limit), matrices, floorY);
                 peak = Mathf.Max(peak, count);
                 if (count > 0) renderer.Draw(camera, matrices, count, last);
             }

@@ -20,6 +20,17 @@ namespace ARPartyHorror.Tests.EditMode
         static bool Allowed(MinotaurView view) => TvSwarmCue.TryRead(view, "f", "r", 3, 20.1, out _, out _);
 
         [Test]
+        public void HostCapIsOptionalOnLegacyHostsAndStrictOtherwise()
+        {
+            var view = Snapshot();
+            Assert.AreEqual(200, TvSwarmCue.Limit(view));
+            view.raw["tvSwarm"]["limit"] = 50;
+            Assert.AreEqual(50, TvSwarmCue.Limit(view));
+            view.raw["tvSwarm"]["limit"] = 201;
+            Assert.Zero(TvSwarmCue.Limit(view));
+        }
+
+        [Test]
         public void HostTimeIncludesTravelBetweenSnapshotsButExpiresOnSilence()
         {
             var view = Snapshot();

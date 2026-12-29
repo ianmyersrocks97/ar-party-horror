@@ -38,11 +38,12 @@ namespace ARPartyHorror.Haunt
 
         static bool Break(string value) => value == "BREATHER_1" || value == "BREATHER_2";
 
-        public bool TrySwarm(string currentFrame, int currentEpoch, double now, out int seed, out float seconds)
+        public bool TrySwarm(string currentFrame, int currentEpoch, double now, out int seed, out float seconds, out int limit)
         {
             seed = 0;
             seconds = 0;
-            return Current(currentFrame, currentEpoch) && !needsPose && !owner.ActionsPaused &&
+            limit = owner != null ? TvSwarmCue.Limit(owner.View) : 0;
+            return limit > 0 && Current(currentFrame, currentEpoch) && !needsPose && !owner.ActionsPaused &&
                 TvSwarmCue.TryRead(owner.View, frame, revision, owner.StopGeneration, now, out seed, out seconds);
         }
 
@@ -134,6 +135,7 @@ namespace ARPartyHorror.Haunt
     {
         float next, recovery;
         bool allowed;
+        public int DirectorTier { get; private set; }
         public bool Record(float now, int status, float headroom)
         {
             // Moderate throttling or a warming phone keeps the counter in 2D.
@@ -142,6 +144,8 @@ namespace ARPartyHorror.Haunt
                 status >= 0 && status < 2 && headroom >= 0f && headroom < .8f;
             if (!healthy) recovery = now + 30f;
             allowed = healthy && now >= recovery;
+            DirectorTier = status >= 3 ? 0 : status < 0 || !allowed ? 1 : float.IsNaN(headroom) ? 2 :
+                status == 0 && headroom < .6f ? 3 : 2;
             return allowed;
         }
 
@@ -155,7 +159,7 @@ namespace ARPartyHorror.Haunt
                 using (var version = new AndroidJavaClass("android.os.Build$VERSION"))
                 {
                     int api = version.GetStatic<int>("SDK_INT");
-                    if (api < 29) return false;
+                    if (api < 29) return Record(now, -1, float.NaN);
                     using (var player = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
                     using (var activity = player.GetStatic<AndroidJavaObject>("currentActivity"))
                     using (var power = activity.Call<AndroidJavaObject>("getSystemService", "power"))
