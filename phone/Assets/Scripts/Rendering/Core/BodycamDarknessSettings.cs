@@ -41,18 +41,18 @@ namespace ARPartyHorror.Haunt.Bodycam
         /// <summary>Maximum grain strength allowed when KidMode is enabled (light-grain clamp).</summary>
         public static float KidModeMaxGrainStrength = 0.045f;
 
-        public static float GrainStrength = 0.11f;
+        public static float GrainStrength = 0.036f;
         public static float GrainSize = 1.6f;          // pixels per grain cell
         public static float VignetteStrength = 0.55f;
-        public static float ScanlineStrength = 0.10f;
-        public static float MacroblockStrength = 0.35f; // 0..1 frequency of fake compression blocks
+        public static float ScanlineStrength = 0f;
+        public static float MacroblockStrength = 0f; // no visible compression grid in normal play
         public static float TrackingBandStrength = 0.5f;
 
         /// <summary>Subtle wide-angle bodycam barrel lens distortion (0 = off, typical 0.04..0.10).</summary>
         public static float BarrelDistortionStrength = 0.06f;
 
         /// <summary>Subtle horizontal analog chroma bleed strength (0 = off, typical 0.10..0.25).</summary>
-        public static float ChromaBleedStrength = 0.16f;
+        public static float ChromaBleedStrength = 0.035f;
 
         /// <summary>B2-19: keep baseline CA at 0.2-0.4; pulse above it on scares via PulseChroma.</summary>
         public static float ChromaBaseline = 0.3f;

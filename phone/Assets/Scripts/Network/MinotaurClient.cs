@@ -292,6 +292,12 @@ namespace ARPartyHorror.Haunt
         public event Action<MinotaurPartyPoses> PartyPosesReceived;
         public event Action<MinotaurPeerHeads> PeerHeadsReceived;
         public event Action<MinotaurMonsterPoses> MonsterPosesReceived;
+        public event Action<HiveGorePacket> GoreReceived;
+        internal void SendGore(HiveGorePacket packet)
+        {
+            if(_socket!=null && IsCurrentSession(_view) && !ActionsPaused)
+                _socket.Emit("gore_trigger",packet);
+        }
         public event Action<AtmosphereMessage> AtmosphereReceived;
         public event Action<string, MinotaurPackageHeader, bool> RoomPackageReady; // json, header, fromCache(304)
         public event Action<string> RoomPackageFailed;
@@ -449,6 +455,8 @@ namespace ARPartyHorror.Haunt
             _socket.OnUnityThread("partyPoses", r => { if (gen == _socketGeneration) { var p = SafeGet<MinotaurPartyPoses>(r); if (p != null) PartyPosesReceived?.Invoke(p); } });
             _socket.OnUnityThread("peerHeads", r => { if (gen == _socketGeneration) { var h = SafeGet<MinotaurPeerHeads>(r); if (h != null) PeerHeadsReceived?.Invoke(h); } });
             _socket.OnUnityThread("monsterPoses", r => { if (gen == _socketGeneration) { var mp = SafeGet<MinotaurMonsterPoses>(r); if (mp != null) { MonsterPoseStream.Ingest(mp); MonsterPosesReceived?.Invoke(mp); } } });
+            _socket.OnUnityThread("gore_trigger", r => { if(gen==_socketGeneration && !ActionsPaused)
+                GoreReceived?.Invoke(SafeGet<HiveGorePacket>(r)); });
             _socket.OnUnityThread("atmosphere", r => { if (gen == _socketGeneration) { var a = SafeGet<AtmosphereMessage>(r); if (a != null) AtmosphereReceived?.Invoke(a); } });
             _socket.OnUnityThread("forbiddenZoneWarning", r => { if (gen == _socketGeneration) { var f = SafeGet<MinotaurForbiddenZone>(r); if (f != null) ForbiddenZoneWarning?.Invoke(f); } });
             _socket.OnUnityThread("poseError", r =>

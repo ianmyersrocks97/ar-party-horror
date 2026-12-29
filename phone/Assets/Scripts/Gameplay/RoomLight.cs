@@ -182,9 +182,7 @@ namespace ARPartyHorror.Haunt
             Shader.SetGlobalVector(LampId, Vector4.zero);
             if (lamp != null) lamp.enabled = false;
             if (cameraManager == null) return;
-            // ARCore picks the light-probe mode for this set; phones that cannot do it fall back to the plain average.
-            cameraManager.requestedLightEstimation = LightEstimation.AmbientIntensity | LightEstimation.AmbientColor |
-                LightEstimation.AmbientSphericalHarmonics | LightEstimation.MainLightDirection | LightEstimation.MainLightIntensity;
+            cameraManager.requestedLightEstimation = HorrorLightEstimate.Requested;
             cameraManager.frameReceived += OnFrame;
         }
 
@@ -199,11 +197,7 @@ namespace ARPartyHorror.Haunt
             float? seen = RoomLightLogic.Level(light);
             if (seen.HasValue) { level = seen.Value; hasLight = true; }
             kelvin = RoomLightLogic.Kelvin(light) ?? kelvin;
-            if (light.ambientSphericalHarmonics.HasValue)
-            {
-                RenderSettings.ambientMode = AmbientMode.Custom;
-                RenderSettings.ambientProbe = light.ambientSphericalHarmonics.Value;
-            }
+            // HorrorLightEstimate owns RenderSettings. Never replace its attenuated SH with raw room light.
             if (!light.mainLightDirection.HasValue) return;
             Vector3 way = light.mainLightDirection.Value.normalized;
             float strength = Mathf.Clamp01(light.averageMainLightBrightness ?? 0.4f);

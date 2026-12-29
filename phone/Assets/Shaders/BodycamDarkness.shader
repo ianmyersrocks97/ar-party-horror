@@ -1,5 +1,5 @@
-// B2-19 Bodycam "Cursed Footage" - ONE fullscreen pass, O(1) per pixel (<= 3 texture fetches).
-// URP 14.0.x (Unity 2022.3), Blitter-style (Blit.hlsl Vert/_BlitTexture). GLES3 / Vulkan safe: no loops, no derivatives.
+// Bodycam and room relighting share one fullscreen material. Colour costs 1-3 taps.
+// Tracked high tiers also sample receiver depth and a single lamp shadow map.
 //
 // Order: subtle barrel warp + macroblock/band UV warp -> CA + horizontal chroma bleed (3 taps)
 //        -> synthetic darkness + flashlight -> ACES-ish grade -> genre tint -> vignette
@@ -24,6 +24,7 @@ Shader "Hidden/Haunt/BodycamDarkness"
 
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "Packages/com.unity.render-pipelines.core/Runtime/Utilities/Blit.hlsl"
+            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DeclareDepthTexture.hlsl"
 
             // Set from BodycamDarknessFeature every frame.
             float4 _HP0; // x time(s, wrapped)  y darkness   z flashlight intensity  w grain strength
@@ -38,6 +39,21 @@ Shader "Hidden/Haunt/BodycamDarkness"
             float4 _HauntDepthOn; // x depth on  y walking visibility floor (0.22 adult, 0.40 kid)
             float4x4 _HauntDisplayMatrix;
             TEXTURE2D_FLOAT(_HauntEnvDepth); SAMPLER(sampler_HauntEnvDepth);
+            TEXTURE2D_FLOAT(_HauntShadowMap); SAMPLER(sampler_HauntShadowMap);
+            TEXTURE2D_FLOAT(_HauntReceiverDepth); SAMPLER(sampler_HauntReceiverDepth);
+            float4x4 _HauntWorldToLamp;
+            float _HauntShadowOn;
+            float4 _HauntRelight, _HauntBulbPosition; // active, settled, proxy-only, reserved
+
+            float ShadowMatte(float3 world)
+            {
+                if (_HauntShadowOn < .5) return 1;
+                float3 p = mul(_HauntWorldToLamp,float4(world,1)).xyz;
+                float2 uv = .5 + p.xy / (max(p.z,.17)*.9326153); // 2*tan(25 degrees)
+                if (p.z < .17 || p.z > 8 || any(abs(uv-.5) >= .499)) return 1;
+                float z = SAMPLE_TEXTURE2D_LOD(_HauntShadowMap,sampler_HauntShadowMap,uv,0).r*8;
+                return 1-.78*smoothstep(.025,.075,p.z-z);
+            }
 
             // Dave Hoskins hash (no sin(): stable on mobile precision).
             float Hash13(float3 p3)
@@ -135,6 +151,7 @@ Shader "Hidden/Haunt/BodycamDarkness"
                 float flicker = 1.0 - _HP3.x * (0.5 + 0.5 * Hash13(float3(floor(t * 3.0), 1.0, 2.0)));
                 float depthReach = 1.0;
                 float depthFog = 1.0;
+                float receiver = 0;
                 if (_HP7.x > 0.5)
                 {
                     // Apply ARCore displayMatrix so portrait rotation/crop aligns depth pixels to the camera feed.
@@ -143,22 +160,62 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     if (rawDepth > 0.15 && rawDepth < 20.0)
                     {
                         float d = clamp(rawDepth, 0.2, 12.0);
+                        receiver = d;
                         depthReach = 1.0 / (1.0 + pow(d / max(_HP7.z, 1.2), 2.1));
                         depthFog = lerp(0.32, 1.0, exp(-_HP7.y * max(d - 1.35, 0.0)));
                     }
                 }
-                float lit = _HP5.x + _HP0.z * cone * flicker * depthReach * (1.0 - _HP5.x);
+                float stationary=0;
+                float bulb=0;
+                if (_HauntRelight.x > .5)
+                {
+                    float sceneZ=LinearEyeDepth(SampleSceneDepth(sampleUV),_ZBufferParams);
+                    if (_HauntRelight.z>.5)
+                        receiver=SAMPLE_TEXTURE2D(_HauntReceiverDepth,sampler_HauntReceiverDepth,sampleUV).r;
+                    // A nearer opaque asset is lit by its own material. Do not project
+                    // the monster's shadow back onto itself or the player's gear.
+                    float valid=step(.18,receiver)*step(receiver,8)*step(receiver-.065,sceneZ);
+                    float3 ray=ComputeWorldSpacePosition(sampleUV,.5,UNITY_MATRIX_I_VP)-_WorldSpaceCameraPos;
+                    ray/=max(.0001,-mul((float3x3)UNITY_MATRIX_V,ray).z);
+                    float3 world=_WorldSpaceCameraPos+ray*max(.18,receiver);
+                    // Derivatives before branching. Reject discontinuities at silhouettes and
+                    // keep some diffuse fill on noisy depth rather than introducing black edges.
+                    float3 dx=ddx(world),dy=ddy(world);
+                    float3 normal=SafeNormalize(cross(dx,dy));
+                    float reliable=1-smoothstep(.02,.08,max(length(dx),length(dy)));
+                    float3 facing=SafeNormalize(-ray);
+                    normal*=dot(normal,facing)<0?-1:1;
+                    float3 key=facing;
+                    if (_HauntShadowOn>.5)
+                    {
+                        float3 lamp=mul(_HauntWorldToLamp,float4(world,1)).xyz;
+                        key=SafeNormalize(mul(-lamp,(float3x3)_HauntWorldToLamp));
+                    }
+                    float cosine=saturate(dot(normal,key));
+                    float matte=ShadowMatte(world);
+                    float beam=smoothstep(.9063,.963,rsqrt(dot(ray,ray)));
+                    float diffuse=lerp(.82,.27+.73*cosine,reliable);
+                    cone=lerp(cone,beam*diffuse*matte,valid);
+                    // A weak, fixed room light above the scan origin. No additional shadow map.
+                    float3 toBulb=_HauntBulbPosition.xyz-world;
+                    float glow=.84+.11*sin(7.2*t)+.05*sin(11.5*t);
+                    bulb=valid*.16*glow*saturate(dot(normal,SafeNormalize(toBulb))) /
+                         (1+dot(toBulb,toBulb)) * _HauntBulbPosition.w;
+                    stationary=valid*_HauntRelight.y;
+                }
+                float lit = _HP5.x + bulb + _HP0.z * cone * flicker * depthReach * (1.0 - _HP5.x);
                 float walkFloor = max(0.20, _HauntDepthOn.y);
                 float gain = lerp(1.0, lit * depthFog, _HP0.y);
+                gain=lerp(gain,lerp(1,lit*depthFog,saturate(_HP0.y*1.135)),stationary);
                 gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y * depthReach; // slightly blown hot spot on nearby surfaces
-                float totalGain = max(gain * max(0.20, 1.0 - _HP6.y), walkFloor); // single floor on fog + blackout product (never < 0.20 / KidMode)
+                float totalGain = max(gain * max(0.20, 1.0 - _HP6.y), lerp(walkFloor,.115,stationary));
                 col *= totalGain;
 
                 // ---- bodycam grade: ACES-ish blown highlights, desaturate -------------------------------
                 float3 graded = AcesFilm(col * _HP3.z);
                 col = lerp(col, graded, _HP3.w);
                 float luma = dot(col, float3(0.299, 0.587, 0.114));
-                col = lerp(luma.xxx, col, _HP4.y);
+                col = lerp(luma.xxx, col, _HP4.y*(1-.13*stationary*(1-cone)));
 
                 // ---- genre tint hook ----------------------------------------------------------------------
                 col *= lerp(float3(1.0, 1.0, 1.0), _HTint.rgb, _HP5.z);

@@ -482,6 +482,7 @@ namespace ARPartyHorror
             origin.CameraFloorOffsetObject = offset;
             origin.CameraYOffset = 0;
             origin.RequestedTrackingOriginMode = XROrigin.TrackingOriginMode.Device;
+            HorrorLightEstimate.Install(rig, cameraManager, this);
             session = rig.AddComponent<ARSession>();
             session.matchFrameRateRequested = false;
             rig.AddComponent<ARAnchorManager>();

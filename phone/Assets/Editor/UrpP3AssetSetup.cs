@@ -54,12 +54,21 @@ namespace ARPartyHorror.Editor
             ConfigureArBackgroundFeature(arFeature);
             Shader bodycamShader = ConfigureBodycamDarknessFeature(bodycamFeature);
             EnsureFeatureOrder(rendererData, arFeature, bodycamFeature);
+            // Transparent blood volumes sample this frame's room depth.
+            rendererData.copyDepthMode = CopyDepthMode.AfterOpaques;
 
             rendererData.SetDirty();
             EditorUtility.SetDirty(rendererData);
             AssetDatabase.SaveAssets();
 
             UniversalRenderPipelineAsset urpAsset = EnsureUrpPipelineAsset(rendererData);
+            urpAsset.supportsCameraDepthTexture = true;
+            var lights = new SerializedObject(urpAsset);
+            lights.FindProperty("m_AdditionalLightsRenderingMode").intValue = (int)LightRenderingMode.PerPixel;
+            lights.FindProperty("m_AdditionalLightShadowsSupported").boolValue = false;
+            lights.FindProperty("m_MainLightShadowsSupported").boolValue = false;
+            lights.ApplyModifiedPropertiesWithoutUndo();
+            EditorUtility.SetDirty(urpAsset);
 
             GraphicsSettings.defaultRenderPipeline = urpAsset;
             QualitySettings.renderPipeline = urpAsset;
@@ -303,7 +312,7 @@ namespace ARPartyHorror.Editor
             SerializedProperty passEventProp = so.FindProperty("config.passEvent");
             if (passEventProp != null)
             {
-                passEventProp.intValue = (int)RenderPassEvent.AfterRenderingPostProcessing;
+                passEventProp.intValue = (int)RenderPassEvent.BeforeRenderingPostProcessing;
             }
 
             so.ApplyModifiedPropertiesWithoutUndo();

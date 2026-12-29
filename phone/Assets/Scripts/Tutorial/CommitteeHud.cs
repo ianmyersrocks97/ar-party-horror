@@ -29,12 +29,16 @@ namespace ARPartyHorror.Haunt.Tutorial
         private Button again, waive, replay;
         private RectTransform calibrationBar, scanBar;
         private Image veil;
+        private Text leftEye, rightEye, mouth;
+        private string guidance = "oov", reaction = "oov";
 
         public Canvas Canvas => canvas;
 
         public void Bind(TutorialStateMachine m, MinotaurClient c, AmbientLaneMixer a, PlayerCard playerCard)
         {
+            if (machine != null) machine.onLine.RemoveListener(Respond);
             machine = m;
+            if (machine != null) machine.onLine.AddListener(Respond);
             client = c;
             mixer = a;
             card = playerCard;
@@ -76,7 +80,11 @@ namespace ARPartyHorror.Haunt.Tutorial
             others.Keep(false, canvas, card, transform.root);
         }
 
-        private void OnDestroy() { ear.Dispose(); }
+        private void OnDestroy()
+        {
+            if (machine != null) machine.onLine.RemoveListener(Respond);
+            ear.Dispose();
+        }
         private void OnApplicationPause(bool paused) { if (paused) ear.Stop(); }
 
         private void ReadTap()
@@ -119,12 +127,14 @@ namespace ARPartyHorror.Haunt.Tutorial
             Show(memo, on && phase != TutorialPhase.CommitteeBriefing && machine.LensAge < 0f);
             Show(waive.gameObject, field);
             Show(replay.gameObject, free && !on && (card == null || !card.EditorOpen));
-            Show(comment, field && machine.CommentShowing && machine.Prank == null);
+            bool note = field && machine.CommentShowing && machine.Prank == null;
+            Show(comment, note);
             Show(listening.gameObject, ear.Running);
             DrawLens(machine.LensAge);
             if (!on) return;
 
             string problem = phase == TutorialPhase.RoomCalibration ? machine.Provider.Problem : null;
+            Portrait(problem != null ? "oo?" : note ? reaction : guidance);
             Show(again.gameObject, problem != null);
             Set(memoText, problem ?? machine.Instruction);
             Set(hint, problem == null ? Hint() : "");
@@ -181,6 +191,69 @@ namespace ARPartyHorror.Haunt.Tutorial
         private static void Show(GameObject thing, bool on) { if (thing.activeSelf != on) thing.SetActive(on); }
         private static void Set(Text text, string words) { if (text.text != words) text.text = words; }
 
+        // The voice ID also fires with audio disabled. A passing joke and the next
+        // objective can arrive together, so keep the two expressions separately.
+        private void Respond(string id)
+        {
+            switch (id)
+            {
+                case "briefing": guidance = reaction = "o^v"; break;
+                case "scan": guidance = "oo."; break;
+                case "item-1": guidance = "oov"; break;
+                case "item-2": guidance = "-o~"; break;
+                case "standby": guidance = "Oo!"; break;
+                case "item-3": guidance = "^ow"; break;
+                case "filing": guidance = "--."; break;
+                case "complete": guidance = "^^W"; break;
+                case "not-authorized": reaction = "><-"; break;
+                case "scan-assigned": reaction = "-o~"; break;
+                case "scan-corner": reaction = "oo~"; break;
+                case "scan-doorway": reaction = "^ov"; break;
+                default:
+                    if (id.EndsWith("-startled", System.StringComparison.Ordinal)) reaction = "OoO";
+                    else if (id.EndsWith("-calm", System.StringComparison.Ordinal)) reaction = "^^w";
+                    break;
+            }
+        }
+
+        private string expression;
+        private void Portrait(string face)
+        {
+            if (face == expression) return;
+            expression = face;
+            Set(leftEye, face[0].ToString());
+            Set(rightEye, face[1].ToString());
+            Set(mouth, face[2].ToString());
+        }
+
+        // Only Trollie's face uses ASCII. Each character gets an equal cell,
+        // independent of Roboto's glyph widths. No camera effect or gameplay HUD.
+        private void BuildPortrait()
+        {
+            var face = new GameObject("Trollie", typeof(RectTransform)).GetComponent<RectTransform>();
+            face.SetParent(header.transform, false);
+            B4Ui.Anchor(face, .023f, .045f, .213f, .955f);
+            string[] rows = { @" /\___/\ ", "<| o o |>", " |  v  | ", @"  \___/  " };
+            for (int row = 0; row < rows.Length; row++)
+            for (int col = 0; col < rows[row].Length; col++)
+            {
+                char glyph = rows[row][col];
+                if (glyph == ' ') continue;
+                bool eye = row == 1 && (col == 3 || col == 5);
+                bool lip = row == 2 && col == 4;
+                string label = eye ? (col == 3 ? "Left" : "Right") : lip ? "Mouth" : "Outline";
+                Text cell = B4Ui.MakeText(face, label, glyph.ToString(), 35, bold, TextAnchor.MiddleCenter,
+                    eye || lip ? Color.white : Lilac);
+                cell.supportRichText = false;
+                cell.raycastTarget = false;
+                PlayerCard.Fit(cell, 8);
+                B4Ui.Anchor(cell.rectTransform, (col-.16f)/9, 1-(row+1.10f)/4, (col+1.16f)/9, 1-(row-.10f)/4);
+                if (eye && col == 3) leftEye = cell;
+                if (eye && col == 5) rightEye = cell;
+                if (lip) mouth = cell;
+            }
+        }
+
         private void Build()
         {
             bold = Resources.Load<Font>("Badge/Roboto-Bold");
@@ -207,9 +280,11 @@ namespace ARPartyHorror.Haunt.Tutorial
             B4Ui.Anchor(safe, area.xMin / Screen.width, area.yMin / Screen.height, area.xMax / Screen.width, area.yMax / Screen.height);
 
             header = Panel(safe, "Letterhead", Ink, 0f, 0.915f, 1f, 1f).gameObject;
-            Write(header.transform, "Name", "MOM Inc.  //  Executive Haunt Committee", 38, bold, Color.white, TextAnchor.MiddleLeft, 0.05f, 0.46f, 0.97f, 0.92f);
-            Write(header.transform, "Matter", "Asset Onboarding", 30, plain, new Color(0.78f, 0.8f, 0.88f), TextAnchor.MiddleLeft, 0.05f, 0.08f, 0.6f, 0.46f);
+            BuildPortrait();
+            Write(header.transform, "Name", "Trollie  //  Shift Supervisor", 38, bold, Color.white, TextAnchor.MiddleLeft, 0.24f, 0.46f, 0.97f, 0.92f);
+            Write(header.transform, "Matter", "MOM Inc.  //  Onboarding", 30, plain, new Color(0.78f, 0.8f, 0.88f), TextAnchor.MiddleLeft, 0.24f, 0.08f, 0.6f, 0.46f);
             count = Write(header.transform, "Count", "", 30, bold, Lilac, TextAnchor.MiddleRight, 0.6f, 0.08f, 0.95f, 0.46f);
+            header.SetActive(false);
 
             memo = Panel(safe, "Memo", Paper, 0.04f, 0.105f, 0.96f, 0.255f).gameObject;
             Panel(memo.transform, "Edge", Violet, 0f, 0f, 0.012f, 1f);
@@ -221,7 +296,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             again.onClick.AddListener(() => machine.Provider.Retry());
 
             comment = Panel(safe, "Comment", Ink, 0.07f, 0.765f, 0.93f, 0.885f).gameObject;
-            Write(comment.transform, "Head", "COMMITTEE NOTE", 24, bold, Lilac, TextAnchor.MiddleLeft, 0.05f, 0.74f, 0.95f, 0.95f);
+            Write(comment.transform, "Head", "TROLLIE  //  COMMITTEE NOTE", 24, bold, Lilac, TextAnchor.MiddleLeft, 0.05f, 0.74f, 0.95f, 0.95f);
             commentText = Write(comment.transform, "Words", "", 38, plain, Color.white, TextAnchor.UpperLeft, 0.05f, 0.05f, 0.95f, 0.72f);
 
             calibration = Panel(safe, "Calibration", Paper, 0.12f, 0.5f, 0.88f, 0.62f).gameObject;

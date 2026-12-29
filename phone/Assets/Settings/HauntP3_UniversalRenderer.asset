@@ -57,7 +57,7 @@ MonoBehaviour:
   m_ShadowTransparentReceive: 1
   m_RenderingMode: 0
   m_DepthPrimingMode: 0
-  m_CopyDepthMode: 1
+  m_CopyDepthMode: 0
   m_AccurateGbufferNormals: 0
   m_IntermediateTextureMode: 1
 --- !u!114 &940369764575718018
@@ -74,7 +74,7 @@ MonoBehaviour:
   m_EditorClassIdentifier: 
   m_Active: 1
   config:
-    passEvent: 600
+    passEvent: 550
     shader: {fileID: 4800000, guid: 5555900d6a8b9c642810ef1dcdaeeb67, type: 3}
 --- !u!114 &5340732874859138277
 MonoBehaviour:

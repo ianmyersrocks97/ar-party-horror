@@ -1,15 +1,17 @@
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+#if HAUNT_URP_17
+using UnityEngine.Rendering.RenderGraphModule;
+#endif
 
 namespace ARPartyHorror.Haunt.Bodycam
 {
     /// <summary>
     /// B2-19 bodycam: ONE fullscreen pass (see Shaders/BodycamDarkness.shader). Add to the URP Renderer asset.
-    /// Targets URP 14.0.x (Unity 2022.3): RTHandle + Blitter API. Compiled only when the URP 14 package is present
-    /// (Haunt.Bodycam.Urp.asmdef defineConstraint HAUNT_URP_14), so it can never break a project without URP.
+    /// URP 14 uses an RTHandle and Blitter. URP 17 uses Render Graph with a single colour swap.
     ///
-    /// Pass order: the AR camera feed is drawn by ARBackgroundRendererFeature; this pass runs after post-processing
+    /// The AR background and transparent geometry are complete before this pass. Run before post-processing
     /// so it sees the final composited colour (feed + virtual hands/weapon) and darkens/grades all of it together.
     /// Leave URP Tonemapping = None (this pass owns the ACES curve). Keep Bloom HQ filtering OFF, no Motion Blur, no DoF.
     /// Camera shake is intentionally not implemented: in AR the phone's real hand shake is the shake.
@@ -19,7 +21,7 @@ namespace ARPartyHorror.Haunt.Bodycam
         [System.Serializable]
         public sealed class Config
         {
-            public RenderPassEvent passEvent = RenderPassEvent.AfterRenderingPostProcessing;
+            public RenderPassEvent passEvent = RenderPassEvent.BeforeRenderingPostProcessing;
             [Tooltip("Assign Hidden/Haunt/BodycamDarkness. A direct reference keeps it in the player build.")]
             public Shader shader;
         }
@@ -86,16 +88,69 @@ namespace ARPartyHorror.Haunt.Bodycam
             static readonly int DepthOnId = Shader.PropertyToID("_HauntDepthOn");
 
             readonly Material _mat;
+#if HAUNT_URP_14
             RTHandle _tmp;
+#endif
             float _lastTickTime = -1f;
 
             public BodycamPass(Material mat)
             {
                 _mat = mat;
                 profilingSampler = Sampler;
-                ConfigureInput(ScriptableRenderPassInput.Color);
+#if HAUNT_URP_17
+                // Request a sampleable colour target, without asking for a separate opaque-colour copy.
+                requiresIntermediateTexture = true;
+                ConfigureInput(ScriptableRenderPassInput.Depth);
+#else
+                ConfigureInput(ScriptableRenderPassInput.Color | ScriptableRenderPassInput.Depth);
+#endif
             }
 
+#if HAUNT_URP_17
+            sealed class PassData
+            {
+                public TextureHandle source, destination;
+                public BodycamPass pass;
+            }
+
+            public override void RecordRenderGraph(RenderGraph graph, ContextContainer frameData)
+            {
+                var resources = frameData.Get<UniversalResourceData>();
+                if (_mat == null || resources.isActiveTargetBackBuffer) return;
+                var source = resources.activeColorTexture;
+                var depth = resources.cameraDepthTexture;
+                if (!source.IsValid() || !depth.IsValid()) return;
+                var desc = graph.GetTextureDesc(source);
+                desc.name = "_HauntBodycamColor";
+                desc.clearBuffer = false;
+                desc.msaaSamples = MSAASamples.None;
+                desc.bindTextureMS = false;
+                var destination = graph.CreateTexture(desc);
+                using (var builder = graph.AddRasterRenderPass<PassData>("HauntBodycamDarkness", out var data, Sampler))
+                {
+                    data.pass = this;
+                    data.source = source;
+                    data.destination = destination;
+                    builder.UseTexture(source, AccessFlags.Read);
+                    builder.UseTexture(depth, AccessFlags.Read); // SampleSceneDepth uses URP's camera depth binding.
+                    builder.SetRenderAttachment(destination, 0, AccessFlags.WriteAll);
+                    builder.SetRenderFunc(static (PassData passData, RasterGraphContext context) =>
+                    {
+                        passData.pass.ApplySettings();
+                        RTHandle input = passData.source;
+                        var scale = input.useScaling ? input.rtHandleProperties.rtHandleScale : Vector4.one;
+                        var scaleBias = new Vector4(scale.x, scale.y, 0f, 0f);
+#if UNITY_6000_6_OR_NEWER
+                        if (context.GetTextureUVOrigin(in passData.source) != context.GetTextureUVOrigin(in passData.destination))
+                            scaleBias = new Vector4(scale.x, -scale.y, 0f, scale.y);
+#endif
+                        Blitter.BlitTexture(context.cmd, input, scaleBias, passData.pass._mat, 0);
+                    });
+                }
+                // Downstream post and final presentation consume this texture directly.
+                resources.cameraColor = destination;
+            }
+#else
             public override void OnCameraSetup(CommandBuffer cmd, ref RenderingData renderingData)
             {
                 var desc = renderingData.cameraData.cameraTargetDescriptor;
@@ -107,7 +162,22 @@ namespace ARPartyHorror.Haunt.Bodycam
             public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
             {
                 if (_mat == null || _tmp == null) return;
+                ApplySettings();
 
+                var cmd = CommandBufferPool.Get();
+                using (new ProfilingScope(cmd, Sampler))
+                {
+                    var source = renderingData.cameraData.renderer.cameraColorTargetHandle;
+                    Blitter.BlitCameraTexture(cmd, source, _tmp, _mat, 0); // camera colour -> tmp, filtered
+                    Blitter.BlitCameraTexture(cmd, _tmp, source);          // tmp -> camera colour
+                }
+                context.ExecuteCommandBuffer(cmd);
+                cmd.Clear();
+                CommandBufferPool.Release(cmd);
+            }
+#endif
+            void ApplySettings()
+            {
                 // Advance the pulse/dropout decay once per rendered frame (not once per camera).
                 float now = Time.unscaledTime;
                 if (_lastTickTime >= 0f && now > _lastTickTime) BodycamDarknessSettings.Tick(now - _lastTickTime);
@@ -150,32 +220,25 @@ namespace ARPartyHorror.Haunt.Bodycam
                     1f - Mathf.Clamp(BodycamDarknessSettings.RoomLight, 0f, 1.5f), 0f, 0f));
                 Texture depthTex = BodycamDarknessSettings.EnvironmentDepthTexture;
                 bool hasDepth = depthTex != null && BodycamDarknessSettings.HasDisplayMatrix;
-                Shader.SetGlobalTexture(EnvDepthId, hasDepth ? depthTex : Texture2D.blackTexture);
-                Shader.SetGlobalMatrix(DisplayMatrixId, hasDepth ? BodycamDarknessSettings.DisplayMatrix : Matrix4x4.identity);
-                Shader.SetGlobalVector(DepthOnId, new Vector4(hasDepth ? 1f : 0f, BodycamDarknessSettings.KidMode ? 0.40f : 0.22f, 0f, 0f));
+                // AR Foundation owns this external texture. Keep the bindings on the pass material
+                // so the graph need not opt out of culling or change global shader state.
+                _mat.SetTexture(EnvDepthId, hasDepth ? depthTex : Texture2D.blackTexture);
+                _mat.SetMatrix(DisplayMatrixId, hasDepth ? BodycamDarknessSettings.DisplayMatrix : Matrix4x4.identity);
+                _mat.SetVector(DepthOnId, new Vector4(hasDepth ? 1f : 0f, BodycamDarknessSettings.KidMode ? 0.40f : 0.22f, 0f, 0f));
                 _mat.SetVector(P7, new Vector4(
                     hasDepth ? 1f : 0f,
                     BodycamDarknessSettings.KidMode ? BodycamDarknessSettings.DepthFogDensity * 0.45f : BodycamDarknessSettings.DepthFogDensity,
                     Mathf.Max(1.2f, BodycamDarknessSettings.FlashlightRangeMeters),
                     BodycamDarknessSettings.KidMode ? BodycamDarknessSettings.FrostIntensity * 0.4f : BodycamDarknessSettings.FrostIntensity));
                 _mat.SetColor(PTint, tint);
-
-                var cmd = CommandBufferPool.Get();
-                using (new ProfilingScope(cmd, Sampler))
-                {
-                    var source = renderingData.cameraData.renderer.cameraColorTargetHandle;
-                    Blitter.BlitCameraTexture(cmd, source, _tmp, _mat, 0); // camera colour -> tmp, filtered
-                    Blitter.BlitCameraTexture(cmd, _tmp, source);          // tmp -> camera colour
-                }
-                context.ExecuteCommandBuffer(cmd);
-                cmd.Clear();
-                CommandBufferPool.Release(cmd);
             }
 
             public void Dispose()
             {
+#if HAUNT_URP_14
                 _tmp?.Release();
                 _tmp = null;
+#endif
             }
         }
     }

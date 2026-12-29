@@ -101,6 +101,12 @@ namespace ARPartyHorror.Haunt
         public static bool Paused;
 
         private Transform model;
+        // Cache only the sculpt renderers, before adding its contact quad.
+        internal Renderer[] LampParts { get; private set; }
+        internal bool CastsLampShadow => model && !embedded && !veiled && form>.1f && isActiveAndEnabled;
+        float lampHeight, lampSeed;
+        internal Vector4 LampPose => new Vector4(lampHeight,slump,Posture==MonsterPosture.CrouchedPeek?1:0,
+            .025f*Mathf.Sin((age+lampSeed)*.9f)*(1-slump));
         private GameObject contactShadow;
         private Material material, shadowMat;
         private MonsterSkeletonRig skeletonRig;
@@ -256,6 +262,9 @@ namespace ARPartyHorror.Haunt
             }
             hasLastModelPos = false;
             moveSpeed = 0f;
+            LampParts = model.GetComponentsInChildren<Renderer>(true);
+            lampHeight = IsRigged ? 0 : sculptHeight;
+            lampSeed = (GetInstanceID() & 1023) * (17f/1024f);
             BuildContactShadow(look.height);
             Apply();
             return true;
@@ -293,7 +302,7 @@ namespace ARPartyHorror.Haunt
             contactShadow.transform.localScale = new Vector3(diameter, diameter, 1f);
         }
 
-        private void OnEnable() { form = 0f; }
+        private void OnEnable() { form = 0f; FlashlightShadows.Join(this); }
 
         /// <summary>
         /// Feet on <paramref name="floor"/>, facing the player. It never stands inside the player: anyone closer than arm's length
@@ -354,7 +363,7 @@ namespace ARPartyHorror.Haunt
         }
 
         private void Leave() { goal = null; Standing.Remove(this); }
-        private void OnDisable() { Leave(); }
+        private void OnDisable() { FlashlightShadows.Leave(this); Leave(); }
 
         private void LateUpdate() { Advance(Paused ? 0f : Time.unscaledDeltaTime); }
 
@@ -453,6 +462,7 @@ namespace ARPartyHorror.Haunt
         {
             Leave();
             Key = null;
+            LampParts = null;
             Stunned = Alert = veiled = embedded = false;
             form = slump = 0f;
             if (model != null) Kill(model.gameObject);

@@ -119,6 +119,7 @@ namespace ARPartyHorror.Haunt
         private readonly HauntBoxes boxes = new HauntBoxes();
         private readonly List<string> gone = new List<string>();
         private object readFrom;
+        private HiveGoreBridge gore;
         private Vector3 middle;
 
         private void OnEnable()
@@ -126,10 +127,14 @@ namespace ARPartyHorror.Haunt
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (tracker == null) tracker = FindObjectOfType<RoomLocationTracker>();
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
+            if(client) gore=new HiveGoreBridge(client);
         }
 
         private void OnDisable()
         {
+            gore?.Dispose();
+            gore=null;
+            readFrom=null;
             foreach (Slot slot in slots) Hide(slot);
             HideProps();
             boxes.Hide();
@@ -138,6 +143,7 @@ namespace ARPartyHorror.Haunt
         private void LateUpdate()
         {
             MinotaurView view = client != null ? client.View : null;
+            var prior=readFrom as MinotaurView;
             MonsterBody.Paused = client != null && (client.Stopped || client.HostPaused);
             if (!ReferenceEquals(readFrom, view))
             {
@@ -153,6 +159,19 @@ namespace ARPartyHorror.Haunt
 
             Camera camera = tracker != null ? tracker.TrackedCamera : null;
             bool show = camera != null && Located();
+            gore?.Tick(view,tracker,camera,show);
+            if(show && gore!=null && prior!=null && view!=null && !ReferenceEquals(prior,view) &&
+               prior.joinGeneration==view.joinGeneration && prior.raw?["goreWindow"] is JValue epoch &&
+               epoch.Type==JTokenType.String && JToken.DeepEquals(epoch,view.raw?["goreWindow"]) &&
+               prior.raw?["haunt"]?["enemies"] is JArray before && view.raw?["haunt"]?["enemies"] is JArray after)
+            {
+                foreach(Slot s in slots)
+                {
+                    if(s.id==null || !s.body || !s.owner.activeSelf) continue;
+                    var hit=HiveGoreBridge.Transition(FindEnemy(before,s.id),FindEnemy(after,s.id));
+                    if(hit!=null) gore.Hit(s.body,hit);
+                }
+            }
             foreach (Slot slot in slots)
                 if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
             if (!show) { HideProps(); boxes.Hide(); PlaySpace.Hide(); return; }
@@ -184,6 +203,11 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        static JObject FindEnemy(JArray list,string id)
+        {
+            foreach(var enemy in list) if(enemy is JObject obj && (string)obj["id"]==id) return obj;
+            return null;
+        }
         private string askedFrame;
         private float nextAsk;
 

@@ -56,6 +56,8 @@ Shader "Hidden/Haunt/Monster"
             // The real room, set for every monster by RoomLight.cs. All zero (editor pictures, no AR) means "as painted".
             float4 _HauntRoom;     // rgb: light colour and level minus one   w: fog per metre
             float4 _HauntLamp;     // xyz: direction the strongest real light travels   w: strength
+            float4 _HauntRoomLight; // rgb: dim ambient irradiance   w: live environment probe weight
+            TEXTURECUBE(_HauntRoomProbe); SAMPLER(sampler_HauntRoomProbe);
 
             struct Attributes { float3 p : POSITION; float3 n : NORMAL; float4 c : COLOR; float2 uv0 : TEXCOORD0; float2 uv1 : TEXCOORD1; };
             struct Varyings
@@ -204,6 +206,12 @@ Shader "Hidden/Haunt/Monster"
                 half rim = pow(1.0 - saturate(dot(bn, view)), 3.5);
                 col += rim * half3(0.10, 0.15, 0.19) * ao;
                 col += albedo * saturate(dot(bn, -_HauntLamp.xyz)) * _HauntLamp.w * ao;   // the lit side matches the furniture
+                col += albedo * _HauntRoomLight.rgb * ao;
+                UNITY_BRANCH if (_HauntRoomLight.w > 0.0 && wet > 0.04)
+                {
+                    half3 reflection = SAMPLE_TEXTURECUBE_LOD(_HauntRoomProbe, sampler_HauntRoomProbe, reflect(-view, bn), 0).rgb;
+                    col += saturate(reflection) * (_HauntRoomLight.w * saturate(wet) * (0.38 + 0.62 * rim) * ao);
+                }
                 col *= 1.0 + _HauntRoom.rgb;
                 col = lerp(half3(0.035, 0.040, 0.045), col, exp(-_HauntRoom.w * length(GetCameraPositionWS() - i.ws)));
                 col += _Alert * (rim * 1.4 + 0.10) * half3(1.0, 0.10, 0.04);

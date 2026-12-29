@@ -1,0 +1,8 @@
+David Arayan, EzySlice (MIT). See LICENSE.txt.
+https://github.com/DavidArayan/ezy-slice/tree/073efdcaf595a25f1086bdc5b7a23335a80a6755/EzySlice
+
+Runtime .cs files only. No examples, assets, metadata or SlicerExtensions.
+Trailing whitespace removed. Triangulator's comparer returns zero for equal
+coordinates so duplicated edge intersections sort correctly on Mono/IL2CPP.
+Slicer.Slice(Mesh, ...) keeps ownership of both hulls in the pool and avoids
+SliceInstantiate allocating extra renderers and GameObjects on each hit.
