@@ -155,6 +155,19 @@ test('TV scale locks a stationary 22 cm mark and invalidates it on display or sc
     await page.getByRole('slider').press('ArrowLeft');
     const revision = await measure();
     assert.ok(await card.isHidden());
+    await page.getByRole('heading', { name:'Aim at the crow' }).waitFor();
+    await page.getByText(/tap ROOM READY/).waitFor();
+    const initialCrow = await mark.boundingBox();
+    setPhase('PREP');
+    await page.getByText(/Prep alignment needs v51/).waitFor();
+    pause(true);
+    await page.getByText('Alignment paused', { exact:true }).waitFor();
+    pause(false);
+    setPhase('R1');
+    await page.getByRole('heading', { name:'TV alignment closed' }).waitFor();
+    assert.ok(await page.getByText(/Waiting for the lead phone/).isHidden());
+    assert.deepEqual(await mark.boundingBox(), initialCrow);
+    setPhase('LOBBY');
     await page.getByText(/tap ROOM READY/).waitFor();
     const registerLead = revision => fetch(base + '/api/rooms/test/tv-mark', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -203,11 +216,13 @@ test('TV scale locks a stationary 22 cm mark and invalidates it on display or sc
     await invalidate(() => page.setViewportSize({ width: 1320, height: 760 }));
     await scene('code');
     await page.emulateMedia({ reducedMotion:'reduce' });
-    assert.equal((await registerLead(await measure())).status, 204);
+    const second = await measure();
     // A host can start with an older or manual player still waiting on the
     // roster. Explicit fallback must remain reachable throughout that game.
     setPhase('PREP');
-    await page.getByRole('heading', { name:'The haunt is live' }).waitFor();
+    await page.getByText(/Prep alignment needs v51/).waitFor();
+    assert.equal((await registerLead(second)).status, 204);
+    await page.getByRole('heading', { name:'Line up the phones' }).waitFor();
     assert.ok(await fallback.isVisible());
     pause(true);
     await page.getByRole('heading', { name:'Haunt paused' }).waitFor();

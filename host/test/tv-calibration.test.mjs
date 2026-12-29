@@ -308,6 +308,40 @@ test('only a freshly tracked scanner can bind one TV pose, separately from peer 
   assert.equal((await player(host, fresh)).status, 409);
 });
 
+test('a lead looking at a locked crow in PREP can register with a fresh socket, then registration closes at R1', async t => {
+  const { room, display, player, calibrate, ready } = await fixture(t);
+  const lead = await room.join('Lead'), guest = await room.join('Guest');
+  assert.equal((await player(lead, floor, 'scan')).status, 200);
+  const pose = await calibrate();
+  const request = { ...pose, connection: lead.sid };
+  await lead.phase('begin', 'PREP');
+  await aim(room, lead, AWAY);
+  assert.equal((await (await display()).json()).registrationOpen, true);
+  assert.equal((await (await player(lead)).json()).canRegister, true);
+  assert.equal((await player(guest, { ...pose, connection: guest.sid })).status, 403);
+  assert.equal((await player(lead, { ...pose, connection: guest.sid })).status, 409);
+  assert.equal((await player(lead, pose)).status, 409);
+  room.now += 2001;
+  assert.equal((await player(lead, request)).status, 409);
+  await aim(room, lead, AWAY);
+  await lead.phase('allStop', 'STOPPED');
+  assert.equal((await (await display()).json()).registrationOpen, false);
+  assert.equal((await player(lead, request)).status, 409);
+  await lead.phase('resume', 'PREP');
+  for (const phone of [lead, guest]) await aim(room, phone, AWAY);
+  assert.equal((await player(lead, request)).status, 204);
+  assert.equal((await ready(guest, pose)).status, 204);
+  const state = await (await display()).json();
+  assert.deepEqual([state.registered, state.readyCount, state.morph], [true, 2, true]);
+  await lead.phase('start', 'R1');
+  assert.equal((await ready(guest, pose)).status, 409);
+  const next = await calibrate();
+  await aim(room, lead, AWAY);
+  assert.equal((await (await display()).json()).registrationOpen, false);
+  assert.equal((await (await player(lead)).json()).canRegister, false);
+  assert.equal((await player(lead, { ...next, connection: lead.sid })).status, 409);
+});
+
 test('TV waits for all current connections, preserves the roster through disconnects, and morphs only once', async t => {
   const { room, display, player, calibrate, ready } = await fixture(t);
   const lead = await room.join('Lead'), guest = await room.join('Guest');
@@ -384,8 +418,8 @@ test('only the local PC can approve a fallback, without granting a shop lock to 
   assert.equal((await ready(guest, pose)).status, 409);
   await lead.phase('begin', 'PREP');
   await guest.pose(guest.last.you.nodeId);
-  assert.equal((await ready(guest, pose)).status, 409);
   await lead.phase('allStop', 'STOPPED');
+  assert.equal((await ready(guest, pose)).status, 409);
   assert.equal((await fallback(pose.revision)).status, 409);
   assert.equal((await (await player(guest)).json()).paused, true);
   assert.equal((await (await display()).json()).paused, true);

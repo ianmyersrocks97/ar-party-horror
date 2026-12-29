@@ -249,19 +249,44 @@ function show(state) {
   fallback.hidden = !registered || morph || phase === 'END';
   fallback.disabled = paused || owner.approving;
   const shop = phase === 'BREATHER_1' || phase === 'BREATHER_2';
-  el('title').textContent = paused ? 'Haunt paused' : shop ? 'The shop is open' : phase === 'END' ? 'Night ended' :
-    phase !== 'LOBBY' ? 'The haunt is live' : !registered ? 'Show the lead phone' :
-    !emblem ? 'Line up the phones' : 'The room is ready';
-  el('guide').textContent = paused ? 'Wait for the host to resume.' :
-    shop ? 'Tap SHOP, then 3D SHOP if available. Aim at the crow. Browse with PREV and NEXT, then tap BUY. Return with 2D SHOP.'
-    : phase === 'END' ? 'Return to the lobby on your phone to play again.'
-    : phase !== 'LOBBY' ? 'Keep the picture in place. Follow the round on your phone.'
-    : emblem ? 'Keep the picture in place. Use the join code if another player arrives.'
-    : registered
-    ? 'In the lobby, tap JOIN ROOM or ROOM READY on each phone. Aim at the whole picture from an arm’s length away.'
-    : 'On the phone that scanned the floor, tap ROOM READY in the lobby. Start an arm’s length away. Keep all four edges visible and hold steady.';
-  const status = !registered ? 'Waiting for the lead phone' :
-    readyCount + ' / ' + participantCount + ' phones aligned' + (morph && readyCount < participantCount ? ' · 2D available' : '');
+  // An older host may still serve this page but only accept lobby registration.
+  const open = state.registrationOpen ?? (phase === 'LOBBY' && !paused);
+  let title, guide, status;
+  if (paused) {
+    title = 'Haunt paused';
+    guide = 'Wait for the host to resume before aligning the TV.';
+    status = 'Alignment paused';
+  } else if (phase === 'END') {
+    title = 'Night ended';
+    guide = 'Return to the lobby on your phone to play again.';
+    status = 'Alignment closed';
+  } else if (!registered && !open) {
+    title = 'TV alignment closed';
+    guide = 'Use the 2D shop this game. Return to the lobby to align the TV.';
+    status = 'TV not aligned';
+  } else if (!registered) {
+    title = 'Aim at the crow';
+    guide = 'Use the phone that scanned the floor. Hold the whole crow picture steady in view from an arm’s length away. ' +
+      (phase === 'PREP' ? 'Prep alignment needs v51 or later.' : 'On older builds, tap ROOM READY first.');
+    status = 'Waiting for the lead phone';
+  } else {
+    status = readyCount + ' / ' + participantCount + ' phones aligned' + (morph && readyCount < participantCount ? ' · 2D available' : '');
+    if (shop) {
+      title = 'The shop is open';
+      guide = 'Tap SHOP, then 3D SHOP if available. Aim at the crow. Browse with PREV and NEXT, then tap BUY. Return with 2D SHOP.';
+    } else if (!open) {
+      title = 'The haunt is live';
+      guide = 'Keep the picture in place. Follow the round on your phone.';
+    } else if (emblem) {
+      title = 'The room is ready';
+      guide = 'Keep the picture in place. Use the join code if another player arrives.';
+    } else {
+      title = 'Line up the phones';
+      guide = 'On each remaining phone, tap JOIN ROOM if needed. Aim at the whole crow picture and hold steady.';
+    }
+  }
+  el('title').textContent = title;
+  el('guide').textContent = guide;
   if (statusText.textContent !== status) statusText.textContent = status;
 }
 restore.onclick = () => {

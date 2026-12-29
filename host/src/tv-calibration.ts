@@ -68,15 +68,18 @@ export function registerTvCalibration(app: Express, room: Room) {
     return { morph, phase, paused: phase === 'STOPPED' || room.paused() };
   }
 
-  // A rejoined seat can confirm the existing layout at a break. Only the
-  // lobby can establish the shared pose that the other phones will use.
+  function registrationOpen({ phase, paused } = state()): boolean {
+    return !paused && (phase === 'LOBBY' || phase === 'PREP');
+  }
+
+  // At a break seats can only confirm the existing pose.
   function canConfirm(): boolean {
-    const { phase, paused } = state();
-    return !paused && (phase === 'LOBBY' || phase === 'BREATHER_1' || phase === 'BREATHER_2');
+    const current = state();
+    return registrationOpen(current) || (!current.paused && (current.phase === 'BREATHER_1' || current.phase === 'BREATHER_2'));
   }
 
   function registrationEye(id: string) {
-    return room.phase() === 'LOBBY' && !room.paused() ? room.alignedPosition(id) : undefined;
+    return registrationOpen() ? room.alignedPosition(id) : undefined;
   }
 
   function checkRoster() {
@@ -137,7 +140,8 @@ export function registerTvCalibration(app: Express, room: Room) {
   function status(res: Response): void {
     const leadReady = checkLead();
     res.json({ revision: null, artwork: null, widthMeters: null, layout: null, ...display,
-      frameId: room.frame(), registered: mark !== null, leadReady, ...checkRoster(), ...state() });
+      frameId: room.frame(), registered: mark !== null, leadReady, registrationOpen: registrationOpen(),
+      ...checkRoster(), ...state() });
   }
 
   app.post('/api/rooms/:roomId/tv-ready', (req, res) => {
@@ -191,7 +195,10 @@ export function registerTvCalibration(app: Express, room: Room) {
     const connected = room.connections();
     const connection = connected.get(by);
     if (!connection) { res.sendStatus(401); return; }
-    if (reported !== undefined && reported !== connection) { res.sendStatus(409); return; }
+    // New PREP registrations always need the live socket. Keep legacy lobby clients compatible.
+    if (reported !== connection && (reported !== undefined || room.phase() !== 'LOBBY')) {
+      res.sendStatus(409); return;
+    }
     mark = candidate;
     for (const id of connected.keys()) participants.add(id);
     // v38 can still publish a shared pose. Without a socket-bound report it
