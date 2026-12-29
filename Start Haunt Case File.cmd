@@ -4,6 +4,7 @@ cd /d "%~dp0host" || exit /b 1
 set "HOST=0.0.0.0"
 set "PORT=3100"
 set "HAUNT_CASE_FILE=1"
+if not defined HAUNT_GORE set "HAUNT_GORE=1"
 if not defined HAUNT_TV set "HAUNT_TV=1"
 if not defined HAUNT_SWARM set "HAUNT_SWARM=1"
 if not defined HAUNT_DIRECTOR set "HAUNT_DIRECTOR=1"

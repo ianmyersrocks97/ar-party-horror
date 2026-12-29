@@ -1,5 +1,6 @@
 import { ATMOSPHERE_EFFECTS, LightSampleSchema, createAtmosphere, type AtmosphereEffect } from './atmosphere.js';
 import { registerTvCalibration } from './tv-calibration.js';
+import { createGoreBridge } from './gore-bridge.js';
 import crypto from 'node:crypto';
 import { existsSync } from 'node:fs';
 import { createServer, type Server as HttpServer } from 'node:http';
@@ -1176,6 +1177,11 @@ export function registerUnifiedHaunt(
     return [hauntRevision, activePackage.mapRevision, haunt.getPhase(), getHauntStopGeneration()].join(':');
   }
 
+  const gore = process.env.HAUNT_GORE === '1' ? createGoreBridge(io,
+    () => !night.kid && !haunt.isHostPaused() && ['R1','R2','R3'].includes(haunt.getPhase()) && joinedClientsCount()>0
+      ? poseScope() : null,
+    () => [...sessions.values()].flatMap(s=>s.socket?.connected ? [s.socket] : [])) : undefined;
+
   const motionBricks = new MotionBricksBridge({
     enabled: options.motionBricks,
     motionBricksRoot: options.motionBricksRoot,
@@ -1552,6 +1558,8 @@ export function registerUnifiedHaunt(
       investigation,
       caseDirector: directorView(rawSnap, investigation?.mode === 'recap' ? investigation.correct : undefined),
       caseEcho: director?.echoView(),
+      goreWindow: gore?.sync() ?? undefined,
+      goreLead: gore && !night.kid && playerId===haunt.getHost() ? true : undefined,
       tvSwarm: swarmCue(playerId, socket),
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
@@ -1594,6 +1602,7 @@ export function registerUnifiedHaunt(
   }
 
   function broadcastSnapshots(force = false): void {
+    gore?.sync();
     if (director && !joinedClientsCount()) director.empty();
     for (const entry of clients.values()) sendSnapshot(entry, force);
   }
@@ -3169,6 +3178,11 @@ export function registerUnifiedHaunt(
         }
       }
       broadcastSnapshots(!isWave13(hauntType));
+    });
+
+    if (gore) socket.on('gore_trigger', (raw: unknown) => {
+      if (entry?.joined && !entry.superseded && sessions.get(entry.playerId)?.socket === socket &&
+          entry.playerId === haunt.getHost()) gore.phone(socket,raw);
     });
 
     socket.on('directorReady', (raw: unknown) => {
