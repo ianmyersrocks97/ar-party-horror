@@ -172,6 +172,7 @@ namespace ARPartyHorror.Haunt
         public int tributesTarget;
         public List<MinotaurOffering> offerings = new List<MinotaurOffering>();
         public JObject raw;               // full snapshot for anything not mapped here
+        public double receivedAt;         // phone monotonic clock, never accepted from the wire
         /// <summary>The client's <see cref="MinotaurClient.JoinGeneration"/> when this snapshot arrived. Private per-viewer data (e.g. the Demon whisper) is only valid while this still equals the client's current generation.</summary>
         public int joinGeneration;
     }
@@ -670,6 +671,7 @@ namespace ARPartyHorror.Haunt
                 v.joinGeneration = ++_joinGeneration;
                 _lastPoseSentAt = -999f;
             }
+            v.receivedAt = Time.realtimeSinceStartupAsDouble;
             _view = v;
             ReconcileTracking(v);
             if (!string.IsNullOrEmpty(v.hostId)) _isHost = v.hostId == _playerId;

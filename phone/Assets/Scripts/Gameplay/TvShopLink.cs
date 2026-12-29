@@ -38,6 +38,14 @@ namespace ARPartyHorror.Haunt
 
         static bool Break(string value) => value == "BREATHER_1" || value == "BREATHER_2";
 
+        public bool TrySwarm(string currentFrame, int currentEpoch, double now, out int seed, out float seconds)
+        {
+            seed = 0;
+            seconds = 0;
+            return Current(currentFrame, currentEpoch) && !needsPose && !owner.ActionsPaused &&
+                TvSwarmCue.TryRead(owner.View, frame, revision, owner.StopGeneration, now, out seed, out seconds);
+        }
+
         public bool CanShow(MinotaurClient client, string currentFrame, int currentEpoch) =>
             client == owner && Current(currentFrame, currentEpoch) && !client.ActionsPaused &&
             Break(verifiedPhase) && client.View.phase == verifiedPhase && stop == client.StopGeneration &&

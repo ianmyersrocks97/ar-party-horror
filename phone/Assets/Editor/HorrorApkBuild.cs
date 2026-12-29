@@ -103,7 +103,10 @@ public static class HorrorApkBuild
     public static void BuildP3()
     {
         EnsureUrpReadinessForP3();
-        const int version = 39;
+        var brood = AssetDatabase.LoadAssetAtPath<Material>("Assets/Resources/HauntTvSwarmPaint.mat");
+        if (!brood || !brood.enableInstancing || !brood.shader || brood.shader.name != "Hidden/Haunt/TvSwarm")
+            throw new InvalidOperationException("Missing instanced Ash Widow material for the P3 Android build.");
+        const int version = 40;
         var root = RepoRoot();
         string sha = Git(root, "rev-parse --short HEAD");
         string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";

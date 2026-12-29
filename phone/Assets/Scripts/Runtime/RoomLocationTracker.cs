@@ -259,8 +259,10 @@ namespace ARPartyHorror
         private string lastTvFrame;
         internal bool NeedsTvAlignment => tvLink == null && LocalFrame != null && lastTvFrame == LocalFrame;
         private readonly TvThermalBudget tvBudget = new TvThermalBudget();
+        private readonly TvSwarm swarm = new TvSwarm();
         internal void ForgetTv()
         {
+            swarm.Dispose();
             tvLink?.Retire();
             tvLink = null;
         }
@@ -588,6 +590,11 @@ namespace ARPartyHorror
         private void LateUpdate()
         {
             RecordArCameraTransformPose();
+            if (tvLink == null) return;
+            if (TvTracking && tvBudget.Available(Time.realtimeSinceStartup) &&
+                tvLink.TrySwarm(LocalFrame, TrackingEpoch, Time.realtimeSinceStartupAsDouble, out int seed, out float seconds))
+                swarm.Show(arCamera, Layers.Shown * tvLink.Placement, Layers.Shown.m13, seed, seconds);
+            else swarm.Hide();
         }
 
         private void OnBeforeRenderRecordPose()
