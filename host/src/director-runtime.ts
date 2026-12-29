@@ -2,6 +2,9 @@ import { spawn } from 'node:child_process';
 import { existsSync } from 'node:fs';
 import { setTimeout as delay } from 'node:timers/promises';
 
+let warming = false;
+export function plannerWarming() { return warming; }
+
 // A private local-only Ollama process for the Case File launcher. A user-specified
 // existing server has no executable configured and is never managed here.
 export function startDirectorRuntime() {
@@ -12,6 +15,7 @@ export function startDirectorRuntime() {
   if (!models || !existsSync(exe) || !existsSync(models) || model !== 'qwen3:1.7b' ||
       !port || !/^[1-9]\d{3,4}$/.test(port) || Number(port) > 65535) return;
   const host = '127.0.0.1:' + port;
+  warming = true;
   const controller = new AbortController();
   const child = spawn(exe, ['serve'], {
     stdio: 'ignore', windowsHide: true, env: {
@@ -21,6 +25,7 @@ export function startDirectorRuntime() {
   });
   let closed = false;
   function retire() {
+    warming = false;
     if (!closed) console.warn('[Case File] Local planner unavailable. Using authored scenes.');
     closed = true;
     controller.abort();
@@ -43,6 +48,7 @@ export function startDirectorRuntime() {
         if (!r.ok) { await r.body?.cancel(); break; }
         const body = await r.json() as { done?: boolean };
         if (body?.done && !closed) {
+          warming = false;
           process.env.HAUNT_DIRECTOR_MODEL = model;
           console.log('[Case File] Local planner ready (' + model + ').');
           return;
@@ -56,6 +62,7 @@ export function startDirectorRuntime() {
   }
   void warm().catch(() => { if (!closed) kill(); });
   return async () => {
+    warming = false;
     if (closed) return;
     const loaded = process.env.HAUNT_DIRECTOR_MODEL === model;
     closed = true;

@@ -5099,7 +5099,7 @@ export function mountUnifiedPanel(
     }
     if (s.caseDirector) {
       const d = s.caseDirector;
-      const source = d.planning ? 'planning locally' : d.source === 'model' ? 'local AI'
+      const source = d.planning && d.round !== 'R1' ? 'planning locally' : d.source === 'model' ? 'local AI'
         : d.source === 'fallback' ? 'safe fallback' : 'authored';
       const tier = ['quiet', 'sound only', 'standard', 'full'][d.weakest];
       const line = el('div', 'Director · ' + d.round + ' ' + (d.state === 'prepare' ? 'preview' : 'live') +
@@ -5107,6 +5107,10 @@ export function mountUnifiedPanel(
       line.appendChild(el('div', 'Phones · ' + d.ready + '/' + s.connectedClients + ' ready · ' + tier +
         (d.swarmLimit ? ' · swarm cap ' + d.swarmLimit : '')));
       line.title = d.inventory + ' unprofiled interaction candidates excluded from play';
+      if (d.puzzle) line.appendChild(el('div', 'Puzzle · ' +
+        (d.puzzle === 'warming' ? 'loading local AI' : d.puzzle === 'planning' ? 'generating locally'
+          : d.puzzle === 'model' ? 'AI verified' : 'authored') +
+        (d.round === 'R1' || !d.effects ? '' : d.interaction === 'model' ? ' · AI reactions' : ' · authored reactions')));
       summaryNodes.push(line);
     }
     summary.replaceChildren(...summaryNodes);

@@ -2,7 +2,28 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { directorInventory, optionsFor, propose, selectPlan } from '../dist/director-plans.js';
+import { directorInventory, optionsFor, propose, selectPlan, responseBeats } from '../dist/director-plans.js';
+
+test('all twelve scenes preserve later beats and spacing at maximum reaction delay', () => {
+  for (const haunt of ['werewolf', 'scarecrow']) {
+    const plans = optionsFor({ haunt, round: 'R2', tv: true, previous: [], pressure: 0 });
+    assert.equal(plans.filter(p => p.budget).length, 6);
+    for (const plan of plans) {
+      const before = structuredClone(plan.beats);
+      const pair = { id: plan.id, calm: 'whisper', alarm: 'knock', delay: 4 };
+      for (const correct of [true, false]) {
+        const beats = responseBeats(plan, correct, pair);
+        assert.equal(beats.length, before.length);
+        if (!beats.length) continue;
+        assert.equal(beats[0].effect, correct ? pair.calm : pair.alarm);
+        assert.equal(beats[0].atMs, before[0].atMs + 800);
+        assert.deepEqual(beats.slice(1), before.slice(1));
+        assert.ok(beats[1].atMs - beats[0].atMs >= 3000);
+        assert.deepEqual(plan.beats, before);
+      }
+    }
+  }
+});
 
 const calm = { haunt: 'werewolf', round: 'R1', previous: [], pressure: 0, tv: true };
 const quiet = { id: 'quiet', beats: [], budget: 0, swarmLimit: 0 };

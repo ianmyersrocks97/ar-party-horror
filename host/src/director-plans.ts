@@ -1,4 +1,6 @@
+import { randomInt } from 'node:crypto';
 import { z } from 'zod';
+import { caseProps, caseRecipe } from './investigation.js';
 import candidates from './director-candidates.json' with { type: 'json' };
 
 // The feasibility inventory is a backlog, never an asset or executable allowlist.
@@ -89,7 +91,7 @@ export function selectPlan(ctx: Context, suggestion: string | undefined, maxBudg
 const reply = z.object({ done: z.literal(true), message: z.object({ content: z.string() }) });
 const choice = z.object({ id: z.string() }).strict();
 
-async function readReply(response: Response): Promise<string | undefined> {
+async function readReply(response: Response): Promise<unknown> {
   const reader = response.body?.getReader();
   if (!reader) return;
   const data = Buffer.alloc(8192);
@@ -104,23 +106,19 @@ async function readReply(response: Response): Promise<string | undefined> {
       size += value.byteLength;
     }
     const envelope = reply.parse(JSON.parse(data.toString('utf8', 0, size)));
-    return choice.parse(JSON.parse(envelope.message.content)).id;
+    return JSON.parse(envelope.message.content);
   } finally {
     await reader.cancel();
   }
 }
 
-/** Loopback Ollama supplies a preference only. Never send raw player or evidence data. */
-export async function propose(ctx: Context, signal: AbortSignal): Promise<string | undefined> {
+// All three tasks share the same local-only transport and resource limits.
+async function generate(signal: AbortSignal, properties: Record<string, unknown>, instructions: string,
+  input: object, creative = false): Promise<unknown> {
   const model = process.env.HAUNT_DIRECTOR_MODEL?.trim();
   const port = process.env.HAUNT_DIRECTOR_PORT ?? '11434';
   if (signal.aborted || !model || !/^[a-z0-9_.-]+(:[a-z0-9_.-]+)?$/i.test(model) ||
       /cloud/i.test(model) || !/^[1-9]\d{0,4}$/.test(port) || Number(port) > 65535) return;
-  const parsed = context.safeParse(ctx);
-  if (!parsed.success) return;
-  const { haunt, round, pressure, tv } = parsed.data;
-  const plans = optionsFor(parsed.data);
-  const ids = plans.map(p => p.id);
   const deadline = AbortSignal.any([signal, AbortSignal.timeout(18000)]);
   try {
     const response = await fetch('http://127.0.0.1:' + port + '/api/chat', {
@@ -128,21 +126,85 @@ export async function propose(ctx: Context, signal: AbortSignal): Promise<string
       headers: { 'content-type': 'application/json', 'accept-encoding': 'identity' },
       body: JSON.stringify({
         model, stream: false, think: false,
-        options: { num_predict: 48, temperature: 0.25, num_ctx: 2048, num_gpu: 0, num_thread: 3 },
+        options: { num_predict: creative ? 96 : 48, temperature: creative ? 0.85 : 0.25, num_ctx: 2048, num_gpu: 0, num_thread: 3 },
         format: {
-          type: 'object', required: ['id'], additionalProperties: false,
-          properties: { id: { type: 'string', enum: ids } },
+          type: 'object', required: Object.keys(properties), additionalProperties: false, properties,
         },
         messages: [
-          { role: 'system', content: 'Choose one scene id for a horror game. Werewolf hunts by sound. Scarecrow moves unseen. Build tension over rounds. Pressure 0 is calm, 1 rising, 2 overwhelmed. Give overwhelmed players relief. Return only the requested JSON.' },
-          { role: 'user', content: JSON.stringify({ haunt, round, pressure, tv, plans }) },
+          { role: 'system', content: instructions + ' Return only the requested JSON.' },
+          { role: 'user', content: JSON.stringify(input) },
         ],
       }),
     });
-    const id = await readReply(response);
-    if (!deadline.aborted && id && ids.includes(id)) return id;
+    const value = await readReply(response);
+    if (!deadline.aborted) return value;
   } catch {
     // Cancellation, timeouts and invalid or missing replies all use the authored choice.
   }
   return undefined;
+}
+
+const story = 'Choose one scene id for a horror game. Werewolf hunts by sound. Scarecrow moves unseen. Build tension over rounds. Pressure 0 is calm, 1 rising, 2 overwhelmed. Give overwhelmed players relief.';
+const words = (...values: string[]) => ({ type: 'string', enum: values });
+const interaction = choice.extend({
+  calm: z.enum(['whisper', 'footsteps']),
+  alarm: z.enum(['knock', 'footsteps']),
+  delay: z.number().int().min(0).max(4),
+});
+export type Interaction = z.infer<typeof interaction>;
+
+// Keep the wall scare and all subsequent cues synchronized across the room.
+export function responseBeats(plan: Plan, correct: boolean, response?: Interaction): Beat[] {
+  const opening = plan.beats.findIndex(b => b.effect !== 'shadow');
+  return plan.beats.map((b, i) => {
+    if (i !== opening) return b;
+    const latest = Math.min(25000, (plan.beats[i + 1]?.atMs ?? 28000) - 3000);
+    return { atMs: Math.min(latest, b.atMs + (response?.delay ?? 0) * 200),
+      effect: correct ? response?.calm ?? 'whisper' : response?.alarm ?? 'knock' };
+  });
+}
+
+/** Never send raw player or evidence data. A branch is selected on the host only. */
+async function proposeScene(ctx: Context, signal: AbortSignal, reactive: boolean) {
+  const parsed = context.safeParse(ctx);
+  if (!parsed.success) return;
+  const { haunt, round, pressure, tv } = parsed.data;
+  const plans = optionsFor(parsed.data);
+  const ids = plans.map(p => p.id);
+  const properties = { id: words(...ids) };
+  const input = { haunt, round, pressure, tv, plans };
+  if (!reactive) {
+    const reply = choice.safeParse(await generate(signal, properties, story, input));
+    if (reply.success && ids.includes(reply.data.id)) return reply.data.id;
+    return;
+  }
+  const response = await generate(signal, {
+    ...properties, calm: words('whisper', 'footsteps'), alarm: words('knock', 'footsteps'),
+    delay: { type: 'integer', enum: [0, 1, 2, 3, 4] },
+  }, story + ' Compose two different opening sounds. Calm means the player kept the curse contained. Alarm means it escaped. Use delay in fifths of a second for suspense.', input, true);
+  const reply = interaction.safeParse(response);
+  if (reply.success && ids.includes(reply.data.id))
+    return reply.data.calm === reply.data.alarm ? reply.data.id : reply.data;
+}
+
+export async function propose(ctx: Context, signal: AbortSignal) {
+  const reply = await proposeScene(ctx, signal, false);
+  return typeof reply === 'string' ? reply : undefined;
+}
+
+export async function proposeInteraction(ctx: Context, signal: AbortSignal) {
+  return proposeScene(ctx, signal, true);
+}
+
+export async function proposePuzzle(haunt: Context['haunt'], signal: AbortSignal) {
+  const index = { type: 'integer', enum: [0, 1, 2, 3] };
+  const value = await generate(signal, {
+    cause: haunt === 'scarecrow' ? words('both', 'eye') : words('both', 'light', 'eye'),
+    light: words('lit', 'dark'), eye: haunt === 'scarecrow' ? words('unseen') : words('seen', 'unseen'),
+    first: index, second: index,
+    retry: words('light', 'eye'),
+  }, 'Invent a two-part haunted object puzzle. Pick light and camera states where it moves. Does it need both, or is one sufficient? Choose cause accordingly. Pick a zero-based prop index from each list. Retry varies the follow-up test.',
+  { haunt, ...caseProps(haunt), inspiration: ['a guilty witness', 'a stolen flame', 'a hidden twin', 'a false refuge'][randomInt(4)] }, true);
+  const reply = caseRecipe.safeParse(value);
+  if (reply.success) return reply.data;
 }

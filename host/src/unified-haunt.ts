@@ -1154,7 +1154,8 @@ export function registerUnifiedHaunt(
   function newCaseFile() {
     director?.dispose();
     director = directorEnabled && casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
-      ? new CaseDirector(hauntType, () => ++planRevision) : undefined;
+      ? new CaseDirector(hauntType, () => ++planRevision, undefined,
+          process.env.HAUNT_GENERATE === '1' ? puzzle => { caseFile = puzzle; } : undefined) : undefined;
     swarm = undefined;
     return casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
       ? new Investigation(hauntType === 'scarecrow' ? 'alternate' : 'doll') : undefined;
@@ -1519,7 +1520,7 @@ export function registerUnifiedHaunt(
     if (target) return { ...target, seed: swarm.seed, elapsedMs, ...(director ? {limit:director.swarmLimit} : {}) };
   }
 
-  function directorView(snapshot: any) {
+  function directorView(snapshot: any, correct?: boolean) {
     if (!director) return;
     if (night.kid) { director.dispose(); return; }
     const sockets: string[] = [];
@@ -1534,7 +1535,7 @@ export function registerUnifiedHaunt(
       now: now(), clock: haunt.getNow(), sockets: sockets.sort(), frame: activePackage.frameId, tv: aligned,
       down: snapshot.players.filter((p:any) => p.connected && p.downed).length,
       remaining: snapshot.haunt?.breather?.remainingMs,
-    }) ?? director.preview();
+    }, correct) ?? director.preview();
   }
 
   function buildSnapshotForPlayer(playerId: string, socket: Socket): any {
@@ -1542,11 +1543,12 @@ export function registerUnifiedHaunt(
     if (!rawSnap || typeof rawSnap !== 'object') return rawSnap;
     const pubGameType = publicGameTypeState();
     const viewerGameType = gameTypeOverlay.getViewerState(playerId)?.you ?? null;
+    const investigation = caseFile?.view(playerId, haunt.getPhase());
     return {
       ...rawSnap,
       hauntRevision,
-      investigation: caseFile?.view(playerId, haunt.getPhase()),
-      caseDirector: directorView(rawSnap),
+      investigation,
+      caseDirector: directorView(rawSnap, investigation?.mode === 'recap' ? investigation.correct : undefined),
       tvSwarm: swarmCue(playerId, socket),
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
