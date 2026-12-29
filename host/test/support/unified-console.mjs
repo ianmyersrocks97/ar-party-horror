@@ -212,8 +212,10 @@ test(title, { timeout: 150000 }, async (t) => {
           if (directing) {
             await waitText(summary, /Director · R1 preview · authored/);
             await waitText(summary, /Phones · 0\/2 ready · quiet/);
-              if (process.env.HAUNT_GENERATE === '1' && !process.env.HAUNT_DIRECTOR_MODEL)
-                await waitText(summary, /Puzzle · authored/);
+            if (process.env.HAUNT_GENERATE === '1' && !process.env.HAUNT_DIRECTOR_MODEL)
+              await waitText(summary, /Puzzle · authored/);
+            if (process.env.HAUNT_ECHOES === '1')
+              await waitText(summary, /Echoes · [AR]\d{3} at \d+\.\ds/);
           }
           if (haunt === 'scarecrow') {
             // Start needs a camera direction from two phones.

@@ -1,5 +1,7 @@
 # HAUNT v42 · The changing case file
 
+For the playable interaction catalog, see [v43](case-file-v43.md). This page describes v42.
+
 ## Play a generated case
 
 1. Run **Start Haunt Case File.cmd** for Werewolf or **"Start Haunt Case File.cmd" scarecrow** for Scarecrow.

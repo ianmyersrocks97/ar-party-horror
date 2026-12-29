@@ -1,5 +1,7 @@
 # HAUNT v41 · Case File director
 
+For the playable interaction catalog, see [v43](case-file-v43.md). This page describes v41.
+
 Run **Start Haunt Case File.cmd** for Werewolf, or **"Start Haunt Case File.cmd" scarecrow**.
 Install the v41 APK from the link printed in the console. Open the [host panel](http://localhost:3100/host)
 on the PC. Follow the [TV setup](case-file-v39.md) if using the TV. Both pilots also work without it.

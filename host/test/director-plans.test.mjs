@@ -2,7 +2,8 @@ import assert from 'node:assert/strict';
 import { once } from 'node:events';
 import { createServer } from 'node:http';
 import { test } from 'node:test';
-import { directorInventory, optionsFor, propose, selectPlan, responseBeats } from '../dist/director-plans.js';
+import { directorInventory, optionsFor, propose, proposeInteraction, selectPlan, responseBeats } from '../dist/director-plans.js';
+import { echoes, offerEchoes, permitted, scheduleEchoes } from '../dist/echoes.js';
 
 test('all twelve scenes preserve later beats and spacing at maximum reaction delay', () => {
   for (const haunt of ['werewolf', 'scarecrow']) {
@@ -28,7 +29,7 @@ test('all twelve scenes preserve later beats and spacing at maximum reaction del
 const calm = { haunt: 'werewolf', round: 'R1', previous: [], pressure: 0, tv: true };
 const quiet = { id: 'quiet', beats: [], budget: 0, swarmLimit: 0 };
 
-test('all 400 feasibility candidates remain isolated from executable scenes', () => {
+test('all 400 echoes remain separate from scene IDs', () => {
   assert.equal(directorInventory.size, 400);
   assert.equal([...directorInventory.keys()].filter(k => k.startsWith('A')).length, 349);
   for (const id of directorInventory.keys()) assert.notEqual(selectPlan(calm, id, 3).id, id);
@@ -115,6 +116,54 @@ async function ollama(t, reply) {
 
 const answer = content => JSON.stringify({ done: true, message: { role: 'assistant', content } });
 const ask = (ctx = calm) => propose(ctx, new AbortController().signal);
+
+test('every interaction can lead a full-budget performance and respects all twelve scene windows', () => {
+  for (const [id, entry] of echoes) {
+    const offer = offerEchoes(new Set(), id);
+    assert.equal(offer[0], id);
+    assert.equal(new Set(offer).size, offer.length);
+    assert.equal(entry.profile, null);
+    assert.equal(entry.enabled, true);
+    for (const haunt of ['werewolf', 'scarecrow']) {
+      for (const plan of optionsFor({ ...calm, haunt, tv: true, previous: [], pressure: 0 })) {
+        const cues = scheduleEchoes(plan, offer, id);
+        if (plan.budget >= entry.budget) assert.equal(cues[0].id, id);
+        assert.ok(cues.length <= plan.budget);
+        assert.ok(cues.filter(c => c.id[0] === 'R').length <= 1);
+        for (const [i, cue] of cues.entries()) {
+          assert.ok(cue.budget <= plan.budget);
+          assert.ok(cue.atMs >= 13000 && cue.atMs < 65000);
+          if (i) assert.ok(cue.atMs >= cues[i-1].atMs + 14000);
+          assert.ok(plan.beats.every(b => Math.abs(b.atMs - cue.atMs) >= 4000));
+        }
+      }
+    }
+  }
+});
+
+test('rotation ignores used IDs and Scarecrow excludes attacks even with a forced ID', () => {
+  const used = new Set(['R040', 'R103', 'A226']);
+  assert.equal(permitted('A076', true), false);
+  for (const id of offerEchoes(used, 'A076', true)) {
+    assert.ok(permitted(id, true));
+    assert.ok(!used.has(id));
+  }
+  assert.equal(permitted('A076', false), true);
+  assert.ok(offerEchoes(new Set(echoes.keys())).length > 0);
+});
+
+test('one bounded local request can select an echo but cannot inject an unoffered ID', async t => {
+  const offer = ['A226', 'R103', 'R040'];
+  const pair = { id: optionsFor(calm)[0].id, calm: 'whisper', alarm: 'knock', delay: 3 };
+  const requests = await ollama(t, (res, n) => res.end(answer(JSON.stringify({
+    ...pair, echo: n === 1 ? 'R040' : 'A001',
+  }))));
+  const ask = () => proposeInteraction(calm, new AbortController().signal, offer);
+  assert.deepEqual(await ask(), { ...pair, echo: 'R040' });
+  assert.deepEqual(requests[0].body.format.properties.echo.enum, offer);
+  assert.equal(requests.length, 1);
+  assert.deepEqual(await ask(), pair);
+});
 
 test('loopback Ollama can select a different approved scene but never sees seat data', async t => {
   const ctx = { ...calm, previous: ['secret'], roomId: 'secret', answers: ['secret'], names: ['secret'] };

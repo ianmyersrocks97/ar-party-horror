@@ -3,10 +3,12 @@ import { directorInventory, propose, proposeInteraction, proposePuzzle, response
   type Context, type Plan, type Interaction } from './director-plans.js';
 import { Investigation, type CaseRecipe } from './investigation.js';
 import { plannerWarming } from './director-runtime.js';
+import { echoes, offerEchoes, permitted, scheduleEchoes, type EchoCue } from './echoes.js';
 
 const Ready = z.object({
   revision: z.number().int().positive(), stopGeneration: z.number().int().nonnegative(),
   budget: z.number().int().min(0).max(3),
+  echo: z.literal(true).optional(),
 }).strict();
 
 type Input = {
@@ -17,6 +19,7 @@ type Stage = {
   revision: number; context: Context; scope: string; plan: Plan; start: number;
   source: 'authored' | 'model' | 'fallback'; live: boolean; skipped: boolean;
   reaction?: Interaction; hit?: Plan['beats']; miss?: Plan['beats'];
+  offer: string[]; cues: EchoCue[];
 };
 const preparation = new Map<string, Context['round']>([
   ['PREP', 'R1'], ['BREATHER_1', 'R2'], ['BREATHER_2', 'R3'],
@@ -32,7 +35,10 @@ export class CaseDirector {
   private verified?: Investigation;
   private readonly approved = new Map<Context['round'], Interaction>();
   private readonly attempts = { R1: 0, R2: 0, R3: 0 };
-  private readonly ready = new Map<string, { at: number; budget: number }>();
+  private readonly ready = new Map<string, { at: number; budget: number; echo: boolean }>();
+  private readonly echoEnabled = process.env.HAUNT_ECHOES === '1';
+  private readonly force?: string;
+  private readonly slates = new Map<Context['round'], string[]>();
   private readonly previous: string[] = [];
   private pressure: Context['pressure'] = 0;
   private suspended = false;
@@ -40,7 +46,11 @@ export class CaseDirector {
   private tv = false;
 
   constructor(private readonly haunt: Context['haunt'], private readonly revision: () => number,
-    private readonly ask = propose, private readonly lockPuzzle?: (puzzle: Investigation) => void) {}
+    private readonly ask = propose, private readonly lockPuzzle?: (puzzle: Investigation) => void,
+    private readonly used = new Set<string>()) {
+    const id = process.env.HAUNT_ECHO_ID?.trim().toUpperCase();
+    if (id && permitted(id, haunt === 'scarecrow')) this.force = id;
+  }
 
   private cancel() {
     this.job?.abort();
@@ -71,8 +81,8 @@ export class CaseDirector {
     const input = Ready.safeParse(raw);
     if (!input.success || input.data.revision !== this.stage.revision || input.data.stopGeneration !== stop) return;
     const last = this.ready.get(socket);
-    if (last && now - last.at < 250 && input.data.budget >= last.budget) return;
-    this.ready.set(socket, { budget: input.data.budget, at: now });
+    if (last && now - last.at < 250 && input.data.budget >= last.budget && last.echo === !!input.data.echo) return;
+    this.ready.set(socket, { budget: input.data.budget, at: now, echo: !!input.data.echo });
   }
 
   private floor(sockets: string[], now: number) {
@@ -89,7 +99,10 @@ export class CaseDirector {
   private arm(input: Input, round: Context['round'], scope: string) {
     this.dispose();
     const context = { haunt: this.haunt, round, previous: [...this.previous], pressure: this.pressure, tv: input.tv };
+    const offer = this.slates.get(round) ?? (this.echoEnabled ? offerEchoes(this.used, this.force, this.haunt === 'scarecrow') : []);
+    this.slates.set(round, offer);
     this.stage = {
+      offer, cues: [],
       revision: this.revision(), context, scope, plan: selectPlan(context, undefined, 3),
       start: input.clock, live: false, skipped: false, source: 'authored',
     };
@@ -104,6 +117,7 @@ export class CaseDirector {
         this.stage.source = 'model';
       }
     }
+    this.stage.cues = scheduleEchoes(this.stage.plan, offer, this.force || this.stage.reaction?.echo);
   }
 
   private request(stage: Stage, remaining: number) {
@@ -115,7 +129,7 @@ export class CaseDirector {
     this.attempts[context.round]++;
     const job = this.job = new AbortController();
     const proposal = prep ? proposePuzzle(this.haunt, job.signal)
-      : this.lockPuzzle ? proposeInteraction(context, job.signal) : this.ask(context, job.signal);
+      : this.lockPuzzle ? proposeInteraction(context, job.signal, stage.offer) : this.ask(context, job.signal);
     void proposal.then(value => {
       if (this.job === job && !job.signal.aborted) this.candidate = value;
     }).catch(() => {}).finally(() => {
@@ -157,11 +171,13 @@ export class CaseDirector {
         const id = typeof candidate === 'string' ? candidate : candidate.id;
         const choice = selectPlan(stage.context, id, 3);
         if (choice.id === id) {
-          if (choice.id !== stage.plan.id) {
+          const cues = scheduleEchoes(choice, stage.offer, this.force || (typeof candidate === 'string' ? undefined : candidate.echo));
+          if (choice.id !== stage.plan.id || cues.some((c, i) => c.id !== stage.cues[i]?.id)) {
             stage.revision = this.revision();
             this.ready.clear();
           }
           stage.plan = choice;
+          stage.cues = cues;
           if (typeof candidate !== 'string' && choice.budget) {
             stage.reaction = candidate;
             this.approved.set(next, candidate);
@@ -190,6 +206,13 @@ export class CaseDirector {
       if (stage.skipped) stage.source = 'authored';
       if (!limit || (!stage.skipped && stage.plan.id !== plan.id)) stage.source = 'fallback';
       if (stage.source !== 'model' || stage.reaction?.id !== plan.id) stage.reaction = undefined;
+      // Only commit IDs that every phone saw in the acknowledged preview.
+      // On a downgrade re-space them against the new scene and drop excess work.
+      const confirmed = stage.cues.map(c => c.id);
+      const keep = stage.reaction ? confirmed : stage.offer.filter(id =>
+        confirmed.includes(id) && (!stage.skipped || id !== this.approved.get(stage.context.round)?.echo || id === this.force));
+      stage.cues = limit && input.sockets.every(id => this.ready.get(id)?.echo)
+        ? scheduleEchoes(plan, keep) : [];
       if (this.lockPuzzle && plan.budget && stage.context.round !== 'R1') {
         stage.hit = responseBeats(plan, true, stage.reaction);
         stage.miss = responseBeats(plan, false, stage.reaction);
@@ -210,9 +233,11 @@ export class CaseDirector {
     // Choose the response only for the authenticated viewer. The shared plan and all
     // previews stay neutral. Keep cue count, spacing and the number of shadows fixed.
     const beats = correct === undefined ? stage.plan.beats : (correct ? stage.hit : stage.miss) ?? stage.plan.beats;
+    const elapsedMs = Math.max(0, Math.floor(input.clock - stage.start));
+    for (const cue of stage.cues) if (elapsedMs >= cue.atMs) this.used.add(cue.id);
     return {
       revision: stage.revision, round: stage.context.round, state: 'live' as const,
-      elapsedMs: Math.max(0, Math.floor(input.clock - stage.start)), beats,
+      elapsedMs, beats,
     };
   }
 
@@ -224,11 +249,18 @@ export class CaseDirector {
 
   get swarmLimit() { return this.stage?.live && !this.suspended ? this.swarmCap : 0; }
 
+  echoView() {
+    const s = this.stage;
+    if (!s || this.suspended || !s.cues.length) return;
+    return { revision: s.revision, round: s.context.round, cues: s.cues };
+  }
+
   // Admin summary only. Keep proposed beats, roster, identifiers and evidence out of the console.
   status(now: number, sockets: string[]) {
     const s = this.stage;
     if (!s || this.suspended) return;
     return { round: s.context.round, state: s.live ? 'live' : 'prepare', source: s.source,
+      ...(this.echoEnabled ? { echoes: s.cues.map(c => ({ ...c, name: echoes.get(c.id)!.asset })) } : {}),
       ...(this.lockPuzzle ? {
         puzzle: this.generated || this.verified && s.context.round === 'R1' ? 'model'
           : !s.live && s.context.round === 'R1' && (this.job || this.candidate) ? 'planning'

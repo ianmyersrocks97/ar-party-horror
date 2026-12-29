@@ -1,16 +1,8 @@
 import { randomInt } from 'node:crypto';
 import { z } from 'zod';
 import { caseProps, caseRecipe } from './investigation.js';
-import candidates from './director-candidates.json' with { type: 'json' };
-
-// The feasibility inventory is a backlog, never an asset or executable allowlist.
-// A new runtime effect still needs an explicit host binding, phone handler and tests.
-const candidate = z.object({
-  id: z.string().regex(/^[AR]\d{3}$/), asset: z.string().regex(/^\w+$/),
-  profile: z.null(), enabled: z.literal(false),
-}).strict();
-export const directorInventory = new Map(candidates.filter(c => candidate.safeParse(c).success)
-  .map(c => [c.id, c.asset]));
+import { echoes } from './echoes.js';
+export const directorInventory = new Map([...echoes].map(([id, e]) => [id, e.asset]));
 
 const context = z.object({
   haunt: z.enum(['werewolf', 'scarecrow']),
@@ -147,6 +139,7 @@ async function generate(signal: AbortSignal, properties: Record<string, unknown>
 const story = 'Choose one scene id for a horror game. Werewolf hunts by sound. Scarecrow moves unseen. Build tension over rounds. Pressure 0 is calm, 1 rising, 2 overwhelmed. Give overwhelmed players relief.';
 const words = (...values: string[]) => ({ type: 'string', enum: values });
 const interaction = choice.extend({
+  echo: z.string().optional(),
   calm: z.enum(['whisper', 'footsteps']),
   alarm: z.enum(['knock', 'footsteps']),
   delay: z.number().int().min(0).max(4),
@@ -165,7 +158,7 @@ export function responseBeats(plan: Plan, correct: boolean, response?: Interacti
 }
 
 /** Never send raw player or evidence data. A branch is selected on the host only. */
-async function proposeScene(ctx: Context, signal: AbortSignal, reactive: boolean) {
+async function proposeScene(ctx: Context, signal: AbortSignal, reactive: boolean, offer: string[] = []) {
   const parsed = context.safeParse(ctx);
   if (!parsed.success) return;
   const { haunt, round, pressure, tv } = parsed.data;
@@ -178,13 +171,21 @@ async function proposeScene(ctx: Context, signal: AbortSignal, reactive: boolean
     if (reply.success && ids.includes(reply.data.id)) return reply.data.id;
     return;
   }
+  const idsOffered = offer.filter(id => echoes.has(id)).slice(0, 10);
+  const list = idsOffered.map(id => [id, echoes.get(id)!.asset]);
   const response = await generate(signal, {
     ...properties, calm: words('whisper', 'footsteps'), alarm: words('knock', 'footsteps'),
+    ...(list.length ? { echo: words(...idsOffered) } : {}),
     delay: { type: 'integer', enum: [0, 1, 2, 3, 4] },
-  }, story + ' Compose two different opening sounds. Calm means the player kept the curse contained. Alarm means it escaped. Use delay in fifths of a second for suspense.', input, true);
+  }, story + ' Compose two different opening sounds. Calm means the player kept the curse contained. Alarm means it escaped. Use delay in fifths of a second for suspense.' +
+    (list.length ? ' Pick one matching echo ID from echoes for a later haunting.' : ''),
+    list.length ? { ...input, echoes: list } : input, true);
   const reply = interaction.safeParse(response);
-  if (reply.success && ids.includes(reply.data.id))
-    return reply.data.calm === reply.data.alarm ? reply.data.id : reply.data;
+  if (!reply.success || !ids.includes(reply.data.id) || (!list.length && reply.data.echo !== undefined)) return;
+  const result = reply.data;
+  if (result.echo && !idsOffered.includes(result.echo)) delete result.echo;
+  if (result.calm !== result.alarm) return result;
+  return result.echo ? { ...result, calm: 'whisper' as const, alarm: 'knock' as const, delay: 0 } : result.id;
 }
 
 export async function propose(ctx: Context, signal: AbortSignal) {
@@ -192,8 +193,8 @@ export async function propose(ctx: Context, signal: AbortSignal) {
   return typeof reply === 'string' ? reply : undefined;
 }
 
-export async function proposeInteraction(ctx: Context, signal: AbortSignal) {
-  return proposeScene(ctx, signal, true);
+export async function proposeInteraction(ctx: Context, signal: AbortSignal, offer?: string[]) {
+  return proposeScene(ctx, signal, true, offer);
 }
 
 export async function proposePuzzle(haunt: Context['haunt'], signal: AbortSignal) {

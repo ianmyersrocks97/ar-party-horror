@@ -1148,6 +1148,7 @@ export function registerUnifiedHaunt(
   const casesEnabled = options.investigation ?? (process.env.HAUNT_INVESTIGATION !== '0');
   const swarmEnabled = process.env.HAUNT_SWARM === '1';
   const directorEnabled = process.env.HAUNT_DIRECTOR === '1';
+  const usedEchoes = new Set<string>(); // Rotate across matches for the lifetime of this host.
   let director: CaseDirector | undefined;
   let planRevision = crypto.randomInt(1, 0x40000000);
   let swarm: { round: string; start: number; seed: number } | undefined;
@@ -1155,7 +1156,7 @@ export function registerUnifiedHaunt(
     director?.dispose();
     director = directorEnabled && casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
       ? new CaseDirector(hauntType, () => ++planRevision, undefined,
-          process.env.HAUNT_GENERATE === '1' ? puzzle => { caseFile = puzzle; } : undefined) : undefined;
+          process.env.HAUNT_GENERATE === '1' ? puzzle => { caseFile = puzzle; } : undefined, usedEchoes) : undefined;
     swarm = undefined;
     return casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
       ? new Investigation(hauntType === 'scarecrow' ? 'alternate' : 'doll') : undefined;
@@ -1549,6 +1550,7 @@ export function registerUnifiedHaunt(
       hauntRevision,
       investigation,
       caseDirector: directorView(rawSnap, investigation?.mode === 'recap' ? investigation.correct : undefined),
+      caseEcho: director?.echoView(),
       tvSwarm: swarmCue(playerId, socket),
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),

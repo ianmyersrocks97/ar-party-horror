@@ -7,6 +7,8 @@ if not defined HAUNT_TV set "HAUNT_TV=1"
 if not defined HAUNT_SWARM set "HAUNT_SWARM=1"
 if not defined HAUNT_DIRECTOR set "HAUNT_DIRECTOR=1"
 if not defined HAUNT_GENERATE set "HAUNT_GENERATE=1"
+if not defined HAUNT_ECHOES set "HAUNT_ECHOES=1"
+if not "%~2"=="" set "HAUNT_ECHO_ID=%~2"
 if "%HAUNT_DIRECTOR%"=="1" if not defined HAUNT_DIRECTOR_MODEL if not defined HAUNT_DIRECTOR_PORT if exist "%LOCALAPPDATA%\Programs\Ollama\ollama.exe" if exist "%LOCALAPPDATA%\Haunt\director-models\manifests\registry.ollama.ai\library\qwen3\1.7b" (
   set "HAUNT_DIRECTOR_MODEL=qwen3:1.7b"
   set "HAUNT_DIRECTOR_PORT=11447"

@@ -5106,7 +5106,9 @@ export function mountUnifiedPanel(
         ' · ' + source + ' · ' + d.scene + ' · ' + d.effects + ' cues');
       line.appendChild(el('div', 'Phones · ' + d.ready + '/' + s.connectedClients + ' ready · ' + tier +
         (d.swarmLimit ? ' · swarm cap ' + d.swarmLimit : '')));
-      line.title = d.inventory + ' unprofiled interaction candidates excluded from play';
+      line.title = d.inventory + ' interactions · device performance estimates';
+      if (d.echoes?.length) line.appendChild(el('div', 'Echoes · ' +
+        d.echoes.map(c => c.id + ' at ' + (c.atMs / 1000).toFixed(1) + 's').join(' · ')));
       if (d.puzzle) line.appendChild(el('div', 'Puzzle · ' +
         (d.puzzle === 'warming' ? 'loading local AI' : d.puzzle === 'planning' ? 'generating locally'
           : d.puzzle === 'model' ? 'AI verified' : 'authored') +
