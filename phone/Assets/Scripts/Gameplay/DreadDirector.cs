@@ -228,7 +228,7 @@ namespace ARPartyHorror.Haunt
             int budget = caseDirector.Sample(Time.unscaledDeltaTime, thermal, supported);
             bool active = budget > 0 && cam != null && cam.isActiveAndEnabled && !client.ActionsPaused && !AudioListener.pause;
             // A painted wall is static scenery. A teammate's attacks and short holds must not blink it on and off.
-            if (room != null && caseDirector.Live && active && budget >= 2) room.Dress(view, cam);
+            if (caseDirector.ShowScenery(budget, now) && room != null && active) room.Dress(view, cam);
             bool available = active && !CaseDirector.Busy(view) && (scares == null || scares.Active == RoomScare.None);
             bool occupied = (wallLife != null && wallLife.Active != WallScene.None) || (room != null && room.SpiritShowing);
             bool attack = CaseDirector.Threatened(view);

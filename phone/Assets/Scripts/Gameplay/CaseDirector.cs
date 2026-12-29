@@ -17,6 +17,15 @@ namespace ARPartyHorror.Haunt
         public int Revision { get; private set; }
         public int ElapsedMs => elapsed;
         public bool Live => live;
+        double sceneryAfter;
+
+        // A short reservation only clears animated ambience. A real budget
+        // drop hides the carving immediately and needs a stable recovery.
+        public bool ShowScenery(int budget, double now)
+        {
+            if (budget < 2) sceneryAfter = now + 3;
+            return live && count >= 3 && budget >= 2 && now >= sceneryAfter;
+        }
 
         static string Text(JToken token) => (token as JValue)?.Value as string;
         static int Number(JToken token)

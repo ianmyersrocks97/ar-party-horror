@@ -50,10 +50,17 @@ namespace ARPartyHorror.Haunt
                 mounted = Place(scan, eye, high, out point, out normal, last);
                 if (mounted) WallMounts.Cut(material, point, normal);
             }
-            if (!mounted || Vector3.Dot(eye - point, normal) < .65f ||
+            if (!mounted || !Visible(scan, eye, point, normal) ||
                 surface && (surface.position - point).sqrMagnitude < 1.44f) return;
             var basis = Matrix4x4.TRS(point + normal * .008f, Quaternion.LookRotation(-normal), Vector3.one);
             Graphics.DrawMesh(mesh, basis, material, 2, cam, 0, null, ShadowCastingMode.Off, false, null, LightProbeUsage.Off, null);
+        }
+
+        public static bool Visible(RoomScan scan, Vector3 eye, Vector3 p, Vector3 n)
+        {
+            if (Vector3.Dot(eye - p, n) < .65f || (eye - p).sqrMagnitude > 25f) return false;
+            var front = p + n * .25f;
+            return (WallGuard.Pull(scan.walls, eye, front, .04f) - front).sqrMagnitude <= .01f;
         }
 
         public static bool Place(RoomScan scan, Vector3 eye, bool high, out Vector3 at, out Vector3 normal,
@@ -71,15 +78,24 @@ namespace ARPartyHorror.Haunt
                 width.y = 0;
                 if (width.magnitude < 1.5f) continue;
                 var n = Vector3.Cross(width, Vector3.up).normalized;
-                if (Vector3.Dot(eye - wall.a, n) < 0) n = -n;
-                if (Vector3.Dot(wall.inward, n) < 0 || Vector3.Dot(eye - wall.a, n) < .65f) continue;
-                for (int end = 0; end < 2; end++)
+                if (Vector3.Dot(wall.inward, n) < 0) n = -n;
+                // Preserve the old point as a panel grows. Only a changed wall, door
+                // or competing mount can displace paint. Walking changes visibility.
+                for (int end = last.HasValue ? -1 : 0; end < 2; end++)
                 {
                     var p = end == 0 ? wall.a + width.normalized * .64f : wall.b - width.normalized * .64f;
+                    if (end == -1)
+                    {
+                        var prior = last.Value;
+                        float along = Vector3.Dot(prior - wall.a, width.normalized);
+                        if (along < Half.x || along > width.magnitude - Half.x ||
+                            Mathf.Abs(Vector3.Dot(prior - wall.a, n)) > .08f) continue;
+                        p = wall.a + width.normalized * along;
+                    }
                     p.y = y;
                     float range = Vector3.Distance(eye, p);
-                    float score = last.HasValue ? Vector3.Distance(last.Value, p) : range;
-                    if (score >= best || range > 5 || !WallMounts.Free(p, n, Half) || !RoomMemory.Bare(scan, p, n, Half)) continue;
+                    float score = end == -1 ? -1 : range;
+                    if (score >= best || !WallMounts.Free(p, n, Half) || !RoomMemory.Bare(scan, p, n, Half)) continue;
                     bool gap = false;
                     foreach (var door in scan.doors)
                     {
@@ -88,8 +104,7 @@ namespace ARPartyHorror.Haunt
                         if (delta.magnitude < door.width*.5f + Half.x + .15f) { gap = true; break; }
                     }
                     if (gap) continue;
-                    var front = p + n * .25f;
-                    if ((WallGuard.Pull(scan.walls, eye, front, .04f) - front).sqrMagnitude > .01f) continue;
+                    if (end != -1 && !Visible(scan, eye, p, n)) continue;
                     best = score;
                     at = p;
                     normal = n;

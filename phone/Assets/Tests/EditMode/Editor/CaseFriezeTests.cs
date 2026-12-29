@@ -80,6 +80,15 @@ namespace ARPartyHorror.Tests.EditMode
             Assert.True(CaseFrieze.Place(scan,eye,true,out var point,out var n));
             Assert.AreEqual(1.84f,point.y);
             Assert.AreEqual(Vector3.back,n);
+            foreach (float z in new[] { 1.9f, -6f, 2.5f })
+            {
+                var walking = new Vector3(11, 1.4f, z);
+                Assert.False(CaseFrieze.Visible(scan,walking,point,n));
+                Assert.True(CaseFrieze.Place(scan,walking,true,out var retained,out var normal,point));
+                Assert.Less(Vector3.Distance(point,retained),.001f);
+                Assert.AreEqual(n,normal);
+            }
+            Assert.True(CaseFrieze.Visible(scan,eye,point,n));
             scan.ceiling = 2;
             Assert.False(CaseFrieze.Place(scan,eye,true,out _,out _));
             Assert.True(CaseFrieze.Place(scan,eye,false,out point,out _));

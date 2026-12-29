@@ -25,6 +25,21 @@ namespace ARPartyHorror.Tests.EditMode
             return view;
         }
 
+        [Test]
+        public void ReservedBeatKeepsTheCarvingButLowBudgetRequiresRecovery()
+        {
+            var director = new CaseDirector();
+            var view = Frame();
+            ((JArray)view.raw["caseDirector"]["beats"]).Add(new JObject { ["atMs"]=9000, ["effect"]="knock" });
+            Assert.True(director.Read(view,1,3,20));
+            Assert.AreEqual("knock",director.Take(true,out bool reserved));
+            Assert.True(reserved);
+            Assert.True(director.ShowScenery(2,20));
+            Assert.False(director.ShowScenery(1,21));
+            Assert.False(director.ShowScenery(2,22));
+            Assert.True(director.ShowScenery(2,24));
+        }
+
         [TestCase("PREP", "R1")]
         [TestCase("BREATHER_1", "R2")]
         [TestCase("BREATHER_2", "R3")]

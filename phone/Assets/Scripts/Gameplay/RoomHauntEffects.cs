@@ -171,9 +171,8 @@ namespace ARPartyHorror.Haunt
         // TickCase has already validated the live packet, session and local performance tier.
         internal void Dress(MinotaurView view, Camera camera)
         {
-            if (!isActiveAndEnabled || camera != cam || !cam || DirectorReserved ||
-                ARSession.state != ARSessionState.SessionTracking ||
-                !(view.raw?["caseDirector"]?["beats"] is Newtonsoft.Json.Linq.JArray beats) || beats.Count < 3) return;
+            // DirectorReserved suppresses ambient spawns, never static scenery.
+            if (!isActiveAndEnabled || camera != cam || !cam || ARSession.state != ARSessionState.SessionTracking) return;
             frieze.Draw(view.scenarioId, Memory.Scan, cam, SurfaceShowing ? surface.transform : null);
         }
         internal void YieldToEcho()
