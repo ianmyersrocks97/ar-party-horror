@@ -23,6 +23,7 @@ Shader "Hidden/Haunt/Visual Composite"
         float4 _HauntVisualScreen;
         float4 _HauntPaper;
         float4 _HauntPaperStyle;
+        float _HauntStructuralMix;
         float4 _HauntPaperCream;
         float4 _HauntPaperLight;
         float4 _HauntPaperMid;
@@ -272,16 +273,40 @@ Shader "Hidden/Haunt/Visual Composite"
             return cell.x;
         }
 
-        float SemanticGlyph(float2 uv, int row, int4 metadata, float relief)
+        // Both projections share the same two alphabets and 8x12 atlas.
+        // Choose a whole character in surface coordinates. Lighting only tints
+        // it, so a moving light cannot swap or cross-fade letters.
+        uint SymbolCode(int row, int count, float phase, float2 cell, float3 normal, float bend)
+        {
+            if (_HauntStructuralMix < 1.0 && HauntHash(cell + (float)row) >= _HauntStructuralMix)
+            {
+                int entry;
+                if (bend > 0.42)
+                {
+                    float2 axis = abs(normal.xy);
+                    entry = axis.x > axis.y * 1.9 ? 12 : axis.y > axis.x * 1.9 ? 13
+                          : normal.x * normal.y > 0.0 ? 15 : 14;
+                }
+                else
+                {
+                    float stroke = floor(phase + normal.z * 2.0 + floor(bend * 6.0));
+                    entry = 1 + (int)(stroke - floor(stroke / 11.0) * 11.0);
+                }
+                return (uint)round(LOAD_TEXTURE2D(_HauntSemanticPatterns, int2(1 + entry, row)).b * 255.0);
+            }
+            float span = max(1.0, (float)count);
+            int index = 1 + (int)(phase - floor(phase / span) * span);
+            return (uint)round(LOAD_TEXTURE2D(_HauntSemanticPatterns, int2(index, row)).r * 255.0);
+        }
+
+        float SemanticGlyph(float2 uv, int row, int4 metadata, float relief, float3 normal)
         {
             float2 p = uv * max(float2(1.0, 1.0), (float2)metadata.zw) * _HauntPaper.y;
             float2 cell = floor(p);
             float2 glyphUv = frac(p);
             float phase = SequenceIndex(metadata.y, cell);
             phase += floor(relief * 1.75);
-            float length = max(1.0, (float)metadata.x);
-            int column = (int)(phase - floor(phase / length) * length) + 1;
-            uint glyph = (uint)round(LOAD_TEXTURE2D(_HauntSemanticPatterns, int2(column, row)).r * 255.0);
+            uint glyph = SymbolCode(row, metadata.x, phase, cell, normal, relief);
             int2 tile = int2(glyph % 16u, glyph / 16u);
             int2 pixel = min(int2(7, 11), (int2)(glyphUv * float2(8.0, 12.0)));
             float stamped = LOAD_TEXTURE2D(_HauntSemanticAtlas, tile * int2(8, 12) + pixel).r;
@@ -298,8 +323,7 @@ Shader "Hidden/Haunt/Visual Composite"
             float2 cell = floor(plane * (float2)header.zw * _HauntPaper.y);
             float phase = floor(SequenceIndex(header.y, cell) + round((normal.x - normal.y) * 1.36)
                 + min(3.0, floor(bend * 2.0)));
-            int index = 1 + (int)(phase - floor(phase / header.x) * header.x);
-            uint glyph = (uint)round(LOAD_TEXTURE2D(_HauntSemanticPatterns, int2(index, row)).r * 255.0);
+            uint glyph = SymbolCode(row, header.x, phase, cell, normal, bend);
             int2 tile = int2(glyph % 16u, glyph / 16u);
             float2 local = frac(px / size);
             #if UNITY_UV_STARTS_AT_TOP
@@ -360,15 +384,15 @@ Shader "Hidden/Haunt/Visual Composite"
                 weights *= weights;
                 weights *= weights;
                 weights /= max(0.001, weights.x + weights.y + weights.z);
-                mask = weights.x * SemanticGlyph(planeX, row, header, relief)
-                     + weights.y * SemanticGlyph(planeY, row, header, relief)
-                     + weights.z * SemanticGlyph(planeZ, row, header, relief);
+                mask = weights.x * SemanticGlyph(planeX, row, header, relief, normal)
+                     + weights.y * SemanticGlyph(planeY, row, header, relief, normal)
+                     + weights.z * SemanticGlyph(planeZ, row, header, relief, normal);
             }
             else
             {
                 float2 plane = weights.x > max(weights.y, weights.z) ? planeX
                     : weights.y > weights.z ? planeY : planeZ;
-                mask = SemanticGlyph(plane, row, header, relief);
+                mask = SemanticGlyph(plane, row, header, relief, normal);
             }
 
             float luminosity = saturate(VisualLuma(source));

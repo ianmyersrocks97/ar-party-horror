@@ -87,6 +87,7 @@ namespace Haunt.VisualSuite
             static readonly int SunColor = Shader.PropertyToID("_HauntVisualSunColor");
             static readonly int SunPoint = Shader.PropertyToID("_HauntVisualSunPoint");
             static readonly int Pattern = Shader.PropertyToID("_HauntSemanticPatterns");
+            static readonly int PatternMix = Shader.PropertyToID("_HauntStructuralMix");
             static readonly int Atlas = Shader.PropertyToID("_HauntSemanticAtlas");
             static readonly int BlitTexture = Shader.PropertyToID("_BlitTexture");
             static readonly int BlitScaleBias = Shader.PropertyToID("_BlitScaleBias");
@@ -199,6 +200,7 @@ namespace Haunt.VisualSuite
                     CellWidth = settings.ScreenAlignedGlyphs ? Mathf.Clamp(settings.AsciiCellWidth, 5, 24) : 0,
                     InkThreshold = Mathf.Clamp(settings.InkThreshold, .05f, .95f),
                     AsciiScale = Mathf.Max(.25f, settings.AsciiScale),
+                    StructuralMix = Mathf.Clamp01(settings.StructuralMix),
                     CloudFade = Mathf.Max(.05f, settings.CloudDepthFade),
                     ShaftStrength = settings.ShaftStrength,
                     Sun = lightDirection,
@@ -398,6 +400,7 @@ namespace Haunt.VisualSuite
                 properties.SetColor(Palette[4], info.Palette.Ink);
                 if (info.Ascii)
                 {
+                    properties.SetFloat(PatternMix, info.StructuralMix);
                     properties.SetTexture(Pattern, info.Patterns);
                     properties.SetTexture(Atlas, info.Atlas);
                 }
@@ -493,7 +496,7 @@ namespace Haunt.VisualSuite
                 internal float PaperRange;
                 internal int Bands, CellWidth;
                 internal float InkThreshold;
-                internal float AsciiScale;
+                internal float AsciiScale, StructuralMix;
                 internal float CloudFade;
                 internal float ShaftStrength;
                 internal Vector3 Sun;

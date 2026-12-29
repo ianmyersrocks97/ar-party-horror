@@ -252,6 +252,19 @@ public static class VerifyVisuals
             var baseline = Grab(camera, buffer, image, "catalog-source");
             effects.Ascii = true;
             var ink = Grab(camera, buffer, image, "catalog-300");
+            effects.StructuralMix = 0f;
+            var original = Grab(camera, buffer, image, "catalog-symbols");
+            effects.StructuralMix = .5f;
+            var mixed = Grab(camera, buffer, image, "catalog-mixed");
+            RequireChanged(ink, original, "six families and 300 structural patterns", .05);
+            RequireChanged(ink, mixed, "mixed family cells", .02);
+            RequireChanged(original, mixed, "mixed catalog cells", .02);
+            for (int i = 0; i < mixed.Length; i++)
+                if (ColorDelta(ink[i], mixed[i]) > 2 && ColorDelta(original[i], mixed[i]) > 2)
+                    throw new InvalidOperationException("Blended glyph at pixel " + i);
+            effects.StructuralMix = 1f;
+            RequireSame(ink, Grab(camera, buffer, image, "catalog-restored"),
+                "restored pattern mix", new RectInt(0, 0, Width, Height));
             foreach (Material m in materials) m.SetColor("_BaseColor", new Color(.44f, .16f, .14f));
             var tint = Grab(camera, buffer, image, "catalog-relit");
             int strokes = 0, recolored = 0, shifted = 0;

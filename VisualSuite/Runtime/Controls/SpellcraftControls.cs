@@ -10,7 +10,7 @@ namespace Haunt.VisualSuite
         Palm, Wand, Hammer, Summon, ChargeOrLaunch, FlashStep, SurfaceMenu, CycleObject, Place,
         Undo, TestImpact, TogglePanel, KingPostTruss, Timber, Plaster, Stone,
         ToggleBuild, ToggleSpells, ToggleFlashStep, ToggleImpact, ToggleClouds, TogglePaper, ToggleAscii,
-        CycleQuality, CyclePalette, ResetAll, ToggleGlyphProjection
+        CycleQuality, CyclePalette, ResetAll, ToggleGlyphProjection, CyclePatternMix
     }
 
     [DisallowMultipleComponent]
@@ -42,7 +42,7 @@ namespace Haunt.VisualSuite
             public WizardQuality ActionQuality;
             public VisualEffectsQuality RenderQuality;
             public WizardTool Tool;
-            public float LocalPause;
+            public float LocalPause, StructuralMix;
             public PaperPalette Palette;
         }
 
@@ -173,6 +173,11 @@ namespace Haunt.VisualSuite
                     if (!visualEffects) return false;
                     visualEffects.ScreenAlignedGlyphs = !visualEffects.ScreenAlignedGlyphs;
                     return true;
+                case SpellcraftCommand.CyclePatternMix:
+                    if (!visualEffects) return false;
+                    int level = Mathf.CeilToInt(Mathf.Clamp01(visualEffects.StructuralMix) * 4f);
+                    visualEffects.StructuralMix = level == 0 ? 1f : (level - 1) * .25f;
+                    return true;
                 case SpellcraftCommand.CyclePalette:
                     if (!visualEffects)
                         return false;
@@ -265,6 +270,7 @@ namespace Haunt.VisualSuite
                 visualEffects.Paper = initial.Paper;
                 visualEffects.Ascii = initial.Ascii;
                 visualEffects.ScreenAlignedGlyphs = initial.ScreenAligned;
+                visualEffects.StructuralMix = initial.StructuralMix;
                 SyncImpactPause();
             }
             Inform("Scene settings restored.");
@@ -318,6 +324,7 @@ namespace Haunt.VisualSuite
                 initial.Paper = boundEffects.Paper;
                 initial.Ascii = boundEffects.Ascii;
                 initial.ScreenAligned = boundEffects.ScreenAlignedGlyphs;
+                initial.StructuralMix = boundEffects.StructuralMix;
                 initial.RenderQuality = boundEffects.Quality;
                 initial.Palette = boundEffects.Palette;
             }

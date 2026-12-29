@@ -194,16 +194,25 @@ public sealed class VerifyPlayer : MonoBehaviour
         controls.Execute(TogglePaper);
         var ascii = Capture("ascii");
         Check(Change(ascii, raw) > .1f, "structural glyph coverage");
+        Check(controls.Execute(CyclePatternMix) && looks.StructuralMix == .75f, "use both symbol alphabets");
+        var mixed = Capture("ascii-mix");
+        Check(Change(mixed, ascii) > .01f, "mixed grid glyphs");
         Check(controls.Execute(ToggleGlyphProjection), "switch to wrapped type");
         var wrapped = Capture("ascii-surface");
         Check(Change(wrapped, ascii) > .1f, "world-space and screen-space letters");
+        controls.Execute(CyclePatternMix);
+        controls.Execute(CyclePatternMix);
+        controls.Execute(CyclePatternMix);
+        Check(looks.StructuralMix == 0f, "reach six-family mode");
+        var original = Capture("ascii-families");
+        Check(Change(original, wrapped) > .001f, "mixed surface glyphs");
         Check(controls.Execute(ToggleGlyphProjection), "restore type grid");
         controls.SetQuality(VisualEffectsQuality.Low);
         Capture("low");
         controls.ResetAll();
         yield return null;
         Check(actions.BuildEnabled && actions.SpellsEnabled && actions.FlashStepEnabled &&
-              !looks.Ascii && !looks.Paper && !looks.Impact && looks.Clouds, "reset to entry settings");
+              !looks.Ascii && looks.StructuralMix == 1f && !looks.Paper && !looks.Impact && looks.Clouds, "reset to entry settings");
         lab.LookAt(new Vector3(.5f,1.72f,3f));
         yield return null;
         var start = lab.Avatar.position;

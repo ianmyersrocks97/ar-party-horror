@@ -11,6 +11,8 @@ Open this directory in Unity **6000.6.8f1** with the sibling `VisualSuite` packa
 | 4, 5, 6 | Summon, charge or fire, flash-step |
 | F7, Looks, I | Toggle controls, select effects, test an enabled impact |
 
+For a print comparison, open **F7 → Looks**, turn on **ASCII** and tap **Mix** twice. The 50% setting combines the six Symbols alphabets with the 300 material patterns. Try **Wrap type** on the windmill to see the letters turn with the surfaces. **Reset all** returns to the starting look.
+
 On touch, drag the left side to walk and the right side to look. Tap **Spellcraft** to use Actions or Looks. Tap the village name to return home. Mobile starts with reduced cloud resolution, mobile hand effects and no dynamic sunlight shadows.
 
 **Spellcraft → Build Windows player** writes a standalone player beside the project in `builds/visual-suite/Windows`. Keep the data and runtime folders beside the executable. For Android, switch the lab copy to Android before choosing **Spellcraft → Build Android touch lab**. This uses the separate identifier `online.mominc.spellcraft.lab`, ARM64 and x86-64 IL2CPP, and the local development signing configuration. This touch scene contains no Haunt services or camera capture.

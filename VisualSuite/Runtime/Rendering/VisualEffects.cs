@@ -78,6 +78,8 @@ namespace Haunt.VisualSuite
         public Vector3 CloudSunDirection;
         [Tooltip("Set false to wrap the glyphs themselves around the triplanar surface.")]
         public bool ScreenAlignedGlyphs = true;
+        [Tooltip("Share of cells using the 300 structural patterns. The remaining cells use the six Symbols alphabets.")]
+        [Range(0f, 1f)] public float StructuralMix = 1f;
         [Range(5, 24)] public int AsciiCellWidth = 8;
         [Range(.25f, 4f)] public float AsciiScale = 1f;
         [Tooltip("Optional world-space clouds. An empty array uses a procedural scenic bank.")]

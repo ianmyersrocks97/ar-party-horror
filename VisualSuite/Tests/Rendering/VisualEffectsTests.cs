@@ -74,6 +74,26 @@ namespace Haunt.VisualSuite.Tests
         }
 
         [Test]
+        public void CatalogCoversAllSixSymbolsFamiliesAndBothMaterialBanks()
+        {
+            var families = new HashSet<int>();
+            for (int i = 0; i < SemanticCatalog.Count; i++)
+            {
+                var entry = SemanticCatalog.At(i);
+                Assert.That(entry.family, Is.InRange(0, 5), entry.name);
+                families.Add(entry.family);
+            }
+            CollectionAssert.AreEquivalent(new[] { 0, 1, 2, 3, 4, 5 }, families);
+            int[] examples = { 0, 80, 60, 4, 20, 84 };
+            for (int i = 0; i < examples.Length; i++)
+                Assert.That(SemanticCatalog.At(examples[i]).family, Is.EqualTo(i));
+            Assert.That(SemanticCatalog.At(299).family, Is.EqualTo(4));
+            Assert.That(SemanticCatalog.Patterns.width, Is.EqualTo(32));
+            Assert.That(SemanticCatalog.Patterns.height, Is.EqualTo(300));
+            Assert.That(SemanticCatalog.Patterns.filterMode, Is.EqualTo(FilterMode.Point));
+        }
+
+        [Test]
         public void EveryCatalogNameResolvesToItsUniqueSurfaceRow()
         {
             Assert.That(SemanticCatalog.Count, Is.EqualTo(300));

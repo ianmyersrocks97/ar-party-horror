@@ -12,9 +12,10 @@ namespace Haunt.VisualSuite
         {
             public string name, glyphs;
             public string[] aliases;
-            public int pattern, x, y;
+            public int pattern, x, y, family;
         }
-        [Serializable] sealed class Registry { public Entry[] materials; public string atlas; }
+        [Serializable] sealed class Family { public string ramp, edges; }
+        [Serializable] sealed class Registry { public Entry[] materials; public Family[] families; public string atlas; }
 
         public const int Count = 300;
         static Registry registry;
@@ -44,9 +45,15 @@ namespace Haunt.VisualSuite
             if (!text) throw new InvalidOperationException("Missing HauntSemanticCatalog resource");
             var data = JsonUtility.FromJson<Registry>(text.text);
             if (data?.materials?.Length != Count) throw new InvalidOperationException("Incomplete semantic material catalog");
+            if (data.families?.Length != 6) throw new InvalidOperationException("Missing Symbols families");
+            foreach (Family family in data.families)
+                if (family.ramp?.Length != 12 || family.edges?.Length != 4)
+                    throw new InvalidOperationException("Invalid Symbols alphabet");
             for (int i = 0; i < Count; i++)
             {
                 Entry entry = data.materials[i];
+                if (entry.family < 0 || entry.family >= data.families.Length)
+                    throw new InvalidOperationException("Invalid Symbols family for " + entry.name);
                 if (string.IsNullOrEmpty(entry.glyphs) || entry.glyphs.Length > 31)
                     throw new InvalidOperationException("Invalid glyphs for " + entry.name);
                 foreach (string alias in entry.aliases) Register(alias, i);
@@ -120,8 +127,15 @@ namespace Haunt.VisualSuite
             {
                 Entry m = registry.materials[row];
                 pixels[32 * row] = new Color32((byte)m.glyphs.Length, (byte)m.pattern, (byte)m.x, (byte)m.y);
-                for (int i = 0; i < m.glyphs.Length; i++)
-                    pixels[32 * row + 1 + i] = new Color32((byte)m.glyphs[i], 0, 0, 255);
+                // The blue lane provides the original 12 characters and four
+                // edge strokes without a second texture, atlas or screen pass.
+                Family family = registry.families[m.family];
+                for (int i = 0; i < Math.Max(16, m.glyphs.Length); i++)
+                {
+                    byte structural = i < m.glyphs.Length ? (byte)m.glyphs[i] : (byte)0;
+                    byte symbol = i < 12 ? (byte)family.ramp[i] : i < 16 ? (byte)family.edges[i - 12] : (byte)0;
+                    pixels[32 * row + 1 + i] = new Color32(structural, (byte)m.family, symbol, 255);
+                }
             }
             patterns = Data(32, Count, pixels, "Structural patterns");
         }

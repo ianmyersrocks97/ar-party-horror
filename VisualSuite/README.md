@@ -26,6 +26,10 @@ The two engines use the same 300-row catalog and 8 by 12 bitmap atlas. Material 
 
 The local ID is (catalog number − 1) modulo 200. The second bank contains entries 201–300. An 8-bit lossless data target stores local ID plus one, bank and octahedral normal. A cleared red channel means no glyph. World coordinates come from sample depth and the inverse view-projection matrix. Pattern phase, normal and curvature select a glyph. Scene lighting colors the strokes. **Type grid** fixes the text to the pixel grid. **Wrap type** projects the bitmap along the material plane. Both use the same semantic data. The cloud mask receives entry 89.
 
+**Looks → Mix** sets the percentage of cells that use a material’s own glyphs. At 0% every tagged surface uses its original Symbols family. At 100% every tagged surface uses its dedicated pattern. Between those values a stable surface coordinate chooses one alphabet per cell. This keeps individual strokes crisp in both projections. Set `VisualEffects.StructuralMix` to a fraction between 0 and 1 for finer control.
+
+The web Symbols renderer and this package share all 300 assignments, six alphabets, 16 pattern rules and the bitmap atlas. The generated catalog also carries the four outline strokes for each family. Unmatched Unity draws and real-world camera pixels stay outside the type effect.
+
 ## Compatibility and checks
 
 The companion village targets Unity 6000.6.8f1 with URP 17.6.0. The optional plugin also targets the separate Haunt baseline on Unity 2022.3.62f3, URP 14.0.12 and AR Foundation 5.2.0. AR Foundation and MediaPipe compile in separate, version-gated assemblies. A project that references the binding from its own assembly definition should add `Haunt.VisualSuite` and `Haunt.VisualSuite.ARFoundation` to that definition. Add `online.mominc.haunt.visual-suite` to the lab manifest's `testables` list to run the package Edit Mode tests.

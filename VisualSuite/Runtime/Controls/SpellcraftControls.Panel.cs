@@ -330,11 +330,14 @@ namespace Haunt.VisualSuite
                 visualEffects || wizardActions);
             Add(Cell(3, 2, row, height), PaletteLabel(), string.Empty, SpellcraftCommand.CyclePalette, false, visualEffects);
             row += height + spacing;
-            Add(Cell(3, 0, row, height), "Test impact", "I", SpellcraftCommand.TestImpact, false,
+            Add(Cell(4, 0, row, height), "Test hit", "I", SpellcraftCommand.TestImpact, false,
                 visualEffects && visualEffects.Impact);
-            Add(Cell(3, 1, row, height), visualEffects && visualEffects.ScreenAlignedGlyphs ? "Type grid" : "Wrap type",
+            Add(Cell(4, 1, row, height), visualEffects && visualEffects.ScreenAlignedGlyphs ? "Type grid" : "Wrap type",
                 string.Empty, SpellcraftCommand.ToggleGlyphProjection, false, visualEffects && visualEffects.Ascii);
-            Add(Cell(3, 2, row, height), "Reset all", string.Empty, SpellcraftCommand.ResetAll, false, settingsReady);
+            string mix = visualEffects ? "Mix " + Mathf.RoundToInt(visualEffects.StructuralMix * 100f) + "%" : "Mix";
+            Add(Cell(4, 2, row, height), mix, string.Empty, SpellcraftCommand.CyclePatternMix, false,
+                visualEffects && visualEffects.Ascii);
+            Add(Cell(4, 3, row, height), "Reset all", string.Empty, SpellcraftCommand.ResetAll, false, settingsReady);
         }
 
         private void AddRadialButtons(Rect safe)

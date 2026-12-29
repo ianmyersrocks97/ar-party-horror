@@ -60,6 +60,28 @@ namespace Haunt.VisualSuite.Tests
         }
 
         [Test]
+        public void PatternMixCyclesInBothProjectionsAndRestoresTheHostsFraction()
+        {
+            controls.Configure(actions, null);
+            effects.StructuralMix = .63f;
+            controls.Configure(actions, effects);
+            Assert.That(controls.SetModule(SpellcraftModule.Ascii, true), Is.True);
+            bool initialGrid = effects.ScreenAlignedGlyphs;
+            foreach (float mix in new[] { .5f, .25f, 0f, 1f, .75f })
+            {
+                Assert.That(controls.Execute(SpellcraftCommand.CyclePatternMix), Is.True);
+                Assert.That(effects.StructuralMix, Is.EqualTo(mix));
+                Assert.That(controls.Execute(SpellcraftCommand.ToggleGlyphProjection), Is.True);
+                Assert.That(effects.StructuralMix, Is.EqualTo(mix));
+                Assert.That(effects.Ascii, Is.True);
+            }
+            controls.ResetAll();
+            Assert.That(effects.ScreenAlignedGlyphs, Is.EqualTo(initialGrid));
+            Assert.That(effects.StructuralMix, Is.EqualTo(.63f));
+            Assert.That(effects.Ascii, Is.False);
+        }
+
+        [Test]
         public void FlashStepRequiresHostApprovalAndKeepsTheTrackedCameraInPlace()
         {
             Vector3 cameraPosition = view.transform.position;
