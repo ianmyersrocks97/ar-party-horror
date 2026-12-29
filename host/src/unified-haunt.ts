@@ -1145,7 +1145,10 @@ export function registerUnifiedHaunt(
   // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
   let hauntRevision = 1;
   const casesEnabled = options.investigation ?? (process.env.HAUNT_INVESTIGATION !== '0');
+  const swarmEnabled = process.env.HAUNT_SWARM === '1';
+  let swarm: { round: string; start: number; seed: number } | undefined;
   function newCaseFile() {
+    swarm = undefined;
     return casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
       ? new Investigation(hauntType === 'scarecrow' ? 'alternate' : 'doll') : undefined;
   }
@@ -1491,7 +1494,24 @@ export function registerUnifiedHaunt(
     broadcastSnapshots(false);
   }
 
-  function buildSnapshotForPlayer(playerId: string): any {
+  function swarmCue(playerId: string, socket: Socket) {
+    if (!swarmEnabled || !caseFile || !tv) return;
+    // Both pilot engines freeze virtual time in PREP, breaks, STOP and host
+    // pause. Arm before play so a late fallback or a slow tick cannot restart
+    // the window. Keep the seed independent of the game's private random draws.
+    const phase = haunt.getPhase();
+    const round = phase === 'PREP' ? 'R1' : phase === 'BREATHER_1' ? 'R2' : phase === 'BREATHER_2' ? 'R3' : null;
+    if (round && swarm?.round !== round) {
+      swarm = { round, start: haunt.getNow(), seed: crypto.randomInt(1, 0x80000000) };
+    }
+    if (!swarm || swarm.round !== phase || haunt.isHostPaused() || sessions.get(playerId)?.socket !== socket) return;
+    const elapsedMs = Math.floor(haunt.getNow() - swarm.start);
+    if (elapsedMs < 0 || elapsedMs >= 12_000) return;
+    const target = tv.readyTarget(playerId, socket.id);
+    if (target) return { ...target, seed: swarm.seed, elapsedMs };
+  }
+
+  function buildSnapshotForPlayer(playerId: string, socket: Socket): any {
     const rawSnap = haunt.getSnapshot(playerId);
     if (!rawSnap || typeof rawSnap !== 'object') return rawSnap;
     const pubGameType = publicGameTypeState();
@@ -1500,6 +1520,7 @@ export function registerUnifiedHaunt(
       ...rawSnap,
       hauntRevision,
       investigation: caseFile?.view(playerId, haunt.getPhase()),
+      tvSwarm: swarmCue(playerId, socket),
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
         look: sessions.get(p.id)?.look,
@@ -1534,7 +1555,7 @@ export function registerUnifiedHaunt(
 
   function sendSnapshot(entry: SocketState, force: boolean): void {
     if (!entry.joined || !entry.socket.connected) return;
-    const serialized = JSON.stringify(buildSnapshotForPlayer(entry.playerId));
+    const serialized = JSON.stringify(buildSnapshotForPlayer(entry.playerId, entry.socket));
     if (!force && dedupeSnapshots && entry.lastSnap === serialized) return;
     entry.lastSnap = serialized;
     entry.socket.emit('frame', serialized);

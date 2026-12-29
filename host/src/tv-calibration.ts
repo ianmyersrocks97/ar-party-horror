@@ -202,6 +202,12 @@ export function registerTvCalibration(app: Express, room: Room) {
   });
 
   return {
+    // Called while serializing a live seat's own snapshot. Never expose another
+    // player's readiness, the pose, or a socket ID in the round cue.
+    readyTarget(id: string, connection: string) {
+      if (!morph || !mark || !display || mark.frameId !== room.frame() || ready.get(id) !== connection) return;
+      return { frameId: mark.frameId, revision: display.revision };
+    },
     reset(lead?: string) {
       scanLead = lead;
       display = undefined;

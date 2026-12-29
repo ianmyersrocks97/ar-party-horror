@@ -1,21 +1,25 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openRoom } from './support/wave13-room.mjs';
-import { walk } from './support/wave14-room.mjs';
-import { AWAY, startRun, until } from './support/wave15d-room.mjs';
+import { stepClock, walk } from './support/wave14-room.mjs';
+import { AWAY, objective, startRun, toR2, until } from './support/wave15d-room.mjs';
 
 const layout = { artwork: 'tv-mark-v1', widthMeters: 0.22, layout: '1200x850-2-690-210' };
 const floor = { min: [-1, -4], max: [2, 0.4] };
 const seat = phone => ({ 'x-haunt-player-id': phone.id, 'x-haunt-player-secret': phone.secret });
 const transform = { at: [0, 1.5, 2], turn: [-Math.SQRT1_2, 0, 0, Math.SQRT1_2] };
 
-async function fixture(t, enabled = true, haunt = 'scarecrow') {
+async function fixture(t, enabled = true, haunt = 'scarecrow', swarm = false) {
   const previous = process.env.HAUNT_TV;
+  const previousSwarm = process.env.HAUNT_SWARM;
   t.after(() => {
     if (previous === undefined) delete process.env.HAUNT_TV;
     else process.env.HAUNT_TV = previous;
+    if (previousSwarm === undefined) delete process.env.HAUNT_SWARM;
+    else process.env.HAUNT_SWARM = previousSwarm;
   });
   process.env.HAUNT_TV = enabled ? '1' : '0';
+  process.env.HAUNT_SWARM = swarm ? '1' : '0';
   const room = await openRoom(t, haunt, { rejoinTtlMs: 10000 });
   const origin = 'http://127.0.0.1:' + room.port;
   const send = (path, method, body, headers) => fetch(origin + path, {
@@ -43,6 +47,93 @@ async function fixture(t, enabled = true, haunt = 'scarecrow') {
   }
   return { room, display, player, calibrate, fallback, ready };
 }
+
+async function swarmRoom(t, haunt, swarm = true, alignGuest = true) {
+  const setup = await fixture(t, true, haunt, swarm);
+  const { room, player, calibrate, ready } = setup;
+  const lead = await room.join('Lead'), guest = await room.join('Guest');
+  assert.equal((await player(lead, floor, 'scan')).status, 200);
+  const pose = await calibrate();
+  await lead.pose(lead.last.you.nodeId);
+  assert.equal((await player(lead, { ...pose, connection: lead.sid })).status, 204);
+  if (alignGuest) {
+    await guest.pose(guest.last.you.nodeId);
+    assert.equal((await ready(guest, pose)).status, 204);
+  }
+  assert.equal((await (await setup.display()).json()).morph, alignGuest);
+  return { ...setup, lead, guest, pose };
+}
+
+test('TV swarm is opt-in even with a morphed TV and two aligned phones', async t => {
+  const { room, lead, guest } = await swarmRoom(t, 'scarecrow', false);
+  await startRun(room, [lead, guest]);
+  for (const phone of [lead, guest]) assert.ok(phone.frames.every(f => !('tvSwarm' in f)));
+});
+
+test('Scarecrow swarm shares one play clock, survives STOP and host pause, expires at 12 s', async t => {
+  const { room, lead, guest, pose, display } = await swarmRoom(t, 'scarecrow');
+  await startRun(room, [lead, guest]);
+  const first = lead.last.tvSwarm;
+  assert.ok(Number.isInteger(first.seed) && first.seed > 0 && first.seed <= 0x7fffffff);
+  assert.deepEqual(first, { frameId: pose.frameId, revision: pose.revision, seed: first.seed, elapsedMs: 500 });
+  assert.deepEqual(guest.last.tvSwarm, first);
+  assert.ok(!('tvSwarm' in await room.status()));
+  assert.ok(!('tvSwarm' in await (await display()).json()));
+  assert.equal((await lead.phase('allStop', 'STOPPED')).tvSwarm, undefined);
+  room.now += 15_000;
+  assert.deepEqual((await lead.phase('resume', 'R1')).tvSwarm, first);
+  await lead.disconnect();
+  const paused = await guest.snapshot(f => f.haunt.hostPaused, 'paused');
+  assert.equal(paused.tvSwarm, undefined);
+  room.now += 2000;
+  const back = await room.join('Lead', { previous: lead });
+  assert.equal(back.last.tvSwarm, undefined, 'new socket must confirm again');
+  await guest.wait('resumed', () => !guest.last.haunt.hostPaused && guest.last.tvSwarm);
+  assert.deepEqual(guest.last.tvSwarm, first);
+  await stepClock(room, [guest, back], 11_499);
+  assert.deepEqual(guest.last.tvSwarm, { ...first, elapsedMs: 11_999 });
+  assert.equal(back.last.tvSwarm, undefined);
+  await stepClock(room, [guest, back], 1);
+  assert.equal(guest.last.haunt.phase, 'R1');
+  assert.equal(guest.last.tvSwarm, undefined);
+});
+
+test('Werewolf swarm joins in progress after PC approval and vanishes on TV reset', async t => {
+  const { room, lead, guest, pose, display, fallback } = await swarmRoom(t, 'werewolf', true, false);
+  await lead.phase('begin', 'PREP');
+  for (const [node, itemId] of [['corner-a', 'silver-blade'], ['hall-fork', 'silver-bolts']]) {
+    await walk(lead, node);
+    await lead.command('pickupItem', { itemId }, f => f.haunt.prep.foundIds.includes(itemId));
+  }
+  await lead.phase('start', 'R1');
+  await stepClock(room, [lead, guest], 1234);
+  assert.ok(lead.frames.every(f => !('tvSwarm' in f)));
+  assert.equal((await fallback(pose.revision)).status, 200);
+  const live = await lead.snapshot(f => f.tvSwarm, 'late TV approval');
+  assert.equal(live.tvSwarm.elapsedMs, 1234);
+  assert.equal(live.tvSwarm.revision, pose.revision);
+  assert.equal((await display('DELETE', { revision: pose.revision })).status, 200);
+  await stepClock(room, [lead, guest], 1);
+  assert.equal(lead.last.tvSwarm, undefined);
+  assert.ok(guest.frames.every(f => !('tvSwarm' in f)), '2D seat stays in 2D');
+});
+
+test('Scarecrow swarm arms on each break and keeps the elapsed remainder of a long timer tick', async t => {
+  const { room, lead, guest } = await swarmRoom(t, 'scarecrow');
+  const phones = [lead, guest];
+  await toR2(room, phones);
+  assert.equal(lead.last.tvSwarm.elapsedMs, 500, 'host skip starts another burst');
+  assert.deepEqual(guest.last.tvSwarm, lead.last.tvSwarm);
+  await objective(room, phones, 'Cut');
+  await until(room, phones, () => lead.last.haunt.phase === 'BREATHER_2', 'second break');
+  await stepClock(room, phones, lead.last.haunt.breather.remainingMs + 250);
+  assert.equal(lead.last.haunt.phase, 'R3');
+  assert.equal(lead.last.tvSwarm.elapsedMs, 250);
+  assert.deepEqual(guest.last.tvSwarm, lead.last.tvSwarm);
+  for (const phone of phones) {
+    assert.ok(phone.frames.every(f => !('tvSwarm' in f) || /^R[123]$/.test(f.haunt.phase)));
+  }
+});
 
 test('TV endpoints stay offline without the pilot flag', async t => {
   const { display, player, ready, fallback } = await fixture(t, false);
