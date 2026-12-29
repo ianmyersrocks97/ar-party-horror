@@ -1,0 +1,14 @@
+{
+  "name": "Haunt.VisualSuite.Tests",
+  "references": [
+    "Haunt.VisualSuite",
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ]
+}

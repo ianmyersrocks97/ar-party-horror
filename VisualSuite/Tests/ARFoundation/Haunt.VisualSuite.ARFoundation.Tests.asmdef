@@ -1,0 +1,25 @@
+{
+  "name": "Haunt.VisualSuite.ARFoundation.Tests",
+  "references": [
+    "Haunt.VisualSuite",
+    "Haunt.VisualSuite.ARFoundation",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.ARSubsystems"
+  ],
+  "optionalUnityReferences": [
+    "TestAssemblies"
+  ],
+  "includePlatforms": [
+    "Editor"
+  ],
+  "defineConstraints": [
+    "HAUNT_VISUAL_SUITE_AR_FOUNDATION"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.xr.arfoundation",
+      "expression": "5.2.0",
+      "define": "HAUNT_VISUAL_SUITE_AR_FOUNDATION"
+    }
+  ]
+}

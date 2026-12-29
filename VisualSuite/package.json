@@ -1,0 +1,10 @@
+{
+  "name": "online.mominc.haunt.visual-suite",
+  "version": "1.0.0",
+  "displayName": "Haunt · Spellcraft and Print",
+  "description": "Optional hand spells, building, impact, flash-step, cloud meshes and paper / semantic type rendering for Haunt.",
+  "unity": "2022.3",
+  "dependencies": {
+    "com.unity.render-pipelines.universal": "14.0.12"
+  }
+}

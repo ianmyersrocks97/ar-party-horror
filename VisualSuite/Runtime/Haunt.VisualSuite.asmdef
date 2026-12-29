@@ -1,0 +1,16 @@
+{
+  "name": "Haunt.VisualSuite",
+  "rootNamespace": "Haunt.VisualSuite",
+  "references": [
+    "Unity.RenderPipelines.Core.Runtime",
+    "Unity.RenderPipelines.Universal.Runtime"
+  ],
+  "autoReferenced": true,
+  "versionDefines": [
+    {
+      "name": "com.unity.render-pipelines.universal",
+      "expression": "17.0.0",
+      "define": "HAUNT_SUITE_RENDER_GRAPH"
+    }
+  ]
+}

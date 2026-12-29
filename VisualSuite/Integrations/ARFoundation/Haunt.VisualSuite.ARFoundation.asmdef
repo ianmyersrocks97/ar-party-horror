@@ -1,0 +1,19 @@
+{
+  "name": "Haunt.VisualSuite.ARFoundation",
+  "rootNamespace": "Haunt.VisualSuite.ARFoundation",
+  "references": [
+    "Haunt.VisualSuite",
+    "Unity.XR.ARFoundation",
+    "Unity.XR.ARSubsystems"
+  ],
+  "defineConstraints": [
+    "HAUNT_VISUAL_SUITE_AR_FOUNDATION"
+  ],
+  "versionDefines": [
+    {
+      "name": "com.unity.xr.arfoundation",
+      "expression": "5.2.0",
+      "define": "HAUNT_VISUAL_SUITE_AR_FOUNDATION"
+    }
+  ]
+}
