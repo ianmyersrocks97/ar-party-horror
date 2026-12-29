@@ -50,6 +50,28 @@ namespace ARPartyHorror.Haunt
             return item;
         }
 
+        // Only a committed, answered opening sound extends the private receipt.
+        public static float RecapSeconds(JObject item, JObject plan)
+        {
+            if (Word(item?["mode"]) != "recap" || item["correct"]?.Type != JTokenType.Boolean ||
+                Word(plan?["state"]) != "live" || !(plan["beats"] is JArray beats) ||
+                beats.Count == 0 || !(beats[0] is JObject first)) return 4f;
+            string round = Word(plan["round"]), step = item["step"]?.ToString();
+            if (!(step == "1" && round == "R2" || step == "2" && round == "R3")) return 4f;
+            string sound = Word(first["effect"]);
+            if (sound != "knock" && sound != "whisper" && sound != "footsteps") return 4f;
+            int at = Milliseconds(first["atMs"]), elapsed = Milliseconds(plan["elapsedMs"]);
+            if (at < 0 || elapsed < 0) return 4f;
+            return Mathf.Clamp((at - elapsed + 1100) * .001f, 4f, 11f);
+        }
+
+        static int Milliseconds(JToken value)
+        {
+            if (!(value is JValue token) || token.Type != JTokenType.Integer) return -1;
+            long number = token.Value is long l ? l : token.Value is int i ? i : -1;
+            return number >= 0 && number <= 25000 ? (int)number : -1;
+        }
+
         public static bool CanAnswer(MinotaurView view, int joinGeneration, int stopGeneration, string caseId, string choice)
         {
             if (view == null || view.joinGeneration != joinGeneration || view.stopGeneration != stopGeneration ||
@@ -120,9 +142,9 @@ namespace ARPartyHorror.Haunt
             BadgeEditor.Words(memory, "Guide", "When did it move? Tap to try a private guess.", 30, font,
                 BadgeEditor.Ink, 0,.64f,1,1);
             lightKey = BagController.Key(memory, "CANDLE", 0,.04f,.49f,.6f,
-                () => { lightGuess = lightGuess != true; refresh(); });
+                () => { lightGuess = NextGuess(lightGuess); refresh(); });
             gazeKey = BagController.Key(memory, "CAMERA", .51f,.04f,1,.6f,
-                () => { gazeGuess = gazeGuess != true; refresh(); });
+                () => { gazeGuess = NextGuess(gazeGuess); refresh(); });
             lightNote = lightKey.GetComponentInChildren<Text>(true);
             gazeNote = gazeKey.GetComponentInChildren<Text>(true);
             // Keep this receipt between the round banner and the lens caption.
@@ -132,6 +154,8 @@ namespace ARPartyHorror.Haunt
             toast.supportRichText = false;
             Reset();
         }
+
+        static bool? NextGuess(bool? guess) => guess == false ? (bool?)null : !guess.HasValue;
 
         public void Reset()
         {
@@ -160,7 +184,7 @@ namespace ARPartyHorror.Haunt
         }
 
         // True while the evidence occupies the catalog area.
-        public bool Show(JObject item, bool paused)
+        public bool Show(JObject item, bool paused, JObject plan = null)
         {
             string mode = (string)item?["mode"];
             bool reading = item != null && mode != "recap";
@@ -176,7 +200,7 @@ namespace ARPartyHorror.Haunt
                     lastRecap = (string)item["caseId"];
                     toast.text = "RECONSTRUCTION\n" + (string)item["feedback"];
                     notice.gameObject.SetActive(true);
-                    hideAt = Time.unscaledTime + 4f;
+                    hideAt = Time.unscaledTime + InvestigationLogic.RecapSeconds(item, plan);
                 }
                 if (mode != "recap" || paused) notice.gameObject.SetActive(false);
                 return false;
@@ -229,7 +253,7 @@ namespace ARPartyHorror.Haunt
                 {
                     bool lightChanged = lit != (bool)evidence[pinned]["lit"];
                     bool gazeChanged = watched != (bool)evidence[pinned]["watched"];
-                    comparison = lightChanged && gazeChanged ? "BOTH / " : lightChanged ? "LIGHT ONLY / " : "GAZE ONLY / ";
+                    comparison = lightChanged && gazeChanged ? "BOTH DIFFER / " : lightChanged ? "LIGHT DIFFERS / " : "GAZE DIFFERS / ";
                     if (lightChanged && gazeChanged) paper = BadgeEditor.Clear;
                 }
                 pins[i].targetGraphic.color = paper;

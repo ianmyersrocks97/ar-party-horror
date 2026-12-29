@@ -111,7 +111,7 @@ namespace ARPartyHorror.Tests.EditMode
                     new System.Action<string,string>((id, choice) => { submissions++; sent = id + choice; }));
                 var page = root.transform.Find("Investigation");
                 void Draw(JObject frame, bool paused = false) =>
-                    type.GetMethod("Show").Invoke(panel, new object[] {frame, paused});
+                    type.GetMethod("Show").Invoke(panel, new object[] {frame, paused, null});
                 Button Key(string name) => page.Find(name).GetComponent<Button>();
                 string Label(string name) => Key(name).GetComponentInChildren<Text>().text;
                 var item = InvestigationLogic.Read(Read());
@@ -121,9 +121,9 @@ namespace ARPartyHorror.Tests.EditMode
                 Key("Evidence 4").onClick.Invoke();
                 Draw(item);
                 StringAssert.Contains("PINNED / MOVED", Label("Evidence 4"));
-                StringAssert.Contains("LIGHT ONLY / STILL", Label("Evidence 2"));
-                StringAssert.Contains("GAZE ONLY / STILL", Label("Evidence 3"));
-                StringAssert.Contains("BOTH / STILL", Label("Evidence 1"));
+                StringAssert.Contains("LIGHT DIFFERS / STILL", Label("Evidence 2"));
+                StringAssert.Contains("GAZE DIFFERS / STILL", Label("Evidence 3"));
+                StringAssert.Contains("BOTH DIFFER / STILL", Label("Evidence 1"));
                 Key("Evidence 4").onClick.Invoke();
                 Draw(item);
                 StringAssert.DoesNotContain("PINNED", Label("Evidence 4"));
@@ -151,6 +151,16 @@ namespace ARPartyHorror.Tests.EditMode
                 Draw(item);
                 Assert.AreEqual("OUT", Label(light));
                 Assert.AreEqual("WATCHED", Label(gaze));
+                Key(light).onClick.Invoke();
+                Key(gaze).onClick.Invoke();
+                Draw(item);
+                Assert.AreEqual("CANDLE ?", Label(light));
+                Assert.AreEqual("UNSEEN", Label(gaze));
+                Key(gaze).onClick.Invoke();
+                Draw(item);
+                Assert.AreEqual("CAMERA ?", Label(gaze));
+                Key(light).onClick.Invoke();
+                Key(gaze).onClick.Invoke();
                 Assert.IsTrue(JToken.DeepEquals(original, item));
                 Assert.AreEqual(0, submissions);
                 foreach (var button in page.GetComponentsInChildren<Button>())
@@ -163,6 +173,33 @@ namespace ARPartyHorror.Tests.EditMode
                 Assert.AreEqual("CAMERA ?", Label(gaze));
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        [TestCase(1, "R2", true)]
+        [TestCase(2, "R3", false)]
+        public void AnsweredReceiptSpansTheLiveOpeningSound(int step, string round, bool correct)
+        {
+            var item = InvestigationLogic.Read(Read(step));
+            item["mode"] = "recap";
+            var plan = JObject.Parse(@"{'state':'live','elapsedMs':500,'beats':[{'atMs':7100,'effect':'whisper'}]}");
+            plan["round"] = round;
+            Assert.AreEqual(4f, InvestigationLogic.RecapSeconds(item, plan), "skipped");
+            item["correct"] = correct;
+            Assert.AreEqual(7.7f, InvestigationLogic.RecapSeconds(item, plan), .001f);
+            plan["beats"][0]["atMs"] = 15000;
+            Assert.AreEqual(11f, InvestigationLogic.RecapSeconds(item, plan));
+            plan["elapsedMs"] = 16000;
+            Assert.AreEqual(4f, InvestigationLogic.RecapSeconds(item, plan));
+            plan["elapsedMs"] = 0;
+            plan["state"] = "prepare";
+            Assert.AreEqual(4f, InvestigationLogic.RecapSeconds(item, plan));
+            plan["state"] = "live";
+            plan["beats"][0]["effect"] = "shadow";
+            Assert.AreEqual(4f, InvestigationLogic.RecapSeconds(item, plan));
+            plan["beats"][0]["effect"] = "knock";
+            plan["beats"][0]["atMs"] = long.MaxValue;
+            Assert.AreEqual(4f, InvestigationLogic.RecapSeconds(item, plan));
+            Assert.AreEqual(4f, InvestigationLogic.RecapSeconds(item, null));
         }
 
         static MinotaurView Read(int step = 1)
