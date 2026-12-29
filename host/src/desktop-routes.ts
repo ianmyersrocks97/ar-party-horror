@@ -315,7 +315,7 @@ export function registerDesktopRoutes(
     }
     addNoStoreHeaders(res);
     res.type('html').send(tvEnabled && _req.path === '/host'
-      ? DESKTOP_HTML.replace('<!-- tv-setup -->', '<p><a href="/tv" target="_blank" rel="noopener" style="color:#efd29c">Set up TV alignment &#8599;</a> &nbsp; After the floor scan, have a ruler ready.</p>')
+      ? DESKTOP_HTML.replace('<!-- tv-setup -->', '<p><a href="/tv" target="_blank" rel="noopener" style="color:#efd29c">Set up TV alignment &#8599;</a> &nbsp; After the floor scan, use a wallet card or the screen size.</p>')
       : DESKTOP_HTML);
   });
 

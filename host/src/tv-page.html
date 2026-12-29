@@ -22,9 +22,13 @@
   #square:after { content:"22 cm"; position:absolute; top:-36px; background:#211d18; padding-inline:10px;
     color:var(--gold); font:600 15px monospace }
   #mark { position:absolute; inset:0; display:block; width:100%; height:100%; visibility:hidden }
-  #square .guide { color:var(--gold); font:36px Georgia,serif; border:1px solid var(--line); transform:rotate(45deg);
-    width:72px; height:72px; text-align:center; line-height:72px }
-  #square .guide span { display:block; transform:rotate(-45deg) }
+  /* The inside of the outline matches an ISO ID-1 card. Keep all decoration outside it. */
+  .guide { position:absolute; width:38.909091%; aspect-ratio:85.6/53.98; outline:2px solid var(--gold);
+    border-radius:4% / 6.35%; background:#392e22; box-shadow:0 0 0 7px #deb16d15 }
+  .guide:after { content:""; position:absolute; inset:18% 0 auto; height:18%; background:#171410 }
+  select, input[type=number] { padding:9px; background:#231f1b; color:var(--paper); border:1px solid #71614c; font:inherit }
+  input[type=number] { width:7em }
+  #controls .row { margin-bottom:10px }
   .locked #mark { visibility:visible }
   .locked #square:before,.locked #square:after,.locked .guide { display:none }
   aside { align-self:center; max-height:100%; overflow:auto; padding:24px 0; scrollbar-width:thin }
@@ -83,7 +87,7 @@
 <main>
   <section id="stage" aria-label="TV reference">
     <div id="square">
-      <div class="guide" aria-hidden="true"><span>✧</span></div>
+      <div class="guide" id="card" aria-hidden="true"></div>
       <img id="mark" src="/assets/tv-mark-v1.png" alt="HAUNT alignment picture" draggable="false">
     </div>
   </section>
@@ -92,14 +96,23 @@
       <div id="crest"><canvas id="voxels" role="img" aria-label="Scan to join HAUNT"></canvas></div>
       <div><span id="caption" class="tag">Scan in HAUNT to join</span><div id="address"></div></div>
     </div>
-    <div id="step" class="tag">01 &nbsp; / &nbsp; Measure</div>
+    <div id="step" class="tag">01 &nbsp; / &nbsp; Align</div>
     <h1 id="title">Set the scale</h1>
-    <p id="guide">First, finish the floor scan on the lead phone. Put this window on the TV, then use a ruler to make the square <strong>exactly 22 cm wide</strong> between the gold ticks.</p>
+    <p id="guide">Hold a standard gift card against the display. Adjust the slider until all four edges fit just inside the gold card outline. Remove the card before locking.</p>
     <div id="state" role="status">Loading the picture…</div>
     <div id="controls">
-      <div class="row"><label for="size">Picture width</label><output id="pixels" for="size"></output></div>
-      <input type="range" id="size" min="100" max="1200" value="480">
-      <label class="check"><input type="checkbox" id="measured">I measured 22 cm with a ruler.</label>
+      <div class="row"><label for="method">Set scale with</label>
+        <select id="method"><option value="card">Wallet card</option><option value="screen">Screen size</option><option value="ruler">Ruler</option></select>
+      </div>
+      <div class="row" id="screenSize" hidden>
+        <label for="inches">Screen diagonal (inches)</label>
+        <input type="number" id="inches" min="10" max="150" step="any" placeholder="55">
+      </div>
+      <div id="manual">
+        <div class="row"><label for="size" id="sizeLabel">Card size</label><output id="pixels" for="size"></output></div>
+        <input type="range" id="size" min="100" max="1200" value="480">
+      </div>
+      <label class="check"><input type="checkbox" id="measured"><span id="confirm">The card fits the outline.</span></label>
     </div>
     <div class="row">
       <button id="lock" disabled>Lock picture</button>
@@ -107,7 +120,7 @@
       <button id="restore" hidden>Show join code</button>
       <button id="reset">Reset</button>
     </div>
-    <small>Moved or resized the display? Reset, measure again and reopen ROOM READY. If the square won’t fit, use phone-to-phone alignment.</small>
+    <small>Finish SCAN ROOM on the lead phone before locking. After moving or resizing the display, reset the scale and reopen ROOM READY.</small>
   </aside>
 </main>
 <script src="/assets/tv-voxels.js"></script>
@@ -117,7 +130,13 @@ const el = id => document.getElementById(id);
 const stage = el('stage'), square = el('square'), mark = el('mark'), size = el('size');
 const lock = el('lock'), measured = el('measured'), statusText = el('state');
 const intro = el('guide').textContent;
-const scanRequired = 'No active scanner. In the lobby, scan the floor again on the lead phone. Then measure and lock the picture.';
+const scanRequired = 'No active scanner. In the lobby, scan the floor again on the lead phone. Then lock the picture.';
+const method = el('method'), inches = el('inches');
+const preset = Number(new URLSearchParams(location.search).get('inches'));
+if (preset >= 10 && preset <= 150) {
+  inches.value = String(preset);
+  method.value = 'screen';
+}
 let owner = null, loaded = false, polling = false, measuredLayout = null;
 const fallback = el('fallback'), restore = el('restore');
 let sculpture = null;
@@ -133,16 +152,45 @@ function geometry() {
     devicePixelRatio, window.visualViewport?.scale || 1, Number(!!document.fullscreenElement),
     box.x, box.y, box.width, box.height].join(':');
 }
+function availableWidth() {
+  return Math.floor(Math.min(stage.clientWidth - 40, stage.clientHeight - 90));
+}
+function screenWidth() {
+  // Fullscreen CSS pixels already account for desktop scaling and browser zoom.
+  // Never silently shrink an oversized target to fit the layout.
+  if (!document.fullscreenElement || (window.visualViewport?.scale || 1) !== 1 ||
+      !inches.value || !inches.validity.valid) return 0;
+  return Math.round(Math.hypot(innerWidth, innerHeight) * 220 / (25.4 * inches.valueAsNumber));
+}
 function sizePicture() {
-  size.max = String(Math.max(100, Math.floor(Math.min(stage.clientWidth - 40, stage.clientHeight - 90))));
-  square.style.width = size.value + 'px';
+  const auto = method.value === 'screen', card = method.value === 'card';
+  const max = availableWidth();
+  size.max = String(Math.max(100, max));
+  const width = auto ? screenWidth() : Number(size.value);
+  square.style.width = Math.min(width || 480, Math.max(100, max)) + 'px';
+  el('card').hidden = !card;
+  el('screenSize').hidden = !auto;
+  el('manual').hidden = auto;
+  el('sizeLabel').textContent = card ? 'Card size' : 'Picture width';
+  el('guide').textContent = card ? intro : auto ?
+    'Choose Full screen on the display you will scan. Enter its diagonal without the bezel. For mirrored or cropped screens use Wallet card.' :
+    'Adjust the slider until the gold ticks are exactly 22 cm apart.';
+  el('confirm').textContent = card ? 'The card fits the outline.' : auto ?
+    'This is the correct size for this display.' : 'The ticks are 22 cm apart.';
   el('pixels').value = size.value + ' px';
   measured.checked = false;
+  measured.disabled = !fits();
   measuredLayout = null;
   lock.disabled = true;
+  if (loaded) statusText.textContent = auto && !document.fullscreenElement ? 'Choose Full screen above.' :
+    auto && !width ? 'Enter a diagonal from 10 to 150 inches and reset pinch zoom.' :
+    !fits() ? 'Picture won’t fit at this size. Try a larger display.' :
+    card ? 'No ruler needed. Use the arrow keys for fine adjustments.' :
+    auto ? 'Picture sized for a ' + inches.value + '″ display.' : 'Check the gold ticks before locking.';
 }
 function fits() {
-  return stage.clientHeight >= Number(size.value) + 90 && stage.clientWidth >= Number(size.value) + 40;
+  const width = method.value === 'screen' ? screenWidth() : Number(size.value);
+  return width >= 100 && width <= availableWidth() && Math.abs(square.getBoundingClientRect().width - width) < 1;
 }
 async function calibration(method, body, suffix = '') {
   const response = await fetch('/api/tv-calibration' + suffix, {
@@ -171,12 +219,12 @@ function reset(message, clear = true) {
   el('caption').textContent = 'Scan in HAUNT to join';
   el('voxels').setAttribute('aria-label', 'Scan to join HAUNT');
   el('controls').hidden = lock.hidden = false;
-  size.disabled = measured.disabled = false;
-  el('step').textContent = '01 / Measure';
+  method.disabled = inches.disabled = size.disabled = measured.disabled = false;
+  el('step').textContent = '01 / Align';
   el('title').textContent = 'Set the scale';
   el('guide').textContent = intro;
-  statusText.textContent = message;
   sizePicture();
+  if (message) statusText.textContent = message;
   if (clear && previous?.revision) release(previous.revision);
 }
 function checkLayout(force = false) {
@@ -237,12 +285,12 @@ fallback.onclick = async () => {
 function updateLock() {
   lock.disabled = !loaded || !!owner || !measured.checked || !fits();
 }
-size.oninput = sizePicture;
+method.onchange = inches.oninput = size.oninput = sizePicture;
 measured.onchange = () => {
   measuredLayout = measured.checked ? geometry() : null;
   updateLock();
 };
-el('reset').onclick = () => reset('Measure the square before locking.');
+el('reset').onclick = () => reset();
 el('fullscreen').onclick = async () => {
   try {
     if (document.fullscreenElement) await document.exitFullscreen();
@@ -256,7 +304,7 @@ lock.onclick = async () => {
   if (lock.disabled || !fits()) return;
   const attempt = {layout:geometry(), failures:0};
   owner = attempt;
-  lock.disabled = size.disabled = measured.disabled = true;
+  lock.disabled = method.disabled = inches.disabled = size.disabled = measured.disabled = true;
   statusText.textContent = 'Locking picture…';
   try {
     const state = await calibration('POST', {widthMeters:0.22, artwork:'tv-mark-v1', layout:attempt.layout});
@@ -297,7 +345,7 @@ sizePicture();
 mark.decode().then(() => {
   if (!mark.naturalWidth || mark.naturalWidth !== mark.naturalHeight) throw new Error('Invalid picture');
   loaded = true;
-  statusText.textContent = 'Measure the square before locking.';
+  sizePicture();
   updateLock();
 }).catch(() => { statusText.textContent = 'Picture unavailable. Use phone-to-phone alignment.'; });
 setInterval(refresh, 750);

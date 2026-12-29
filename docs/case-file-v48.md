@@ -6,6 +6,17 @@ Install [the v48 APK](../builds/android/haunt-p3-v48.apk) over v47 and start [Ca
 
 For the optional desktop room, open `D:/hive-work/hx-gore-1229/client/WorldTree.local.html` in Chrome on the host PC, press **F8**, enter the code from the host console and select **Pair**. The room also works independently. Grab a limb, slice or fracture the dummy, try the crater tool on the block and drag over the floor. **Reset** releases debris. **F8** exits.
 
+## Anchor the shop without a ruler
+
+In the lobby, finish **Scan Room** on the lead phone. On the host PC open [TV setup](http://localhost:3100/tv) on the final display. Pick one method.
+
+* **Wallet card** works even on a mirrored display. Hold a standard gift card against the picture. Adjust the slider until the card fits just inside the small gold outline, then take the card away. The arrows fine-tune the slider. No camera reads the card.
+* **Screen size** uses the viewable diagonal in inches. Choose **Full screen** on the actual display and enter that number. For example, [a 21.5-inch preset](http://localhost:3100/tv?inches=21.5) fills the field. Use a card if the image is cropped, stretched, mirrored or letterboxed.
+
+Confirm the scale and choose **Lock picture**. Tap **Room Ready** on the lead phone and aim at all four edges of the crow from about an arm’s length. Keep the window stationary. In a break choose **Shop → 3D Shop**. If the display moves, reset and repeat in the lobby.
+
+The card outline uses the [ISO ID-1 nominal dimensions](https://www.iso.org/obp/ui?_escaped_fragment_=iso%3Astd%3Aiso-iec%3A7810%3Aed-3%3Av1%3Aen). Both methods keep the existing 22 cm marker. A wrong diagonal or card size can still shift the shop in AR.
+
 ## What should be visible
 
 Trollie is the tutorial supervisor. Only the animated face in the tutorial header is character art. The camera, equipment, rooms, monsters and impact room keep full materials and lighting. The v47 gear keeps its worn surfaces and bright identifying paint. The separate Troll OS world retains its own visual settings.

@@ -85,7 +85,7 @@ test('TV links and artwork are opt-in and restricted to the host PC', async t =>
   }
 });
 
-test('TV ruler locks a stationary 22 cm mark and invalidates it on display or scan changes',
+test('TV scale locks a stationary 22 cm mark and invalidates it on display or scan changes',
   { timeout: 45_000 }, async t => {
     const require = createRequire(import.meta.url);
     const playwright = process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright';
@@ -132,6 +132,20 @@ test('TV ruler locks a stationary 22 cm mark and invalidates it on display or sc
       assert.ok(!(await confirm.isChecked()));
     };
     const rescan = page.getByText(/No active scanner.*scan the floor again/);
+    const method = page.locator('#method');
+    const card = page.locator('#card');
+    assert.equal(await method.inputValue(), 'card');
+    for (const key of ['Home', 'End', 'ArrowLeft']) {
+      await page.getByRole('slider').press(key);
+      const square = await page.locator('#square').boundingBox();
+      const outline = await card.boundingBox();
+      assert.ok(Math.abs(outline.width - square.width * 85.6 / 220) < .05);
+      assert.ok(Math.abs(outline.height - square.width * 53.98 / 220) < .05);
+    }
+    await confirm.check();
+    await method.selectOption('ruler');
+    assert.ok(await card.isHidden() && await lock.isDisabled());
+    await method.selectOption('card');
     await confirm.check();
     await lock.click();
     await rescan.waitFor();
@@ -140,6 +154,7 @@ test('TV ruler locks a stationary 22 cm mark and invalidates it on display or sc
     await confirm.check();
     await page.getByRole('slider').press('ArrowLeft');
     const revision = await measure();
+    assert.ok(await card.isHidden());
     await page.getByText(/tap ROOM READY/).waitFor();
     const registerLead = revision => fetch(base + '/api/rooms/test/tv-mark', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
@@ -230,3 +245,47 @@ test('TV ruler locks a stationary 22 cm mark and invalidates it on display or sc
     await page.goto('about:blank');
     await t.waitFor(async () => !(await status()).revision);
   });
+
+test('screen size needs full screen, never shrinks a too-large marker and uses CSS pixels once', async t => {
+  const require = createRequire(import.meta.url);
+  const moduleName = process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright';
+  try { require.resolve(moduleName); }
+  catch (error) {
+    if (process.env.HAUNT_PLAYWRIGHT_MODULE || error.code !== 'MODULE_NOT_FOUND') throw error;
+    return t.skip('Set HAUNT_PLAYWRIGHT_MODULE to run the desktop browser checks');
+  }
+  const { base, scan } = await openDisplay(t, true);
+  scan();
+  const browser = await require(moduleName).chromium.launch({
+    headless:true, executablePath:process.env.HAUNT_CHROMIUM_EXECUTABLE,
+  });
+  t.after(() => browser.close());
+  const page = await browser.newPage({ viewport:{width:1920,height:1080}, deviceScaleFactor:1.5 });
+  page.setDefaultTimeout(5000);
+  await page.goto(base + '/tv?inches=21.5');
+  const confirm = page.getByRole('checkbox');
+  const lock = page.locator('#lock');
+  const input = page.locator('#inches');
+  assert.equal(await input.inputValue(), '21.5');
+  assert.ok(await confirm.isDisabled() && await lock.isDisabled());
+  await page.locator('#fullscreen').click();
+  await page.getByText(/Picture sized for a 21.5/).waitFor();
+  assert.equal((await page.locator('#square').boundingBox()).width, 887);
+  for (const bad of ['', '10', '151']) {
+    await input.fill(bad);
+    assert.ok(await confirm.isDisabled() && await lock.isDisabled());
+  }
+  await input.fill('55');
+  await confirm.check();
+  await input.fill('65');
+  assert.ok(!(await confirm.isChecked()) && await lock.isDisabled());
+  await confirm.check();
+  await lock.click();
+  await page.locator('#mark').waitFor();
+  assert.equal((await page.locator('#mark').boundingBox()).width, 294);
+  assert.equal((await (await fetch(base + '/api/tv-calibration')).json()).widthMeters, .22);
+  const released = page.waitForResponse(r => r.request().method() === 'DELETE');
+  await page.locator('#fullscreen').click();
+  assert.equal((await released).status(), 200);
+  assert.ok(await confirm.isDisabled() && await lock.isDisabled());
+});
