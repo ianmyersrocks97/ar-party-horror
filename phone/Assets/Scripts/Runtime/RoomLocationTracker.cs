@@ -271,6 +271,8 @@ namespace ARPartyHorror
         private long pictureStamp;
         internal int TrackingEpoch => interruptionSerial;
         private TvShopLink tvLink;
+        internal bool HasTvLink => tvLink != null;
+        internal bool HasTvRevision(string value) => tvLink != null && tvLink.Matches(value);
         private string lastTvFrame;
         internal bool NeedsTvAlignment => tvLink == null && LocalFrame != null && lastTvFrame == LocalFrame;
         private readonly TvThermalBudget tvBudget = new TvThermalBudget();

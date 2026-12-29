@@ -31,6 +31,7 @@ namespace ARPartyHorror.Haunt
         }
 
         public void Retire() => retired = true;
+        public bool Matches(string value) => !retired && revision == value;
 
         bool Current(string currentFrame, int currentEpoch) => !retired && owner != null &&
             currentFrame == frame && currentEpoch == epoch && join == owner.JoinGeneration &&
@@ -79,7 +80,7 @@ namespace ARPartyHorror.Haunt
                 request++;
                 next = 0;
             }
-            if (!tracking || owner.ActionsPaused || !(Break(phase) || phase == "LOBBY" && !acknowledged)) return true;
+            if (!tracking || owner.ActionsPaused || !(Break(phase) || RoomSetup.RegistrationPhase(phase) && !acknowledged)) return true;
             if (now < next || pending && now < deadline) return true;
             pending = true;
             deadline = now + 4f;

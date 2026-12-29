@@ -26,6 +26,34 @@ namespace ARPartyHorror.Tests.EditMode
         static bool Reads(JObject o, bool registering = false) =>
             TvSightings.TryRead(o.ToString(), "room", "rev", registering, out _, out _);
 
+        [TestCase("LOBBY")]
+        [TestCase("PREP")]
+        public void AimAtCrowCanRegisterWithoutReopeningSetup(string phase)
+        {
+            Assert.True(RoomSetup.AutoTvAllowed(phase, true, false, false));
+            Assert.False(RoomSetup.AutoTvAllowed(phase, false, false, false), "requires a current scan");
+            Assert.False(RoomSetup.AutoTvAllowed(phase, true, true, false), "card or lesson owns the camera");
+            Assert.False(RoomSetup.AutoTvAllowed(phase, true, false, true), "tracking or host pause");
+            var display = Display();
+            display["mark"] = null;
+            display["phase"] = phase;
+            Assert.False(Reads(display, true));
+            display["canRegister"] = true;
+            Assert.True(Reads(display, true));
+        }
+
+        [TestCase("R1")]
+        [TestCase("R2")]
+        [TestCase("R3")]
+        [TestCase("STOPPED")]
+        [TestCase("BREATHER_1")]
+        [TestCase("BREATHER_2")]
+        [TestCase("END")]
+        public void PassiveRegistrationDoesNotRunDuringPlay(string phase)
+        {
+            Assert.False(RoomSetup.AutoTvAllowed(phase, true, false, false));
+        }
+
         [Test]
         public void ExplicitRealignmentCanReplaceAnExistingDoorwayLock()
         {

@@ -202,7 +202,11 @@ namespace ARPartyHorror.Haunt
             launcher.image.color = LinedUp ? Green : Violet;
             Show(sheet, Open);
             if (room != null && room.Eyes != null) room.Eyes.Scanning = Open;
-            if (Open) { Advance(); LookForTv(); }
+            if (Open) Advance();
+            LookForTv();
+            bool notice = !Open && !string.IsNullOrEmpty(tvHint) && CanCheckTv;
+            Show(tvNotice.gameObject, notice);
+            if (notice) Set(tvNoticeText, tvHint);
             if (Showing) HoldMark();
             else LookForMark(joined);
             // What the scanning phone saw, so this one can recognise it.
@@ -287,7 +291,7 @@ namespace ARPartyHorror.Haunt
         // The TV gets a dedicated slot on the host. Never consume the other phone's short-lived mark.
         private sealed class TvAttempt
         {
-            public string frame, revision, connection;
+            public string frame, revision, connection, phase;
             public Camera camera;
             public int join, package, epoch, stop, startImage;
             public bool registering, pending, existing;
@@ -301,20 +305,32 @@ namespace ARPartyHorror.Haunt
         private bool launcherAtBreak;
         private float nextTv;
         private string tvHint;
+        private Image tvNotice;
+        private Text tvNoticeText;
+        private float nextDisplayCheck;
+        private bool lockedDisplay;
 
         // Explicitly choosing to line up again must work even with an older doorway lock.
         public static bool TvSetupAllowed(bool ready, bool joiningAtDoor, bool aligned) =>
             joiningAtDoor || (ready && aligned);
 
-        private bool CanCheckTv => isActiveAndEnabled && Open && !Showing && Walked && !client.Stopped &&
-            !client.HostPaused && client.IsCurrentSession(client.View) &&
-            (client.View.phase == "LOBBY" || BreatherShopLogic.IsBreatherPhase(client.View.phase)) &&
-            TvSetupAllowed(step == Step.Ready, step == Step.Doorway && joining, LinedUp && tracker.HasAlignment);
+        public static bool RegistrationPhase(string phase) => phase == "LOBBY" || phase == "PREP";
+
+        // Passive recognition may verify a pose, never replace a phone's room alignment.
+        public static bool AutoTvAllowed(string phase, bool aligned, bool busy, bool paused) =>
+            RegistrationPhase(phase) && aligned && !busy && !paused;
+        private bool CanCheckTv => isActiveAndEnabled && !Showing && client.IsCurrentSession(client.View) &&
+            !client.Stopped && !client.HostPaused && Walked &&
+            (Open ? (RegistrationPhase(client.View.phase) || BreatherShopLogic.IsBreatherPhase(client.View.phase)) &&
+                TvSetupAllowed(step == Step.Ready, step == Step.Doorway && joining, LinedUp && tracker.HasAlignment)
+            : AutoTvAllowed(client.View.phase, LinedUp && tracker.HasAlignment, tutorial.Running || card.EditorOpen,
+                client.ActionsPaused));
 
         private bool CurrentTv(TvAttempt a) => this != null && tv == a && client != null && tracker != null &&
             CanCheckTv && a.camera != null && tracker.TrackedCamera == a.camera && tracker.TrackingEpoch == a.epoch &&
             a.join == client.JoinGeneration && a.stop == client.StopGeneration && a.package == client.RoomPackageGeneration &&
-            a.frame == poses.ActivePackage?.frameId && a.registering == (step == Step.Ready);
+            a.phase == client.View.phase && a.frame == poses.ActivePackage?.frameId &&
+            a.registering == (!Open || step == Step.Ready);
 
         private void EndTv(string message, float wait = 2f)
         {
@@ -325,14 +341,17 @@ namespace ARPartyHorror.Haunt
 
         private void LookForTv()
         {
-            if (!CanCheckTv) { EndTv(null, 0); return; }
+            if (!CanCheckTv) { lockedDisplay = false; EndTv(null, 0); return; }
             float now = Time.unscaledTime;
             if (now < nextTv) return;
             if (tv != null && (!CurrentTv(tv) || now - tv.began > 4f)) { EndTv(null); return; }
-            if (!tracker.TrySeeTv(out Matrix4x4 ar, out int image, out long picture) || !TvSightings.Upright(ar))
+            bool visible = tracker.TrySeeTv(out Matrix4x4 ar, out int image, out long picture) && TvSightings.Upright(ar);
+            // A locked display can coach the player before recognition. No host request per frame.
+            if (!visible && (tv != null || Open || now < nextDisplayCheck || tracker.HasTvLink))
             {
-                if (tv != null && !tv.pending) EndTv(null, .3f);
-                else if (tv == null) tvHint = null;
+                if (tv != null && !tv.pending) EndTv("Keep all four crow corners in view.", .3f);
+                else if (tv == null) tvHint = lockedDisplay || (Open && step == Step.Ready && !tracker.HasTvLink)
+                    ? "Aim at the entire crow and hold still." : null;
                 return;
             }
             if (tv == null)
@@ -341,20 +360,33 @@ namespace ARPartyHorror.Haunt
                 {
                     camera = tracker.TrackedCamera, epoch = tracker.TrackingEpoch, frame = poses.ActivePackage.frameId,
                     join = client.JoinGeneration, package = client.RoomPackageGeneration, stop = client.StopGeneration,
-                    registering = step == Step.Ready, pending = true, began = now
+                    registering = !Open || step == Step.Ready, phase = client.View.phase, pending = true, began = now
                 };
                 tv = attempt;
-                tvHint = "Checking the TV mark. Hold still.";
+                nextDisplayCheck = now + 5f;
+                if (visible) tvHint = "Crow detected. Hold still.";
                 client.AskTvMark((code, json) =>
                 {
                     if (!CurrentTv(attempt)) return;
                     attempt.existing = attempt.registering && code == 200 &&
                         TvSightings.TryRead(json, attempt.frame, null, false, out attempt.revision, out attempt.roomFromTv);
+                    lockedDisplay = code == 200 && !tracker.HasTvLink;
+                    if (!visible)
+                    {
+                        EndTv(lockedDisplay ? "Aim at the whole crow to align the TV." : null, 0);
+                        return;
+                    }
+                    if (!Open && attempt.existing && tracker.HasTvRevision(attempt.revision))
+                    {
+                        EndTv(null, 5f);
+                        return;
+                    }
                     if (code != 200 || (!attempt.existing && !TvSightings.TryRead(json, attempt.frame, null, attempt.registering,
                         out attempt.revision, out attempt.roomFromTv)))
                     {
-                        EndTv(attempt.registering ? "Use a fresh TV mark or show your phone mark." :
-                            "Ask the scanner to register the TV or show a phone mark.", 4f);
+                        EndTv(code == 404 ? "Lock the picture on the TV first." :
+                            code != 200 ? "TV check failed. Check the host connection." :
+                            "Use the phone that scanned the room. Keep tracking.", 3f);
                         return;
                     }
                     var connection = JObject.Parse(json)["connection"];
@@ -362,6 +394,7 @@ namespace ARPartyHorror.Haunt
                     attempt.startImage = Time.frameCount;
                     attempt.startPicture = picture;
                     attempt.pending = false;
+                    tvHint = "Hold the crow steady for three readings.";
                 });
                 return;
             }
@@ -378,11 +411,12 @@ namespace ARPartyHorror.Haunt
                     if (!TvSightings.Agrees(placement, a.roomFromTv))
                     {
                         tracker.ForgetTv();
-                        EndTv("Tap Line up again, then aim at the TV.");
+                        EndTv("TV moved. Reset the picture and lock it again.");
                         return;
                     }
                     tracker.ConfirmTv(client, a.revision, a.roomFromTv);
-                    EndTv("TV aligned. Friends can join with the TV mark.", 5f);
+                    lockedDisplay = false;
+                    EndTv("TV aligned.", 4f);
                     return;
                 }
                 client.RegisterTvMark(a.frame, a.revision, a.connection, placement, (code, _) =>
@@ -391,7 +425,8 @@ namespace ARPartyHorror.Haunt
                     if (code == 204)
                     {
                         tracker.ConfirmTv(client, a.revision, placement);
-                        EndTv("TV ready. Friends can join with the TV mark.", 5f);
+                        lockedDisplay = false;
+                        EndTv("TV registered. Keep the display in place.", 4f);
                     }
                     else EndTv("Could not register the TV. Try again or show your phone mark.");
                 });
@@ -404,8 +439,8 @@ namespace ARPartyHorror.Haunt
                 if (!CurrentTv(a)) return;
                 if (code != 200 || Time.unscaledTime - now > .65f ||
                     !TvSightings.TryRead(json, a.frame, a.revision, false, out _, out Matrix4x4 at) ||
-                    !TvSightings.Agrees(at, a.roomFromTv) || !tracker.TrySeeTv(out Matrix4x4 visible, out _, out _) ||
-                    !TvSightings.Agrees(visible, a.samples.Average) ||
+                    !TvSightings.Agrees(at, a.roomFromTv) || !tracker.TrySeeTv(out Matrix4x4 latest, out _, out _) ||
+                    !TvSightings.Agrees(latest, a.samples.Average) ||
                     !RoomLayers.TryFromMark(a.samples.Average, at, out Matrix4x4 found) ||
                     !tracker.SetLocalRoom(a.frame, found, .05f, 3f))
                 {
@@ -513,7 +548,7 @@ namespace ARPartyHorror.Haunt
             Set(words, problem ?? (inside
                 ? "If you scanned, aim at the calibrated TV mark. Or show your phone mark to a friend."
                 : door
-                ? joining ? (client.View?.phase == "LOBBY" || BreatherShopLogic.IsBreatherPhase(client.View?.phase) ? "Aim at the TV mark or a friend's phone mark." : "Aim at a friend's phone mark.") +
+                ? joining ? (RegistrationPhase(client.View?.phase) || BreatherShopLogic.IsBreatherPhase(client.View?.phase) ? "Aim at the TV mark or a friend's phone mark." : "Aim at a friend's phone mark.") +
                               " Or stand in the same doorway, face the room and tap I'M HERE."
                           : "Stand in the doorway. Hold the phone up, look straight into the room, tap START."
                 : "Walk once around the floor you will play on. Point the phone at every wall, window, door, shelf and vent, from two steps away."));
@@ -656,6 +691,16 @@ namespace ARPartyHorror.Haunt
             canvas = B4Ui.MakeCanvas("RoomSetupCanvas", 484, transform);
             launcher = Press(canvas.transform, "SCAN ROOM", bold, Violet, Color.white, 0.6f, 0.832f, 0.95f, 0.885f, () => Begin(false));   // where PAIR ROOM stands with a PC map
             launcherLabel = launcher.GetComponentInChildren<Text>();
+            tvNotice = new GameObject("TV alignment status").AddComponent<Image>();
+            tvNotice.transform.SetParent(canvas.transform, false);
+            tvNotice.color = Paper;
+            tvNotice.raycastTarget = false;
+            B4Ui.Anchor(tvNotice.rectTransform, .04f, .818f, .58f, .88f);
+            tvNoticeText = B4Ui.MakeText(tvNotice.transform, "TV hint", "", 31, bold, TextAnchor.MiddleCenter, Ink);
+            tvNoticeText.raycastTarget = false;
+            PlayerCard.Fit(tvNoticeText, 18);
+            B4Ui.Anchor(tvNoticeText.rectTransform, .035f, .04f, .965f, .96f);
+            Show(tvNotice.gameObject, false);
 
             var paper = new GameObject("Sheet").AddComponent<Image>();
             paper.transform.SetParent(canvas.transform, false);
