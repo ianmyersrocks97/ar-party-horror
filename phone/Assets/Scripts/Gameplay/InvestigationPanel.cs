@@ -65,9 +65,10 @@ namespace ARPartyHorror.Haunt
     // One paper insert in the existing shop. The timer, host skip and ALL-STOP stay outside it.
     internal sealed class InvestigationPanel
     {
-        readonly Transform tabs, page, notice;
-        readonly Text title, prompt, feedback, toast;
-        readonly Button fileTab, shopTab;
+        readonly Transform tabs, page, notice, memory;
+        readonly Text title, prompt, feedback, toast, hint, lightNote, gazeNote;
+        readonly Button fileTab, shopTab, lightKey, gazeKey;
+        readonly Button[] pins = new Button[4];
         readonly Button[] choices = new Button[4];
         readonly Text[] labels = new Text[4], cards = new Text[4];
         readonly GameObject[] flames = new GameObject[4];
@@ -77,6 +78,11 @@ namespace ARPartyHorror.Haunt
         string current, lastRecap;
         bool shopping;
         float retryAt, hideAt;
+        // These notes belong only to this phone. They never stand in for an answer.
+        int pinned = -1;
+        bool? lightGuess, gazeGuess;
+        static readonly Color Paper = new Color(.21f,.15f,.08f,.11f);
+        static readonly Color Highlight = new Color(.83f,.46f,.04f,.23f);
 
         public InvestigationPanel(Transform panel, Transform canvas, Font font, Action refresh, Action<string,string> answer)
         {
@@ -88,24 +94,37 @@ namespace ARPartyHorror.Haunt
             fileTab.targetGraphic = fileTab.GetComponent<Image>();
             shopTab.targetGraphic = shopTab.GetComponent<Image>();
             page = PlayerCard.Box(panel, "Investigation", BadgeEditor.Clear, .035f,.12f,.965f,.9f);
-            title = BadgeEditor.Words(page, "Title", "", 40, font, BadgeEditor.Ink, 0,.875f,.62f,1);
-            BadgeEditor.Words(page, "Source", "RECONSTRUCTION", 28, font, BadgeEditor.Red, .63f,.88f,1,1);
+            title = BadgeEditor.Words(page, "Title", "", 40, font, BadgeEditor.Ink, 0,.91f,.62f,1);
+            BadgeEditor.Words(page, "Source", "RECONSTRUCTION", 28, font, BadgeEditor.Red, .63f,.91f,1,1);
+            hint = BadgeEditor.Words(page, "Compare", "", 26, font, BadgeEditor.Ink, 0,.85f,1,.91f);
             prompt = BadgeEditor.Words(page, "Question", "", 36, font, BadgeEditor.Print, 0,.335f,1,.51f);
             feedback = BadgeEditor.Words(page, "Findings", "", 36, font, BadgeEditor.Ink, .02f,.03f,.98f,.485f);
             title.supportRichText = prompt.supportRichText = feedback.supportRichText = false;
             for (int i = 0; i < 4; i++)
             {
-                float x = i % 2 * .51f, y = .695f - i / 2 * .185f;
-                var card = PlayerCard.Box(page, "Evidence " + (i+1), new Color(.21f,.15f,.08f,.11f), x,y,x+.49f,y+.17f);
+                float x = i % 2 * .51f, y = .685f - i / 2 * .17f;
+                var card = PlayerCard.Box(page, "Evidence " + (i+1), Paper, x,y,x+.49f,y+.155f);
                 PlayerCard.Box(card, "Wax", BadgeEditor.Print, .063f,.16f,.12f,.55f);
                 PlayerCard.Box(card, "Wick", BadgeEditor.Print, .087f,.55f,.096f,.67f);
                 flames[i] = PlayerCard.Box(card, "Flame", BadgeEditor.Red, .075f,.65f,.109f,.86f).gameObject;
                 cards[i] = BadgeEditor.Words(card, "Observation", "", 29, font, BadgeEditor.Print, .15f,.03f,.99f,.97f);
                 int slot = i;
+                pins[i] = card.gameObject.AddComponent<Button>();
+                pins[i].targetGraphic = card.GetComponent<Image>();
+                pins[i].onClick.AddListener(() => { pinned = pinned == slot ? -1 : slot; refresh(); });
                 choices[i] = BagController.Key(page, " ", 0,0,1,1, () => Choose(slot));
                 labels[i] = choices[i].GetComponentInChildren<Text>(true);
                 labels[i].supportRichText = false;
             }
+            memory = PlayerCard.Box(page, "Recall", BadgeEditor.Clear, 0,.52f,1,.90f);
+            BadgeEditor.Words(memory, "Guide", "When did it move? Tap to try a private guess.", 30, font,
+                BadgeEditor.Ink, 0,.64f,1,1);
+            lightKey = BagController.Key(memory, "CANDLE", 0,.04f,.49f,.6f,
+                () => { lightGuess = lightGuess != true; refresh(); });
+            gazeKey = BagController.Key(memory, "CAMERA", .51f,.04f,1,.6f,
+                () => { gazeGuess = gazeGuess != true; refresh(); });
+            lightNote = lightKey.GetComponentInChildren<Text>(true);
+            gazeNote = gazeKey.GetComponentInChildren<Text>(true);
             // Keep this receipt between the round banner and the lens caption.
             notice = PlayerCard.Box(canvas, "Case outcome", new Color(.06f,.055f,.05f,.91f), .075f,.73f,.925f,.795f);
             notice.GetComponent<Image>().raycastTarget = false;
@@ -169,6 +188,8 @@ namespace ARPartyHorror.Haunt
                 current = (string)item["caseId"];
                 shopping = false;
                 retryAt = 0;
+                pinned = -1;
+                lightGuess = gazeGuess = null;
             }
             fileTab.targetGraphic.color = shopping ? BadgeEditor.Print : BadgeEditor.Red;
             shopTab.targetGraphic.color = shopping ? BadgeEditor.Red : BadgeEditor.Print;
@@ -178,19 +199,46 @@ namespace ARPartyHorror.Haunt
             title.text = (string)item["title"];
             var evidence = item["cards"] as JArray;
             bool hasCards = evidence != null && evidence.Count == 4;
+            bool asking = mode == "question";
+            bool recall = asking && !hasCards && (int)item["step"] == 2;
+            memory.gameObject.SetActive(recall);
+            if (recall)
+            {
+                lightNote.text = !lightGuess.HasValue ? "CANDLE ?" : lightGuess.Value ? "LIT" : "OUT";
+                gazeNote.text = !gazeGuess.HasValue ? "CAMERA ?" : gazeGuess.Value ? "WATCHED" : "UNSEEN";
+                lightKey.interactable = gazeKey.interactable = !paused;
+            }
+            hint.gameObject.SetActive(hasCards);
+            hint.text = pinned < 0 ? "Tap a card to compare the other three." :
+                "Compare one change at a time. Tap the pin to clear.";
             for (int i = 0; i < cards.Length; ++i)
             {
-                cards[i].transform.parent.gameObject.SetActive(hasCards);
+                pins[i].gameObject.SetActive(hasCards);
                 if (!hasCards) continue;
                 var card = evidence[i];
-                bool lit = (bool)card["lit"], moved = (bool)card["moved"];
+                bool lit = (bool)card["lit"], watched = (bool)card["watched"], moved = (bool)card["moved"];
+                pins[i].interactable = !paused;
+                string comparison = "";
+                Color paper = Paper;
+                if (pinned == i)
+                {
+                    comparison = "PINNED / ";
+                    paper = Highlight;
+                }
+                else if (pinned >= 0)
+                {
+                    bool lightChanged = lit != (bool)evidence[pinned]["lit"];
+                    bool gazeChanged = watched != (bool)evidence[pinned]["watched"];
+                    comparison = lightChanged && gazeChanged ? "BOTH / " : lightChanged ? "LIGHT ONLY / " : "GAZE ONLY / ";
+                    if (lightChanged && gazeChanged) paper = BadgeEditor.Clear;
+                }
+                pins[i].targetGraphic.color = paper;
                 flames[i].SetActive(lit);
                 cards[i].color = moved ? BadgeEditor.Red : BadgeEditor.Print;
-                cards[i].text = (lit ? "LIT" : "OUT") + ((bool)card["watched"] ? " / WATCHED" : " / UNSEEN")
-                    + (moved ? "\nMOVED" : "\nSTILL");
+                cards[i].text = (lit ? "LIT" : "OUT") + (watched ? " / WATCHED" : " / UNSEEN")
+                    + "\n" + comparison + (moved ? "MOVED" : "STILL");
             }
 
-            bool asking = mode == "question";
             prompt.text = asking ? (string)item["prompt"] : "";
             feedback.text = asking ? "" : (string)item["feedback"];
             var options = asking ? (JArray)item["options"] : null;

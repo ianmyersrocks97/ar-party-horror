@@ -38,6 +38,10 @@ namespace ARPartyHorror.Tests.EditMode
                 Assert.IsTrue(page.activeInHierarchy);
                 Assert.IsTrue(panel.Find("Timer").gameObject.activeInHierarchy);
                 Assert.IsTrue(panel.Find("HOST: SKIP BREATHER Key").gameObject.activeInHierarchy);
+                var pin = page.transform.Find("Evidence 4").GetComponent<Button>();
+                pin.onClick.Invoke();
+                Invoke("Update");
+                StringAssert.Contains("PINNED", pin.GetComponentInChildren<Text>().text);
                 tabs.Find("SHOP Key").GetComponent<Button>().onClick.Invoke();
                 Invoke("Update");
                 Assert.IsFalse(page.activeSelf);
@@ -51,11 +55,12 @@ namespace ARPartyHorror.Tests.EditMode
                 shop.Bind(client);
                 Invoke("Update");
                 Assert.IsTrue(page.activeInHierarchy);
-                Assert.IsFalse(page.GetComponentInChildren<Button>().interactable);
+                StringAssert.Contains("PINNED", pin.GetComponentInChildren<Text>().text);
+                foreach (var button in page.GetComponentsInChildren<Button>()) Assert.IsFalse(button.interactable);
                 view.hostPaused = false;
                 shop.Bind(client);
                 Invoke("Update");
-                Assert.IsTrue(page.GetComponentInChildren<Button>().interactable);
+                foreach (var button in page.GetComponentsInChildren<Button>()) Assert.IsTrue(button.interactable);
                 view.phase = "R2";
                 view.raw["haunt"]["phase"] = "R2";
                 view.raw["investigation"]["mode"] = "recap";
@@ -90,6 +95,74 @@ namespace ARPartyHorror.Tests.EditMode
                 var generated = Object.FindObjectOfType<EventSystem>();
                 if (original == null && generated != null) Object.DestroyImmediate(generated.gameObject);
             }
+        }
+
+        [Test]
+        public void PinAndRecallArePrivateAndOnlyAnAnswerSubmits()
+        {
+            var root = new GameObject("Private case", typeof(RectTransform));
+            try
+            {
+                var type = typeof(InvestigationLogic).Assembly.GetType("ARPartyHorror.Haunt.InvestigationPanel", true);
+                int submissions = 0;
+                string sent = null;
+                var panel = System.Activator.CreateInstance(type, root.transform, root.transform,
+                    Resources.Load<Font>("Form/Typewriter"), new System.Action(() => { }),
+                    new System.Action<string,string>((id, choice) => { submissions++; sent = id + choice; }));
+                var page = root.transform.Find("Investigation");
+                void Draw(JObject frame, bool paused = false) =>
+                    type.GetMethod("Show").Invoke(panel, new object[] {frame, paused});
+                Button Key(string name) => page.Find(name).GetComponent<Button>();
+                string Label(string name) => Key(name).GetComponentInChildren<Text>().text;
+                var item = InvestigationLogic.Read(Read());
+                var original = item.DeepClone();
+                Draw(item);
+                Assert.IsFalse(page.Find("Recall").gameObject.activeSelf);
+                Key("Evidence 4").onClick.Invoke();
+                Draw(item);
+                StringAssert.Contains("PINNED / MOVED", Label("Evidence 4"));
+                StringAssert.Contains("LIGHT ONLY / STILL", Label("Evidence 2"));
+                StringAssert.Contains("GAZE ONLY / STILL", Label("Evidence 3"));
+                StringAssert.Contains("BOTH / STILL", Label("Evidence 1"));
+                Key("Evidence 4").onClick.Invoke();
+                Draw(item);
+                StringAssert.DoesNotContain("PINNED", Label("Evidence 4"));
+                Assert.IsTrue(JToken.DeepEquals(original, item));
+
+                var view = Read(2);
+                view.raw["investigation"]["cards"] = new JArray();
+                view.raw["investigation"]["caseId"] = "recall";
+                item = InvestigationLogic.Read(view);
+                original = item.DeepClone();
+                Draw(item);
+                Assert.IsFalse(Key("Evidence 4").gameObject.activeSelf);
+                Assert.IsTrue(page.Find("Recall").gameObject.activeSelf);
+                const string light = "Recall/CANDLE Key", gaze = "Recall/CAMERA Key";
+                Assert.AreEqual("CANDLE ?", Label(light));
+                Assert.AreEqual("CAMERA ?", Label(gaze));
+                Key(light).onClick.Invoke();
+                Key(gaze).onClick.Invoke();
+                Draw(item);
+                Assert.AreEqual("LIT", Label(light));
+                Assert.AreEqual("WATCHED", Label(gaze));
+                Key(light).onClick.Invoke();
+                Draw(item, true);
+                Assert.IsFalse(Key(light).interactable || Key(gaze).interactable);
+                Draw(item);
+                Assert.AreEqual("OUT", Label(light));
+                Assert.AreEqual("WATCHED", Label(gaze));
+                Assert.IsTrue(JToken.DeepEquals(original, item));
+                Assert.AreEqual(0, submissions);
+                foreach (var button in page.GetComponentsInChildren<Button>())
+                    if (button.GetComponentInChildren<Text>().text == "Camera") button.onClick.Invoke();
+                Assert.AreEqual(1, submissions);
+                Assert.AreEqual("recallb", sent);
+                item["caseId"] = "new";
+                Draw(item);
+                Assert.AreEqual("CANDLE ?", Label(light));
+                Assert.AreEqual("CAMERA ?", Label(gaze));
+            }
+            finally { Object.DestroyImmediate(root); }
         }
 
         static MinotaurView Read(int step = 1)
