@@ -129,12 +129,12 @@ namespace ARPartyHorror.Haunt
             return clip;
         }
 
-        public bool Play(int id, Camera cam)
+        public bool Play(int id, Camera cam, bool silent = false)
         {
             Stop();
-            if (!cam || !Ready(id)) return false;
+            if (!cam || !Ready(id) || silent && SoundOnly(id)) return false;
             AudioClip clip = clips[id];
-            bool audible = clip && voice && clip.loadState == AudioDataLoadState.Loaded;
+            bool audible = !silent && clip && voice && clip.loadState == AudioDataLoadState.Loaded;
             active = id;
             camera = cam;
             anchor = cam.ViewportToWorldPoint(new Vector3(id == 165 ? .72f : .28f, id == 193 ? .29f : .39f, 1.8f));

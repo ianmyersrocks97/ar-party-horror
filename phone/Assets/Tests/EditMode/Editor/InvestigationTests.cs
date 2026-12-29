@@ -10,8 +10,10 @@ namespace ARPartyHorror.Tests.EditMode
 {
     public sealed class InvestigationTests
     {
-        [Test]
-        public void ShopAndCaseShareTheTimerAndSurvivePauseAndReconnect()
+        [TestCase("minotaur")]
+        [TestCase("H6-02.light-ritual")]
+        [TestCase("H2-03.star-spawn-clock")]
+        public void ShopAndCaseShareTheTimerAndSurvivePauseAndReconnect(string scenario)
         {
             const BindingFlags hidden = BindingFlags.Instance | BindingFlags.NonPublic;
             var original = Object.FindObjectOfType<EventSystem>();
@@ -28,6 +30,8 @@ namespace ARPartyHorror.Tests.EditMode
                 Set("_isHost", true);
                 Set("_joinGeneration", 7);
                 var view = Read();
+                view.scenarioId = scenario;
+                view.raw["scenarioId"] = scenario;
                 Set("_view", view);
                 shop.Bind(client);
                 Invoke("Update");
@@ -74,10 +78,14 @@ namespace ARPartyHorror.Tests.EditMode
                 shop.Bind(client);
                 Invoke("Update");
                 Assert.IsTrue(receipt.activeInHierarchy);
+                var bounds = receipt.GetComponent<RectTransform>();
+                if (scenario == "minotaur") Assert.Less(bounds.anchorMax.y, .73f, "lens caption");
+                else Assert.Less(HauntArHudBands.EncounterBanner(.95f).yMax, bounds.anchorMin.y);
                 view.hostPaused = true;
                 shop.Bind(client);
                 Invoke("Update");
                 Assert.IsFalse(receipt.activeSelf);
+                Assert.AreEqual(.79f, HauntArHudBands.EncounterBanner(.95f).yMax);
                 view.hostPaused = false;
                 shop.Bind(client);
                 Invoke("Update");

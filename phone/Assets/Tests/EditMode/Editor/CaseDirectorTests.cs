@@ -122,12 +122,139 @@ namespace ARPartyHorror.Tests.EditMode
             Assert.IsNull(director.Take(true, out _));
         }
 
+        // The host's 34 scenarios plus Moult's alternate solo identifier.
+        [TestCase("minotaur")]
+        [TestCase("H6-01.dracula")]
+        [TestCase("H3-01.the-queen")]
+        [TestCase("H10-01.talos")]
+        [TestCase("H8-01.golem-wipe")]
+        [TestCase("H4-03.drowned-seal")]
+        [TestCase("H0-03.humming-clown")]
+        [TestCase("H6-03.werewolf-restraint")]
+        [TestCase("H5-03.cerberus-gate")]
+        [TestCase("H9-02.fairy-vote")]
+        [TestCase("H5-01.demon-banish")]
+        [TestCase("H9-03.troll-toll")]
+        [TestCase("H7-03.guardian-wakes")]
+        [TestCase("H8-03.high-water")]
+        [TestCase("H1-02.lay-them-to-rest")]
+        [TestCase("H9-01.name-and-wards")]
+        [TestCase("H4-01.seance-banish")]
+        [TestCase("H7-01.three-seals")]
+        [TestCase("H3-02.no-more-hiding")]
+        [TestCase("H1-01.burn-the-darkness")]
+        [TestCase("H8-02.pharaoh-burn")]
+        [TestCase("finale:H10-03")]
+        [TestCase("H4-02.noose-cut")]
+        [TestCase("H7-02.kraken-head")]
+        [TestCase("H2-02.shoggoth-banish")]
+        [TestCase("H6-02.light-ritual")]
+        [TestCase("H3-03.the-moult")]
+        [TestCase("H2-03.star-spawn-clock")]
+        [TestCase("H5-02.lamp-wish")]
+        [TestCase("H2-01.deep-one-name")]
+        [TestCase("H10-02.third-call")]
+        [TestCase("H1-03.own-mess")]
+        [TestCase("H0-02.lay-him-right")]
+        [TestCase("H0-04.dont-look-away")]
+        [TestCase("H3-03.the-moult.solo-no-traitor")]
+        public void KnownScenariosShareBreakAndLiveDirectorFrames(string scenarioId)
+        {
+            var director = new CaseDirector();
+            var raw = Frame("BREATHER_1", true).raw;
+            if (scenarioId == "minotaur") raw.Remove("scenarioId");
+            else raw["scenarioId"] = scenarioId;
+            raw["investigation"] = JObject.Parse(@"{
+              'caseId':'file','step':1,'mode':'result','title':'The witness','feedback':'Still.'
+            }");
+            var view = MinotaurClient.ParseSnapshot(raw, 1, 3);
+            view.receivedAt = 20;
+            Assert.AreEqual(scenarioId, view.scenarioId);
+            Assert.NotNull(InvestigationLogic.Read(view));
+            Assert.True(director.Read(view, 1, 3, 20));
+            Assert.False(director.Live);
+            Assert.True(director.ReportDue(1, 3, 20));
+            raw["haunt"]["phase"] = "R2";
+            raw["caseDirector"]["state"] = "live";
+            raw["investigation"]["mode"] = "recap";
+            raw["tvSwarm"] = JObject.Parse(@"{'frameId':'f','revision':'r','elapsedMs':100,'seed':42}");
+            view = MinotaurClient.ParseSnapshot(raw, 1, 3);
+            view.receivedAt = 21;
+            Assert.NotNull(InvestigationLogic.Read(view));
+            Assert.True(director.Read(view, 1, 3, 21));
+            Assert.True(director.Live);
+            Assert.True(TvSwarmCue.TryRead(view, "f", "r", 3, 21, out _, out _));
+            Assert.AreEqual(scenarioId == "H6-02.light-ritual", HauntSoundLogic.Quiet(view));
+            Assert.AreEqual(scenarioId != "H7-03.guardian-wakes" && scenarioId != "H8-01.golem-wipe",
+                CaseDirector.AllowShadow(view));
+        }
+
+        [TestCase("attacks")]
+        [TestCase("tells")]
+        public void CombatWindowsAreLocalExceptForUnscopedAttacks(string field)
+        {
+            var v = Frame();
+            v.raw["you"]["id"] = "p1";
+            v.raw["haunt"][field] = JArray.Parse(@"[{'targetId':'p2'},{'targetId':'p3'}]");
+            Assert.False(CaseDirector.Threatened(v));
+            var attack = (JObject)v.raw["haunt"][field][1];
+            attack["targetId"] = "p1";
+            Assert.True(CaseDirector.Threatened(v));
+            attack.Remove("targetId");
+            Assert.True(CaseDirector.Threatened(v));
+            attack["targetId"] = null;
+            Assert.True(CaseDirector.Threatened(v));
+        }
+
+        [TestCase("{'boss':{'lightState':'YELLOW'}}",true)]
+        [TestCase("{'boss':{'lightState':'RED'}}",true)]
+        [TestCase("{'boss':{'lightState':'GREEN'}}",false)]
+        [TestCase("{'boss':{'activeThrow':{'targetId':'p1'}}}",true)]
+        [TestCase("{'boss':{'activeThrow':{'targetId':'p2'}}}",false)]
+        [TestCase("{'boss':{'tell':{'targetId':'p1'}}}",true)]
+        [TestCase("{'mech':{'tell':{'targetId':'p1'}}}",true)]
+        [TestCase("{'crush':{'state':'tell'}}",true)]
+        [TestCase("{'crush':{'state':'wait'}}",false)]
+        [TestCase("{'tide':{'warningNodeId':'dock'}}",true)]
+        [TestCase("{'mark':{'playerId':'p1'}}",true)]
+        [TestCase("{'mark':{'playerId':'p2'}}",false)]
+        [TestCase("{'scarecrow':{'crowded':true}}",true)]
+        public void SpecialTelegraphsProtectTheActiveSeat(string fields, bool blocked)
+        {
+            var v = Frame();
+            v.raw["you"]["id"] = "p1";
+            v.raw["haunt"] = JObject.Parse(fields);
+            v.raw["you"]["warning"] = JObject.Parse(@"{'seq':2,'rise':null}");
+            Assert.AreEqual(blocked, CaseDirector.Threatened(v));
+            v.raw["you"]["warning"]["rise"] = JObject.Parse(@"{'remainingMs':500}");
+            Assert.True(CaseDirector.Threatened(v));
+        }
+
         [Test]
-        public void OldHostsAndOtherHauntsLeaveLocalPlayAlone()
+        public void FocusedRitualsAndRevivesBlockDecorativeCuesForTheBusySeat()
+        {
+            var view = Frame();
+            var you = view.raw["you"];
+            you["id"] = "p1";
+            Assert.False(CaseDirector.Busy(view));
+            you["hold"] = new JObject { ["id"] = "ritual" };
+            Assert.True(CaseDirector.Busy(view));
+            you["hold"] = null;
+            view.raw["haunt"]["revives"] = JArray.Parse(@"[{'reviverId':'p2','targetId':'p3'}]");
+            Assert.False(CaseDirector.Busy(view));
+            you["id"] = "p2";
+            Assert.True(CaseDirector.Busy(view));
+            you["id"] = "p1";
+            view.raw["haunt"]["thread"] = JObject.Parse(@"{'layingMs':300,'carriedBy':'p1'}");
+            Assert.True(CaseDirector.Busy(view));
+        }
+
+        [Test]
+        public void OldHostsAndUnknownHauntsLeaveLocalPlayAlone()
         {
             var director = new CaseDirector();
             var view = Frame();
-            view.scenarioId = "minotaur";
+            view.scenarioId = "H10-99.unknown";
             Assert.False(director.Read(view, 1, 3, 20));
             view = Frame();
             view.raw.Remove("caseDirector");

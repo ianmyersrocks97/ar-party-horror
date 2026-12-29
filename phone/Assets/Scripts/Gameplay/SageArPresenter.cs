@@ -383,10 +383,7 @@ namespace ARPartyHorror.Haunt
             if (view.Play && !safety)
             {
                 // Expand the shared middle strip only in play, between the touch row and shared status.
-                band = HauntArHudBands.MidBannerBand;
-                band.yMin = 0.64f;
-                band.yMax = Math.Min(0.79f, safeTop - HauntArHudBands.RecRowHeight);
-                band.visible = band.yMax >= HauntArHudBands.MidBannerBand.yMax;
+                band = HauntArHudBands.EncounterBanner(safeTop);
             }
             return band;
         }

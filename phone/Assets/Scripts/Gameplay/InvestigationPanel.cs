@@ -12,7 +12,7 @@ namespace ARPartyHorror.Haunt
 
         public static JObject Read(MinotaurView view)
         {
-            if (!(view?.raw?["investigation"] is JObject item) || view.stopped ||
+            if (!(view?.raw?["investigation"] is JObject item) || view.stopped || !CaseDirector.Supports(view) ||
                 string.IsNullOrWhiteSpace(Word(item["caseId"])) || item["step"]?.Type != JTokenType.Integer) return null;
             string step = item["step"].ToString();
             if (step != "1" && step != "2") return null;
@@ -88,6 +88,14 @@ namespace ARPartyHorror.Haunt
     internal sealed class InvestigationPanel
     {
         readonly Transform tabs, page, notice, memory;
+        static Transform activeNotice;
+        internal static bool OutcomeVisible => activeNotice != null && activeNotice.gameObject.activeInHierarchy;
+
+        public void PlaceOutcome(MinotaurView view)
+        {
+            var band = view.IsNonMinotaurHaunt ? HauntArHudBands.CaseOutcomeBand : HauntArHudBands.MidBannerBand;
+            B4Ui.Anchor((RectTransform)notice, band.xMin, band.yMin, band.xMax, band.yMax);
+        }
         readonly Text title, prompt, feedback, toast, hint, lightNote, gazeNote;
         readonly Button fileTab, shopTab, lightKey, gazeKey;
         readonly Button[] pins = new Button[4];
@@ -199,6 +207,7 @@ namespace ARPartyHorror.Haunt
                 {
                     lastRecap = (string)item["caseId"];
                     toast.text = "RECONSTRUCTION\n" + (string)item["feedback"];
+                    activeNotice = notice;
                     notice.gameObject.SetActive(true);
                     hideAt = Time.unscaledTime + InvestigationLogic.RecapSeconds(item, plan);
                 }

@@ -921,6 +921,7 @@ namespace ARPartyHorror.Haunt
                     Resources.Load<Font>("Form/Typewriter") ?? _font, () => _uiDirty = true,
                     (id, choice) => { if (isActiveAndEnabled && _canvas.enabled && client != null) client.AnswerCase(id, choice); });
             // A tracking banner covers the round receipt. Reading the 2D case needs no tracking.
+            if (!breather && item != null) _casePanel.PlaceOutcome(_lastView);
             _readingCase = _casePanel != null && _casePanel.Show(item, breather ? client.HostPaused : client.ActionsPaused,
                 _lastView?.raw?["caseDirector"] as JObject);
             _breatherTitleText.gameObject.SetActive(!breather || item == null);

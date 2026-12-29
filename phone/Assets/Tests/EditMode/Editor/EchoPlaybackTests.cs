@@ -83,11 +83,11 @@ namespace ARPartyHorror.Tests.EditMode
                 var director=new CaseDirector();
                 using(var playback=new EchoPlayback())
                 {
-                    bool Run(int ms, bool free=true, int tier=3, int rev=9)
+                    bool Run(int ms, bool free=true, int tier=3, int rev=9, bool threat=false)
                     {
                         var v=Frame(ms>=0,Mathf.Max(0,ms),rev);
                         Assert.True(director.Read(v,1,2,30));
-                        return playback.Update(v,director,cam,tier,free);
+                        return playback.Update(v,director,cam,tier,free,threatened:threat);
                     }
                     Assert.False(Run(-1));
                     Assert.True(playback.Ready);
@@ -110,6 +110,13 @@ namespace ARPartyHorror.Tests.EditMode
                     Assert.False(Run(13100,rev:10));
                     Assert.False(Run(27851,rev:10));
                     Assert.AreEqual(-1,playback.Active);
+                    Assert.False(Run(-1,rev:11));
+                    Assert.False(Run(13000,rev:11,threat:true));
+                    Assert.True(Run(13500,rev:11));
+                    Assert.False(Run(13600,rev:11,threat:true));
+                    Assert.False(Run(13700,rev:11), "an interrupted cue must not restart");
+                    Assert.False(Run(27000,rev:11,threat:true));
+                    Assert.False(Run(27851,rev:11), "a long threat expires the unstarted cue");
                 }
             }
             finally { Object.DestroyImmediate(cam.gameObject); }

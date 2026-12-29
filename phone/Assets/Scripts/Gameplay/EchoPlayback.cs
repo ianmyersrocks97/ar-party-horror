@@ -73,7 +73,7 @@ namespace ARPartyHorror.Haunt
         }
 
         public bool Update(MinotaurView view, CaseDirector director, Camera cam, int budget, bool free,
-            RoomHauntEffects space = null, bool occupied = false)
+            RoomHauntEffects space = null, bool occupied = false, bool threatened = false)
         {
             Approaching = false;
             Ready = false;
@@ -98,7 +98,7 @@ namespace ARPartyHorror.Haunt
             int time = director.ElapsedMs;
             if (active >= 0)
             {
-                if(active>=count || camera!=cam || !free || !cam || !cam.isActiveAndEnabled || budget<=0 ||
+                if(active>=count || camera!=cam || !free || threatened || !cam || !cam.isActiveAndEnabled || budget<=0 ||
                     time-slots[active].time>=2400) Stop();
                 else return Animate(Time.unscaledDeltaTime);
             }
@@ -109,12 +109,12 @@ namespace ARPartyHorror.Haunt
                 if(age < -1200) return false;
                 if(age>850) { consumed=i+1; continue; }
                 bool allowed = free && budget >= slot.tier && cam && cam.isActiveAndEnabled;
-                Approaching = allowed;
-                if(age < 0) return allowed && age>=-400 && !occupied;
+                Approaching = allowed && !threatened;
+                if(age < 0) return Approaching && age>=-400 && !occupied;
                 // Never resurrect an unsafe cue. A retreating ambient figure or
                 // a slightly off-screen placement gets a short grace window.
                 if(!allowed) { consumed=i+1; return false; }
-                if(occupied) return false;
+                if(occupied || threatened) return false;
                 if(slot.motion)
                 {
                     var eye=cam.transform.position;
@@ -129,7 +129,7 @@ namespace ARPartyHorror.Haunt
                     if(chest.z<=0 || chest.x<.1f || chest.x>.9f || chest.y<.12f || chest.y>.88f) return false;
                     basis=Matrix4x4.TRS(at,Quaternion.LookRotation(-ray),Vector3.one*.83f);
                 }
-                else if(!room.Play(slot.id,cam)) return false;
+                else if(!room.Play(slot.id,cam,HauntSoundLogic.Quiet(view))) return false;
                 active=i;
                 consumed=i+1;
                 camera=cam;

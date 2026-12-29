@@ -61,7 +61,7 @@ namespace ARPartyHorror.Tests.EditMode
             view.stopped = true;
             Assert.False(Allowed(view));
             view.stopped = false;
-            view.scenarioId = "minotaur";
+            view.scenarioId = "unregistered";
             Assert.False(Allowed(view));
         }
 

@@ -91,6 +91,18 @@ namespace ARPartyHorror.Haunt
 
         public static readonly HudBand ActionBand = new HudBand(0.03f, 0.2055f, 0.63f, 0.2575f);
         public static readonly HudBand MidBannerBand = new HudBand(0.05f, 0.665f, 0.95f, 0.725f);
+        // Reserve the narrow strip above the live status while reading an outcome.
+        // Minotaur's lens already lives there, so its outcome uses the vacant middle band.
+        public static readonly HudBand CaseOutcomeBand = new HudBand(0.075f, 0.73f, 0.925f, 0.795f);
+        public static HudBand EncounterBanner(float safeTop)
+        {
+            var band = MidBannerBand;
+            band.yMin = 0.64f;
+            band.yMax = Mathf.Min(InvestigationPanel.OutcomeVisible ? MidBannerBand.yMax : 0.79f,
+                safeTop - RecRowHeight);
+            band.visible = band.yMax >= MidBannerBand.yMax;
+            return band;
+        }
         public static readonly HudBand PrivateStripBand = new HudBand(0.05f, 0.50f, 0.95f, 0.60f);
         public static readonly HudBand RiddleFallbackBand = new HudBand(0.05f, 0.445f, 0.95f, 0.655f);
 

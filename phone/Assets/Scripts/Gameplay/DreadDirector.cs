@@ -226,24 +226,25 @@ namespace ARPartyHorror.Haunt
             bool supported = false;
             bool loaded = thermal == 0 || caseAssets.Ready(out supported);
             int budget = caseDirector.Sample(Time.unscaledDeltaTime, thermal, supported);
-            bool available = budget > 0 && cam != null && cam.isActiveAndEnabled && !client.ActionsPaused &&
-                !RoomScareLogic.Busy(view) && !AudioListener.pause &&
-                (scares == null || scares.Active == RoomScare.None);
+            bool active = budget > 0 && cam != null && cam.isActiveAndEnabled && !client.ActionsPaused && !AudioListener.pause;
+            // A painted wall is static scenery. A teammate's attacks and short holds must not blink it on and off.
+            if (room != null && caseDirector.Live && active && budget >= 2) room.Dress(view, cam);
+            bool available = active && !CaseDirector.Busy(view) && (scares == null || scares.Active == RoomScare.None);
             bool occupied = (wallLife != null && wallLife.Active != WallScene.None) || (room != null && room.SpiritShowing);
-            bool attack = view.raw?["haunt"]?["attacks"] is Newtonsoft.Json.Linq.JArray attacks && attacks.Count != 0;
-            bool echo = echoes.Update(view, caseDirector, cam, budget, available && !attack, room, occupied);
+            bool attack = CaseDirector.Threatened(view);
+            bool echo = echoes.Update(view, caseDirector, cam, budget, available, room, occupied, attack);
             if (loaded && (caseDirector.ReportDue(client.JoinGeneration, client.StopGeneration, now) || lastReady != echoes.Ready))
             {
                 lastReady = echoes.Ready;
                 client.SendDirectorReady(view, caseDirector.Revision, budget, lastReady);
             }
-            string effect = caseDirector.Take(available, out bool reserve);
+            string effect = caseDirector.Take(available && !attack, out bool reserve);
             if (effect != null)
             {
                 Vector3 door = effect == "knock" ? NearestDoorOrBehind(cam.transform.position, cam.transform.forward) : default;
-                occupied |= room != null && room.SurfaceShowing;
+                occupied |= !CaseDirector.AllowShadow(view) || room != null && room.SurfaceShowing;
                 // Keep the currently visible scene. Shadow has an authored footfall fallback.
-                caseAssets.Play(effect, mixer, room, cam, door, occupied ? 1 : budget);
+                caseAssets.Play(effect, mixer, room, cam, door, occupied ? 1 : budget, HauntSoundLogic.Quiet(view));
             }
             return reserve || echo;
         }

@@ -26,11 +26,73 @@ namespace ARPartyHorror.Haunt
             return v.Value is int i ? i : -1;
         }
 
+        // Minotaur is the original unlabelled wire format. All subsequent scenarios
+        // must match an actual presenter, including the solo Moult variant.
+        public static bool Supports(MinotaurView view) => view != null &&
+            (view.scenarioId == "minotaur" || view.IsNonMinotaurHaunt);
+
+        // Legacy delivery channels, encounter holds and team revives use different wire shapes.
+        public static bool Busy(MinotaurView view)
+        {
+            if (view == null || RoomScareLogic.Busy(view)) return true;
+            var you = view.raw?["you"] as JObject;
+            if (you?["hold"] is JObject) return true;
+            var haunt = view.raw?["haunt"] as JObject;
+            string id = Text(you?["id"]);
+            if (string.IsNullOrEmpty(id)) return false;
+            if (haunt?["thread"] is JObject thread && Number(thread["layingMs"]) > 0 && Text(thread["carriedBy"]) == id)
+                return true;
+            if (haunt?["revives"] is JArray revives)
+                for (int i = 0; i < revives.Count; i++)
+                    if (revives[i] is JObject revive && Text(revive["reviverId"]) == id) return true;
+            return false;
+        }
+
+        static bool AimedHere(JObject attack, string me, string key = "targetId")
+        {
+            string target = Text(attack?[key]);
+            // An unnamed target can be an area attack. Only an explicit other seat is safe.
+            return string.IsNullOrEmpty(me) || string.IsNullOrEmpty(target) || target == me;
+        }
+
+        static bool Incoming(JToken list, string me)
+        {
+            if (!(list is JArray attacks)) return false;
+            for (int i = 0; i < attacks.Count; i++)
+                if (AimedHere(attacks[i] as JObject, me)) return true;
+            return false;
+        }
+
+        public static bool Threatened(MinotaurView view)
+        {
+            if (!(view?.raw?["haunt"] is JObject haunt)) return true;
+            var you = view.raw["you"] as JObject;
+            string me = Text(you?["id"]);
+            if (Incoming(haunt["attacks"], me) || Incoming(haunt["tells"], me)) return true;
+
+            var boss = haunt["boss"] as JObject;
+            string light = Text(boss?["lightState"]);
+            if (light == "RED" || light == "YELLOW") return true;
+            if (boss?["activeThrow"] is JObject ball && AimedHere(ball, me)) return true;
+            if (boss?["tell"] is JObject tell && AimedHere(tell, me)) return true;
+            if (haunt["mech"] is JObject mech && mech["tell"] is JObject slam && AimedHere(slam, me)) return true;
+            if (haunt["crush"] is JObject crush && Text(crush["state"]) == "tell") return true;
+            // A Flood warning envelope is always present, even when the seat has no warning.
+            if (you?["warning"] is JObject warning && warning["rise"] is JObject) return true;
+            if (haunt["tide"] is JObject tide && !string.IsNullOrEmpty(Text(tide["warningNodeId"]))) return true;
+            if (haunt["mark"] is JObject mark && AimedHere(mark, me, "playerId")) return true;
+            if (haunt["spit"] is JObject spit && AimedHere(spit, me, "baiterId")) return true;
+            return haunt["scarecrow"] is JObject straw && (straw["crowded"] as JValue)?.Value is true;
+        }
+
+        public static bool AllowShadow(MinotaurView view) =>
+            view != null && !view.IsGuardianHaunt && !view.IsGolemHaunt;
+
         public bool Read(MinotaurView view, int join, int stop, double now)
         {
             count = 0;
             if (view == null || view.joinGeneration != join || view.stopGeneration != stop ||
-                view.hostPaused || view.stopped || !(view.IsScarecrowHaunt || view.IsWerewolfHaunt) ||
+                view.hostPaused || view.stopped || !Supports(view) ||
                 !(view.raw?["caseDirector"] is JObject plan) || plan.Count != 5 ||
                 !(plan["beats"] is JArray beats) || beats.Count > MaxBeats) return false;
 
@@ -148,7 +210,8 @@ namespace ARPartyHorror.Haunt
         static bool Loaded(AudioClip clip) => clip && clip.loadState == AudioDataLoadState.Loaded;
         static bool Loading(AudioClip clip) => clip && clip.loadState == AudioDataLoadState.Loading;
 
-        public void Play(string effect, AmbientLaneMixer mixer, RoomHauntEffects room, Camera cam, Vector3 door, int budget)
+        public void Play(string effect, AmbientLaneMixer mixer, RoomHauntEffects room, Camera cam, Vector3 door, int budget,
+            bool silent = false)
         {
             var eye = cam.transform.position;
             var forward = cam.transform.forward;
@@ -175,6 +238,8 @@ namespace ARPartyHorror.Haunt
                 }
                 if (size > 0 && room.ShowSurface(RoomSurfaceEffect.Shadow, best, normal, size, eye)) return;
             }
+            // Camazotz measures real room silence. No speaker fallback even for a failed shadow.
+            if (silent) return;
             // A passing footfall carries the same cue if no suitable patch is in view.
             mixer.BreakSilence();
             if (effect == "whisper") mixer.PlayBehindEar(whisper, .55f);

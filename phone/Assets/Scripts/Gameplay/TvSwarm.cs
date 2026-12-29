@@ -28,7 +28,7 @@ namespace ARPartyHorror.Haunt
             seed = 0;
             seconds = 0;
             if (view == null || view.stopped || view.hostPaused || view.stopGeneration != stop ||
-                !(view.IsWerewolfHaunt || view.IsScarecrowHaunt) ||
+                !CaseDirector.Supports(view) ||
                 !(view.phase == "R1" || view.phase == "R2" || view.phase == "R3") ||
                 !(view.raw?["tvSwarm"] is JObject cue) ||
                 string.IsNullOrEmpty(frame) || string.IsNullOrEmpty(revision) ||

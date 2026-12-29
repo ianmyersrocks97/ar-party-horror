@@ -64,6 +64,8 @@ namespace ARPartyHorror.Tests.EditMode
                         while (clip.loadState == AudioDataLoadState.Loading &&
                                UnityEditor.EditorApplication.timeSinceStartup < deadline) yield return null;
                         Assert.True(room.Ready(id), "unavailable sound R" + id);
+                        Assert.False(room.Play(id, camera, silent: true), "Camazotz must not hear R" + id);
+                        Assert.IsNull(source.clip);
                         Assert.True(room.Play(id, camera), "unavailable sound R" + id);
                         string key = clip.name;
                         foreach (float t in new[] { .12f, .44f, .72f })
@@ -78,6 +80,9 @@ namespace ARPartyHorror.Tests.EditMode
                         Assert.Zero(Read<int>(room,"active"));
                     }
                     Assert.AreEqual(14, fingerprints.Count);
+                    room.Prepare(165);
+                    Assert.True(room.Play(165, camera, silent: true), "allow the effigy without its creak");
+                    Assert.IsNull(source.clip);
                     Assert.True(room.Play(40, camera));
                     room.Tick(.43f);
                     Assert.AreEqual(1, Read<int>(room, "pulse"));

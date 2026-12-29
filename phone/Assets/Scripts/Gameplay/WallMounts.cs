@@ -82,7 +82,7 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private static bool Free(Vector3 at, Vector3 inward, Vector2 half)
+        internal static bool Free(Vector3 at, Vector3 inward, Vector2 half)
         {
             foreach (WallMount other in Taken)
             {
