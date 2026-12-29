@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
+import { once } from 'node:events';
 import { test } from 'node:test';
 import { openRoom } from './support/wave13-room.mjs';
 import { stepClock, walk } from './support/wave14-room.mjs';
-import { AWAY, objective, startRun, toR2, until } from './support/wave15d-room.mjs';
+import { AWAY, aim, objective, startRun, toR2, until } from './support/wave15d-room.mjs';
 
 const layout = { artwork: 'tv-mark-v1', widthMeters: 0.22, layout: '1200x850-2-690-210' };
 const floor = { min: [-1, -4], max: [2, 0.4] };
@@ -62,6 +63,28 @@ async function swarmRoom(t, haunt, swarm = true, alignGuest = true) {
   }
   assert.equal((await (await setup.display()).json()).morph, alignGuest);
   return { ...setup, lead, guest, pose };
+}
+
+for (const [budget, cap] of [[0, 0], [1, 50], [2, 100], [3, 200], [null, 200]]) {
+  test('confirmed TV + director respects the shared cap, including v40 peers: ' + budget, async t => {
+    const old = process.env.HAUNT_DIRECTOR;
+    process.env.HAUNT_DIRECTOR = '1';
+    t.after(() => { if (old === undefined) delete process.env.HAUNT_DIRECTOR; else process.env.HAUNT_DIRECTOR = old; });
+    const { room, lead, guest } = await swarmRoom(t, 'scarecrow');
+    await lead.phase('begin', 'PREP');
+    for (const phone of [lead, guest]) {
+      await aim(room, phone, AWAY);
+      if (phone === guest && budget === null) continue;
+      const received = once(room.server.io.sockets.sockets.get(phone.sid), 'directorReady',
+        { signal: AbortSignal.timeout(5000) });
+      phone.ws.send('42' + JSON.stringify(['directorReady', { revision: phone.last.caseDirector.revision,
+        stopGeneration: phone.last.stop.generation, budget: phone === guest ? budget : 3 }]));
+      await received;
+    }
+    const snap = await lead.phase('start', 'R1');
+    assert.equal(snap.tvSwarm?.limit ?? 0, cap);
+    assert.equal(snap.caseDirector.beats.length > 0, budget !== null && budget > 0);
+  });
 }
 
 test('TV swarm is opt-in even with a morphed TV and two aligned phones', async t => {

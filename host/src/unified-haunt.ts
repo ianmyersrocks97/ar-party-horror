@@ -24,6 +24,7 @@ import { createRoomEyes, EyesBusy, type RoomEyes } from './room-eyes.js';
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from './lan-discovery.js';
 import { MotionBricksBridge, type MonsterMotionInput } from './motionbricks-bridge.js';
 import { Investigation } from './investigation.js';
+import { CaseDirector } from './case-director.js';
 
 const require = createRequire(import.meta.url);
 
@@ -1146,8 +1147,14 @@ export function registerUnifiedHaunt(
   let hauntRevision = 1;
   const casesEnabled = options.investigation ?? (process.env.HAUNT_INVESTIGATION !== '0');
   const swarmEnabled = process.env.HAUNT_SWARM === '1';
+  const directorEnabled = process.env.HAUNT_DIRECTOR === '1';
+  let director: CaseDirector | undefined;
+  let planRevision = crypto.randomInt(1, 0x40000000);
   let swarm: { round: string; start: number; seed: number } | undefined;
   function newCaseFile() {
+    director?.dispose();
+    director = directorEnabled && casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
+      ? new CaseDirector(hauntType, () => ++planRevision) : undefined;
     swarm = undefined;
     return casesEnabled && (hauntType === 'scarecrow' || hauntType === 'werewolf')
       ? new Investigation(hauntType === 'scarecrow' ? 'alternate' : 'doll') : undefined;
@@ -1495,7 +1502,7 @@ export function registerUnifiedHaunt(
   }
 
   function swarmCue(playerId: string, socket: Socket) {
-    if (!swarmEnabled || !caseFile || !tv) return;
+    if (!swarmEnabled || !caseFile || !tv || night.kid) return;
     // Both pilot engines freeze virtual time in PREP, breaks, STOP and host
     // pause. Arm before play so a late fallback or a slow tick cannot restart
     // the window. Keep the seed independent of the game's private random draws.
@@ -1508,7 +1515,26 @@ export function registerUnifiedHaunt(
     const elapsedMs = Math.floor(haunt.getNow() - swarm.start);
     if (elapsedMs < 0 || elapsedMs >= 12_000) return;
     const target = tv.readyTarget(playerId, socket.id);
-    if (target) return { ...target, seed: swarm.seed, elapsedMs };
+    if (director && !director.swarmLimit) return;
+    if (target) return { ...target, seed: swarm.seed, elapsedMs, ...(director ? {limit:director.swarmLimit} : {}) };
+  }
+
+  function directorView(snapshot: any) {
+    if (!director) return;
+    if (night.kid) { director.dispose(); return; }
+    const sockets: string[] = [];
+    let aligned = false;
+    for (const [id, seat] of sessions) {
+      if (!seat.socket?.connected) continue;
+      sockets.push(seat.socket.id);
+      if (swarmEnabled && tv?.readyTarget(id, seat.socket.id)) aligned = true;
+    }
+    return director.observe({
+      phase: haunt.getPhase(), paused: haunt.isHostPaused(),
+      now: now(), clock: haunt.getNow(), sockets: sockets.sort(), frame: activePackage.frameId, tv: aligned,
+      down: snapshot.players.filter((p:any) => p.connected && p.downed).length,
+      remaining: snapshot.haunt?.breather?.remainingMs,
+    }) ?? director.preview();
   }
 
   function buildSnapshotForPlayer(playerId: string, socket: Socket): any {
@@ -1520,6 +1546,7 @@ export function registerUnifiedHaunt(
       ...rawSnap,
       hauntRevision,
       investigation: caseFile?.view(playerId, haunt.getPhase()),
+      caseDirector: directorView(rawSnap),
       tvSwarm: swarmCue(playerId, socket),
       players: rawSnap.players.map((p: any) => ({
         ...(isWave13(hauntType) ? { ...publicSeat(p), ...micField(p.id) } : p),
@@ -1562,6 +1589,7 @@ export function registerUnifiedHaunt(
   }
 
   function broadcastSnapshots(force = false): void {
+    if (director && !joinedClientsCount()) director.empty();
     for (const entry of clients.values()) sendSnapshot(entry, force);
   }
 
@@ -2311,6 +2339,7 @@ export function registerUnifiedHaunt(
       landmarkCount: activePackage.landmarks.length,
       nodeBindingCount: activePackage.nodeBindings.length,
       connectedClients: joinedClientsCount(),
+      caseDirector: !night.kid ? director?.status(t, [...sessions.values()].flatMap(seat => seat.socket?.connected ? [seat.socket.id] : [])) : undefined,
       players: players.map((p: any) => ({ ...p, look: sessions.get(p.id)?.look, lookPhoto: sessions.get(p.id)?.photo?.id, facePhoto: sessions.get(p.id)?.face?.id })),
       serverTimeMs: t,
     });
@@ -2649,6 +2678,7 @@ export function registerUnifiedHaunt(
       res.status(409).json({ error: result?.error?.message || 'Action rejected', code: result?.error?.code });
       return;
     }
+    if (action === 'skipBreather' && !result.replayed) director?.skip();
     if (action === 'begin' && !result.replayed) {
       rebuildGameTypeOverlay(t);
     } else {
@@ -3099,6 +3129,7 @@ export function registerUnifiedHaunt(
         if (isWave13(hauntType)) return sendSnapshot(st, true);
       } else {
         const curGen = getHauntStopGeneration();
+        if (parsedCmd.data.type === 'skipBreather') director?.skip();
         if (parsedCmd.data.type === 'trackingState') {
           const session = sessions.get(st.playerId);
           if (session) session.trackingState = parsedCmd.data.state;
@@ -3133,6 +3164,12 @@ export function registerUnifiedHaunt(
         }
       }
       broadcastSnapshots(!isWave13(hauntType));
+    });
+
+    socket.on('directorReady', (raw: unknown) => {
+      if (!director || night.kid || !entry?.joined || entry.superseded ||
+          sessions.get(entry.playerId)?.socket !== socket || haunt.isHostPaused() || haunt.getPhase() === 'STOPPED') return;
+      director.acknowledge(socket.id, raw, getHauntStopGeneration(), now());
     });
 
     socket.on('lightSample', (raw: unknown) => {
@@ -3500,6 +3537,7 @@ export function registerUnifiedHaunt(
         poseBroadcastTimer = null;
       }
       motionBricks.close();
+      director?.dispose();
       clients.clear();
       sessions.clear();
     },

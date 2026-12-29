@@ -5097,6 +5097,18 @@ export function mountUnifiedPanel(
         summaryNodes.push(el('div', 'Reviving: ' + reviver + ' -> ' + target + remText));
       }
     }
+    if (s.caseDirector) {
+      const d = s.caseDirector;
+      const source = d.planning ? 'planning locally' : d.source === 'model' ? 'local AI'
+        : d.source === 'fallback' ? 'safe fallback' : 'authored';
+      const tier = ['quiet', 'sound only', 'standard', 'full'][d.weakest];
+      const line = el('div', 'Director · ' + d.round + ' ' + (d.state === 'prepare' ? 'preview' : 'live') +
+        ' · ' + source + ' · ' + d.scene + ' · ' + d.effects + ' cues');
+      line.appendChild(el('div', 'Phones · ' + d.ready + '/' + s.connectedClients + ' ready · ' + tier +
+        (d.swarmLimit ? ' · swarm cap ' + d.swarmLimit : '')));
+      line.title = d.inventory + ' unprofiled interaction candidates excluded from play';
+      summaryNodes.push(line);
+    }
     summary.replaceChildren(...summaryNodes);
     syncHauntOptions(s);
     syncGameTypeOptions(s);

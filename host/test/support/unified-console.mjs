@@ -207,6 +207,12 @@ test(title, { timeout: 150000 }, async (t) => {
           await hostClick(page, '[data-role="btn-begin"]');
           await checkPhase('PREP', false);
           await waitText(telemetry, prepText);
+          const directing = haunt === 'scarecrow' && process.env.HAUNT_DIRECTOR === '1' &&
+            process.env.HAUNT_INVESTIGATION !== '0';
+          if (directing) {
+            await waitText(summary, /Director · R1 preview · authored/);
+            await waitText(summary, /Phones · 0\/2 ready · quiet/);
+          }
           if (haunt === 'scarecrow') {
             // Start needs a camera direction from two phones.
             const { frameId } = server.unified.getRoomPackage();
@@ -224,6 +230,7 @@ test(title, { timeout: 150000 }, async (t) => {
             await hostClick(page, '[data-role="btn-start-anyway"]');
           }
           const generation = await checkPhase('R1', false);
+          if (directing) await waitText(summary, /Director · R1 live · safe fallback · quiet · 0 cues/);
           await waitText(telemetry, /Round time left:/);
           await page.locator('[data-unified-all-stop]').click();
           const stoppedGeneration = await checkPhase('STOPPED', true);

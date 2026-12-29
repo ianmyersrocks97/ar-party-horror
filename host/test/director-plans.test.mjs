@@ -1,0 +1,169 @@
+import assert from 'node:assert/strict';
+import { once } from 'node:events';
+import { createServer } from 'node:http';
+import { test } from 'node:test';
+import { directorInventory, optionsFor, propose, selectPlan } from '../dist/director-plans.js';
+
+const calm = { haunt: 'werewolf', round: 'R1', previous: [], pressure: 0, tv: true };
+const quiet = { id: 'quiet', beats: [], budget: 0, swarmLimit: 0 };
+
+test('all 400 feasibility candidates remain isolated from executable scenes', () => {
+  assert.equal(directorInventory.size, 400);
+  assert.equal([...directorInventory.keys()].filter(k => k.startsWith('A')).length, 349);
+  for (const id of directorInventory.keys()) assert.notEqual(selectPlan(calm, id, 3).id, id);
+});
+
+test('every authored scene fits its tier and each context offers a safe fallback', () => {
+  const scenes = new Set();
+  for (const haunt of ['werewolf', 'scarecrow']) {
+    for (const round of ['R1', 'R2', 'R3']) {
+      for (const pressure of [0, 1, 2]) {
+        for (const tv of [false, true]) {
+          const ctx = { ...calm, haunt, round, pressure, tv };
+          const options = optionsFor(ctx);
+          assert.deepEqual(options.at(-1), quiet);
+          assert.equal(new Set(options.map(p => p.id)).size, options.length);
+          for (const plan of options.slice(0, -1)) {
+            scenes.add(plan.id);
+            assert.ok(plan.budget >= 1 && plan.budget <= 3 - pressure);
+            assert.equal(plan.swarmLimit, tv ? [0, 50, 100, 200][plan.budget] : 0);
+            assert.equal(plan.beats.length, plan.budget + 1);
+            assert.equal(plan.beats.filter(b => b.effect === 'shadow').length, Number(plan.budget > 1));
+            let last = 0;
+            for (const beat of plan.beats) {
+              assert.ok(['knock', 'footsteps', 'whisper', 'shadow'].includes(beat.effect));
+              assert.ok(Number.isInteger(beat.atMs) && beat.atMs >= 5000 && beat.atMs <= 25000);
+              assert.ok(beat.atMs - last >= 3000);
+              last = beat.atMs;
+            }
+            assert.deepEqual(selectPlan(ctx, plan.id, 3), plan);
+          }
+          for (const max of [0, 1, 2, 3]) {
+            const expected = options.find(p => p.budget <= max);
+            assert.equal(expected.budget, Math.min(max, 3 - pressure));
+            assert.deepEqual(selectPlan(ctx, undefined, max), expected);
+            assert.deepEqual(selectPlan(ctx, 'unapproved', max), expected);
+            assert.deepEqual(selectPlan(ctx, options[0].id, max), expected);
+          }
+        }
+      }
+    }
+  }
+  assert.equal(scenes.size, 12);
+});
+
+test('live eligibility wins over stale choices and scene copies cannot change the catalog', () => {
+  const [first, alternative] = optionsFor(calm);
+  const next = { ...calm, round: 'R2', previous: [first.id] };
+  assert.deepEqual(selectPlan(next, first.id, 3), alternative);
+  assert.deepEqual(selectPlan({ ...calm, round: 'R2' }, undefined, 3), alternative);
+  assert.equal(selectPlan({ ...calm, tv: false }, first.id, 3).swarmLimit, 0);
+  assert.equal(selectPlan({ ...calm, pressure: 2 }, first.id, 3).budget, 1);
+  assert.deepEqual(selectPlan({ ...calm, haunt: 'minotaur' }, first.id, 3), quiet);
+  for (const unsafe of [undefined, null, false, -1, '3', 2.5, 4, NaN, Infinity]) {
+    assert.deepEqual(selectPlan(calm, first.id, unsafe), quiet);
+  }
+  first.beats[0].effect = 'damage';
+  first.swarmLimit = 999;
+  assert.notDeepEqual(selectPlan(calm, first.id, 3), first);
+});
+
+async function ollama(t, reply) {
+  const env = { HAUNT_DIRECTOR_MODEL: process.env.HAUNT_DIRECTOR_MODEL, HAUNT_DIRECTOR_PORT: process.env.HAUNT_DIRECTOR_PORT };
+  const requests = [];
+  const server = createServer(async (req, res) => {
+    let raw = '';
+    for await (const part of req) raw += part;
+    requests.push({ method: req.method, url: req.url, body: raw && JSON.parse(raw) });
+    reply(res, requests.length);
+  });
+  server.listen(0, '127.0.0.1');
+  await once(server, 'listening');
+  t.after(async () => {
+    for (const [key, value] of Object.entries(env)) {
+      if (value == null) delete process.env[key];
+      else process.env[key] = value;
+    }
+    server.closeAllConnections();
+    await new Promise(resolve => server.close(resolve));
+  });
+  process.env.HAUNT_DIRECTOR_MODEL = 'qwen3:1.7b';
+  process.env.HAUNT_DIRECTOR_PORT = String(server.address().port);
+  return requests;
+}
+
+const answer = content => JSON.stringify({ done: true, message: { role: 'assistant', content } });
+const ask = (ctx = calm) => propose(ctx, new AbortController().signal);
+
+test('loopback Ollama can select a different approved scene but never sees seat data', async t => {
+  const ctx = { ...calm, previous: ['secret'], roomId: 'secret', answers: ['secret'], names: ['secret'] };
+  const plans = optionsFor(calm);
+  const id = plans[1].id;
+  const requests = await ollama(t, res => res.end(answer(JSON.stringify({ id }))));
+  assert.equal(await ask(ctx), id);
+  const [{ method, url, body }] = requests;
+  assert.equal(method, 'POST');
+  assert.equal(url, '/api/chat');
+  assert.equal(body.model, 'qwen3:1.7b');
+  assert.equal(body.stream, false);
+  assert.equal(body.think, false);
+  assert.ok(body.options.num_predict <= 64);
+  assert.equal(body.format.additionalProperties, false);
+  assert.deepEqual(body.format.properties.id.enum, plans.map(p => p.id));
+  assert.deepEqual(JSON.parse(body.messages[1].content).plans, plans);
+  assert.ok(!JSON.stringify(body).includes('secret'));
+});
+
+test('no request on missing model, invalid port, unsupported context or prior cancellation', async t => {
+  const requests = await ollama(t, res => res.end('unexpected'));
+  assert.equal(await propose(calm, AbortSignal.abort()), undefined);
+  assert.equal(await ask({ ...calm, haunt: 'other' }), undefined);
+  for (const value of ['', ' ', 'https://elsewhere', 'model:cloud']) {
+    process.env.HAUNT_DIRECTOR_MODEL = value;
+    assert.equal(await ask(), undefined);
+  }
+  process.env.HAUNT_DIRECTOR_MODEL = 'qwen3:1.7b';
+  for (const value of ['0', '-1', '99999', '80/path', '80@elsewhere']) {
+    process.env.HAUNT_DIRECTOR_PORT = value;
+    assert.equal(await ask(), undefined);
+  }
+  assert.equal(requests.length, 0);
+});
+
+test('redirects, errors, malformed, unapproved and overlong replies use the authored path', async t => {
+  const id = optionsFor(calm)[0].id;
+  const valid = answer(JSON.stringify({ id }));
+  const replies = [
+    res => res.writeHead(307, { location: '/wrong' }).end(),
+    res => res.writeHead(500).end(valid),
+    res => res.end('not JSON'),
+    res => res.end(valid.replace('"done":true', '"done":false')),
+    res => res.end(answer('{"id":"unknown"}')),
+    res => res.end(answer(JSON.stringify({ id, url: 'file:///extra' }))),
+    res => res.end(answer('please play ' + id)),
+    res => { res.write(' '.repeat(4096)); res.end(' '.repeat(4096) + valid); },
+  ];
+  const requests = await ollama(t, (res, n) => {
+    if (n <= replies.length) replies[n - 1](res);
+    else res.end();
+  });
+  for (let i = 0; i < replies.length; i++) {
+    assert.equal(await ask(), undefined);
+    assert.equal(requests.length, i + 1);
+  }
+});
+
+for (const source of ['host cancellation', 'local deadline']) {
+  test(source + ' interrupts an in-flight model stream', { timeout: 3000 }, async t => {
+    const stop = new AbortController();
+    const deadline = new AbortController();
+    let timeout;
+    await ollama(t, res => {
+      res.write('{"done":');
+      setTimeout(() => (source === 'local deadline' ? deadline : stop).abort(), 30);
+    });
+    t.mock.method(AbortSignal, 'timeout', ms => { timeout = ms; return deadline.signal; });
+    assert.equal(await propose(calm, stop.signal), undefined);
+    assert.ok(timeout > 0 && timeout <= 20000);
+  });
+}

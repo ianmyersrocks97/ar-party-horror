@@ -14,6 +14,7 @@ import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { MapRunnerImpl, MapRunner } from "./map-runner.js";
 import { registerUnifiedHaunt } from "./unified-haunt.js";
+import { startDirectorRuntime } from "./director-runtime.js";
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from "./lan-discovery.js";
 
 const PORT = process.env.PORT ? parseInt(process.env.PORT, 10) : 3000;
@@ -25,6 +26,7 @@ app.use('/api/rooms', express.json({ limit: '2mb' }));
 app.use(express.json());
 
 const httpServer = createServer(app);
+const stopPlanner = startDirectorRuntime();
 const io = new Server(httpServer, {
   cors: {
     origin: "*",
@@ -321,7 +323,7 @@ httpServer.listen(PORT, HOST, () => {
   }
   console.log(`[AR Party Horror] Host server listening on ${HOST}:${listeningPort}`);
   console.log(`[AR Party Horror] LAN IP: ${localIP}:${listeningPort}`);
-  for (const version of ['v40', 'v39', 'v38', 'v37']) {
+  for (const version of ['v41', 'v40', 'v39', 'v38', 'v37']) {
     const filename = `haunt-p3-${version}.apk`;
     if (!existsSync(join(appRoot, 'builds', 'android', filename))) continue;
     console.log(`[HAUNT] Case File APK: http://${localIP}:${listeningPort}/downloads/${filename}`);
@@ -340,6 +342,7 @@ async function shutdown(): Promise<void> {
   console.log("\n[AR Party Horror] Shutting down...");
   
   unifiedHaunt.close();
+  await stopPlanner?.();
   if (lanBeacon) {
     await lanBeacon.stop();
   }
