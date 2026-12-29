@@ -1,6 +1,8 @@
 import assert from 'node:assert/strict';
 import { test } from 'node:test';
 import { openRoom } from './support/wave13-room.mjs';
+import { walk } from './support/wave14-room.mjs';
+import { AWAY, startRun, until } from './support/wave15d-room.mjs';
 
 const layout = { artwork: 'tv-mark-v1', widthMeters: 0.22, layout: '1200x850-2-690-210' };
 const floor = { min: [-1, -4], max: [2, 0.4] };
@@ -22,6 +24,11 @@ async function fixture(t, enabled = true, haunt = 'scarecrow') {
   });
   const display = (method = 'GET', body, extra) =>
     send('/api/tv-calibration', method, body, { origin, 'x-haunt-tv': '1', ...extra });
+  const fallback = (revision, extra) =>
+    send('/api/tv-calibration/fallback', 'POST', { revision }, { origin, 'x-haunt-tv': '1', ...extra });
+  const ready = (phone, { revision, frameId }, extra) =>
+    send('/api/rooms/' + room.pkg.roomId + '/tv-ready', 'POST',
+      { revision, frameId, connection: phone?.sid, ...extra }, phone && seat(phone));
   const player = (phone, body, path = 'tv-mark') =>
     send('/api/rooms/' + room.pkg.roomId + '/' + path, body ? 'PUT' : 'GET', body, phone && seat(phone));
   async function calibrate() {
@@ -34,18 +41,20 @@ async function fixture(t, enabled = true, haunt = 'scarecrow') {
     assert.ok(revision);
     return { revision, frameId, ...transform };
   }
-  return { room, display, player, calibrate };
+  return { room, display, player, calibrate, fallback, ready };
 }
 
 test('TV endpoints stay offline without the pilot flag', async t => {
-  const { display, player } = await fixture(t, false);
+  const { display, player, ready, fallback } = await fixture(t, false);
   assert.equal((await display()).status, 404);
   assert.equal((await display('POST', layout)).status, 404);
   assert.equal((await player()).status, 404);
+  assert.equal((await fallback('disabled')).status, 404);
+  assert.equal((await ready(null, {})).status, 404);
 });
 
 test('legacy scan and rejoin both require a tracking pose in the current room', async t => {
-  const { room, player, calibrate } = await fixture(t, true, 'werewolf');
+  const { room, player, calibrate, fallback } = await fixture(t, true, 'werewolf');
   const lead = await room.join('Scanner');
   await lead.pose(lead.last.you.nodeId);
   assert.equal((await player(lead, floor, 'scan')).status, 200);
@@ -58,7 +67,19 @@ test('legacy scan and rejoin both require a tracking pose in the current room', 
   const rejoined = await room.join('Scanner', { previous: lead });
   assert.equal((await player(rejoined, pose)).status, 409);
   await rejoined.pose(rejoined.last.you.nodeId);
+  assert.equal((await player(rejoined, { ...pose, connection: lead.sid })).status, 409);
   assert.equal((await player(rejoined, pose)).status, 204);
+  const legacy = await (await player(rejoined)).json();
+  assert.equal(legacy.ready, false);
+  assert.equal(legacy.morph, false);
+  assert.equal((await fallback(pose.revision)).status, 200);
+  assert.equal((await (await player(rejoined)).json()).ready, false);
+  const next = await calibrate();
+  assert.equal((await player(rejoined, { ...next, connection: rejoined.sid })).status, 204);
+  const current = await (await player(rejoined)).json();
+  assert.equal(current.ready, true);
+  assert.equal(current.morph, true);
+  assert.equal('connection' in current.mark, false);
 });
 
 test('only the local display can publish a measured target or retire the matching revision', async t => {
@@ -152,16 +173,17 @@ test('only a freshly tracked scanner can bind one TV pose, separately from peer 
   await lead.pose(lead.last.you.nodeId);
   const peer = { frameId: pose.frameId, at: [1, 1, 0], turn: [0, 0, 0, 1] };
   assert.equal((await player(host, peer, 'mark')).status, 204);
-  assert.equal((await player(lead, pose)).status, 204);
+  assert.equal((await player(lead, { ...pose, connection: lead.sid })).status, 204);
   assert.equal((await player(lead, pose)).status, 409);
   assert.deepEqual(await (await player(lead, null, 'mark')).json(), peer);
   const status = await (await display()).json();
   assert.equal(status.registered, true);
   assert.equal('mark' in status, false);
   const { revision, ...mark } = pose;
-  const expected = { revision, frameId: pose.frameId, artwork: layout.artwork, widthMeters: 0.22, mark, canRegister: false };
-  assert.deepEqual(await (await player(host)).json(), expected);
-  assert.deepEqual(await (await player(lead)).json(), expected);
+  const expected = { revision, frameId: pose.frameId, artwork: layout.artwork, widthMeters: 0.22, mark,
+    canRegister: false, morph: false, phase: 'LOBBY', paused: false };
+  assert.deepEqual(await (await player(host)).json(), { ...expected, connection: host.sid, ready: false });
+  assert.deepEqual(await (await player(lead)).json(), { ...expected, connection: lead.sid, ready: true });
   assert.equal((await player(host, floor, 'scan')).status, 200);
   assert.equal((await player(host)).status, 404);
   const fresh = await calibrate();
@@ -170,4 +192,132 @@ test('only a freshly tracked scanner can bind one TV pose, separately from peer 
   await host.pose(host.last.you.nodeId);
   await host.phase('begin', 'PREP');
   assert.equal((await player(host, fresh)).status, 409);
+});
+
+test('TV waits for all current connections, preserves the roster through disconnects, and morphs only once', async t => {
+  const { room, display, player, calibrate, ready } = await fixture(t);
+  const lead = await room.join('Lead'), guest = await room.join('Guest');
+  assert.equal((await player(lead, floor, 'scan')).status, 200);
+  const pose = await calibrate();
+  await lead.pose(lead.last.you.nodeId);
+  assert.equal((await ready(lead, pose)).status, 409);
+  assert.equal((await player(lead, { ...pose, connection: lead.sid })).status, 204);
+  const counts = async (readyCount, participantCount, morph) => {
+    const state = await (await display()).json();
+    assert.deepEqual([state.readyCount, state.participantCount, state.morph], [readyCount, participantCount, morph]);
+    assert.equal(JSON.stringify(state).includes(lead.sid), false);
+    assert.equal(JSON.stringify(state).includes(guest.sid), false);
+  };
+  await counts(1, 2, false);
+  const third = await room.join('Third');
+  await counts(1, 3, false);
+  assert.equal((await ready(null, pose)).status, 401);
+  assert.equal((await ready(guest, pose)).status, 409);
+  await guest.pose(guest.last.you.nodeId);
+  assert.equal((await ready(guest, pose, { frameId: 'old' })).status, 409);
+  assert.equal((await ready(guest, pose, { connection: lead.sid })).status, 409);
+  assert.equal((await ready(guest, pose, { force: true })).status, 400);
+  assert.equal((await ready(guest, pose)).status, 204);
+  assert.equal((await ready(guest, pose)).status, 204);
+  await counts(2, 3, false);
+  await third.disconnect();
+  await counts(2, 3, false);
+  await guest.disconnect();
+  const rejoined = await room.join('Guest', { previous: guest });
+  assert.equal((await (await player(rejoined)).json()).ready, false);
+  await rejoined.pose(rejoined.last.you.nodeId);
+  assert.equal((await ready(guest, pose)).status, 409, 'a late HTTP request cannot mark a newer socket ready');
+  await counts(1, 3, false);
+  assert.equal((await ready(rejoined, pose)).status, 204);
+  const back = await room.join('Third', { previous: third });
+  await back.pose(back.last.you.nodeId);
+  await lead.pose(lead.last.you.nodeId, { trackingState: 'lost' });
+  assert.equal((await ready(back, pose)).status, 204);
+  await counts(2, 3, false);
+  await lead.pose(lead.last.you.nodeId);
+  await counts(3, 3, true);
+  const late = await room.join('Late');
+  const lateView = await player(late);
+  assert.equal(lateView.headers.get('cache-control'), 'no-store');
+  const body = await lateView.json();
+  assert.equal(body.ready, false);
+  assert.equal(body.morph, true);
+  assert.equal(body.mark.frameId, pose.frameId);
+  await late.pose(late.last.you.nodeId);
+  assert.equal((await ready(late, pose)).status, 204);
+  assert.equal((await (await player(late)).json()).ready, true);
+  await counts(3, 3, true);
+  const next = await calibrate();
+  await counts(0, 0, false);
+  assert.equal((await player(lead, { ...next, connection: lead.sid })).status, 204);
+  assert.equal((await ready(late, pose)).status, 409);
+  await counts(1, 4, false);
+});
+
+test('only the local PC can approve a fallback, without granting a shop lock to unaligned seats', async t => {
+  const { room, display, player, calibrate, ready, fallback } = await fixture(t);
+  const lead = await room.join('Lead'), guest = await room.join('Guest');
+  assert.equal((await player(lead, floor, 'scan')).status, 200);
+  const old = await calibrate(), pose = await calibrate();
+  assert.equal((await fallback(pose.revision)).status, 409);
+  await lead.pose(lead.last.you.nodeId);
+  assert.equal((await player(lead, { ...pose, connection: lead.sid })).status, 204);
+  assert.equal((await fallback(old.revision)).status, 409);
+  assert.equal((await fallback(pose.revision, { origin: 'https://example.org' })).status, 403);
+  assert.equal((await fallback(pose.revision, { 'x-haunt-tv': '0' })).status, 403);
+  await guest.pose(guest.last.you.nodeId);
+  room.now += 2001;
+  assert.equal((await ready(guest, pose)).status, 409);
+  await lead.phase('begin', 'PREP');
+  await guest.pose(guest.last.you.nodeId);
+  assert.equal((await ready(guest, pose)).status, 409);
+  await lead.phase('allStop', 'STOPPED');
+  assert.equal((await fallback(pose.revision)).status, 409);
+  assert.equal((await (await player(guest)).json()).paused, true);
+  assert.equal((await (await display()).json()).paused, true);
+  await lead.phase('resume', 'PREP');
+  const response = await fallback(pose.revision);
+  assert.equal(response.status, 200);
+  const state = await response.json();
+  assert.equal(state.morph, true);
+  assert.equal(state.paused, false);
+  assert.equal(state.phase, 'PREP');
+  assert.equal((await (await player(guest)).json()).ready, false);
+  assert.equal((await (await player(lead)).json()).ready, true);
+  assert.equal((await fallback(pose.revision)).status, 200);
+  assert.equal((await display('DELETE', { revision: pose.revision })).status, 200);
+  assert.equal((await (await display()).json()).morph, false);
+});
+
+test('a rejoined seat can confirm a fresh pose during a break, without replacing the TV', async t => {
+  const { room, display, player, calibrate, ready } = await fixture(t);
+  const lead = await room.join('Lead'), guest = await room.join('Guest');
+  const phones = [lead, guest];
+  assert.equal((await player(lead, floor, 'scan')).status, 200);
+  const pose = await calibrate();
+  await lead.pose(lead.last.you.nodeId);
+  assert.equal((await player(lead, { ...pose, connection: lead.sid })).status, 204);
+  await startRun(room, phones);
+  assert.equal((await ready(guest, pose)).status, 409);
+  for (const phone of phones) await walk(phone, 'mouth');
+  await until(room, phones, () => lead.last.haunt.phase === 'BREATHER_1', 'first break', () => AWAY);
+  assert.equal((await (await display()).json()).morph, false);
+  await guest.disconnect();
+  const back = await room.join('Guest', { previous: guest });
+  assert.equal((await ready(back, pose)).status, 409);
+  await back.pose(back.last.you.nodeId);
+  assert.equal((await ready(guest, pose)).status, 409);
+  room.now += 2001;
+  assert.equal((await ready(back, pose)).status, 409);
+  await back.pose(back.last.you.nodeId);
+  assert.equal((await ready(back, pose)).status, 204);
+  assert.equal((await (await display()).json()).morph, false, 'lead still needs a fresh pose');
+  await lead.pose(lead.last.you.nodeId);
+  const view = await (await player(back)).json();
+  assert.equal(view.ready, true);
+  assert.equal(view.morph, true);
+  assert.equal(view.phase, 'BREATHER_1');
+  const replacement = await calibrate();
+  assert.equal((await (await player(lead)).json()).canRegister, false);
+  assert.equal((await player(lead, { ...replacement, connection: lead.sid })).status, 409);
 });

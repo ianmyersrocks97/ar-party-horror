@@ -64,6 +64,69 @@ async function answer(phone, choice, correct) {
   return frame.investigation;
 }
 
+// Both counter views send the same shopBuy. Replaying a receipt cannot grant a second item.
+async function verifyPurchase(room, phone) {
+  const before = phone.last;
+  const item = before.haunt.shop.catalog.find(x => x.cost <= before.you.coins && !x.id.startsWith('bag:'));
+  assert.ok(item, 'expected an affordable shop item');
+  const fields = { itemId: item.id, commandId: 'counter-1' };
+  const paid = await phone.command('shopBuy', fields, f => f.you.coins === before.you.coins - item.cost);
+  assert.equal(paid.you.shopItems.length, before.you.shopItems.length + 1);
+  assert.equal(paid.you.shopItems.at(-1).id, item.id);
+  const retry = async seat => {
+    const mark = seat.frames.length;
+    seat.send('shopBuy', fields);
+    await seat.wait('original receipt', () => seat.frames.slice(mark).find(f =>
+      f.type === 'command-replayed' && f.commandId === fields.commandId));
+    const snapshot = room.engine.getSnapshot(seat.id);
+    assert.equal(snapshot.you.coins, paid.you.coins);
+    assert.deepEqual(snapshot.you.shopItems, paid.you.shopItems);
+  };
+  await retry(phone);
+  await phone.disconnect();
+  const joined = await room.join(phone.name, { previous: phone });
+  assert.equal(joined.last.you.coins, paid.you.coins);
+  assert.deepEqual(joined.last.you.shopItems, paid.you.shopItems);
+  await retry(joined);
+}
+
+test('Werewolf: shop purchase costs exactly once across duplicate sends and reconnect', async t => {
+  const { room, guest } = await werewolfBreak(t);
+  await guest.pose(guest.last.you.nodeId, { trackingState: 'lost' });
+  await verifyPurchase(room, guest);
+});
+
+test('Werewolf: a belief item bought during tracking loss stays in the bag after reconnect', async t => {
+  const room = await openRoom(t, 'werewolf');
+  const host = await room.join('Host'), guest = await room.join('Guest');
+  await guest.command('setLook', { head: 12, belief: 'belief-4', profession: 'profession-45', starter: 'D31' },
+    f => f.you.bag?.items?.[0]?.typeId === 'D31');
+  await reachWolfBreak(room, host, guest);
+  await guest.pose(guest.last.you.nodeId, { trackingState: 'lost' });
+  const before = guest.last.you;
+  const item = guest.last.haunt.shop.catalog.find(x => x.id.startsWith('bag:') && x.cost <= before.coins);
+  assert.ok(item);
+  const order = { commandId: 'bag-order', itemId: item.id };
+  const paid = await guest.command('shopBuy', order, f => f.you.bag.items.length === before.bag.items.length + 1);
+  assert.equal(paid.you.coins, before.coins - item.cost);
+  await guest.disconnect();
+  const back = await room.join('Guest', { previous: guest });
+  back.send('shopBuy', order);
+  await back.wait('receipt', () => back.frames.some(f => f.type === 'command-replayed' && f.commandId === order.commandId));
+  const after = room.engine.getSnapshot(back.id).you;
+  assert.equal(after.coins, paid.you.coins);
+  assert.deepEqual(after.bag.items.map(i => i.instanceId), paid.you.bag.items.map(i => i.instanceId));
+});
+
+test('Scarecrow: shop purchase costs exactly once across duplicate sends and reconnect', async t => {
+  const room = await openRoom(t, 'scarecrow');
+  const phones = [await room.join('Host'), await room.join('Guest')];
+  await startRun(room, phones);
+  for (const phone of phones) await walk(phone, 'mouth');
+  await until(room, phones, () => phones[1].last.haunt.phase === 'BREATHER_1', 'first break', () => AWAY);
+  await verifyPurchase(room, phones[1]);
+});
+
 test('Werewolf: STOP, stale generation, private answers, rejoin and safe host skip', async t => {
   const { room, host, guest } = await werewolfBreak(t);
   const first = question(host, 1);

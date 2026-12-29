@@ -8,6 +8,7 @@ import { join } from 'node:path';
 import { after, before, test } from 'node:test';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import QRCode from 'qrcode';
 import { Server } from 'socket.io';
 import { registerTvCalibration } from '../dist/tv-calibration.js';
 
@@ -39,22 +40,26 @@ async function openDisplay(t, enabled) {
   const saved = process.env.HAUNT_TV;
   try {
     process.env.HAUNT_TV = enabled ? '1' : '0';
-    registerDesktopRoutes(app, io, store, () => 'http://127.0.0.1', undefined, root);
+    registerDesktopRoutes(app, io, store, () => 'http://user:secret@192.168.0.7:3100/path?token=forbidden#private', undefined, root);
   } finally {
     if (saved === undefined) delete process.env.HAUNT_TV;
     else process.env.HAUNT_TV = saved;
   }
   // Synthetic scan lead only. Use the real calibration controller and display.
-  let expired = false;
-  const scan = registerTvCalibration(app, {
-    frame: () => 'test-floor', seat: () => 'lead',
+  let expired = false, paused = false, phase = 'LOBBY';
+  const tv = registerTvCalibration(app, {
+    frame: () => 'test-floor', seat: req => req.headers['x-haunt-player-id'] || 'lead',
+    connections: () => new Map([['lead', 'socket1'], ['guest', 'socket2']]),
+    phase: () => phase, paused: () => paused,
     hasSeat: id => id === 'lead' && !expired, alignedPosition: () => [0, 1.5, 0],
   });
   server.listen(0, '127.0.0.1');
   await once(server, 'listening');
   return {
     base: 'http://127.0.0.1:' + server.address().port,
-    scan() { expired = false; scan('lead'); },
+    scan() { expired = false; tv.reset('lead'); },
+    pause(value) { paused = value; },
+    setPhase(value) { phase = value; },
     expire() { expired = true; },
   };
 }
@@ -65,19 +70,23 @@ test('TV links and artwork are opt-in and restricted to the host PC', async t =>
     const html = await (await fetch(base + '/host')).text();
     assert.equal(html.includes('href="/tv"'), enabled);
     assert.ok(!(await (await fetch(base + '/map')).text()).includes('href="/tv"'));
-    for (const path of ['/tv', '/assets/tv-mark-v1.png']) {
+    for (const path of ['/tv', '/assets/tv-mark-v1.png', '/api/tv-join', '/assets/tv-voxels.js']) {
       const response = await fetch(base + path);
       assert.equal(response.status, enabled ? 200 : 404);
       if (!enabled) continue;
       assert.match(response.headers.get('cache-control'), /no-store/);
-      assert.match(response.headers.get('content-type'), path === '/tv' ? /html/ : /image\/png/);
+      if (path === '/api/tv-join') {
+        const origin = 'http://192.168.0.7:3100';
+        const { modules } = QRCode.create(origin, { errorCorrectionLevel: 'M' });
+        assert.deepEqual(await response.json(), { origin, size:modules.size, bits:modules.data.join('') });
+      } else assert.match(response.headers.get('content-type'), path === '/tv' ? /html/ : path.endsWith('.js') ? /javascript/ : /image\/png/);
       assert.equal((await fetch(base + path, { headers: { Origin: 'http://untrusted.example' } })).status, 403);
     }
   }
 });
 
 test('TV ruler locks a stationary 22 cm mark and invalidates it on display or scan changes',
-  { timeout: 30_000 }, async t => {
+  { timeout: 45_000 }, async t => {
     const require = createRequire(import.meta.url);
     const playwright = process.env.HAUNT_PLAYWRIGHT_MODULE || 'playwright';
     try { require.resolve(playwright); }
@@ -85,7 +94,7 @@ test('TV ruler locks a stationary 22 cm mark and invalidates it on display or sc
       if (process.env.HAUNT_PLAYWRIGHT_MODULE || error.code !== 'MODULE_NOT_FOUND') throw error;
       return t.skip('Set HAUNT_PLAYWRIGHT_MODULE to run the desktop browser checks');
     }
-    const { base, scan, expire } = await openDisplay(t, true);
+    const { base, scan, expire, pause, setPhase } = await openDisplay(t, true);
     const browser = await require(playwright).chromium.launch({
       headless: true, executablePath: process.env.HAUNT_CHROMIUM_EXECUTABLE,
     });
@@ -132,11 +141,11 @@ test('TV ruler locks a stationary 22 cm mark and invalidates it on display or sc
     await page.getByRole('slider').press('ArrowLeft');
     const revision = await measure();
     await page.getByText(/tap ROOM READY/).waitFor();
-    const register = await fetch(base + '/api/rooms/test/tv-mark', {
+    const registerLead = revision => fetch(base + '/api/rooms/test/tv-mark', {
       method: 'PUT', headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ revision, frameId: 'test-floor', at: [0, 1, 1], turn: [-Math.SQRT1_2, 0, 0, Math.SQRT1_2] }),
+      body: JSON.stringify({ revision, connection:'socket1', frameId: 'test-floor', at: [0, 1, 1], turn: [-Math.SQRT1_2, 0, 0, Math.SQRT1_2] }),
     });
-    assert.equal(register.status, 204);
+    assert.equal((await registerLead(revision)).status, 204);
     await page.getByRole('heading', { name: 'Line up the phones' }).waitFor();
     await page.getByText(/tap JOIN ROOM/).waitFor();
     // One transient host error, then a successful poll with the original revision.
@@ -146,8 +155,59 @@ test('TV ruler locks a stationary 22 cm mark and invalidates it on display or sc
     await page.waitForResponse(r => poll(r) && r.ok());
     assert.equal((await status()).revision, revision);
     assert.ok(await mark.isVisible());
+    const at = await mark.boundingBox();
+    const scene = name => page.locator('canvas[data-scene="' + name + '"]').waitFor();
+    const fallback = page.getByRole('button', { name: 'Allow remaining phones in 2D' });
+    await scene('code');
+    const codeAt = await page.locator('#voxels').boundingBox();
+    assert.ok(await fallback.isVisible());
+    const ready = await fetch(base + '/api/rooms/test/tv-ready', {
+      method: 'POST', headers: { 'Content-Type':'application/json', 'x-haunt-player-id':'guest' },
+      body: JSON.stringify({ frameId:'test-floor', revision, connection:'socket2' }),
+    });
+    assert.equal(ready.status, 204);
+    await scene('turning');
+    pause(true);
+    await page.getByRole('heading', { name:'Haunt paused' }).waitFor();
+    const canvas = page.locator('#voxels');
+    const frozen = await canvas.screenshot();
+    await page.waitForResponse(r => poll(r) && r.ok());
+    assert.deepEqual(await canvas.screenshot(), frozen);
+    pause(false);
+    await scene('emblem');
+    assert.deepEqual(await canvas.boundingBox(), codeAt);
+    assert.deepEqual(await mark.boundingBox(), at);
+    await page.getByRole('button', { name:'Show join code' }).click();
+    await scene('code');
+    await page.getByRole('button', { name:'Show emblem' }).click();
+    await scene('emblem');
+    setPhase('BREATHER_1');
+    await page.getByRole('heading', { name:'The shop is open' }).waitFor();
+    await page.getByText(/Tap SHOP, then 3D SHOP/).waitFor();
+    setPhase('LOBBY');
     await invalidate(() => page.setViewportSize({ width: 1320, height: 760 }));
-    await measure();
+    await scene('code');
+    await page.emulateMedia({ reducedMotion:'reduce' });
+    assert.equal((await registerLead(await measure())).status, 204);
+    // A host can start with an older or manual player still waiting on the
+    // roster. Explicit fallback must remain reachable throughout that game.
+    setPhase('PREP');
+    await page.getByRole('heading', { name:'The haunt is live' }).waitFor();
+    assert.ok(await fallback.isVisible());
+    pause(true);
+    await page.getByRole('heading', { name:'Haunt paused' }).waitFor();
+    assert.ok(await fallback.isDisabled());
+    pause(false);
+    for (const phase of ['R1', 'BREATHER_1', 'R2', 'BREATHER_2', 'R3']) {
+      setPhase(phase);
+      const title = phase.startsWith('BREATHER') ? 'The shop is open' : 'The haunt is live';
+      await page.getByRole('heading', { name:title }).waitFor();
+      assert.ok(await fallback.isVisible() && await fallback.isEnabled(), phase);
+    }
+    await fallback.click();
+    await scene('emblem');
+    assert.equal((await status()).morph, true);
+    setPhase('LOBBY');
     const cdp = await page.context().newCDPSession(page);
     await invalidate(() => cdp.send('Emulation.setDeviceMetricsOverride', {
       width: 1320, height: 760, deviceScaleFactor: 1.5, mobile: false,

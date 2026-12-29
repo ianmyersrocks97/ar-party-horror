@@ -1802,7 +1802,7 @@ export function registerUnifiedHaunt(
   });
 
   function installRoomPackage(pkg: RoomPackageV2, res: Response, update: 'landmarks' | { walked?: WalkedSpace; scanLead?: string } = {}): void {
-    if (update !== 'landmarks') resetTv?.(update.scanLead);
+    if (update !== 'landmarks') tv?.reset(update.scanLead);
     activePackage = pkg;
     space = update === 'landmarks' ? null : update.walked ?? null;
     // Kit engines use logical hops. The host resolves their coordinates from activePackage.
@@ -1944,8 +1944,15 @@ export function registerUnifiedHaunt(
     res.status(401).json({ error: 'Join the haunt first' });
     return null;
   };
-  const resetTv = process.env.HAUNT_TV === '1' ? registerTvCalibration(app, {
+  const tv = process.env.HAUNT_TV === '1' ? registerTvCalibration(app, {
     frame: () => activePackage.frameId,
+    phase: () => haunt.getPhase(),
+    paused: () => Boolean(haunt.isHostPaused()),
+    connections: () => {
+      const connected = new Map<string, string>();
+      for (const [id, seat] of sessions) if (seat.socket?.connected) connected.set(id, seat.socket.id);
+      return connected;
+    },
     seat: (req, res) => {
       const by = seatOf(req, res);
       if (by === null || !matchesRoomId(req, res)) return null;
@@ -1959,7 +1966,7 @@ export function registerUnifiedHaunt(
     alignedPosition: id => {
       const session = sessions.get(id);
       const pose = session?.socket && clients.get(session.socket)?.lastPose;
-      return haunt.getPhase() === 'LOBBY' && !haunt.isHostPaused() && session?.trackingState === 'tracking' &&
+      return session?.trackingState === 'tracking' &&
         pose && pose.frameId === activePackage.frameId && now() - pose.receivedAt <= 2000 ? pose.position : undefined;
     },
   }) : undefined;
@@ -2842,6 +2849,7 @@ export function registerUnifiedHaunt(
           lastPose: null,
         };
         clients.set(socket, entry);
+        tv?.joined(entry.playerId);
         haunt.setConnected(entry.playerId, true, t);
         if (!oldSocket) live.trackingState = 'tracking';
         syncOverlayPlayers(t);
@@ -2901,6 +2909,7 @@ export function registerUnifiedHaunt(
         };
         clients.set(socket, entry);
         sessions.set(playerId, { playerId, name, secret, socket, goneAt: 0, trackingState: 'tracking' });
+        tv?.joined(playerId);
         syncOverlayPlayers(t);
         emitFrame(socket, {
           type: 'joined',

@@ -13,7 +13,7 @@
   header { padding:0 3vw; border-bottom:1px solid var(--line) }
   .brand { font:bold 23px Georgia,serif; letter-spacing:.28em }
   .tag,output { color:var(--gold); font:600 13px/1.5 monospace; letter-spacing:.12em; text-transform:uppercase }
-  main { display:grid; grid-template-columns:minmax(0,1fr) clamp(330px,31vw,500px); padding:0 3vw; gap:3vw; min-height:0 }
+  main { display:grid; grid-template-columns:minmax(0,1fr) clamp(355px,37vw,740px); padding:0 3vw; gap:3vw; min-height:0 }
   #stage { display:grid; place-items:center; min-height:0; min-width:0 }
   #square { position:relative; aspect-ratio:1; background:#24201c; outline:1px solid #e3c79799;
     box-shadow:0 0 0 9px #171410,0 0 0 10px var(--line); display:grid; place-items:center }
@@ -42,6 +42,30 @@
   input[type=checkbox] { width:18px; height:18px; margin:3px 10px 0 0; flex-shrink:0 }
   .check { display:flex; margin:0 0 20px }
   small { display:block; margin-top:18px; color:var(--muted) }
+  [hidden] { display:none !important }
+  #join { display:flex; align-items:center; gap:22px; margin-bottom:24px }
+  #crest { width:clamp(105px,18vh,210px); flex-shrink:0; position:relative; background:radial-gradient(#6d251676,transparent 70%) }
+  .locked #crest:after { content:""; position:absolute; inset:-6px; border:1px solid #ae8653; pointer-events:none }
+  #voxels { display:block; width:100%; image-rendering:pixelated; aspect-ratio:1 }
+  #address { color:var(--paper); font:16px/1.6 monospace; overflow-wrap:anywhere }
+  #fallback { flex:1; border-color:var(--gold); color:var(--gold) }
+  #restore { flex:1; background:var(--gold); color:#191612 }
+  .locked #join { flex-direction:column; gap:12px; text-align:center; margin-bottom:14px }
+  .locked #crest { width:min(100% - 16px,clamp(190px,calc(100dvh - 393px),54vh)) }
+  .locked #step { display:none }
+  .locked h1 { font-size:clamp(28px,2.65vw,54px); margin:8px 0 10px }
+  .locked #state { padding:9px 0; margin:10px 0 14px }
+  .locked #guide { margin-bottom:10px }
+  .locked small { display:none }
+  .locked aside { text-align:center; align-self:stretch; padding:max(16px,calc(23dvh - 156px)) 8px 10px; scrollbar-gutter:stable both-edges }
+  .locked #reset { margin:auto }
+  .locked #address { display:block }
+  #crest:has(canvas:not([data-scene="code"])):after { display:none }
+  @media (min-height:900px) and (min-width:1400px) {
+    body { font-size:clamp(18px,1.25vw,28px) }
+    .tag, #address { font-size:clamp(16px,1.1vw,26px) }
+    button { font-size:clamp(17px,1.2vw,28px) }
+  }
   @media (max-width:740px) {
     main { grid-template-columns:1fr; grid-template-rows:43% minmax(0,1fr); gap:0 }
     header .tag { display:none }
@@ -64,6 +88,10 @@
     </div>
   </section>
   <aside>
+    <div id="join" hidden>
+      <div id="crest"><canvas id="voxels" role="img" aria-label="Scan to join HAUNT"></canvas></div>
+      <div><span id="caption" class="tag">Scan in HAUNT to join</span><div id="address"></div></div>
+    </div>
     <div id="step" class="tag">01 &nbsp; / &nbsp; Measure</div>
     <h1 id="title">Set the scale</h1>
     <p id="guide">First, finish the floor scan on the lead phone. Put this window on the TV, then use a ruler to make the square <strong>exactly 22 cm wide</strong> between the gold ticks.</p>
@@ -75,11 +103,14 @@
     </div>
     <div class="row">
       <button id="lock" disabled>Lock picture</button>
+      <button id="fallback" hidden>Allow remaining phones in 2D</button>
+      <button id="restore" hidden>Show join code</button>
       <button id="reset">Reset</button>
     </div>
     <small>Moved or resized the display? Reset, measure again and reopen ROOM READY. If the square won’t fit, use phone-to-phone alignment.</small>
   </aside>
 </main>
+<script src="/assets/tv-voxels.js"></script>
 <script>
 'use strict';
 const el = id => document.getElementById(id);
@@ -88,6 +119,14 @@ const lock = el('lock'), measured = el('measured'), statusText = el('state');
 const intro = el('guide').textContent;
 const scanRequired = 'No active scanner. In the lobby, scan the floor again on the lead phone. Then measure and lock the picture.';
 let owner = null, loaded = false, polling = false, measuredLayout = null;
+const fallback = el('fallback'), restore = el('restore');
+let sculpture = null;
+fetch('/api/tv-join', {cache:'no-store'}).then(r => r.json()).then(matrix => {
+  sculpture = tvVoxels(el('voxels'), matrix);
+  el('address').textContent = matrix.origin;
+  el('join').hidden = false;
+  if (owner?.state) show(owner.state);
+}).catch(() => { el('join').hidden = true; }); // Manual entry and alignment remain usable.
 function geometry() {
   const box = square.getBoundingClientRect();
   return [innerWidth, innerHeight, screen.width, screen.height, screenX, screenY,
@@ -105,8 +144,8 @@ function sizePicture() {
 function fits() {
   return stage.clientHeight >= Number(size.value) + 90 && stage.clientWidth >= Number(size.value) + 40;
 }
-async function calibration(method, body) {
-  const response = await fetch('/api/tv-calibration', {
+async function calibration(method, body, suffix = '') {
+  const response = await fetch('/api/tv-calibration' + suffix, {
     method, cache:'no-store', keepalive:method === 'DELETE',
     headers:{'Content-Type':'application/json','x-haunt-tv':'1'},
     body:JSON.stringify(body), signal:AbortSignal.timeout(5000)
@@ -126,6 +165,11 @@ function reset(message, clear = true) {
   const previous = owner;
   owner = null;
   document.body.classList.remove('locked');
+  fallback.hidden = restore.hidden = true;
+  sculpture?.(false, false, false);
+  el('address').hidden = false;
+  el('caption').textContent = 'Scan in HAUNT to join';
+  el('voxels').setAttribute('aria-label', 'Scan to join HAUNT');
   el('controls').hidden = lock.hidden = false;
   size.disabled = measured.disabled = false;
   el('step').textContent = '01 / Measure';
@@ -140,17 +184,56 @@ function checkLayout(force = false) {
   if (!owner && (force || (measuredLayout && measuredLayout !== geometry()))) sizePicture();
 }
 function show(state) {
-  if (owner.registered === state.registered) return;
-  owner.registered = state.registered;
+  owner.state = state;
   document.body.classList.add('locked');
   el('controls').hidden = lock.hidden = true;
-  el('step').textContent = state.registered ? '03 / Line up' : '02 / Register';
-  el('title').textContent = state.registered ? 'Line up the phones' : 'Show the lead phone';
-  el('guide').textContent = state.registered
-    ? 'In the lobby, tap JOIN ROOM on each other phone. Start an arm’s length away, aim at the whole picture and hold steady.'
+  const {registered, readyCount, participantCount, morph, paused, phase} = state;
+  const emblem = morph && !owner.lateJoin;
+  sculpture?.(morph, paused, owner.lateJoin);
+  el('address').hidden = emblem;
+  const caption = emblem ? 'H A U N T' : 'Scan in HAUNT to join';
+  el('caption').textContent = caption;
+  el('voxels').setAttribute('aria-label', emblem ? 'HAUNT horned mask' : caption);
+  restore.hidden = !sculpture || !morph;
+  restore.disabled = false;
+  restore.textContent = owner.lateJoin ? 'Show emblem' : 'Show join code';
+  // Entering PREP with an incomplete roster must not strand the join code.
+  fallback.hidden = !registered || morph || phase === 'END';
+  fallback.disabled = paused || owner.approving;
+  const shop = phase === 'BREATHER_1' || phase === 'BREATHER_2';
+  el('title').textContent = paused ? 'Haunt paused' : shop ? 'The shop is open' : phase === 'END' ? 'Night ended' :
+    phase !== 'LOBBY' ? 'The haunt is live' : !registered ? 'Show the lead phone' :
+    !emblem ? 'Line up the phones' : 'The room is ready';
+  el('guide').textContent = paused ? 'Wait for the host to resume.' :
+    shop ? 'Tap SHOP, then 3D SHOP if available. Aim at the crow. Browse with PREV and NEXT, then tap BUY. Return with 2D SHOP.'
+    : phase === 'END' ? 'Return to the lobby on your phone to play again.'
+    : phase !== 'LOBBY' ? 'Keep the picture in place. Follow the round on your phone.'
+    : emblem ? 'Keep the picture in place. Use the join code if another player arrives.'
+    : registered
+    ? 'In the lobby, tap JOIN ROOM or ROOM READY on each phone. Aim at the whole picture from an arm’s length away.'
     : 'On the phone that scanned the floor, tap ROOM READY in the lobby. Start an arm’s length away. Keep all four edges visible and hold steady.';
-  statusText.textContent = state.registered ? 'TV registered to the room' : 'Waiting for the lead phone';
+  const status = !registered ? 'Waiting for the lead phone' :
+    readyCount + ' / ' + participantCount + ' phones aligned' + (morph && readyCount < participantCount ? ' · 2D available' : '');
+  if (statusText.textContent !== status) statusText.textContent = status;
 }
+restore.onclick = () => {
+  if (!owner?.state?.morph) return;
+  owner.lateJoin = !owner.lateJoin;
+  show(owner.state);
+};
+fallback.onclick = async () => {
+  const active = owner;
+  if (!active?.revision || fallback.disabled || fallback.hidden) return;
+  active.approving = fallback.disabled = true;
+  try {
+    await calibration('POST', { revision:active.revision }, '/fallback');
+  } catch {
+    if (owner === active) statusText.textContent = 'Approval failed. Check the host.';
+  } finally {
+    active.approving = false;
+    if (owner === active) refresh();
+  }
+};
 function updateLock() {
   lock.disabled = !loaded || !!owner || !measured.checked || !fits();
 }

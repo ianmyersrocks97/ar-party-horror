@@ -279,7 +279,7 @@ export function registerDesktopRoutes(
       gpuBatchViews: runner && reconstructionConfig?.pipeline ? reconstructionConfig.maxFrames : null,
       frameSelection: runner && reconstructionConfig?.pipeline ? 'decode-every-frame-sharpest-time-windows' : 'sampled' });
   });
-  for(const filename of ['haunt-v6-location-test.apk','haunt-v7-full-pass-test.apk','haunt-p3.apk','haunt-p3-v37.apk','haunt-p3-v38.apk'])app.get('/downloads/'+filename,(_req,res)=>{
+  for(const filename of ['haunt-v6-location-test.apk','haunt-v7-full-pass-test.apk','haunt-p3.apk','haunt-p3-v37.apk','haunt-p3-v38.apk','haunt-p3-v39.apk'])app.get('/downloads/'+filename,(_req,res)=>{
     const apk=join(resolvedAppRoot,'builds','android',filename);
     if(!existsSync(apk))return res.status(404).json({error:'The location test build is not available yet.'});
     addNoStoreHeaders(res);res.type('application/vnd.android.package-archive');res.setHeader('Content-Disposition','attachment; filename="'+filename+'"');res.sendFile(apk);
@@ -287,7 +287,7 @@ export function registerDesktopRoutes(
 
   const tvEnabled = process.env.HAUNT_TV === '1';
   if (tvEnabled) {
-    app.get(['/tv', '/assets/tv-mark-v1.png'], (req, res) => {
+    app.get(['/tv', '/assets/tv-mark-v1.png', '/assets/tv-voxels.js', '/api/tv-join'], (req, res) => {
       if (!requireLoopback(req, res)) return;
       const port = req.socket.localPort;
       if (!['localhost', '127.0.0.1', '[::1]'].some(name => req.headers.host === name + ':' + port)) {
@@ -296,6 +296,15 @@ export function registerDesktopRoutes(
       addNoStoreHeaders(res);
       res.setHeader('Cross-Origin-Resource-Policy', 'same-origin');
       res.setHeader('Content-Security-Policy', "frame-ancestors 'none'; base-uri 'none'; connect-src 'self'; img-src 'self'");
+      if (req.path === '/api/tv-join') {
+        // The P3 QR reader accepts the same host origin as manual entry.
+        // Never encode paths, query strings, credentials or controller tokens.
+        const target = URL.parse(originCallback(req));
+        if (!target || !['http:', 'https:'].includes(target.protocol)) return res.sendStatus(503);
+        const { modules } = QRCode.create(target.origin, { errorCorrectionLevel: 'M' });
+        return res.json({ origin: target.origin, size: modules.size, bits: modules.data.join('') });
+      }
+      if (req.path === '/assets/tv-voxels.js') return res.sendFile(join(resolvedAppRoot, 'host', 'src/tv-voxels.js'));
       res.sendFile(join(resolvedAppRoot, 'host', req.path === '/assets/tv-mark-v1.png' ? 'assets/tv-mark-v1.png' : 'src/tv-page.html'));
     });
   }
