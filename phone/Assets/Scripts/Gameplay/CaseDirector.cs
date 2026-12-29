@@ -15,6 +15,8 @@ namespace ARPartyHorror.Haunt
         double nextReport;
         bool live;
         public int Revision { get; private set; }
+        public int ElapsedMs => elapsed;
+        public bool Live => live;
 
         static string Text(JToken token) => (token as JValue)?.Value as string;
         static int Number(JToken token)

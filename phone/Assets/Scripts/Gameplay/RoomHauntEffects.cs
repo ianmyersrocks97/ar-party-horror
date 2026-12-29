@@ -165,6 +165,12 @@ namespace ARPartyHorror.Haunt
 
         public bool SurfaceShowing => surface != null && surface.activeSelf;
         public bool SpiritShowing => spirit != null && spirit.activeSelf;
+        internal bool DirectorReserved;
+        internal void YieldToEcho()
+        {
+            if (SpiritShowing && scatterAge < 0f) scatterAge = 0f;
+            if (SurfaceShowing) surfaceAge = Mathf.Max(surfaceAge, RoomHauntLogic.SurfaceSeconds - .85f);
+        }
         public bool SpiritScattering => SpiritShowing && scatterAge >= 0f;
         public Vector3 SpiritFeet => spirit.transform.position;
         public ARPlaneManager Planes => planes;
@@ -268,7 +274,7 @@ namespace ARPartyHorror.Haunt
                 return;
             }
 
-            if (turns.Step(clock, forward, out Vector3 behind) && clock >= nextTurn)
+            if (!DirectorReserved && turns.Step(clock, forward, out Vector3 behind) && clock >= nextTurn)
             {
                 nextTurn = clock + TurnCooldownSeconds;
                 Vector3 feet = FeetTowards(eye, behind);
@@ -293,7 +299,7 @@ namespace ARPartyHorror.Haunt
                 surfaceMaterial.SetFloat(AgeId, surfaceAge);
                 surfaceMaterial.SetFloat(LevelId, RoomHauntLogic.SurfaceLevel(surfaceAge) * (kid ? 0.5f : 1f));
             }
-            else if (clock >= nextSurface)
+            else if (!DirectorReserved && clock >= nextSurface)
             {
                 nextSurface = clock + 1f;   // no wall or floor found in view yet: look again in a second
                 TryShowSurface(eye, forward, kid);
@@ -378,7 +384,7 @@ namespace ARPartyHorror.Haunt
         {
             if (!SpiritShowing)
             {
-                if (clock < nextSpirit) return;
+                if (DirectorReserved || clock < nextSpirit) return;
                 nextSpirit = clock + 2f;
                 if (dark.TryDarkest(forward, out Vector3 direction)) ShowSpirit(FeetTowards(eye, direction), 2.5f);
                 return;

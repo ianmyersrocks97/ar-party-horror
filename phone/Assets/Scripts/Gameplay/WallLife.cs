@@ -49,6 +49,14 @@ namespace ARPartyHorror.Haunt
         /// <summary>The house wakes up slowly: 1 walls breathe, 2 things press from behind, 3 they come through.</summary>
         public static int Stage(string phase) => phase == "R3" ? 3 : phase == "R2" ? 2 : phase == "R1" ? 1 : 0;
 
+        internal bool DirectorReserved;
+        internal void YieldToEcho()
+        {
+            if (Active == WallScene.None || leave >= 0) return;
+            if (Active == WallScene.Glass) leave = age;
+            else if (Active == WallScene.Through && age >= SwellSeconds) leave = age-SwellSeconds;
+            else End();
+        }
         private void Update()
         {
             Camera tracked = tracker != null ? tracker.TrackedCamera : null;
@@ -72,7 +80,7 @@ namespace ARPartyHorror.Haunt
             clock += dt;
             if (Active == WallScene.None)
             {
-                if (clock < next || !free) return;
+                if (clock < next || !free || DirectorReserved) return;
                 next = clock + 1.5f;   // nothing in view: look again soon
                 if (!Pick(eye, forward, stage)) return;
                 var choice = choices[random.Next(choices.Count)];

@@ -44,6 +44,7 @@ namespace ARPartyHorror.Haunt
     [Serializable]
     public sealed class CaseDirectorReady
     {
+        [JsonProperty("echo", NullValueHandling = NullValueHandling.Ignore)] public bool? echo;
         [JsonProperty("revision")] public int revision;
         [JsonProperty("stopGeneration")] public int stopGeneration;
         [JsonProperty("budget")] public int budget;
@@ -1860,13 +1861,13 @@ namespace ARPartyHorror.Haunt
         }
 
         // Capabilities only. Never attach raw sensors, private evidence or device identifiers.
-        internal void SendDirectorReady(MinotaurView view, int revision, int budget)
+        internal void SendDirectorReady(MinotaurView view, int revision, int budget, bool echo = false)
         {
             if (_socket == null || view != _view || !IsCurrentSession(view) || Stopped || HostPaused ||
                 view.stopGeneration != StopGeneration || revision <= 0 || budget < 0 || budget > 3) return;
             _socket.Emit("directorReady", new CaseDirectorReady
             {
-                revision = revision, stopGeneration = StopGeneration, budget = budget
+                revision = revision, stopGeneration = StopGeneration, budget = budget, echo = echo ? true : (bool?)null
             });
         }
 

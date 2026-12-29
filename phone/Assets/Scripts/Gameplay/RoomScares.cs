@@ -278,6 +278,7 @@ namespace ARPartyHorror.Haunt
             cam = next;
         }
 
+        internal bool DirectorReserved;
         private void Update()
         {
             Camera tracked = tracker != null ? tracker.TrackedCamera : null;
@@ -334,7 +335,7 @@ namespace ARPartyHorror.Haunt
             heardFor = heard == Heard.Nothing ? Mathf.Max(0f, heardFor - dt) : 2f;
             if (Active == RoomScare.None)
             {
-                if (clock < next || RoomScareLogic.Busy(view)) return;
+                if (clock < next || DirectorReserved || RoomScareLogic.Busy(view)) return;
                 next = clock + 3f;   // nothing fits right now: look again soon
                 int first = random.Next(3);
                 for (int i = 0; i < 3; i++)
