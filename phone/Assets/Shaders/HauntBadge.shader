@@ -6,6 +6,7 @@ Shader "Hidden/Haunt/Badge"
     {
         _MainTex ("Print", 2D) = "white" {}
         _Foil ("Foil: g roughness, b metal", 2D) = "black" {}
+        [NoScaleOffset] _Patina ("Item patina", 2D) = "gray" {}
     }
     SubShader
     {
@@ -20,7 +21,17 @@ Shader "Hidden/Haunt/Badge"
         float4 _Color, _MainTex_ST, _Pick, _Shade, _Eye, _SunAt;
         float _Metal, _Rough, _Spec, _Bump, _Card, _SunTexel, _ShadeDark, _Glow;
 
-        struct Vert { float4 pos : SV_POSITION; float3 world : TEXCOORD0; float3 normal : TEXCOORD1; float2 uv : TEXCOORD2; };
+        struct Vert
+        {
+            float4 pos : SV_POSITION;
+            float3 world : TEXCOORD0;
+            float3 normal : TEXCOORD1;
+            float2 uv : TEXCOORD2;
+        #ifdef HAUNT_BAG_WEAR
+            float3 positionOS : TEXCOORD3;
+            half3 normalOS : TEXCOORD4;
+        #endif
+        };
 
         Vert vert(appdata_base v)
         {
@@ -30,6 +41,10 @@ Shader "Hidden/Haunt/Badge"
             o.world = world.xyz;
             o.normal = mul((float3x3)unity_ObjectToWorld, v.normal);
             o.uv = v.texcoord.xy * _MainTex_ST.xy + _MainTex_ST.zw;
+        #ifdef HAUNT_BAG_WEAR
+            o.positionOS = v.vertex.xyz;
+            o.normalOS = v.normal;
+        #endif
             return o;
         }
 
@@ -83,12 +98,28 @@ Shader "Hidden/Haunt/Badge"
             HLSLPROGRAM
             #pragma vertex vert
             #pragma fragment frag
+            #pragma multi_compile_local _ HAUNT_BAG_WEAR
+
+            #ifdef HAUNT_BAG_WEAR
+                // This command-buffer shader uses UnityCG and combined samplers.
+                #ifndef TEXTURE2D
+                    #define TEXTURE2D(tex) sampler2D tex
+                    #define SAMPLER(samp)
+                    #define SAMPLE_TEXTURE2D(tex,samp,coord) tex2D(tex,coord)
+                #endif
+                #include "ItemWear.hlsl"
+                float4 _ItemWear;
+                float _WearScale;
+            #endif
 
             float4 frag(Vert i) : SV_Target
             {
                 float3 view = normalize(_Eye.xyz - i.world), n = normalize(i.normal);
                 n *= dot(n, view) < 0 ? -1 : 1;
                 float4 print = tex2D(_MainTex, i.uv);
+            #ifdef HAUNT_BAG_WEAR
+                print.rgb = HauntItemWear(print.rgb, i.positionOS * _WearScale, i.normalOS, _ItemWear);
+            #endif
                 float metal = _Metal, rough = _Rough;
                 if (_Card > 0)
                 {

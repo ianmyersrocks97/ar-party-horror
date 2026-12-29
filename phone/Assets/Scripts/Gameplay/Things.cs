@@ -87,6 +87,13 @@ namespace ARPartyHorror.Haunt
                 material = new Material(Shader.Find(ShaderName)) { name = "Thing " + slug };
                 material.SetTexture("_Skin", Resources.Load<Texture2D>("Things/" + slug + "-skin") ?? Texture2D.whiteTexture);
                 material.SetTexture("_Mask", Resources.Load<Texture2D>("Things/" + slug + "-mask") ?? Texture2D.whiteTexture);
+                Vector4 wear = ItemWear.For(slug);
+                if (wear.x > 0 && Resources.Load<Texture2D>("CasePatina") is Texture2D patina)
+                {
+                    material.SetVector("_ItemWear", wear);
+                    material.SetTexture("_Patina", patina);
+                    material.EnableKeyword("HAUNT_ITEM_WEAR");
+                }
                 Materials[slug] = material;
             }
             var root = new GameObject("Thing " + slug);
@@ -157,17 +164,23 @@ namespace ARPartyHorror.Haunt
         {
             if (slug == null) return null;
             if (Icons.TryGetValue(slug, out Texture2D icon) && icon != null) return icon;
-            icon = Photo(root =>
+            icon = Photo(root => PoseIcon(slug,root), Vector3.zero, 1.12f, 192);
+            Icons[slug] = icon;
+            return icon;
+        }
+
+        // The render checks use exactly the same pose as the catalogue.
+        public static GameObject PoseIcon(string slug,Transform root)
+        {
+            GameObject thing = Make(slug, root);
+            if (thing != null)
             {
-                GameObject thing = Make(slug, root);
-                if (thing == null) return;
                 Vector3 size = thing.GetComponentInChildren<MeshFilter>().sharedMesh.bounds.size;
                 // flat things lying down are tipped toward the lens, flat things standing sideways are turned to it
                 bool lying = size.y < 0.35f * Mathf.Min(1f, Mathf.Max(size.x, size.z)), edge = !lying && size.x < 0.35f * size.z;
                 thing.transform.localRotation = Quaternion.Euler(lying ? -55f : 0f, 0f, 0f) * Quaternion.Euler(0f, edge ? 110f : 200f, 0f);
-            }, Vector3.zero, 1.12f, 192);
-            Icons[slug] = icon;
-            return icon;
+            }
+            return thing;
         }
 
         /// <summary>

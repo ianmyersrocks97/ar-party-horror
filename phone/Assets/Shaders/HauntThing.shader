@@ -5,6 +5,8 @@ Shader "Hidden/Haunt/Thing"
     Properties
     {
         _Skin ("Skin", 2D) = "grey" {}
+        _Patina ("Surface wear", 2D) = "gray" {}
+        _ItemWear ("Strength, material, colour retention, offset", Vector) = (0,0,0,0)
         _Mask ("Red: skin, green: painted hair", 2D) = "white" {}
         _FaceTex ("Aligned Selfie Face", 2D) = "black" {}
         _Tone ("New skin colour, alpha 1 = use it", Color) = (0,0,0,0)
@@ -29,13 +31,17 @@ Shader "Hidden/Haunt/Thing"
             #pragma fragment frag
             #pragma target 3.5
             #pragma multi_compile_local _ HAUNT_WALL
-            #pragma multi_compile_local _ HAUNT_FACE
+            #pragma multi_compile_local _ HAUNT_FACE HAUNT_ITEM_WEAR
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "HauntWall.hlsl"
+            #ifdef HAUNT_ITEM_WEAR
+            #include "ItemWear.hlsl"
+            #endif
 
             TEXTURE2D(_Skin); SAMPLER(sampler_Skin); TEXTURE2D(_Mask); TEXTURE2D(_FaceTex);
             CBUFFER_START(UnityPerMaterial)
             float4 _Skin_ST;
+            float4 _ItemWear;
             half4 _Tone, _ToneWas, _Hair, _HairWas;
             float _Cut;
             float4 _FaceBounds;
@@ -91,6 +97,9 @@ Shader "Hidden/Haunt/Thing"
                 half4 paint = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.uv);
                 clip(min(paint.a - 0.4, _Cut - i.ws.y));
                 half3 base = paint.rgb;
+            #ifdef HAUNT_ITEM_WEAR
+                base = HauntItemWear(base,i.os,SafeNormalize(i.nOS),_ItemWear);
+            #endif
                 half2 mask = SAMPLE_TEXTURE2D(_Mask, sampler_Skin, i.uv).rg;
                 base = lerp(base, Recolour(base, _ToneWas.rgb, _Tone.rgb), mask.r * _Tone.a);
                 base = lerp(base, Recolour(base, _HairWas.rgb, _Hair.rgb), mask.g * _Hair.a);

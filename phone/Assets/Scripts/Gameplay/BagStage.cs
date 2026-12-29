@@ -46,7 +46,17 @@ namespace ARPartyHorror.Haunt
         public const float High = 10f;
         private const float HandFov = 26f;
 
-        private sealed class Model { public Mesh[] meshes; public Matrix4x4[] at; public Texture skin; public Color color = Color.white; public Bounds box; public bool made; }
+        private sealed class Model
+        {
+            public Mesh[] meshes;
+            public Matrix4x4[] at;
+            public Texture skin;
+            public Color color = Color.white;
+            public Bounds box;
+            public bool made;
+            public Vector4 wear;
+            public float wearScale = 1f;
+        }
         private struct Piece { public Mesh mesh; public Matrix4x4 at; public MaterialPropertyBlock look; }
 
         private readonly Material paint;
@@ -59,6 +69,13 @@ namespace ARPartyHorror.Haunt
         public BagStage()
         {
             paint = new Material(Shader.Find(BadgeStage.ShaderName)) { hideFlags = HideFlags.DontSave };
+            // BadgeStage also uses this shader. Only the bag's own material enables the patina.
+            var patina = Resources.Load<Texture2D>("CasePatina");
+            if (patina)
+            {
+                paint.SetTexture("_Patina", patina);
+                paint.EnableKeyword("HAUNT_BAG_WEAR");
+            }
             RenderTextureFormat deep = SystemInfo.SupportsRenderTextureFormat(RenderTextureFormat.RFloat) ? RenderTextureFormat.RFloat : RenderTextureFormat.RHalf;
             sunMap = new RenderTexture(1024, 1024, 24, deep) { name = "Bag Lamp", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp };
         }
@@ -207,6 +224,8 @@ namespace ARPartyHorror.Haunt
         {
             var look = new MaterialPropertyBlock();
             look.SetTexture("_MainTex", model.skin);
+            look.SetVector("_ItemWear", model.wear);
+            look.SetFloat("_WearScale", model.wearScale);
             look.SetVector("_Color", model.color * level);
             look.SetFloat("_Metal", 0f); look.SetFloat("_Rough", 0.85f); look.SetFloat("_Spec", 0.35f * level.r); // these skins have their shine painted in; more turns every facet into a mirror
             for (int i = 0; i < model.meshes.Length; i++) pieces.Add(new Piece { mesh = model.meshes[i], at = at * model.at[i], look = look });
@@ -253,6 +272,16 @@ namespace ARPartyHorror.Haunt
                         Vector3 corner = model.at[i].MultiplyPoint3x4(b.center + Vector3.Scale(b.extents, new Vector3((c & 1) * 2 - 1, (c & 2) - 1, (c >> 1 & 2) - 1)));
                         if (i + c == 0) model.box = new Bounds(corner, Vector3.zero); else model.box.Encapsulate(corner);
                     }
+            }
+            // A lifted handle or item reuses the same mesh-local coordinates as it did at rest.
+            // Things are already unit sized. The lining and grip models have independent scales.
+            if (path.StartsWith("Things/", StringComparison.Ordinal))
+                model.wear = ItemWear.For(path.Substring("Things/".Length));
+            else if (!model.made)
+            {
+                model.wear = ItemWear.Bag(path.Substring("Bag/".Length));
+                var size = model.box.size;
+                model.wearScale = 1f / Mathf.Max(.001f, Mathf.Max(size.x, Mathf.Max(size.y, size.z)));
             }
             return models[path] = model;
         }
