@@ -612,7 +612,7 @@ namespace ARPartyHorror
             if (roomLight != null) roomLight.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomEffects != null) roomEffects.Bind(minotaurClient, locationTracker, ambientMixer);
             if (roomScares != null) roomScares.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects);
-            if (roomLabels != null) roomLabels.Bind(minotaurClient, locationTracker, poseSource, roomScares);
+            if (roomLabels != null) roomLabels.Bind(minotaurClient, locationTracker, poseSource, roomScares, breatherShop);
             if (wallLife != null) wallLife.Bind(minotaurClient, locationTracker, ambientMixer, roomEffects, roomScares);
             if (acousticWalls != null) acousticWalls.Bind(roomEffects, ambientMixer);
             if (mirrorSelfHead != null)

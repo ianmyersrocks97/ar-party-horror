@@ -180,9 +180,17 @@ namespace ARPartyHorror.Haunt
 
             bool paired = tracker.IsActive && !tracker.Solo || !string.IsNullOrEmpty(poses.ActivePackage?.jobId);
             // In a running haunt only to get back into the scanned room, for instance after the app was closed.
-            bool back = joined && InPlay(view.phase) && Walked && !tracker.IsActive && !refused;
+            bool duringBreak = joined && BreatherShopLogic.IsBreatherPhase(view.phase);
+            bool back = joined && InPlay(view.phase) && Walked && !refused &&
+                (!tracker.IsActive || duringBreak && tracker.NeedsTvAlignment);
+            // Keep the breather timer and case/shop tabs uncovered during recovery.
+            if (duringBreak != launcherAtBreak)
+            {
+                launcherAtBreak = duringBreak;
+                B4Ui.Anchor((RectTransform)launcher.transform, .6f, duringBreak ? .267f : .832f, .95f, duringBreak ? .32f : .885f);
+            }
             Show(launcher.gameObject, (lobby || back) && !client.Stopped && !Open && !paired && poses.ActivePackage != null && !tutorial.Running && !card.EditorOpen);
-            string label = LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
+            string label = duringBreak && LinedUp ? "LINE UP AGAIN" : LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
             if (launcherLabel.text != label) launcherLabel.text = label;
             launcher.image.color = LinedUp ? Green : Violet;
             Show(sheet, Open);
@@ -272,10 +280,10 @@ namespace ARPartyHorror.Haunt
         // The TV gets a dedicated slot on the host. Never consume the other phone's short-lived mark.
         private sealed class TvAttempt
         {
-            public string frame, revision;
+            public string frame, revision, connection;
             public Camera camera;
             public int join, package, epoch, stop, startImage;
-            public bool registering, pending;
+            public bool registering, pending, existing;
             public long startPicture;
             public float began;
             public Matrix4x4 roomFromTv;
@@ -283,6 +291,7 @@ namespace ARPartyHorror.Haunt
         }
 
         private TvAttempt tv;
+        private bool launcherAtBreak;
         private float nextTv;
         private string tvHint;
 
@@ -291,7 +300,8 @@ namespace ARPartyHorror.Haunt
             joiningAtDoor || (ready && aligned);
 
         private bool CanCheckTv => isActiveAndEnabled && Open && !Showing && Walked && !client.Stopped &&
-            !client.HostPaused && client.IsCurrentSession(client.View) && client.View.phase == "LOBBY" &&
+            !client.HostPaused && client.IsCurrentSession(client.View) &&
+            (client.View.phase == "LOBBY" || BreatherShopLogic.IsBreatherPhase(client.View.phase)) &&
             TvSetupAllowed(step == Step.Ready, step == Step.Doorway && joining, LinedUp && tracker.HasAlignment);
 
         private bool CurrentTv(TvAttempt a) => this != null && tv == a && client != null && tracker != null &&
@@ -331,19 +341,17 @@ namespace ARPartyHorror.Haunt
                 client.AskTvMark((code, json) =>
                 {
                     if (!CurrentTv(attempt)) return;
-                    if (attempt.registering && code == 200 &&
-                        TvSightings.TryRead(json, attempt.frame, null, false, out _, out _))
-                    {
-                        EndTv("TV ready. Friends can join with the TV mark.", 5f);
-                        return;
-                    }
-                    if (code != 200 || !TvSightings.TryRead(json, attempt.frame, null, attempt.registering,
-                        out attempt.revision, out attempt.roomFromTv))
+                    attempt.existing = attempt.registering && code == 200 &&
+                        TvSightings.TryRead(json, attempt.frame, null, false, out attempt.revision, out attempt.roomFromTv);
+                    if (code != 200 || (!attempt.existing && !TvSightings.TryRead(json, attempt.frame, null, attempt.registering,
+                        out attempt.revision, out attempt.roomFromTv)))
                     {
                         EndTv(attempt.registering ? "Use a fresh TV mark or show your phone mark." :
                             "Ask the scanner to register the TV or show a phone mark.", 4f);
                         return;
                     }
+                    var connection = JObject.Parse(json)["connection"];
+                    if (connection?.Type == JTokenType.String) attempt.connection = (string)connection;
                     attempt.startImage = Time.frameCount;
                     attempt.startPicture = picture;
                     attempt.pending = false;
@@ -358,10 +366,26 @@ namespace ARPartyHorror.Haunt
             {
                 Matrix4x4 placement = tracker.Layers.ArFromRoom.inverse * a.samples.Average;
                 if (!TvSightings.Upright(placement)) { EndTv("Hold the TV upright."); return; }
-                client.RegisterTvMark(a.frame, a.revision, placement, (code, _) =>
+                if (a.existing)
+                {
+                    if (!TvSightings.Agrees(placement, a.roomFromTv))
+                    {
+                        tracker.ForgetTv();
+                        EndTv("Tap Line up again, then aim at the TV.");
+                        return;
+                    }
+                    tracker.ConfirmTv(client, a.revision, a.roomFromTv);
+                    EndTv("TV aligned. Friends can join with the TV mark.", 5f);
+                    return;
+                }
+                client.RegisterTvMark(a.frame, a.revision, a.connection, placement, (code, _) =>
                 {
                     if (!CurrentTv(a)) return;
-                    if (code == 204) EndTv("TV ready. Friends can join with the TV mark.", 5f);
+                    if (code == 204)
+                    {
+                        tracker.ConfirmTv(client, a.revision, placement);
+                        EndTv("TV ready. Friends can join with the TV mark.", 5f);
+                    }
                     else EndTv("Could not register the TV. Try again or show your phone mark.");
                 });
                 return;
@@ -381,6 +405,7 @@ namespace ARPartyHorror.Haunt
                     EndTv("TV changed or lost. Hold still to try again.");
                     return;
                 }
+                tracker.ConfirmTv(client, a.revision, at);
                 Close(false);
             });
         }
@@ -401,7 +426,8 @@ namespace ARPartyHorror.Haunt
         }
 
         public const float AwaySeconds = 20f;
-        private static bool InPlay(string phase) => phase == "PREP" || phase == "R1" || phase == "R2" || phase == "R3";
+        private static bool InPlay(string phase) => phase == "PREP" || phase == "R1" || phase == "R2" || phase == "R3" ||
+            BreatherShopLogic.IsBreatherPhase(phase);
         /// <summary>The scan sheet belongs to the lobby; lining up with a finished scan is also possible in a running haunt.</summary>
         public static bool MayStay(bool joined, bool stopped, string phase, bool liningUp, float away) =>
             !stopped && (joined ? phase == "LOBBY" || liningUp && InPlay(phase) : away < AwaySeconds);
@@ -416,7 +442,7 @@ namespace ARPartyHorror.Haunt
             EndTv(null, 0);
             joining = Walked && !scanAnew;
             refused = false;
-            step = LinedUp && !scanAnew ? Step.Ready : Step.Doorway;
+            step = LinedUp && !scanAnew && !launcherAtBreak ? Step.Ready : Step.Doorway;
             opened = Time.unscaledTime;
             trouble = null;
             tooSmall = false;
@@ -467,7 +493,7 @@ namespace ARPartyHorror.Haunt
             Set(words, problem ?? (inside
                 ? "If you scanned, aim at the calibrated TV mark. Or show your phone mark to a friend."
                 : door
-                ? joining ? (client.View?.phase == "LOBBY" ? "Aim at the TV mark or a friend's phone mark." : "Aim at a friend's phone mark.") +
+                ? joining ? (client.View?.phase == "LOBBY" || BreatherShopLogic.IsBreatherPhase(client.View?.phase) ? "Aim at the TV mark or a friend's phone mark." : "Aim at a friend's phone mark.") +
                               " Or stand in the same doorway, face the room and tap I'M HERE."
                           : "Stand in the doorway. Hold the phone up, look straight into the room, tap START."
                 : "Walk once around the floor you will play on. Point the phone at every wall, window, door, shelf and vent, from two steps away."));

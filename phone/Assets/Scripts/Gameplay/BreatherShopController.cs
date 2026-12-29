@@ -530,6 +530,34 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>One pending purchase across paper and AR. A timeout permits a new tap, never an automatic resend.</summary>
+    public sealed class ShopPurchaseGuard
+    {
+        string pending;
+        float nextTap, expires;
+        int coins, slots;
+
+        public bool Busy(float now) => now < nextTap || pending != null && now < expires;
+        static int Held(BreatherShopView view) => view.bag?.items.Count ?? view.ownedItems.Count;
+
+        public void Sent(string command, BreatherShopView view, float now)
+        {
+            pending = command;
+            nextTap = now + .65f;
+            expires = now + 3f;
+            coins = view.coins;
+            slots = Held(view);
+        }
+
+        public void Observe(BreatherShopView view)
+        {
+            if (pending != null && (coins != view.coins || slots != Held(view))) pending = null;
+        }
+
+        public void Reject(string id) { if (id == pending) pending = null; }
+        public void LinkChanged() { pending = null; }
+    }
+
     /// <summary>
     /// Minimal uGUI controller for breather shop purchases and the round quick-use bag. Professions are chosen on the PlayerCard.
     /// Uses Canvas sortingOrder 460 (strictly below RecHudOverlay's 500) and stays clear of the bottom ALL-STOP / RESUME bar
@@ -575,6 +603,11 @@ namespace ARPartyHorror.Haunt
         // Breather shop UI
         private GameObject _breatherPanel;
         private InvestigationPanel _casePanel;
+        private TvShopPanel _tv;
+        public bool SpatialShopOpen => isActiveAndEnabled && _canvas != null && _canvas.enabled && _tv != null && _tv.Open;
+        private bool _tvAvailable;
+        private readonly ShopPurchaseGuard _orders = new ShopPurchaseGuard();
+        private bool _busy;
         private bool _readingCase;
         private Text _breatherTimerText;
         private Text _breatherStatsText;
@@ -599,6 +632,7 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient c, RoomLocationTracker tracker = null)
         {
+            _tv?.Close();
             Unwire();
             client = c;
             locationTracker = tracker;
@@ -619,6 +653,8 @@ namespace ARPartyHorror.Haunt
         public void SetUiVisible(bool visible)
         {
             if (_canvas != null) _canvas.enabled = visible;
+            if (!visible) _tv?.Close();
+            _uiDirty = true;
         }
 
         private void Awake()
@@ -643,6 +679,7 @@ namespace ARPartyHorror.Haunt
 
         private void OnDestroy()
         {
+            _tv?.Dispose();
             Unwire();
         }
 
@@ -650,6 +687,7 @@ namespace ARPartyHorror.Haunt
         {
             if (_wired || client == null) return;
             client.SnapshotReceived += OnSnapshot;
+            client.ServerErrorWithCommand += OnRejected;
             client.ActionsPausedChanged += OnPausedChanged;
             client.AllStopped += OnAllStop;
             client.Resumed += OnResumed;
@@ -667,6 +705,7 @@ namespace ARPartyHorror.Haunt
                 return;
             }
             client.SnapshotReceived -= OnSnapshot;
+            client.ServerErrorWithCommand -= OnRejected;
             client.ActionsPausedChanged -= OnPausedChanged;
             client.AllStopped -= OnAllStop;
             client.Resumed -= OnResumed;
@@ -702,17 +741,22 @@ namespace ARPartyHorror.Haunt
             if (attacked || view.downed || _lastView != null && view.hp < _lastView.hp) _midRound = false;
             _lastView = view;
             _shopView = BreatherShopLogic.ParseShopState(view.raw);
+            _orders.Observe(_shopView);
             _breatherSnapshotMs = _shopView.breatherRemainingMs;
             _breatherSnapshotAt = Time.realtimeSinceStartup;
             _lastCountdownSeconds = -1;
             _uiDirty = true;
         }
 
-        private void OnPausedChanged(bool paused, string reason) { _uiDirty = true; }
-        private void OnAllStop(MinotaurAllStopEvent evt) { _uiDirty = true; }
+        private void OnRejected(string code, string message, string id) => _orders.Reject(id);
+        private void OnPausedChanged(bool paused, string reason) { if (paused) _tv?.Close(); _uiDirty = true; }
+        private void OnAllStop(MinotaurAllStopEvent evt) { _tv?.Close(); _uiDirty = true; }
         private void OnResumed(MinotaurResumedEvent evt) { _uiDirty = true; }
         private void OnLinkChanged(HauntLinkState state)
         {
+            _orders.LinkChanged();
+            _tv?.Close();
+            _uiDirty = true;
             if (!SharedSessionControls.IsCurrent(client, _lastView)) ClearView();
         }
 
@@ -723,6 +767,18 @@ namespace ARPartyHorror.Haunt
         {
             _casePanel?.Tick();
             bool gated = IsCombatGated();
+            bool busy = _orders.Busy(Time.realtimeSinceStartup);
+            if (_busy != busy)
+            {
+                _busy = busy;
+                _uiDirty = true;
+            }
+            bool available = TryShopPose(out var target);
+            if (available != _tvAvailable)
+            {
+                _tvAvailable = available;
+                _uiDirty = true;
+            }
             if (gated != _lastGated)
             {
                 _lastGated = gated;
@@ -733,6 +789,7 @@ namespace ARPartyHorror.Haunt
             {
                 RefreshUi();
             }
+            if (available && _tv != null && _tv.Open) _tv.Place(target);
 
             if (_breatherPanel != null && _breatherPanel.activeSelf && _breatherTimerText != null && (client == null || !client.HostPaused))
             {
@@ -772,11 +829,34 @@ namespace ARPartyHorror.Haunt
             return _shopView.isHost || (client != null && client.IsHost);
         }
 
+        private bool TryShopPose(out Matrix4x4 pose)
+        {
+            pose = Matrix4x4.identity;
+            return _canvas != null && _canvas.enabled && !_midRound && !_readingCase &&
+                BreatherShopLogic.IsBreatherPhase(_shopView.phase) && _shopView.catalog.Count > 0 &&
+                (_shopView.shopOpen || _shopView.bag?.shopOpen == true) && !IsCombatGated() &&
+                locationTracker != null && locationTracker.TryGetTvShopPose(client, out pose);
+        }
+
+        private void BuyAtTv(string itemId)
+        {
+            if (_tv.Matches(_shopView, itemId) && TryShopPose(out _)) OnBuyItemClicked(itemId);
+        }
+
+        private bool IsBuyGated()
+        {
+            if (_orders.Busy(Time.realtimeSinceStartup) || !_canvas.enabled || !isActiveAndEnabled) return true;
+            if (_midRound || !BreatherShopLogic.IsBreatherPhase(_shopView.phase)) return IsCombatGated();
+            // The paper shop only needs the host's inventory. AR separately requires a fresh pose.
+            return !SharedSessionControls.IsCurrent(client, _lastView) || client.Stopped || client.HostPaused ||
+                _shopView.downed || _lastView.downed;
+        }
+
         private void OnBuyItemClicked(string itemId)
         {
-            if (IsCombatGated() || string.IsNullOrEmpty(itemId)) return;
+            if (IsBuyGated() || string.IsNullOrEmpty(itemId)) return;
             if (!BreatherShopLogic.CanBuy(_shopView, itemId, out _)) return;
-            client.ShopBuy(itemId);
+            if (client.ShopBuy(itemId, out string command)) _orders.Sent(command, _shopView, Time.realtimeSinceStartup);
         }
 
         private void OnUseItemClicked(string instanceId)
@@ -812,6 +892,7 @@ namespace ARPartyHorror.Haunt
 
         private void HideAllPanels()
         {
+            _tv?.Close();
             if (_breatherPanel != null && _breatherPanel.activeSelf) _breatherPanel.SetActive(false);
             if (_quickUseBar != null && _quickUseBar.activeSelf) _quickUseBar.SetActive(false);
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
@@ -832,6 +913,7 @@ namespace ARPartyHorror.Haunt
             }
 
             bool breather = BreatherShopLogic.IsBreatherPhase(phase);
+            if (!breather && _tv != null && _tv.Open) _tv.Close();
             if (breather) _midRound = false;
             var item = _midRound ? null : InvestigationLogic.Read(_lastView);
             if (item != null && _casePanel == null)
@@ -841,8 +923,6 @@ namespace ARPartyHorror.Haunt
             // A tracking banner covers the round receipt. Reading the 2D case needs no tracking.
             _readingCase = _casePanel != null && _casePanel.Show(item, breather ? client.HostPaused : client.ActionsPaused);
             _breatherTitleText.gameObject.SetActive(!breather || item == null);
-            _breatherListRoot.gameObject.SetActive(!_readingCase);
-            _breatherStatsText.gameObject.SetActive(!_readingCase);
             if (breather)
             {
                 RefreshBreatherUi();
@@ -879,14 +959,23 @@ namespace ARPartyHorror.Haunt
             int ownedCount = _shopView.bag != null ? _shopView.bag.items.Count : _shopView.ownedItems != null ? _shopView.ownedItems.Count : 0;
             var catalog = _midRound ? _shopView.catalog.FindAll(g => BreatherShopLogic.IsBagGood(g.id)) : _shopView.catalog;
             int count = catalog != null ? catalog.Count : 0;
+            if (_tvAvailable && _tv == null)
+                _tv = new TvShopPanel(_breatherPanel.transform, () => _uiDirty = true, BuyAtTv);
+            bool offer = _tvAvailable && !_readingCase && !_midRound && _tv.Available;
+            _tv?.Show(_shopView, offer, IsEffectiveHost(), _busy);
+            bool spatial = _tv != null && _tv.Open;
+            _breatherStatsText.gameObject.SetActive(!_readingCase && !spatial);
+            _breatherListRoot.gameObject.SetActive(!_readingCase && !spatial);
             if (_breatherTitleText != null)
                 _breatherTitleText.text = _midRound ? "THE SHOP, IN SECRET" : count == 0 ? "BREATHER" : "BREATHER SHOP";
-            bool sells = !_readingCase && !string.IsNullOrEmpty(_shopView.merchant);
+            bool sells = !_readingCase && !spatial && !string.IsNullOrEmpty(_shopView.merchant);
+            if (_tv != null)
+                B4Ui.Anchor((RectTransform)_merchant.transform, .03f,.81f,offer ? .7f : .97f,.9f);
             if (_merchant.activeSelf != sells) _merchant.SetActive(sells);
             if (sells && _merchantFace.texture == null) _merchantFace.texture = MerchantFace();
             if (sells) _merchantLine.text = _shopView.merchant + ": \"" + _shopView.merchantLine + "\"";
-            B4Ui.Anchor(_breatherStatsText.rectTransform, 0.04f, sells ? 0.765f : 0.84f, 0.96f, sells ? 0.81f : 0.90f);
-            B4Ui.Anchor(_breatherListRoot, 0.03f, _midRound || IsEffectiveHost() ? 0.12f : 0.03f, 0.97f, sells ? 0.76f : 0.835f);
+            B4Ui.Anchor(_breatherStatsText.rectTransform, 0.04f, sells ? 0.765f : 0.84f, offer && !sells ? .70f : .96f, sells ? 0.81f : 0.90f);
+            B4Ui.Anchor(_breatherListRoot, 0.03f, _midRound || IsEffectiveHost() ? 0.12f : 0.03f, 0.97f, sells ? 0.76f : offer ? .80f : .835f);
             if (_breatherStatsText != null)
             {
                 string stats = _shopView.coins + (_shopView.coins == 1 ? " coin" : " coins") + ",  " + ownedCount + " of " + cap + " places full";
@@ -905,7 +994,7 @@ namespace ARPartyHorror.Haunt
             }
 
             bool menuGated = IsMenuGated();
-            bool buyGated = IsCombatGated();
+            bool buyGated = IsBuyGated();
             if (_breatherEmptyText != null)
             {
                 _breatherEmptyText.text = _shopView.isEncounterInventory
@@ -914,7 +1003,7 @@ namespace ARPartyHorror.Haunt
                 _breatherEmptyText.gameObject.SetActive(count == 0);
             }
 
-            if (_readingCase) count = 0;
+            if (_readingCase || spatial) count = 0;
             EnsureSlotPool(_catalogSlots, count, _breatherListRoot, "ShopBtn", OnBuyItemClicked, 28);
             LayoutVerticalSlots(_catalogSlots, count);
 

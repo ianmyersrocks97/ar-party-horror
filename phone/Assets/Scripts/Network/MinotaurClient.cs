@@ -747,7 +747,8 @@ namespace ARPartyHorror.Haunt
         {
             blockedReason = null;
             if (_link != HauntLinkState.Joined) { blockedReason = "NOT_JOINED"; return false; }
-            if (!TrackingAllows(type, LocalTracking)) { blockedReason = "TRACKING_PAUSED"; return false; }
+            bool counter = type == "shopBuy" && IsCurrentSession(_view) && BreatherShopLogic.IsBreatherPhase(_view.phase);
+            if (!counter && !TrackingAllows(type, LocalTracking)) { blockedReason = "TRACKING_PAUSED"; return false; }
             if (HostPaused && !HostPausedAllowed.Contains(type)) { blockedReason = "HOST_PAUSED"; return false; }
             if (Stopped && !StoppedAllowed.Contains(type)) { blockedReason = "ALL_STOP"; return false; }
             var o = new JObject { ["type"] = type, ["commandId"] = NextCommandId(), ["stopGeneration"] = StopGeneration };
@@ -929,14 +930,18 @@ namespace ARPartyHorror.Haunt
         public void AskMark(Action<long, string> done) => TalkAboutMark(null, done);
 
         public void AskTvMark(Action<long, string> done) => TalkAboutMark(null, done, "tv-mark");
-        public void RegisterTvMark(string frame, string revision, Matrix4x4 at, Action<long, string> done)
+        public void ReportTvReady(string frame, string revision, string connection, Action<long, string> done) =>
+            TalkAboutMark(new JObject { ["frameId"] = frame, ["revision"] = revision, ["connection"] = connection }, done, "tv-ready");
+        public void RegisterTvMark(string frame, string revision, string connection, Matrix4x4 at, Action<long, string> done)
         {
             Quaternion q = at.rotation;
-            TalkAboutMark(new JObject
+            var body = new JObject
             {
                 ["revision"] = revision, ["frameId"] = frame, ["at"] = new JArray(at.m03, at.m13, at.m23),
                 ["turn"] = new JArray(q.x, q.y, q.z, q.w)
-            }, done, "tv-mark");
+            };
+            if (!string.IsNullOrEmpty(connection)) body["connection"] = connection;
+            TalkAboutMark(body, done, "tv-mark");
         }
 
         void TalkAboutMark(JObject mine, Action<long, string> done, string route = "mark")
@@ -947,7 +952,8 @@ namespace ARPartyHorror.Haunt
 
         IEnumerator MarkRequest(JObject mine, Action<long, string> done, string route)
         {
-            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/" + route, mine != null ? "PUT" : "GET"))
+            string method = mine == null ? "GET" : route == "tv-ready" ? "POST" : "PUT";
+            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/" + route, method))
             {
                 if (mine != null) req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(mine.ToString(Formatting.None))) { contentType = "application/json" };
                 req.downloadHandler = new DownloadHandlerBuffer();
@@ -1028,10 +1034,15 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        public bool ShopBuy(string itemId)
+        public bool ShopBuy(string itemId) => ShopBuy(itemId, out _);
+        public bool ShopBuy(string itemId, out string commandId)
         {
+            commandId = null;
             if (string.IsNullOrEmpty(itemId)) return false;
-            return Send("shopBuy", o => o["itemId"] = itemId);
+            string sent = null;
+            if (!Send("shopBuy", o => { o["itemId"] = itemId; sent = (string)o["commandId"]; })) return false;
+            commandId = sent;
+            return true;
         }
 
         public bool UseItem(string itemId, string targetId = null)

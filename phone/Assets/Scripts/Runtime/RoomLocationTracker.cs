@@ -223,6 +223,7 @@ namespace ARPartyHorror
         {
             if (!IsActive || !Solo || arCamera == null || gameLocation == null || !gameLocation.SetSessionFrame(frame)) return false;
             LocalFrame = frameId = frame;
+            ForgetTv();
             localRoomToAr = arFromUnityRoom;
             DropAnchors();
             Layers.Begin(arFromUnityRoom, offMeters, offDegrees);
@@ -254,6 +255,33 @@ namespace ARPartyHorror
 
         private long pictureStamp;
         internal int TrackingEpoch => interruptionSerial;
+        private TvShopLink tvLink;
+        private string lastTvFrame;
+        internal bool NeedsTvAlignment => tvLink == null && LocalFrame != null && lastTvFrame == LocalFrame;
+        private readonly TvThermalBudget tvBudget = new TvThermalBudget();
+        internal void ForgetTv()
+        {
+            tvLink?.Retire();
+            tvLink = null;
+        }
+        internal void ConfirmTv(MinotaurClient client, string revision, Matrix4x4 roomFromTarget)
+        {
+            ForgetTv();
+            lastTvFrame = LocalFrame;
+            tvLink = new TvShopLink(client, LocalFrame, revision, roomFromTarget, TrackingEpoch);
+        }
+        private bool TvTracking => Solo && IsActive && arCamera != null && roomPositionFresh && hasAlignment &&
+            pictureSeen && pictureAge <= .25f && ARSession.state == ARSessionState.SessionTracking &&
+            gameLocation != null && gameLocation.IsRoomLocationValid;
+
+        public bool TryGetTvShopPose(MinotaurClient client, out Matrix4x4 arFromTarget)
+        {
+            arFromTarget = Matrix4x4.identity;
+            if (tvLink == null || !TvTracking || !tvLink.CanShow(client, LocalFrame, TrackingEpoch) ||
+                !tvBudget.Available(Time.realtimeSinceStartup)) return false;
+            arFromTarget = Layers.Shown * tvLink.Placement;
+            return true;
+        }
         internal bool TrySeeTv(out Matrix4x4 pose, out int markerFrame, out long cameraFrame)
         {
             pose = Matrix4x4.identity;
@@ -498,7 +526,16 @@ namespace ARPartyHorror
                 Fail("The camera stopped.");
                 return;
             }
-            if (IsActive && LocalFrame != null && arCamera != null) { PumpLocal(); return; }
+            if (IsActive && LocalFrame != null && arCamera != null)
+            {
+                PumpLocal();
+                if (tvLink != null)
+                {
+                    tvBudget.Available(Time.realtimeSinceStartup);
+                    if (!tvLink.Tick(LocalFrame, TrackingEpoch, TvTracking)) ForgetTv();
+                }
+                return;
+            }
             if (!IsActive || string.IsNullOrEmpty(trackerId) || arCamera == null) return;
             if (Time.unscaledTime - lastPoseSuccess > 10)
             {
@@ -1328,6 +1365,7 @@ namespace ARPartyHorror
             loaderOwned = false;
             xrManager = null;
             trackerId = trackerToken = frameId = LocalFrame = null;
+            ForgetTv();
             localizing = sendingPose = false;
             seenCues.Clear();
             cueOrder.Clear();

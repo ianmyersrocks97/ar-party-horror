@@ -90,6 +90,7 @@ namespace ARPartyHorror.Haunt
         private RoomLocationTracker tracker;
         private RoomLocationPoseSource poseSource;
         private RoomScares scares;
+        private BreatherShopController shop;
         private Canvas canvas;
         private Font font;
         private int used;
@@ -107,8 +108,10 @@ namespace ARPartyHorror.Haunt
 
         public void ClearPhantomLabel() { phantomUntil = 0f; phantomText = null; }
 
-        public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, RoomScares s)
+        public void Bind(MinotaurClient c, RoomLocationTracker t, RoomLocationPoseSource p, RoomScares s,
+            BreatherShopController counter = null)
         {
+            shop = counter;
             client = c;
             tracker = t;
             poseSource = p;
@@ -131,7 +134,7 @@ namespace ARPartyHorror.Haunt
         {
             Camera camera = tracker != null && tracker.TrackedCamera != null ? tracker.TrackedCamera : Camera.main;
             names.Clear();
-            if (camera != null && (scares == null || !scares.GlassInUse))
+            if (camera != null && (shop == null || !shop.SpatialShopOpen) && (scares == null || !scares.GlassInUse))
             {
                 Collect(camera.transform.position);
                 Places(camera.transform.position);
