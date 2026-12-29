@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAUNT · Tools and gear</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#111413;color:#e8e3d6;font:16px/1.45 system-ui,sans-serif}
+main{max-width:1080px;margin:auto;padding:clamp(16px,4vw,52px)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+header,small,figcaption,#count{font: bold 12px/1.35 ui-monospace,monospace;text-transform:uppercase;letter-spacing:.12em}
+header{border-bottom:1px solid #51504a;padding-bottom:16px;color:#d7be83}
+h1{font:normal clamp(34px,5vw,60px)/1.1 Georgia,serif;margin:28px 0 14px}
+p{color:#b9bcb4;margin:12px 0 22px;max-width:72ch}
+button,input,select{font:inherit;border:1px solid #53544c;background:#1c211f;color:inherit;padding:10px 14px;min-width:0;border-radius:4px}
+button,select{cursor:pointer}button:hover,button[aria-pressed=true]{background:#e5c584;color:#161814;border-color:#e5c584}
+:focus-visible{outline:3px solid #e9b86c;outline-offset:3px}nav{justify-content:start;gap:6px}
+.row{margin:16px 0}select{flex:1}input{width:30%}button[disabled]{opacity:.45}
+#count{color:#a4afa7}h2{font:normal 27px Georgia;margin:0}figure{margin:0;background:radial-gradient(ellipse at 50% 45%,#42443e,#1e2321 75%);border:1px solid #43463e}
+.pair{display:grid;grid-template-columns:1fr 1fr;gap:12px}canvas{width:100%;height:auto;display:block;padding:5%}
+figcaption{padding:12px 14px;color:#d7d6cb;background:#212421;border-bottom:1px solid #43463e}
+figure+figure figcaption{color:#e5c584}#alert{color:#ffc9a2}footer{border-top:1px solid #41483f;padding:16px 0;color:#aeb6ac;font-size:14px}
+@media(max-width:640px){input{width:100%}nav button{flex:1;padding:10px 5px;font-size:14px}.pair{gap:5px}
+figcaption{padding:10px 7px;font-size:10px}h2{font-size:22px}.row{gap:6px}.pair.bag{grid-template-columns:1fr}}
+</style>
+<main>
+<header><span>HAUNT &nbsp; / &nbsp; Case File</span><span>Art review &nbsp; 47</span></header>
+<h1>Tools with a history</h1>
+<p>Look for oxide on the wrench, fine scratches in the red medical case and worn patches in the blue bag lining. Both sides use the same camera and light.</p>
+<nav aria-label="Collection">
+<button data-set="tools">Highlights</button><button data-set="roster">All 342</button><button data-set="bag">Bag details</button>
+</nav>
+<div class="row">
+<input id="filter" type="search" placeholder="Find an item" aria-label="Filter collection">
+<button id="prev" aria-label="Previous item">←</button><select id="item" aria-label="Choose item"></select><button id="next" aria-label="Next item">→</button>
+</div>
+<div class="row" aria-live="polite"><h2 id="name"></h2><span id="count"></span></div>
+<div id="alert" role="status"></div>
+<div class="pair">
+<figure><figcaption>01 &nbsp; Original</figcaption><canvas width="384" height="384" aria-label="Original render"></canvas></figure>
+<figure><figcaption>02 &nbsp; Weathered</figcaption><canvas width="384" height="384" aria-label="Weathered render"></canvas></figure>
+</div>
+<p id="note"></p>
+<footer>Unity editor renders · 364 item IDs share 234 models. The full collection also includes profession gear and scene props. Bag details show one of 62 handles and one of 26 interiors.</footer>
+</main>
+<script>
+const sets={
+ tools:["first-aid-kit","rainbow-flag","wrench","photo-camera","brick","flashlight","pride-pin","walkie-talkie","red-cap","scissors","pill-bottle","battery"],
+ bag:['Handle','Lining','Loaded bag','Lifted flag'],
+ roster:["actor-shades","air-horn","airline-chart","airplane","alchemy-pill","ally-ribbon","america-first-banner","amethyst","ammo-box","anchor","ankh","arc-triangle","army-cap","arrow-of-rama","artist-hat","athena-owl","athlete-cap","attar","baal-altar","baal-idol","backpack","bagua-mirror","banker-glasses","baphomet","barista-apron","basement-headset","basket","battery","benedict-medal","big-bang","big-key","birth-chart","bitcoin","black-book","black-bow-tie","black-candle","black-helicopter","bodhi-leaf","bone-dice","bourbon","brass-key","brick","bridge-chart","briefcase","bud-leaf","buddha","bunker-key","bus-cap","butcher-apron","calculator","calculator-glasses","calendar-wheel","calligraphy-plaque","camo-cap","candle","carpenter-hard-hat","cat-eye-glasses","cathedral-bell","ceo-shades","chalice","chalk-hand","challah","chef-hat","chemtrail-jar","christopher-medal","clear-bracelet","coder-headphones","coffee-cup","coin-pouch","comet","communion-wafer","community-key","compass","confession-stole","consultant-glasses","crane-feather","creed-card","crescent-lantern","crucifix","crystal-ball","cushion","data-glasses","date","decoder","deep-state-badge","delivery-cap","demon-horn","dentures","designer-glasses","dharma-wheel","dianetics-book","dj-headphones","dna-helix","dome-sky","door","drag-crown","dragon-pearl","dragon-scale","dreamcatcher","dreidel","duct-tape","durga-sword","e-meter","eagle-feather","earnings-report","engineer-helmet","entrepreneur-shades","equality-ring","equation-notebook","eye-of-horus","fake-news-stamp","family-photo","film-camera","fire-helmet","first-aid-kit","fishing-hat","five-elements","flashlight","flat-map","flower-clip","fog-machine","fossil","fountain-pen","fu-talisman","gamer-headset","ganesh","garuda","gavel","goat-horn","gold-coin","golden-book","golden-calf","golden-tower","grandfather-glasses","gris-gris","guitar-pick","gurdwara-bell","gym-bag","hamsa","handbag","handcart-wheel","handshake","hanuman","healing-drum","hellfire-ember","herbal-bundle","hidden-camera","hijab","holy-book","holy-water","home-apron","honey-jar","horizon-ruler","house-pin","house-token","hr-badge","ice-wall","iching-coins","incense-burner","incense-stick","insurance-glasses","investor-shades","ishtar-star","jade-mask","jade-seal","jade-token","janitor-cap","jupiter-eagle","kachera","kanga","kara","kesh","khanda","kippah","kirpan","kitsune-mask","knife","lab-coat","lab-helmet","lakshmi-coin","langar-bowl","lanyard","lawyer-tie","ledger","letter","leviathan-cross","librarian-glasses","lifeguard-whistle","lifting-belt","lightning-token","lockpick","lotus","lotus-mala","magnifier","mail-cap","mala","mammon-coin","manager-glasses","mars-sword","mary-candle","meal-prep-box","mechanic-bolt","medic-bag","menorah","mercury-charm","mezuzah","microphone","microscope-slide","mirror-selfie","mirror-shards","misbaha","mjolnir","music-clip","naga","name-tag","nonprofit-glasses","notebook","nurse-cap","obsidian-blade","odin-eye","offering-envelope","om-pendant","patriot-eagle","pawn-watch","peach","pentagram","periodic-table","pest-mask","pharmacy-bottle","photo-camera","pill-bottle","pilot-cap","pink-heart","podcast-glasses","police-cap","potion","pr-plate","prayer-flags","prayer-rug","press-notebook","pride-pin","professor-glasses","profit-scale","pump","pyramid","rainbow-flag","rally-flag","ramen-cup","ranger-hat","red-cap","red-string-board","retail-tag","retired-teacher-glasses","retiree-cap","ring-light","river-stone","rocket","roofer-hard-hat","root-charm","rope","rosary","round-glasses","rune-stone","sadaqah-coin","safe-space-sign","safety-goggles","sage-bundle","sailor-hat","sales-bow-tie","salt-bag","sauna","scapular","scarab","scientology-cross","scimitar","scissors","scoop","sea-org-uniform","sealing-key","security-badge","sermon-booklet","serpent","seva-apron","shabbat-candles","shaker","shofar","shop-shelf","singing-bowl","small-influencer-cap","snack-pack","social-glasses","spray-bottle","stadium-seat","star-map","star-of-david","stethoscope","stonewall-brick","straw-hat","stream-headset","sun-stone","swamp-bucket","sweatband","taiji","tarot-card","tattoo-sketchbook","tax-document","tea-cup","teacher-glasses","teen-headset","telescope","temple-card","test-tube","therapist-notebook","therapy-headband","ticker-tape","till-calculator","tinfoil-hat","toast","top-hat","torah-pointer","torii","towel","treasure-chest","trishul","trucker-cap","truth-notebook","truth-radio","tulsi","turban","valkyrie-wing","waiter-bow-tie","walkie-talkie","water-bottle","welding-mask","whistle","whistleblower-file","wind-token","winged-sandal","wrench","youtuber-glasses","zamzam","zodiac-wheel"]
+};
+const $=s=>document.querySelector(s), list=$('#item'), filter=$('#filter');
+const title=s=>s.replaceAll('-',' ').replace(/\b[a-z]/g,c=>c.toUpperCase());
+let mode='tools',generation=0;
+const cache=new Map();
+function picture(src){
+ if(!cache.has(src))cache.set(src,new Promise((resolve,reject)=>{
+  const img=new Image();img.onload=()=>resolve(img);img.onerror=reject;img.src='case-file-v47-'+src+'.png';
+ }));
+ return cache.get(src);
+}
+async function paint(){
+ const epoch=++generation,bag=mode==='bag',n=list.options.length,i=Number(list.value);
+ $('.pair').classList.toggle('bag',bag);
+ $('#prev').disabled=$('#next').disabled=n<2;
+ $('#name').textContent=n?title(sets[mode][i]):'No match';
+ $('#count').textContent=n?(list.selectedIndex+1)+' / '+n:'';
+ $('#alert').textContent='';
+ $('.pair').hidden=!n;$('.pair').style.display=n?'grid':'none';
+ $('#note').textContent=!n?'Try a shorter name.':bag?'The worn lining stays under the item as it lifts.':mode==='tools'?'Close view · 384 px renders. Use the arrow keys to step through the tools.':'Inventory view · 192 px renders at the in-game icon resolution.';
+ if(!n)return;
+ const cols=mode==='tools'?4:18,w=bag?960:mode==='tools'?384:192,h=bag?432:w;
+ try{
+  const photos=await Promise.all(['before','after'].map(k=>picture(bag?'bag':mode+'-'+k)));
+  if(epoch!==generation)return;
+  document.querySelectorAll('canvas').forEach((canvas,k)=>{
+   canvas.width=w;canvas.height=h;
+   canvas.getContext('2d').drawImage(photos[k],bag?k*w:i%cols*w,bag?i*h:Math.floor(i/cols)*h,w,h,0,0,w,h);
+  });
+ }catch(e){if(epoch===generation){$('.pair').style.display='none';$('#alert').textContent='Keep the five v47 PNG files beside this viewer.'}}
+}
+function populate(){
+ list.replaceChildren();
+ sets[mode].forEach((s,i)=>{if(title(s).toLowerCase().includes(filter.value.toLowerCase().trim().replaceAll('-',' ')))list.add(new Option(title(s),String(i)))});
+ paint();
+}
+function select(modeName){
+ mode=modeName;filter.value='';
+ document.querySelectorAll('nav button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.set===mode?'true':'false'));
+ populate();
+}
+function step(d){const n=list.options.length;if(n){list.selectedIndex=(list.selectedIndex+d+n)%n;paint()}}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>select(b.dataset.set));
+$('#prev').onclick=()=>step(-1);$('#next').onclick=()=>step(1);filter.oninput=populate;list.onchange=paint;
+document.onkeydown=e=>{if([filter,list].includes(e.target))return;if(e.key==='ArrowRight')step(1);if(e.key==='ArrowLeft')step(-1)};
+select('tools');
+</script>
+</html>
