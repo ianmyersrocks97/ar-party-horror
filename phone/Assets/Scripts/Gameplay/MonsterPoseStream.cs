@@ -64,6 +64,8 @@ namespace ARPartyHorror.Haunt
                 catch { continue; }
                 if (raw.Length < MonsterPoseBank.FrameBytes) continue;
 
+                // A host can stream only a subset of a pack. An ID-bound pose must
+                // not drive an unstreamed sibling or a decoration sharing its sculpt.
                 Track t = null;
                 if (!string.IsNullOrEmpty(m.id))
                 {
@@ -88,8 +90,6 @@ namespace ARPartyHorror.Haunt
                 t.footMask = mask;
                 t.currTime = now;
                 t.seq = m.seq;
-
-                if (!string.IsNullOrEmpty(m.key)) ByKey[m.key] = t;
             }
         }
 

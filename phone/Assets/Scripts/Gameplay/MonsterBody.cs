@@ -6,7 +6,7 @@ namespace ARPartyHorror.Haunt
 {
     public enum MonsterPosture { Normal, FacingCorner, FrozenMidStride, CrouchedPeek, HeadSnap }
 
-    /// <summary>One monster in the room: an exported sculpt with a gore skin. Movement lives in HauntMonster.shader.</summary>
+    /// <summary>One monster in the room. Skeletal and shader-driven sculpts share the same interaction cues.</summary>
     public sealed class MonsterBody : MonoBehaviour
     {
         public const string ShaderName = "Hidden/Haunt/Monster";
@@ -101,6 +101,13 @@ namespace ARPartyHorror.Haunt
         public static bool Paused;
 
         private Transform model;
+        internal Vector3 SculptPosition => model ? model.position : transform.position;
+        internal static readonly List<MonsterBody> Active = new List<MonsterBody>(32);
+        // x reach, y impact, z guard, w signed attention. Shared with the procedural sculpt and shadow passes.
+        internal Vector4 Reaction { get; private set; }
+        private Vector4 impulse;
+        private float glanceSign = 1;
+        private static readonly int ReactionId = Shader.PropertyToID("_Reaction");
         // Cache only the sculpt renderers, before adding its contact quad.
         internal Renderer[] LampParts { get; private set; }
         internal bool CastsLampShadow => model && !embedded && !veiled && form>.1f && isActiveAndEnabled;
@@ -128,6 +135,25 @@ namespace ARPartyHorror.Haunt
         public MonsterPosture Posture { get; set; }
         /// <summary>Extra retroreflective eye-shine boost (0..2) so eyes glint in deep darkness before the body resolves.</summary>
         public float EyeShine { get; set; } = 0.6f;
+
+        internal void Notice(float strength, Vector3? eye)
+        {
+            impulse.z = Mathf.Max(impulse.z, strength);
+            float side = eye.HasValue && model ? Vector3.Dot(eye.Value - model.position, model.right) : 0;
+            glanceSign = Mathf.Abs(side) > .05f ? Mathf.Sign(side) : -glanceSign;
+            impulse.w = glanceSign * (.5f + .5f * strength);
+        }
+
+        internal void Flinch() { impulse.y = 1; impulse.x = impulse.z = 0; }
+        internal void Reach(float strength = 1) { impulse.x = Mathf.Max(impulse.x, strength); }
+
+        private void ResetMotion()
+        {
+            Reaction = impulse = Vector4.zero;
+            age = moveSpeed = slump = headSnapRad = 0;
+            hasLastModelPos = false;
+            if (model) skeletonRig?.ResetToRest();
+        }
 
         /// <summary>Triggers an instant 0.12s neck-snap twitch toward the camera (e.g. when caught in the flashlight beam).</summary>
         public void TriggerHeadSnap(float directionSign = 1f)
@@ -204,6 +230,7 @@ namespace ARPartyHorror.Haunt
             material.SetFloat("_Gore", look.gore);
             material.SetFloat("_Flap", look.flap);
             material.SetFloat("_Writhe", look.writhe);
+            material.SetFloat("_Scuttle", key == "m-spider" || key == "m-spiderbot" || key == "queen" ? 1 : 0);
             material.SetFloat("_Seed", (GetInstanceID() & 1023) / 1024f);
 
             model = Instantiate(prefab, transform, false).transform;
@@ -253,7 +280,7 @@ namespace ARPartyHorror.Haunt
             model.localScale *= look.height / sculptHeight;
             if (hasSkinned)
             {
-                var rig = new MonsterSkeletonRig(model, look.height);
+                var rig = new MonsterSkeletonRig(model, look.height, key);
                 if (rig.IsValid)
                 {
                     skeletonRig = rig;
@@ -363,15 +390,29 @@ namespace ARPartyHorror.Haunt
         }
 
         private void Leave() { goal = null; Standing.Remove(this); }
-        private void OnDisable() { FlashlightShadows.Leave(this); Leave(); }
+        private void OnDisable() { FlashlightShadows.Leave(this); Leave(); ResetMotion(); }
 
         private void LateUpdate() { Advance(Paused ? 0f : Time.unscaledDeltaTime); }
 
         public void Advance(float dt)
         {
-            if (material == null) return;
+            if (material == null || Paused) return;
             bool frozen = Still || Posture == MonsterPosture.FrozenMidStride;
-            if (!frozen) age += dt * (Stunned ? 0.35f : 1f);
+            if (!frozen)
+            {
+                age += dt * (Stunned ? 0.35f : 1f);
+                if (Stunned) impulse.x = impulse.z = 0;
+                var cue = Reaction;
+                cue.x = Mathf.MoveTowards(cue.x, impulse.x, dt * 8);
+                cue.y = Mathf.MoveTowards(cue.y, impulse.y, dt * 18);
+                cue.z = Mathf.MoveTowards(cue.z, impulse.z, dt * 9);
+                cue.w = Mathf.MoveTowards(cue.w, impulse.w, dt * 8);
+                Reaction = cue;
+                impulse.x = Mathf.MoveTowards(impulse.x, 0, dt * 2.6f);
+                impulse.y = Mathf.MoveTowards(impulse.y, 0, dt * 2.8f);
+                impulse.z = Mathf.MoveTowards(impulse.z, 0, dt * 2.1f);
+                impulse.w = Mathf.MoveTowards(impulse.w, 0, dt * 1.65f);
+            }
             form = Mathf.MoveTowards(form, 1f, dt / 0.9f);
             slump = Mathf.MoveTowards(slump, Stunned ? 1f : 0f, dt * 2.5f);
             if (Mathf.Abs(headSnapRad) > 0.001f) headSnapRad = Mathf.MoveTowards(headSnapRad, 0f, dt * headSnapDecay);
@@ -390,9 +431,10 @@ namespace ARPartyHorror.Haunt
                 hasLastModelPos = true;
             }
 
-            if (skeletonRig != null && skeletonRig.IsValid && !Paused)
+            if (IsRigged)
             {
-                skeletonRig.Apply(dt, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad, StreamId, Key);
+                skeletonRig.Apply(frozen ? 0 : dt, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad,
+                    frozen ? null : StreamId, frozen ? null : Key, Reaction);
             }
             Apply();
         }
@@ -400,13 +442,13 @@ namespace ARPartyHorror.Haunt
         private void Apply()
         {
             material.SetFloat("_Age", age);
+            material.SetVector(ReactionId, Reaction);
             material.SetFloat("_Form", form);
             material.SetFloat("_Slump", slump);
             material.SetFloat("_Alert", Alert ? 0.55f + 0.45f * Mathf.Sin(age * 3f) : 0f);
             float crouch = Posture == MonsterPosture.CrouchedPeek ? 1f : 0f;
             float stiff = Posture == MonsterPosture.FacingCorner || Posture == MonsterPosture.FrozenMidStride ? 1f : 0f;
-            float snap = Posture == MonsterPosture.FacingCorner ? headSnapRad : headSnapRad;
-            material.SetVector("_Posture", new Vector4(snap, crouch, stiff, EyeShine));
+            material.SetVector("_Posture", new Vector4(headSnapRad, crouch, stiff, EyeShine));
             UpdateShadowVisibility();
         }
 
@@ -464,6 +506,10 @@ namespace ARPartyHorror.Haunt
             Key = null;
             LampParts = null;
             Stunned = Alert = veiled = embedded = false;
+            StreamId = null;
+            Still = false;
+            Posture = MonsterPosture.Normal;
+            ResetMotion();
             form = slump = 0f;
             if (model != null) Kill(model.gameObject);
             if (material != null) Kill(material);

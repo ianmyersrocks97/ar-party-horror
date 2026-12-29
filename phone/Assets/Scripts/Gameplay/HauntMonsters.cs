@@ -127,11 +127,23 @@ namespace ARPartyHorror.Haunt
             if (client == null) client = FindObjectOfType<MinotaurClient>();
             if (tracker == null) tracker = FindObjectOfType<RoomLocationTracker>();
             if (poseSource == null) poseSource = FindObjectOfType<RoomLocationPoseSource>();
-            if(client) gore=new HiveGoreBridge(client);
+            if(client)
+            {
+                gore=new HiveGoreBridge(client);
+                client.ActionSent += NoticeAction;
+            }
+        }
+
+        private void NoticeAction(string type, string target)
+        {
+            var camera = tracker ? tracker.TrackedCamera : null;
+            if (camera && client && !client.ActionsPaused && Located())
+                MonsterReactions.Command(type, target, camera.transform.position);
         }
 
         private void OnDisable()
         {
+            if (client) client.ActionSent -= NoticeAction;
             gore?.Dispose();
             gore=null;
             readFrom=null;
@@ -200,6 +212,12 @@ namespace ARPartyHorror.Haunt
                 slot.body.Stunned = m.stunned;
                 slot.body.Alert = m.alert;
                 slot.body.Haunt(floor, camera.transform.position, camera.transform.forward);
+            }
+            if (view != null && !ReferenceEquals(prior, view) && !client.ActionsPaused)
+            {
+                var priorHaunt = prior != null && prior.joinGeneration == view.joinGeneration && prior.phase == view.phase
+                    ? prior.raw?["haunt"] as JObject : null;
+                MonsterReactions.Snapshot(priorHaunt, view.raw?["haunt"] as JObject);
             }
         }
 

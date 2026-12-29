@@ -268,6 +268,11 @@ namespace ARPartyHorror.Haunt
         private void Startle()
         {
             noticed = true;
+            if (body)
+            {
+                body.TriggerHeadSnap();
+                body.Reach();
+            }
             looked = Active == WallScene.Through ? age - SwellSeconds : age;
             BodycamDarknessSettings.PulseChroma(0.5f, 0.8f);
             if (mixer != null) { mixer.Scare(0.6f, 0.7f); mixer.HapticPulse(); }

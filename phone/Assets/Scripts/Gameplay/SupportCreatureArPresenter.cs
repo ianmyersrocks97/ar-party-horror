@@ -215,6 +215,7 @@ namespace ARPartyHorror.Haunt
             public bool shown;
             public float phase;
             public Transform root;
+            public MonsterBody body;
             public Material mat;
         }
 
@@ -444,6 +445,11 @@ namespace ARPartyHorror.Haunt
                 slot.nodeId = c.nodeId;
                 slot.slotIndex = countOnNode;
                 slot.strikable = _strikeTargets.Contains(c.id);
+                if (slot.body)
+                {
+                    slot.body.StreamId = c.id;
+                    slot.body.Alert = slot.strikable;
+                }
                 slot.active = true;
             }
         }
@@ -460,7 +466,8 @@ namespace ARPartyHorror.Haunt
             }
 
             _shown = true;
-            bool frozen = client.Stopped;
+            bool frozen = client.Stopped || client.HostPaused;
+            bool hasEye = TryGetPlayerWorldPosition(out Vector3 eye);
             float dt = frozen ? 0f : Time.unscaledDeltaTime;
             _animT += dt;
             float pulse = 0.5f + 0.5f * Mathf.Sin(_animT * Mathf.PI * 1.0f); // <= 0.5 Hz breathing
@@ -480,8 +487,14 @@ namespace ARPartyHorror.Haunt
                 worldPos.y += groundYOffset;
                 float angle = slot.slotIndex * 2.4f;
                 float radius = slot.slotIndex == 0 ? 0f : 0.28f + 0.06f * slot.slotIndex;
-                float hover = 0.04f * Mathf.Sin(_animT * 1.8f + slot.phase);
+                float hover = slot.body ? 0 : 0.04f * Mathf.Sin(_animT * 1.8f + slot.phase);
                 slot.root.position = worldPos + new Vector3(Mathf.Cos(angle) * radius, hover, Mathf.Sin(angle) * radius);
+                if (slot.body && hasEye && !frozen)
+                {
+                    Vector3 facing = Vector3.ProjectOnPlane(eye - slot.root.position, Vector3.up);
+                    if (facing.sqrMagnitude > .01f)
+                        slot.root.rotation = Quaternion.Slerp(slot.root.rotation, Quaternion.LookRotation(facing), slot.shown ? dt * 4 : 1);
+                }
 
                 Color baseCol = slot.strikable ? strikableColor : idleColor;
                 float targetAlpha = slot.strikable
@@ -595,12 +608,14 @@ namespace ARPartyHorror.Haunt
                 // Never leave Unity's default opaque white material visible in AR.
                 renderer.enabled = false;
             }
-            if (MonsterBody.Ensure(rootGo, "m-hound") != null) mesh.SetActive(false);
+            var monster = MonsterBody.Ensure(rootGo, "m-hound");
+            if (monster) mesh.SetActive(false);
 
             rootGo.SetActive(false);
             return new CreatureSlot
             {
                 id = creatureId,
+                body = monster,
                 root = rootGo.transform,
                 mat = mat,
                 phase = index * 0.85f

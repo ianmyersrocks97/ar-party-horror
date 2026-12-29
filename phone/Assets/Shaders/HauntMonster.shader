@@ -1,6 +1,5 @@
 // Monster skin. The sculpts have no UVs, so one photo skin is projected from three sides in the monster's own space.
-// Vertex colour: r = crease shadow, g = raised edges, b = 1 on glowing eyes. All movement (breath, sway, twitch, slump) is done here:
-// the sculpts have no skeleton.
+// Vertex colour: r = crease shadow, g = raised edges, b = 1 on glowing eyes.
 Shader "Hidden/Haunt/Monster"
 {
     Properties
@@ -40,6 +39,8 @@ Shader "Hidden/Haunt/Monster"
             float _Height;   // metres
             float _Flap;     // wings and legs out to the sides
             float _Writhe;   // tentacles and hems
+            float _Scuttle;  // radial legs
+            float4 _Reaction; // reach, recoil, brace, head turn
             float _Age;
             float _Seed;
             float _Form;     // 0 gone .. 1 solid
@@ -80,7 +81,7 @@ Shader "Hidden/Haunt/Monster"
                 float3 p = i.p, n = i.n;
                 float t = _Age + _Seed * 17.0;
             #ifdef HAUNT_SKINNED
-                // Rigged humanoid driven by 23-bone SOMA skeleton (MotionBricks live stream or baked fallback).
+                // Skeletal motion, including fitted creature rigs.
                 // Rest-pose object coordinates live in uv0.xy + uv1.x so triplanar gore/skin NEVER swims on moving limbs!
                 float3 restOS = float3(i.uv0.x, i.uv0.y, i.uv1.x);
                 float h = saturate(i.uv1.y);
@@ -110,18 +111,25 @@ Shader "Hidden/Haunt/Monster"
                 float jerk = step(0.6, roll) * exp(-beat * 9.0) * sin(beat * 60.0) * awake;
                 float twist = (0.10 * sin(t * 0.8) + 0.22 * jerk) * h * h * (1.0 - _Posture.z * 0.85);
                 // Uncanny head-snap twist strictly on head/neck vertices (h > 0.72).
-                twist += _Posture.x * smoothstep(0.70, 0.86, h);
+                twist += (_Posture.x + _Reaction.w * 0.32) * smoothstep(0.65, 0.86, h);
                 p.xz = turn(p.xz, twist);
                 n.xz = turn(n.xz, twist);
                 // Crouched peek lowers knees & hips cleanly behind tables/furniture.
                 p.y *= 1.0 - _Posture.y * 0.34;
                 p.z += _Posture.y * 0.14 * _Height * smoothstep(0.25, 0.75, h);
+                float upper = smoothstep(.12,.82,h);
+                p.z += _Height * upper * (.16 * _Reaction.x - .105 * _Reaction.y);
+                p.y -= _Height * h * (.09 * _Reaction.z + .045 * _Reaction.y);
                 // Arms, wings, legs: whatever is far from the middle moves most.
                 float side = p.x / _Height, reach = saturate(abs(side) * 2.2 - 0.25);
+                float stepCycle = t * 8 + 7 * p.z / _Height + step(0,side) * PI;
+                p.y += _Height * reach * _Scuttle * awake * max(0,sin(stepCycle)) * (.025 + .04 * _Reaction.x);
+                p.z += _Height * reach * _Scuttle * awake * .035 * cos(stepCycle);
                 p.y += _Height * reach * (0.020 * sin(t * 1.4 + (side > 0 ? 0.0 : 1.9)) + _Flap * 0.16 * sin(t * 7.0) * reach);
                 p.z += _Height * reach * 0.025 * sin(t * 1.1 + (side > 0 ? 0.7 : 2.6));
                 // Low parts and hems writhe.
                 float low = saturate(1.0 - h * 1.6) * _Writhe * saturate(length(p.xz) / _Height * 2.5);
+                p.z += _Height * low * (.15 * _Reaction.x - .075 * _Reaction.y);
                 p.xz += _Height * low * 0.05 * float2(sin(t * 2.3 + p.z * 7.0), cos(t * 1.9 + p.x * 7.0));
                 p.y += _Height * low * 0.05 * (0.5 + 0.5 * sin(t * 2.7 + (p.x + p.z) * 6.0));
                 // Sway, and folding forward when stunned.

@@ -394,6 +394,7 @@ namespace ARPartyHorror.Haunt
             if (body == null) { figure.SetActive(false); return false; }
             body.Veiled = veiled;
             body.Still = still;
+            body.Posture = scare == RoomScare.Doorway ? MonsterPosture.CrouchedPeek : MonsterPosture.Normal;
             body.Stand(feet, eye, forward);
             Active = last = scare;
             age = unseen = closeSeen = hurry = 0f;
@@ -426,6 +427,7 @@ namespace ARPartyHorror.Haunt
             if (hand.Shaken || heard == Heard.Scream)
             {
                 lunge = 0f;
+                body.Reach();
                 body.Veiled = false;
                 BodycamDarknessSettings.PulseChroma(0.7f, 0.8f);
                 if (mixer != null) { mixer.Scare(0.7f, 0.8f); mixer.HapticPulse(); }
@@ -486,6 +488,7 @@ namespace ARPartyHorror.Haunt
                     peek > 0.6f && RoomScareLogic.Aimed(eye, forward, feet, body.Height, RoomHauntLogic.AimDegrees);
                 if (noticed && peek > 0.2f)
                 {
+                    body.TriggerHeadSnap();
                     leaving = true;
                     hurry = 1f;
                     BodycamDarknessSettings.PulseChroma(0.3f);

@@ -18,7 +18,8 @@ namespace ARPartyHorror.Haunt
         static readonly int ToLamp = Shader.PropertyToID("_HauntWorldToLamp");
         static readonly int ToClip = Shader.PropertyToID("_HauntLampToClip");
         static readonly int Pose = Shader.PropertyToID("_HauntLampPose");
-        static readonly List<MonsterBody> Casters = new List<MonsterBody>(32);
+        static List<MonsterBody> Casters => MonsterBody.Active;
+        static readonly int Reaction = Shader.PropertyToID("_HauntLampReaction");
         static FlashlightShadows current;
         RoomLocationTracker tracker;
         MinotaurClient client;
@@ -141,6 +142,7 @@ namespace ARPartyHorror.Haunt
                         drawing=true;
                     }
                     draw.SetGlobalVector(Pose,body.LampPose);
+                    draw.SetGlobalVector(Reaction,body.Reaction);
                     draw.DrawRenderer(part,caster,0,0);
                 }
             }

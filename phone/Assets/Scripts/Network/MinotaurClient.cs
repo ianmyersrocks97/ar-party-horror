@@ -281,6 +281,7 @@ namespace ARPartyHorror.Haunt
         public event Action<HauntLinkState> LinkStateChanged;
         public event Action<string, bool> Joined;                       // playerId, rejoined
         public event Action<MinotaurView> SnapshotReceived;
+        internal event Action<string, string> ActionSent;
         public event Action<string, string> ServerError;                // code, message
         /// <summary>Same errors with the echoed <c>commandId</c> of the command that failed (null for pre-validation errors: BAD_COMMAND, BAD_MESSAGE, join errors). Lets a caller match an error to ITS outstanding command.</summary>
         public event Action<string, string, string> ServerErrorWithCommand; // code, message, commandId
@@ -774,6 +775,7 @@ namespace ARPartyHorror.Haunt
             extra?.Invoke(o);
             if (type == "trackingState" && !RoomAligned) o["state"] = "lost";
             EmitRaw(o.ToString(Formatting.None));
+            ActionSent?.Invoke(type, o["targetId"]?.Type == JTokenType.String ? (string)o["targetId"] : null);
             return true;
         }
 

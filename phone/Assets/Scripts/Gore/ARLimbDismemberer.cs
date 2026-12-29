@@ -199,10 +199,10 @@ namespace ARPartyHorror.Haunt
             {
                 switch(b.name)
                 {
-                    case "LeftForeArm": left=b; break;
-                    case "RightForeArm": right=b; break;
-                    case "LeftHand": lh=b; break;
-                    case "RightHand": rh=b; break;
+                    case "LeftForeArm": case "bone_25": case "leg_front_left": case "wing_left": left=b; break;
+                    case "RightForeArm": case "bone_9": case "leg_front_right": case "wing_right": right=b; break;
+                    case "LeftHand": case "bone_26": case "paw_front_left": case "wing_tip_left": lh=b; break;
+                    case "RightHand": case "bone_10": case "paw_front_right": case "wing_tip_right": rh=b; break;
                 }
             }
             bones.Clear();

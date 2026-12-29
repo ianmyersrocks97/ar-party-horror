@@ -183,6 +183,7 @@ namespace ARPartyHorror.Haunt
         {
             if(Time.unscaledTime<nextImpact)return;
             nextImpact=Time.unscaledTime+.15f;
+            if(!body && !emit) body=MonsterReactions.ImpactAt(point);
             if(Time.unscaledTime>=nextSync) Sync(point);
             var scan=tracker.Seen?.Invoke();
             if(scan!=null && scan.hasFloor)

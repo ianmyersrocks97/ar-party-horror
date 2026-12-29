@@ -385,6 +385,7 @@ namespace ARPartyHorror.Haunt
                 if (d.sqrMagnitude > 0.0025f) _minotaur.root.rotation = Quaternion.LookRotation(d, Vector3.up);
             }
             SetShown(_minotaur, true);
+            if (_minotaur.root.TryGetComponent(out MonsterBody body)) body.Alert = _laneActive;
         }
 
         void PlaceLane(float now, bool frozen, float pulse)

@@ -18,6 +18,7 @@ Shader "Hidden/Haunt/FlashShadow"
             float4x4 _HauntWorldToLamp;
             float4x4 _HauntLampToClip;
             float4 _HauntLampPose; // static sculpt height, slump, crouch, sway
+            float4 _HauntLampReaction;
             struct ShadowPoint { float4 positionCS : SV_POSITION; float distance : TEXCOORD0; };
             ShadowPoint vert(float3 p : POSITION)
             {
@@ -29,6 +30,8 @@ Shader "Hidden/Haunt/FlashShadow"
                     float h = saturate(p.y/height);
                     p.y *= 1.0-_HauntLampPose.z*.34;
                     p.z += _HauntLampPose.z*.14*height*smoothstep(.25,.75,h);
+                    p.z += height*smoothstep(.12,.82,h)*(.16*_HauntLampReaction.x-.105*_HauntLampReaction.y);
+                    p.y -= height*h*(.09*_HauntLampReaction.z+.045*_HauntLampReaction.y);
                     p.x += height*h*h*_HauntLampPose.w;
                     float s,c;
                     sincos(-_HauntLampPose.y*.8*smoothstep(.30,.58,h),s,c);
