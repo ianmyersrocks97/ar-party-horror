@@ -31,6 +31,8 @@ namespace ARPartyHorror.Tests.EditMode
         {
             var meshes = new HashSet<int>();
             var colors = new HashSet<Color32>();
+            var families = new HashSet<int>();
+            var seeds = new HashSet<Vector2>();
             foreach (string id in Scenarios)
             {
                 Assert.True(CaseDirector.Supports(new MinotaurView { scenarioId=id }), id);
@@ -41,11 +43,25 @@ namespace ARPartyHorror.Tests.EditMode
                     Assert.That(mesh.vertexCount, Is.InRange(90,1000), id);
                     Assert.AreEqual(mesh.vertexCount, mesh.colors32.Length);
                     Assert.True(colors.Add(mesh.colors32[4]), id);
+                    var wear = new List<Vector4>();
+                    mesh.GetUVs(0,wear);
+                    Assert.AreEqual(mesh.vertexCount, wear.Count, id);
+                    int family = Mathf.RoundToInt(wear[0].w);
+                    Assert.That(family,Is.InRange(0,4),id);
+                    families.Add(family);
+                    var seed = wear[0];
+                    var origin = mesh.vertices[0];
+                    Assert.True(seeds.Add(new Vector2(seed.x,seed.y) -
+                        new Vector2(origin.x,origin.y)*(.046f/.035f)),id);
+                    Assert.True(wear.Exists(w => w.z==0), "No backing in "+id);
+                    Assert.True(wear.Exists(w => w.z==1), "No relief in "+id);
+                    Assert.True(wear.Exists(w => w.z==2), "No fastenings in "+id);
                     int hash = 17;
                     foreach (var p in mesh.vertices)
                     {
                         Assert.Less(Mathf.Abs(p.x), .48f);
                         Assert.Less(Mathf.Abs(p.y), .27f);
+                        Assert.That(p.z,Is.InRange(-.008f,.007f), id);
                         hash = unchecked(hash * 31 + p.GetHashCode());
                     }
                     Assert.True(meshes.Add(hash), id);
@@ -57,6 +73,7 @@ namespace ARPartyHorror.Tests.EditMode
                 finally { Object.DestroyImmediate(mesh); }
             }
             Assert.AreEqual(34, meshes.Count);
+            Assert.AreEqual(5, families.Count);
             var solo = CaseFrieze.Carve("H3-03.the-moult.solo-no-traitor", out bool high);
             Assert.False(high);
             Assert.AreEqual("Split shell", solo.name);
@@ -103,6 +120,28 @@ namespace ARPartyHorror.Tests.EditMode
         }
 
         [Test]
+        public void WallMaterialUsesPackedWearAndRetainsTheWallCut()
+        {
+            var shader = Resources.Load<Shader>("HauntCaseFrieze");
+            var patina = Resources.Load<Texture2D>("CasePatina");
+            Assert.NotNull(shader);
+            Assert.NotNull(patina);
+            Assert.Greater(patina.mipmapCount,1);
+            Assert.AreEqual(TextureWrapMode.Repeat,patina.wrapMode);
+            if (SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            var material = CaseFrieze.CreateMaterial();
+            Assert.NotNull(material);
+            try
+            {
+                Assert.AreEqual(shader,material.shader);
+                Assert.AreEqual(patina,material.GetTexture("_Patina"));
+                WallMounts.Cut(material,Vector3.zero,Vector3.back);
+                Assert.True(material.IsKeywordEnabled("HAUNT_WALL"));
+            }
+            finally { Object.DestroyImmediate(material); }
+        }
+
+        [Test]
         public void SheetOfAllWallCarvingsWhenRequested()
         {
             string output = System.Environment.GetEnvironmentVariable("HAUNT_ART_CAPTURE");
@@ -113,12 +152,13 @@ namespace ARPartyHorror.Tests.EditMode
             var image = new Texture2D(width,height,TextureFormat.RGB24,false);
             var before = RenderTexture.active;
             var meshes = new List<Mesh>();
-            var material = new Material(Resources.Load<Shader>("HauntTvKiosk"));
+            var material = CaseFrieze.CreateMaterial();
             bool asyncShaders = UnityEditor.ShaderUtil.allowAsyncCompilation;
             bool bodycam = BodycamDarknessSettings.BodycamEnabled;
             try
             {
                 UnityEditor.ShaderUtil.allowAsyncCompilation = false;
+                Assert.NotNull(material);
                 // One flashlight over a 6x6 sheet would bury all four corners in darkness.
                 BodycamDarknessSettings.BodycamEnabled = false;
                 camera.orthographic = true;
@@ -150,19 +190,21 @@ namespace ARPartyHorror.Tests.EditMode
                 var pixels = image.GetPixels32();
                 for(int i=0; i<Scenarios.Length; i++)
                 {
-                    int lit=0, col=i%6+(i>=30?1:0), row=5-i/6;
+                    int lit=0, crest=0, col=i%6+(i>=30?1:0), row=5-i/6;
                     for(int y=0;y<180;y++)
                         for(int x=0;x<300;x++)
                         {
                             Color32 p = pixels[(row*180+y)*width+col*300+x];
                             if (p.r>80 || p.g>80 || p.b>80) lit++;
+                            if (p.r>135 || p.g>135 || p.b>135) crest++;
                         }
                     Assert.Greater(lit, 500, Scenarios[i]);
+                    Assert.Greater(crest, 70, Scenarios[i]+" lost its relief");
                 }
                 // Check the first motif in an actual player's field of view, with grading restored.
                 BodycamDarknessSettings.BodycamEnabled = true;
                 camera.orthographic = false;
-                camera.aspect = 9f / 16;
+                camera.aspect = (float)width / height;
                 camera.fieldOfView = 60f;
                 camera.transform.position = new Vector3(0,0,-2.5f);
                 for (int i=1; i<camera.transform.childCount; i++)

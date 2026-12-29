@@ -65,28 +65,47 @@ namespace ARPartyHorror.Haunt
         static int Short(byte[] b,int i) => b[i] | (b[i+1]<<8);
         static float Metres(byte[] b,int i) => unchecked((short)Short(b,i)) * .001f;
 
-        // Millimetres and RGB per vertex, then 16-bit triangle indexes. See tools/case-sets.
+        // Millimetres, shaded RGB, encoded normal, edge wear and surface class per vertex.
+        // The last three bytes carry the three convex edge distances in mm.
+        const int Stride=17;
+        public static Material CreateMaterial()
+        {
+            var shader = Resources.Load<Shader>("HauntCaseSet");
+            var patina = Resources.Load<Texture2D>("CasePatina");
+            if (!shader || !shader.isSupported || !patina) return null;
+            var result = new Material(shader);
+            result.SetTexture("_Patina",patina);
+            return result;
+        }
+
         public static Mesh Decode(byte[] data)
         {
             if (data == null || data.Length < 4) return null;
             int count=Short(data,0), triangles=Short(data,2), cursor=4;
-            if (count < 3 || triangles < 1 || triangles > 10000 || data.Length != 4+count*9+triangles*6) return null;
+            if (count < 3 || triangles < 1 || triangles > 10000 || data.Length != 4+count*Stride+triangles*6) return null;
             var points = new Vector3[count];
+            var normals = new Vector3[count];
+            var surfaces = new Vector4[count];
             var colors = new Color32[count];
             var indices = new int[triangles*3];
-            for (int i=0; i<count; ++i, cursor+=9)
+            for (int i=0; i<count; ++i, cursor+=Stride)
             {
                 var p = new Vector3(Metres(data,cursor),Metres(data,cursor+2),Metres(data,cursor+4));
                 if (Mathf.Abs(p.x) > .46f || Mathf.Abs(p.z) > .22f || p.y < 0 || p.y > .8f) return null;
                 points[i] = p;
-                colors[i] = new Color32(data[cursor+6],data[cursor+7],data[cursor+8],255);
+                normals[i] = new Vector3(data[cursor+9],data[cursor+10],data[cursor+11])/127.5f - Vector3.one;
+                if (data[cursor+13]>7) return null;
+                surfaces[i] = new Vector4(data[cursor+13],data[cursor+14],data[cursor+15],data[cursor+16]);
+                colors[i] = new Color32(data[cursor+6],data[cursor+7],data[cursor+8],data[cursor+12]);
             }
             for (int j=0; j<indices.Length; ++j, cursor+=2)
             {
                 indices[j] = Short(data,cursor);
                 if (indices[j]>=count) return null;
             }
-            return new Mesh { name="Case still life", vertices=points, colors32=colors, triangles=indices };
+            var mesh = new Mesh { name="Case still life", vertices=points, normals=normals, colors32=colors, triangles=indices };
+            mesh.SetUVs(0,surfaces);
+            return mesh;
         }
 
         public void Prepare(string scenario)
@@ -102,9 +121,8 @@ namespace ARPartyHorror.Haunt
                 if (slug == null) return;
                 if (!material)
                 {
-                    var shader = Resources.Load<Shader>("HauntCaseSet");
-                    if (!shader || !shader.isSupported) return;
-                    material = new Material(shader);
+                    material = CreateMaterial();
+                    if (!material) return;
                 }
                 pending = Resources.LoadAsync<TextAsset>("CaseSets/"+slug);
             }

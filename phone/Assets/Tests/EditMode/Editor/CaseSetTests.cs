@@ -50,6 +50,13 @@ namespace ARPartyHorror.Tests.EditMode
                     Assert.True(shapes.Add(hash),id);
                     Assert.That(mesh.triangles.Length/3, Is.InRange(100,10000),id);
                     Assert.AreEqual(mesh.vertexCount,mesh.colors32.Length);
+                    Assert.AreEqual(mesh.vertexCount,mesh.normals.Length);
+                    var projection = new List<Vector4>();
+                    mesh.GetUVs(0,projection);
+                    Assert.AreEqual(mesh.vertexCount,projection.Count);
+                    Assert.True(projection.Exists(t => t.y==0 || t.z==0 || t.w==0),id);
+                    Assert.True(projection.Exists(t => Mathf.Min(t.y, Mathf.Min(t.z,t.w))>5),id);
+                    Assert.That(System.Array.Exists(mesh.colors32, c => c.a>5),Is.True,id);
                     Assert.AreEqual(0f,mesh.bounds.min.y,.003f,id);
                 }
                 finally { Object.DestroyImmediate(mesh); }
@@ -79,6 +86,79 @@ namespace ARPartyHorror.Tests.EditMode
         }
 
         [Test]
+        public void BodycamAtARViewingDistances()
+        {
+            string output = System.Environment.GetEnvironmentVariable("HAUNT_SET_CAPTURE");
+            if (string.IsNullOrEmpty(output) || SystemInfo.graphicsDeviceType == GraphicsDeviceType.Null) return;
+            const int w=1080, h=2400;
+            var cam = new GameObject("Room material probe").AddComponent<Camera>();
+            var piece = new GameObject("Relic") { layer=2 };
+            var model = piece.AddComponent<MeshFilter>();
+            var renderer = piece.AddComponent<MeshRenderer>();
+            renderer.shadowCastingMode = ShadowCastingMode.Off;
+            var rt = new RenderTexture(w,h,24);
+            var pixels = new Texture2D(w,h,TextureFormat.RGB24,false);
+            var sets = CaseSet.CreateMaterial();
+            var wall = CaseFrieze.CreateMaterial();
+            var old = RenderTexture.active;
+            bool asyncShaders = UnityEditor.ShaderUtil.allowAsyncCompilation;
+            bool bodycam = BodycamDarknessSettings.BodycamEnabled;
+            try
+            {
+                UnityEditor.ShaderUtil.allowAsyncCompilation = false;
+                BodycamDarknessSettings.BodycamEnabled = true;
+                cam.targetTexture=rt;
+                cam.cullingMask=1<<2;
+                cam.clearFlags=CameraClearFlags.SolidColor;
+                cam.backgroundColor=Color.black;
+                cam.fieldOfView=64;
+                cam.aspect=(float)w/h;
+                foreach (int index in new[]{1,8,21,23,33})
+                foreach (bool plaque in new[]{false,true})
+                {
+                    string id=Scenarios[index];
+                    bool high=false;
+                    model.sharedMesh=plaque ? CaseFrieze.Carve(id,out high) : Load(id);
+                    renderer.sharedMaterial=plaque ? wall : sets;
+                    var anchor = new Vector3(0,plaque ? (high ? 1.9f : .62f) : 0,0);
+                    piece.transform.position=anchor+(plaque ? Vector3.back*.008f : Vector3.zero);
+                    if (plaque) WallMounts.Cut(wall,anchor,Vector3.back);
+                    foreach (float distance in new[]{1.3f,2.5f,4.5f})
+                    foreach (float side in new[]{-.22f,.22f})
+                    {
+                        cam.transform.position=new Vector3(side,1.38f,-distance);
+                        cam.transform.LookAt(anchor+(plaque ? Vector3.zero : model.sharedMesh.bounds.center));
+                        cam.Render();
+                        cam.Render();
+                        RenderTexture.active=rt;
+                        pixels.ReadPixels(new Rect(0,0,w,h),0,0);
+                        pixels.Apply();
+                        int lit=0;
+                        foreach(var c in pixels.GetPixels32()) if(c.r>85 || c.g>85 || c.b>85) ++lit;
+                        Assert.Greater(lit,250,id+" at "+distance);
+                        if (distance<2 || index==1 && side<0)
+                            System.IO.File.WriteAllBytes(output+"-"+CaseSet.Slug(id)+(plaque?"-wall":"-floor")+
+                                Mathf.RoundToInt(distance*10)+(side<0?"L":"R")+".png",pixels.EncodeToPNG());
+                    }
+                    Object.DestroyImmediate(model.sharedMesh);
+                }
+            }
+            finally
+            {
+                UnityEditor.ShaderUtil.allowAsyncCompilation = asyncShaders;
+                BodycamDarknessSettings.BodycamEnabled = bodycam;
+                RenderTexture.active=old;
+                if (model.sharedMesh) Object.DestroyImmediate(model.sharedMesh);
+                Object.DestroyImmediate(cam.gameObject);
+                Object.DestroyImmediate(piece);
+                Object.DestroyImmediate(sets);
+                Object.DestroyImmediate(wall);
+                Object.DestroyImmediate(pixels);
+                Object.DestroyImmediate(rt);
+            }
+        }
+
+        [Test]
         public void SheetOfAllSetsWhenRequested()
         {
             string output = System.Environment.GetEnvironmentVariable("HAUNT_SET_CAPTURE");
@@ -89,7 +169,8 @@ namespace ARPartyHorror.Tests.EditMode
             var image = new Texture2D(width,height,TextureFormat.RGB24,false);
             var before = RenderTexture.active;
             var meshes = new List<Mesh>();
-            var material = new Material(Resources.Load<Shader>("HauntCaseSet"));
+            var material = CaseSet.CreateMaterial();
+            Assert.NotNull(material);
             bool asyncShaders = UnityEditor.ShaderUtil.allowAsyncCompilation;
             bool bodycam = BodycamDarknessSettings.BodycamEnabled;
             try
@@ -108,7 +189,8 @@ namespace ARPartyHorror.Tests.EditMode
                 for(int i=0; i<Scenarios.Length; i++)
                 {
                     var piece = new GameObject(Scenarios[i]) {layer=2};
-                    piece.transform.SetParent(camera.transform);
+                    piece.transform.SetParent(camera.transform,true);
+                    piece.transform.rotation = Quaternion.Euler(0, -11, 0);
                     piece.transform.position = camera.transform.TransformPoint(
                         new Vector3((i%6-2.5f+(i>=30?1:0))*1.2f,(2.5f-i/6)*.96f-.36f,5));
                     var mesh = Load(Scenarios[i]);
