@@ -127,19 +127,7 @@ namespace ARPartyHorror.Haunt
         }
 
         internal bool UpdateNodes(RoomPackageV2 pkg, RoomLocationTracker tracker)
-        {
-            var location = tracker?.GameLocation;
-            if (pkg?.nodeBindings == null || location == null || !location.IsRoomLocationValid) return false;
-            place.Nodes.Clear();
-            foreach (var node in pkg.nodeBindings)
-            {
-                if (node == null || node.forbidden) continue;
-                if (!location.TryRoomToWorldPosition(node.GetUnityRoomPosition(pkg, tracker.LastFrameConvention),
-                    out var position)) return false;
-                place.Nodes.Add(position);
-            }
-            return true;
-        }
+            => tracker && place.UpdateNodes(pkg, tracker.GameLocation, tracker.LastFrameConvention);
 
         public void Draw(RoomScan scan, Camera camera, Vector3? avoid, Vector3? actor, bool animate)
         {

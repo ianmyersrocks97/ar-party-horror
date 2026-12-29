@@ -1,4 +1,5 @@
 using ARPartyHorror.Haunt.Tutorial;
+using ARPartyHorror.Spatial;
 using System.Collections.Generic;
 using UnityEngine;
 
@@ -15,7 +16,22 @@ namespace ARPartyHorror.Haunt
         float offset, checkedAt, lastValid;
         bool fixedPlace, clear, visible;
         Vector3? excluded;
-        public readonly List<Vector3> Nodes = new List<Vector3>();
+        readonly List<Vector3> nodes = new List<Vector3>();
+
+        public bool UpdateNodes(RoomPackageV2 pkg, RoomGameLocation location, RoomFrameConvention convention)
+        {
+            nodes.Clear();
+            if (pkg?.nodeBindings == null || !location || !location.IsRoomLocationValid ||
+                pkg.frameId != location.RoomFrameId) return false;
+            foreach (var node in pkg.nodeBindings)
+            {
+                if (node == null || node.forbidden) continue;
+                if (!location.TryRoomToWorldPosition(node.GetUnityRoomPosition(pkg, convention),
+                    out var position)) return false;
+                nodes.Add(position);
+            }
+            return true;
+        }
 
         public void Reset()
         {
@@ -118,7 +134,7 @@ namespace ARPartyHorror.Haunt
         // footprint diagonal even on phones without a measured PlaySpace.
         bool ClearOfNodes(Vector3 p)
         {
-            foreach (var node in Nodes)
+            foreach (var node in nodes)
                 if (Flat(node - p).sqrMagnitude < 1.21f) return false;
             return true;
         }

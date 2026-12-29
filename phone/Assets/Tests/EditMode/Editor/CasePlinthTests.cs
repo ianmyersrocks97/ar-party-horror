@@ -1,5 +1,6 @@
 using ARPartyHorror.Haunt;
 using ARPartyHorror.Haunt.Tutorial;
+using ARPartyHorror.Spatial;
 using NUnit.Framework;
 using UnityEngine;
 
@@ -32,13 +33,32 @@ namespace ARPartyHorror.Tests.EditMode
             var scan = Room();
             var spot = new CasePlinth();
             Assert.True(spot.Locate(scan,Eye,out var foot,out _));
-            spot.Nodes.Add(foot + Vector3.up * 1.5f);
-            Assert.False(spot.Locate(scan,Eye,out _,out _));
-            scan.clock += 2;
-            Assert.False(spot.Locate(scan,Eye,out _,out _));
-            spot.Nodes.Clear();
-            scan.clock += 1;
-            Assert.True(spot.Locate(scan,Eye,out _,out _));
+            var location = new GameObject("Test room").AddComponent<RoomGameLocation>();
+            try
+            {
+                var pkg = new RoomPackageV2 { frameId="test" };
+                const RoomFrameConvention convention = RoomFrameConvention.OpenCvYDown;
+                location.SetRoomActive(true);
+                Assert.True(location.SetRoomAlignment("test", Matrix4x4.Translate(foot),
+                    System.Array.Empty<RoomLocationMarker>()));
+                location.SetTrackingState(true,Eye,Time.unscaledTime);
+                var node = new RoomNodeBindingV2 { nodeId="gate", position=new double[]{0,0,0} };
+                pkg.nodeBindings.Add(node);
+                Assert.True(spot.UpdateNodes(pkg,location,convention));
+                Assert.False(spot.Locate(scan,Eye,out _,out _));
+                scan.clock += 2;
+                Assert.False(spot.Locate(scan,Eye,out _,out _));
+                node.forbidden = true;
+                Assert.True(spot.UpdateNodes(pkg,location,convention));
+                scan.clock += 1;
+                Assert.True(spot.Locate(scan,Eye,out _,out _));
+                pkg.frameId = "old-room";
+                Assert.False(spot.UpdateNodes(pkg,location,convention));
+                pkg.frameId = "test";
+                location.InvalidateTracking(false);
+                Assert.False(spot.UpdateNodes(pkg,location,convention));
+            }
+            finally { Object.DestroyImmediate(location.gameObject); }
         }
 
         [Test]
