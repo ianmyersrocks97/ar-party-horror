@@ -293,14 +293,16 @@ namespace ARPartyHorror.Haunt
                         rawWorldPos += Vector3.up * HeadHeightOffset;
                         live = true;
                     }
-                    else if (!string.IsNullOrEmpty(p.nodeId) && TryNodeWorld(p.nodeId, out Vector3 nodeFloor))
+                    else if (RoomHauntLogic.Allowed(client.View, client.ActionsPaused) &&
+                             !string.IsNullOrEmpty(p.nodeId) && TryNodeWorld(p.nodeId, out Vector3 nodeFloor))
                     {
                         rawWorldPos = nodeFloor + Vector3.up * NodeHeadHeight;
                         worldFwd = (eye - rawWorldPos).sqrMagnitude > 0.01f ? (eye - rawWorldPos).normalized : Vector3.forward;
                         live = true;
                     }
                 }
-                if (!live)
+                if (!live || (eye - rawWorldPos).sqrMagnitude < .64f ||
+                    !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, rawWorldPos))
                 {
                     p.hasSmoothPos = false;
                     if (p.head != null && p.head.gameObject.activeSelf) p.head.gameObject.SetActive(false);
@@ -332,6 +334,10 @@ namespace ARPartyHorror.Haunt
             }
             TrackedPeerCount = active;
 
+            if (!RoomHauntLogic.Allowed(client.View, client.ActionsPaused))
+            {
+                doppelUntil = ghostUntil = 0f;
+            }
             UpdateDoppelganger(eye, forward, now, dt);
             UpdateGhostPeek(eye, now, dt);
         }
@@ -339,7 +345,8 @@ namespace ARPartyHorror.Haunt
         private void UpdateDoppelganger(Vector3 eye, Vector3 forward, float now, float dt)
         {
             if (doppelHead == null || !doppelHead.gameObject.activeSelf) return;
-            if (now >= doppelUntil) { doppelHead.gameObject.SetActive(false); return; }
+            if (now >= doppelUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, doppelAt))
+            { doppelHead.gameObject.SetActive(false); return; }
             float dist = Vector3.Distance(eye, doppelAt);
             float angle = Vector3.Angle(forward, doppelAt - eye);
             if (angle < 16f || dist < 1.7f) doppelStared += dt;
@@ -363,7 +370,8 @@ namespace ARPartyHorror.Haunt
         private void UpdateGhostPeek(Vector3 eye, float now, float dt)
         {
             if (ghostHead == null || !ghostHead.gameObject.activeSelf) return;
-            if (now >= ghostUntil) { ghostHead.gameObject.SetActive(false); return; }
+            if (now >= ghostUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, ghostAt))
+            { ghostHead.gameObject.SetActive(false); return; }
             ghostHead.Pose(ghostAt, eye - ghostAt, dt, 2.2f);
         }
 

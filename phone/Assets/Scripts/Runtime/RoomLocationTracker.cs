@@ -50,6 +50,20 @@ namespace ARPartyHorror
         public string LocalFrame { get; private set; }
         /// <summary>Everything that tells where the walked room is, at the same time.</summary>
         public RoomLayers Layers { get; } = new RoomLayers();
+        public RoomZones Zones { get; } = new RoomZones();
+        private ARRaycastManager roomRays;
+        private readonly List<ARRaycastHit> sightHits = new List<ARRaycastHit>();
+
+        // Check only candidate interactions. The GPU depth cut does not affect UI hit testing.
+        public bool DepthBlocks(Vector3 target)
+        {
+            if (!roomRays || !roomRays.isActiveAndEnabled || !arCamera ||
+                ARSession.state != ARSessionState.SessionTracking) return false;
+            Vector3 pixel = arCamera.WorldToScreenPoint(target);
+            if (pixel.z <= 0 || !arCamera.pixelRect.Contains((Vector2)pixel)) return false;
+            if (!roomRays.Raycast((Vector2)pixel, sightHits, TrackableType.Depth)) return false;
+            return RoomVisibility.Foreground(sightHits[0].distance, Vector3.Distance(arCamera.transform.position, target));
+        }
         /// <summary>What this phone knows of the walls and things around it.</summary>
         public Func<RoomScan> Seen;
         private readonly Dictionary<RoomLayers.Tie, ARAnchor> anchors = new Dictionary<RoomLayers.Tie, ARAnchor>();
@@ -222,6 +236,7 @@ namespace ARPartyHorror
         public bool SetLocalRoom(string frame, Matrix4x4 arFromUnityRoom, float offMeters = 0.02f, float offDegrees = 0.5f)
         {
             if (!IsActive || !Solo || arCamera == null || gameLocation == null || !gameLocation.SetSessionFrame(frame)) return false;
+            if (LocalFrame != frame) Zones.Reset();
             LocalFrame = frameId = frame;
             ForgetTv();
             localRoomToAr = arFromUnityRoom;
@@ -291,8 +306,11 @@ namespace ARPartyHorror
             if (tvLink == null || !TvTracking || !tvLink.CanShow(client, LocalFrame, TrackingEpoch) ||
                 !tvBudget.Available(Time.realtimeSinceStartup)) return false;
             arFromTarget = Layers.Shown * tvLink.Placement;
-            return true;
+            return TvInSight(arFromTarget);
         }
+        private bool TvInSight(Matrix4x4 pose) => Zones.Current == 0 && arCamera != null &&
+            RoomVisibility.Clear(Zones, Seen?.Invoke(), arCamera.transform.position,
+                pose.MultiplyPoint3x4(Vector3.up * .05f));
         internal bool TrySeeTv(out Matrix4x4 pose, out int markerFrame, out long cameraFrame)
         {
             pose = Matrix4x4.identity;
@@ -341,10 +359,14 @@ namespace ARPartyHorror
             if (tracking)
             {
                 Vector3 eye = arCamera.transform.position;
+                RoomScan scan = Seen?.Invoke();
+                Zones.Tick(scan, eye);
+                RoomLayers.Tie lost = null;
                 foreach (KeyValuePair<RoomLayers.Tie, ARAnchor> pair in anchors)
                 {
                     ARAnchor anchor = pair.Value;
                     RoomLayers.Tie tie = pair.Key;
+                    if (!anchor || !anchor.enabled) lost = tie;
                     Matrix4x4 level = default;
                     tie.seen = anchor != null && !anchor.pending && anchor.trackingState == TrackingState.Tracking &&
                         TryLevel(anchor.transform.position, anchor.transform.rotation, out level);
@@ -352,12 +374,19 @@ namespace ARPartyHorror
                     tie.arAt = level.GetColumn(3);
                     tie.arTurn = Mathf.Atan2(level.m02, level.m22);
                 }
+                if (lost != null)
+                {
+                    if (anchors[lost]) Destroy(anchors[lost].gameObject);
+                    anchors.Remove(lost);
+                    Layers.Ties.Remove(lost);
+                }
                 Layers.Carry(eye, Time.unscaledDeltaTime);
                 if (Time.unscaledTime >= nextLayers)
                 {
                     nextLayers = Time.unscaledTime + 1f;
-                    if (Layers.Solve(Seen?.Invoke(), eye, 1f)) AlignmentUpdated?.Invoke(Layers.ArFromRoom, 1f);
-                    if (Layers.WantsTie(eye)) Anchor(eye, Quaternion.LookRotation(RoomWalk.Ahead(arCamera.transform)));
+                    if (Layers.Solve(scan, eye, 1f)) AlignmentUpdated?.Invoke(Layers.ArFromRoom, 1f);
+                    if (Layers.WantsTie(eye) || RoomVisibility.NeedsHub(Layers, Zones, eye))
+                        Anchor(eye, Quaternion.LookRotation(RoomWalk.Ahead(arCamera.transform)));
                 }
             }
             Matrix4x4 shown = Layers.Shown;
@@ -473,7 +502,8 @@ namespace ARPartyHorror
             // Real furniture and people hide what stands behind them. Phones without depth (or without people cut-outs, which
             // ARCore never has) ignore the request.
             var occlusion = cameraObject.AddComponent<AROcclusionManager>();
-            occlusion.requestedEnvironmentDepthMode = EnvironmentDepthMode.Medium;
+            occlusion.requestedEnvironmentDepthMode = EnvironmentDepthMode.Fastest;
+            occlusion.requestedOcclusionPreferenceMode = OcclusionPreferenceMode.PreferEnvironmentOcclusion;
             occlusion.requestedHumanStencilMode = HumanSegmentationStencilMode.Fastest;
             cameraObject.AddComponent<UnityEngine.SpatialTracking.TrackedPoseDriver>();
             var origin = rig.AddComponent<XROrigin>();
@@ -486,6 +516,8 @@ namespace ARPartyHorror
             session = rig.AddComponent<ARSession>();
             session.matchFrameRateRequested = false;
             rig.AddComponent<ARAnchorManager>();
+            roomRays = rig.AddComponent<ARRaycastManager>();
+            rig.AddComponent<ARPlaneManager>().requestedDetectionMode = PlaneDetectionMode.Horizontal | PlaneDetectionMode.Vertical;
             rig.AddComponent<ARInputManager>();   // starts the phone's motion feed; without it the camera never moves
             ARSession.stateChanged += OnTrackingStateChanged;
             Application.onBeforeRender -= OnBeforeRenderRecordPose;
@@ -601,7 +633,7 @@ namespace ARPartyHorror
         {
             RecordArCameraTransformPose();
             if (tvLink == null) return;
-            if (TvTracking && tvBudget.Available(Time.realtimeSinceStartup) &&
+            if (TvTracking && tvBudget.Available(Time.realtimeSinceStartup) && TvInSight(Layers.Shown * tvLink.Placement) &&
                 tvLink.TrySwarm(LocalFrame, TrackingEpoch, Time.realtimeSinceStartupAsDouble, out int seed, out float seconds, out int limit))
                 swarm.Show(arCamera, Layers.Shown * tvLink.Placement, Layers.Shown.m13, seed, seconds, limit);
             else swarm.Hide();
@@ -1382,6 +1414,7 @@ namespace ARPartyHorror
             loaderOwned = false;
             xrManager = null;
             trackerId = trackerToken = frameId = LocalFrame = null;
+            Zones.Reset();
             ForgetTv();
             localizing = sendingPose = false;
             seenCues.Clear();

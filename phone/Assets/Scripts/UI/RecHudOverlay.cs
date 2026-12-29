@@ -199,8 +199,8 @@ namespace ARPartyHorror.Haunt
             {
                 case "track":
                     _bannerSub.text = client.TrackingImmune
-                        ? "Immunity ON. Move slowly to relocalise."
-                        : "Actions paused. Immunity pending (" + client.SecondsSinceTrackingLost.ToString("0.0") + "s)";
+                        ? "Immunity ON. Slowly aim at a familiar floor or corner."
+                        : "Aim at the floor or a corner. Immunity pending (" + client.SecondsSinceTrackingLost.ToString("0.0") + "s)";
                     break;
                 case "host": _bannerSub.text = "Waiting for the host to reconnect."; break;
                 case "stop": _bannerSub.text = client.IsHost ? "Everyone stopped. Tap RESUME when it is safe." : "Everyone stopped. Host resumes."; break;

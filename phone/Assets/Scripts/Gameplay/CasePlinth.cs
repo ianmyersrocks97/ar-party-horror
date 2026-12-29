@@ -159,7 +159,7 @@ namespace ARPartyHorror.Haunt
             foreach (var feature in scan.features)
             {
                 if (feature.kind != FeatureKind.Tv && feature.kind != FeatureKind.Door &&
-                    feature.kind != FeatureKind.Doorway && feature.kind != FeatureKind.Cabinet) continue;
+                    feature.kind != FeatureKind.Doorway && feature.kind != FeatureKind.Cabinet && feature.kind != FeatureKind.Mirror) continue;
                 if (Flat(feature.centre - p).magnitude < feature.width * .5f + .8f) return false;
             }
             foreach (var wall in scan.walls)
@@ -186,11 +186,12 @@ namespace ARPartyHorror.Haunt
             return supported;
         }
 
-        static bool Overlaps(Vector3[] polygon, Vector3 p, Vector3 x, Vector3 n)
+        internal static bool Overlaps(Vector3[] polygon, Vector3 p, Vector3 x, Vector3 n,
+            float width = HalfWidth, float depth = HalfDepth)
         {
             if (Inside(polygon,p)) return true;
             for (int i = 0; i < polygon.Length; i++)
-                if (Cuts(polygon[i]-p, polygon[(i+1)%polygon.Length]-p, x, n)) return true;
+                if (Cuts(polygon[i]-p, polygon[(i+1)%polygon.Length]-p, x, n, width, depth)) return true;
             return false;
         }
 
@@ -198,16 +199,17 @@ namespace ARPartyHorror.Haunt
 
         // Separating axes of a segment and our oriented base, including an
         // endpoint inside the footprint and walls that are still settling.
-        static bool Cuts(Vector3 a, Vector3 b, Vector3 x, Vector3 n)
+        internal static bool Cuts(Vector3 a, Vector3 b, Vector3 x, Vector3 n,
+            float width = HalfWidth, float depth = HalfDepth)
         {
             Vector3 m = (a+b)*.5f, h = (b-a)*.5f;
             float mx = Vector3.Dot(m,x), my = Vector3.Dot(m,n);
             float hx = Vector3.Dot(h,x), hy = Vector3.Dot(h,n);
-            return Mathf.Abs(mx) <= HalfWidth + Mathf.Abs(hx) && Mathf.Abs(my) <= HalfDepth + Mathf.Abs(hy) &&
-                Mathf.Abs(mx*hy-my*hx) <= HalfWidth*Mathf.Abs(hy) + HalfDepth*Mathf.Abs(hx);
+            return Mathf.Abs(mx) <= width + Mathf.Abs(hx) && Mathf.Abs(my) <= depth + Mathf.Abs(hy) &&
+                Mathf.Abs(mx*hy-my*hx) <= width*Mathf.Abs(hy) + depth*Mathf.Abs(hx);
         }
 
-        static bool Inside(Vector3[] polygon, Vector3 p)
+        internal static bool Inside(Vector3[] polygon, Vector3 p)
         {
             bool odd = false;
             for (int i = 0, j = polygon.Length - 1; i < polygon.Length; j = i++)

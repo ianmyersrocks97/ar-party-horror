@@ -288,11 +288,19 @@ namespace ARPartyHorror.Haunt
     {
         /// <summary>May hang at any place of the room: it is opened by whoever stands before it.</summary>
         public bool Loot;
+        public bool Pinned;
         private const float NearPlace = 1.5f, LookAgainSeconds = 1f, MovedMeters = 0.6f;
         private WallMount mount;
         private PlaySpot spot;
         private Vector3 around, asked;
         private float nextLook;
+        private float nextStand;
+        private Vector3 lastRequest, standPoint, standNormal;
+        public bool SpaceAvailable { get; private set; }
+        public bool RoomVisible { get; private set; }
+        public bool Reachable => RoomVisible && Cabinet && Cabinet.gameObject.activeInHierarchy &&
+            (!Eye || Vector3.Dot(Eye.transform.position - Cabinet.transform.position, Cabinet.transform.forward) > 0f);
+        public static RoomLocationTracker Tracker;
 
         public string Slug { get; private set; }
         public WallCabinet Cabinet { get; private set; }
@@ -321,8 +329,8 @@ namespace ARPartyHorror.Haunt
         {
             if (Cabinet == null) Cabinet = WallCabinet.Make(transform, Slug);
             // The PC said where in this room a cabinet has a place. The nearest of those, and it stays there.
-            if (spot != null && (!PlaySpace.On || (asked - floor).sqrMagnitude > MovedMeters * MovedMeters)) Let();
-            if (spot == null && PlaySpace.On && (spot = PlaySpace.TakeItem(floor, this, Loot ? float.MaxValue : NearPlace)) != null)
+            if (spot != null && (!PlaySpace.On || !PlaySpace.Items.Contains(spot) || (asked - floor).sqrMagnitude > MovedMeters * MovedMeters)) Let();
+            if (!Pinned && spot == null && PlaySpace.On && (spot = PlaySpace.TakeItem(floor, this, Loot ? float.MaxValue : NearPlace)) != null)
             {
                 WallMounts.Release(mount);
                 mount = null;
@@ -331,14 +339,21 @@ namespace ARPartyHorror.Haunt
             }
             if (spot != null)
             {
-                floor = new Vector3(spot.at.x, floor.y, spot.at.z) + spot.inward * 0.4f;
-                aside = floor - spot.inward * (spot.wall ? 0.08f : 0.23f);   // its back against the wall
+                floor = spot.at + spot.inward * .4f;
+                // Wall spots lie on the wall, floor spots are half a cabinet deep into the room.
+                aside = spot.at + spot.inward * (WallCabinet.Deep * (spot.wall ? 1f : .5f) + WallMounts.Clearance);
+            }
+            if (!Pinned && Tracker && Tracker.LocalFrame != null)
+            {
+                Vector3 delta = RoomVisibility.LocalPoint(Tracker.Layers, Tracker.Zones, aside) - aside;
+                aside += delta;
+                floor += delta;
             }
             if (mount != null && (around - floor).sqrMagnitude > MovedMeters * MovedMeters) Let();   // another place, or the room was corrected
-            if (mount == null && Time.unscaledTime >= nextLook)
+            if (mount == null && (spot == null || spot.wall) && Time.unscaledTime >= nextLook)
             {
                 nextLook = Time.unscaledTime + LookAgainSeconds;
-                if (WallMounts.TryTake(floor, WallCabinet.Half + Vector2.one * 0.04f, out mount, spot != null ? 1f : WallMounts.MaxMeters)) around = floor;
+                if (WallMounts.TryTake(floor, WallCabinet.Half + Vector2.one * 0.04f, out mount, spot != null ? 1f : WallMounts.MaxMeters, Cabinet)) around = floor;
             }
             Camera camera = Eye != null ? Eye : Camera.main;
             Vector3 eye = camera != null ? camera.transform.position : aside + new Vector3(0f, 1.4f, -1f);
@@ -346,7 +361,29 @@ namespace ARPartyHorror.Haunt
             if (mount != null) WallMounts.Follow(mount, dt);
             // On the floor it turns to the player once, and then stands still like furniture.
             Vector3 front = spot != null ? spot.inward : mount == null && Cabinet.Placed ? Cabinet.transform.forward : eye - aside;
+            // The tutorial provider already chose and pinned each lesson target.
+            if (Pinned || mount != null)
+            {
+                SpaceAvailable = true;
+                nextStand = 0f;
+            }
+            else if (!Tracker || Time.unscaledTime >= nextStand || (lastRequest - aside).sqrMagnitude > .0025f)
+            {
+                // A crowded room may need fifteen footprint tests per cabinet. Stagger those
+                // checks over five updates per second. Door changes and taps still gate every frame.
+                nextStand = Time.unscaledTime + .16f + (GetInstanceID() & 7) * .005f;
+                lastRequest = aside;
+                SpaceAvailable = WallMounts.TryStand(floor, ref aside, ref front, Cabinet);
+                standPoint = aside;
+                standNormal = front;
+            }
+            else { aside = standPoint; front = standNormal; }
             Cabinet.Hang(mount, aside, front);
+            Vector3 face = Cabinet.transform.position + Cabinet.transform.forward * .04f;
+            RoomVisible = SpaceAvailable && (!Eye || ((mount == null || Vector3.Dot(eye - mount.at, mount.inward) > 0f) &&
+                RoomVisibility.Clear(Tracker ? Tracker.Zones : null, WallMounts.Room, eye, face)));
+            if (Cabinet.gameObject.activeSelf != RoomVisible) Cabinet.gameObject.SetActive(RoomVisible);
+            if (!RoomVisible) return;
             Cabinet.Step(eye, camera != null ? camera.transform.forward : Vector3.forward, dt);
         }
 
@@ -359,9 +396,10 @@ namespace ARPartyHorror.Haunt
             if (spot != null && ReferenceEquals(spot.owner, this)) spot.owner = null;
             mount = null;
             spot = null;
+            nextStand = 0f;
             nextLook = 0f;
         }
 
-        private void OnDisable() { Let(); }
+        private void OnDisable() { RoomVisible = false; Let(); }
     }
 }

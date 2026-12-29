@@ -163,6 +163,7 @@ namespace ARPartyHorror.Haunt
                 TextMesh words = taken[i];
                 if (words == null) { prompts.Remove(words); quietPeers.Remove(words); taken.RemoveAt(i); continue; }
                 if (!words.gameObject.activeInHierarchy || string.IsNullOrWhiteSpace(words.text) || !words.GetComponent<MeshRenderer>().enabled) continue;
+                if (words.TryGetComponent(out ThingBody prop) && prop.Cabinet && !prop.RoomVisible) continue;
                 Vector3 at = words.transform.position;
                 names.Add(new Name
                 {

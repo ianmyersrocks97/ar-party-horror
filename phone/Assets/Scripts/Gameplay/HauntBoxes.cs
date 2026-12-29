@@ -22,6 +22,8 @@ namespace ARPartyHorror.Haunt
             public ThingBody body;
             public TextMesh label;
             public float nextAsk;
+            public float nextDepth;
+            public bool blocked;
             public bool looked;
         }
 
@@ -61,14 +63,18 @@ namespace ARPartyHorror.Haunt
             bool tapped = Tapped(camera, out Ray tap);
             foreach (Box box in boxes.Values)
             {
-                if (!locate(box.state.nodeId, out Vector3 floor)) continue;
+                if (!locate(box.state.nodeId, out Vector3 floor))
+                {
+                    if (box.body) box.body.gameObject.SetActive(false);
+                    continue;
+                }
                 crowd.TryGetValue(box.state.nodeId, out int n);
                 crowd[box.state.nodeId] = n + 1;
                 if (box.body == null) Make(box, parent);
                 if (!box.body.gameObject.activeSelf) box.body.gameObject.SetActive(true);
-                Step(box, floor, beside(floor, n), eye);
+                Step(box, floor, beside(floor, n), eye, tapped);
                 WallCabinet cabinet = box.body.Cabinet;
-                if (MonsterBody.Paused) continue;
+                if (!box.body.Reachable || box.blocked || MonsterBody.Paused || client.ActionsPaused) continue;
                 if (box.state.Shut)
                 {
                     if (!cabinet.Faced || Time.unscaledTime < box.nextAsk) continue;
@@ -91,10 +97,30 @@ namespace ARPartyHorror.Haunt
             if (bag != null) bag.Take(best.inside.id);
         }
 
-        private static void Step(Box box, Vector3 floor, Vector3 aside, Vector3 eye)
+        private static void Step(Box box, Vector3 floor, Vector3 aside, Vector3 eye, bool tapped)
         {
             box.body.Hang(floor, aside);
             WallCabinet cabinet = box.body.Cabinet;
+            if (!box.body.Reachable || !ThingBody.Tracker || (!cabinet.Faced && !cabinet.Shows))
+            {
+                box.nextDepth = 0f;
+                box.blocked = false;
+            }
+            else if (tapped || Time.unscaledTime >= box.nextDepth)
+            {
+                box.nextDepth = Time.unscaledTime + .2f;
+                box.blocked = ThingBody.Tracker.DepthBlocks(cabinet.transform.position);
+            }
+            if (box.body.Reachable && (cabinet.Shows || cabinet.Faced) && cabinet.BehindCabinet(eye))
+            {
+                box.blocked = true;
+                box.nextDepth = 0f;
+            }
+            if (!box.body.Reachable || box.blocked)
+            {
+                if (box.label.text.Length != 0) box.label.text = "";
+                return;
+            }
             cabinet.Put(box.inside != null ? Things.SlugOf(box.inside.typeId) : null);
             cabinet.Locked = box.state.Shut;
             cabinet.Searched = box.state.state == "LOOTED" || box.state.state == "EMPTY";

@@ -251,6 +251,7 @@ namespace ARPartyHorror.Haunt
             MonsterBody.Walls = Memory.Scan.walls;
             WallMounts.Room = Memory.Scan;
             ThingBody.Eye = next;
+            ThingBody.Tracker = next ? tracker : null;
             if (cam == null)
             {
                 if (Eyes != null) Eyes.UseCamera(null, null);

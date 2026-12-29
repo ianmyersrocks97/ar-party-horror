@@ -24,7 +24,7 @@ namespace ARPartyHorror.Haunt
         public static void Release(WallMount mount) { Taken.Remove(mount); }
 
         /// <summary>The nearest free wall to a place on the floor. The place is floor somebody walked on, so it is surely inside.</summary>
-        public static bool TryTake(Vector3 floor, Vector2 half, out WallMount mount, float most = MaxMeters)
+        public static bool TryTake(Vector3 floor, Vector2 half, out WallMount mount, float most = MaxMeters, WallCabinet owner = null)
         {
             mount = null;
             if (Room == null) return false;
@@ -48,7 +48,9 @@ namespace ARPartyHorror.Haunt
                     float away = (here - Flat(floor)).magnitude;
                     if (away >= best) continue;
                     here.y = y;
-                    if (!Free(here, n, half) || !RoomMemory.Bare(Room, here, n, half + Vector2.one * Gap)) continue;
+                    if (ThingBody.Tracker && ThingBody.Tracker.Zones.InDoor(here)) continue;
+                    if (!Free(here, n, half) || WallCabinet.Near(here, .68f, owner) ||
+                        !RoomMemory.Bare(Room, here, n, half + Vector2.one * Gap)) continue;
                     // On the far side of another wall is another room.
                     Vector3 front = here + n * 0.3f;
                     if ((WallGuard.Pull(Room.walls, floor, front, 0.05f) - front).sqrMagnitude > 0.01f) continue;
@@ -70,8 +72,10 @@ namespace ARPartyHorror.Haunt
             if (Room == null) return;
             foreach (WallPanel wall in Room.walls)
             {
-                if (wall.fresh || wall.inward == Vector3.zero) continue;
-                Vector3 n = Vector3.Dot(wall.inward, mount.inward) < 0f ? -wall.inward : wall.inward;
+                if (wall.fresh || Flat(wall.b - wall.a).sqrMagnitude < LeastWall * LeastWall) continue;
+                Vector3 n = Vector3.Cross(Flat(wall.b - wall.a), Vector3.up).normalized;
+                if (Vector3.Dot(n, mount.inward) < 0f) n = -n;
+                if (wall.inward != Vector3.zero && Vector3.Dot(n, wall.inward) <= 0f) continue;
                 float off = Vector3.Dot(Flat(wall.a - mount.at), n), length = Flat(wall.b - wall.a).magnitude;
                 float part = Vector3.Dot(Flat(mount.at - wall.a), Flat(wall.b - wall.a) / length);
                 if (Vector3.Dot(n, mount.inward) < 0.94f || Mathf.Abs(off) > 0.3f || part < -0.3f || part > length + 0.3f) continue;
@@ -101,6 +105,87 @@ namespace ARPartyHorror.Haunt
         }
 
         private static Vector3 Flat(Vector3 v) => new Vector3(v.x, 0f, v.z);
+
+        // The pivot is at the cabinet opening. Its back is Deep behind that point,
+        // regardless of yaw. The trim extends 3 cm to each side and 5.5 cm forward.
+        public const float Clearance = .02f;
+        const float Setback = WallCabinet.Deep + Clearance;
+
+        /// <summary>Keep a floor cabinet on the walked side of the wall, looking into the room.</summary>
+        public static bool TryStand(Vector3 inside, ref Vector3 pivot, ref Vector3 front, WallCabinet owner = null)
+        {
+            front = Flat(front).normalized;
+            if (front == Vector3.zero) front = Vector3.forward;
+            var scan = Room;
+            float nearest = .22f;
+            Vector3 wanted = pivot, normal = front;
+            if (scan != null)
+            {
+                foreach (var wall in scan.walls)
+                {
+                    if (wall.fresh || !Side(wall, inside, out Vector3 n, out _) || Vector3.Dot(n, front) < .7f) continue;
+                    Vector3 tangent = Flat(wall.b - wall.a);
+                    float length = tangent.magnitude;
+                    if (length < LeastWall) continue;
+                    float along = Vector3.Dot(pivot - wall.a, tangent / length);
+                    if (along < .3f || length - along < .3f) continue;
+                    float shift = Setback - Vector3.Dot(pivot - wall.a, n);
+                    if (Mathf.Abs(shift) >= nearest) continue;
+                    Vector3 face = pivot + n * shift;
+                    float height = face.y + WallCabinet.StandHeight;
+                    if (wall.top > wall.bottom && (wall.top < height - .32f || wall.bottom > height + .32f)) continue;
+                    nearest = Mathf.Abs(shift);
+                    wanted = face;
+                    normal = n;
+                }
+            }
+            Vector3 right = Vector3.Cross(Vector3.up, normal);
+            // Along the wall first, then farther into the room. Host interaction
+            // nodes stay where they are. Never move a box through a divider.
+            for (int row = 0; row < 3; row++)
+            for (int i = 0; i < 5; i++)
+            {
+                float across = i == 0 ? 0 : (i < 3 ? .35f : .76f) * (i % 2 == 1 ? 1 : -1);
+                Vector3 at = wanted + right * across + normal * (row == 0 ? 0f : row == 1 ? .36f : .76f);
+                if (WallCabinet.Near(at, .72f, owner)) continue;
+                if (scan != null && !StandFits(scan, inside, right, normal, ref at)) continue;
+                pivot = at;
+                front = normal;
+                return true;
+            }
+            return false;
+        }
+
+        static bool StandFits(RoomScan scan, Vector3 inside, Vector3 right, Vector3 n, ref Vector3 pivot)
+        {
+            Vector3 centre = pivot - n * .1225f;
+            if (ThingBody.Tracker && ThingBody.Tracker.Zones.InDoor(centre)) return false;
+            // Reject the far side of an intervening wall, even if there is enough space there.
+            if ((WallGuard.Pull(scan.walls, inside, centre, 0f) - centre).sqrMagnitude > .0001f) return false;
+            foreach (var wall in scan.walls)
+                if (CasePlinth.Cuts(wall.a - centre, wall.b - centre, right, n, .28f, .188f)) return false;
+            foreach (var top in scan.tops)
+                if (CasePlinth.Overlaps(top, centre, right, n, .28f, .188f)) return false;
+            foreach (var low in scan.lowObstacles)
+                if (CasePlinth.Overlaps(low, centre, right, n, .28f, .188f)) return false;
+            foreach (var door in scan.doors)
+                if (Flat(centre - door.centre).magnitude < door.width * .5f + .35f) return false;
+            if (!RoomMemory.Bare(scan, centre + Vector3.up * WallCabinet.StandHeight, n, new Vector2(.32f, .36f))) return false;
+
+            // Use one local floor patch under all four feet. A distant lower floor,
+            // a tabletop or an incomplete scan must not drag the cabinet vertically.
+            if (!scan.hasFloor) return true;
+            Vector3 side = right * .22f, back = pivot - n * (WallCabinet.Deep - .01f);
+            float y = float.NegativeInfinity;
+            foreach (var floor in scan.floors)
+            {
+                if (floor.Length < 3 || Mathf.Abs(floor[0].y - scan.floorY) > .15f || floor[0].y <= y) continue;
+                if (CasePlinth.Inside(floor, pivot - side) && CasePlinth.Inside(floor, pivot + side) &&
+                    CasePlinth.Inside(floor, back - side) && CasePlinth.Inside(floor, back + side)) y = floor[0].y;
+            }
+            if (!float.IsNegativeInfinity(y)) pivot.y = y;
+            return true;
+        }
 
         private static readonly int At = Shader.PropertyToID("_WallAt"), N = Shader.PropertyToID("_WallN"),
             X = Shader.PropertyToID("_WallX"), Y = Shader.PropertyToID("_WallY");
@@ -153,11 +238,11 @@ namespace ARPartyHorror.Haunt
         // Some cabinets stand on feet away from their designated wall or play spot.
         static readonly List<WallCabinet> Active = new List<WallCabinet>();
 
-        internal static bool Near(Vector3 point, float distance)
+        internal static bool Near(Vector3 point, float distance, WallCabinet except = null)
         {
             foreach (var cabinet in Active)
             {
-                if (!cabinet || !cabinet.isActiveAndEnabled) continue;
+                if (!cabinet || cabinet == except || !cabinet.isActiveAndEnabled) continue;
                 var delta = cabinet.transform.position - point;
                 delta.y = 0f;
                 if (delta.sqrMagnitude < distance * distance) return true;
@@ -165,6 +250,21 @@ namespace ARPartyHorror.Haunt
             return false;
         }
         public float Opened => open;
+        // HUD text can be drawn over another cabinet even when the depth buffer hides the item.
+        public bool BehindCabinet(Vector3 eye)
+        {
+            Vector3 ray = transform.position - eye;
+            foreach (var other in Active)
+            {
+                if (!other || other == this || !other.isActiveAndEnabled) continue;
+                Transform otherPose = other.transform;
+                Vector3 from = otherPose.InverseTransformPoint(eye);
+                Vector3 dir = otherPose.InverseTransformDirection(ray);
+                var solid = new Bounds(Vector3.back * (Deep * .5f), new Vector3(.54f, .62f, Deep));
+                if (solid.IntersectRay(new Ray(from, dir), out float hit) && hit < ray.magnitude) return true;
+            }
+            return false;
+        }
         public Vector3 ItemAt => model != null ? model.position : transform.TransformPoint(0f, 0f, -Deep * 0.48f);
         public Vector3 Top => transform.position + Vector3.up * (Half.y + 0.1f) + transform.forward * 0.08f;
 
@@ -311,7 +411,8 @@ namespace ARPartyHorror.Haunt
         {
             if (wood == null) return;
             float away = Vector3.ProjectOnPlane(eye - transform.position, Vector3.up).magnitude;
-            Faced = away < OpenMeters && Vector3.Angle(forward, transform.position - eye) < 35f;
+            Faced = away < OpenMeters && Vector3.Dot(eye - transform.position, transform.forward) > 0f &&
+                Vector3.Angle(forward, transform.position - eye) < 35f;
             bool wanted = Locked ? false : Searched || (open > 0f ? away < OpenMeters + 0.8f : Faced);
             open = Mathf.MoveTowards(open, wanted ? 1f : 0f, dt / 1.4f);
             if (wanted && !heard) HauntSounds.Play("creak", 0.6f, transform.position);

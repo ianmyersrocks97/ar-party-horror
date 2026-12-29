@@ -150,6 +150,7 @@ namespace ARPartyHorror.Haunt
         public void Draw(RoomScan scan, Camera camera, Vector3? avoid, Vector3? actor, bool animate)
         {
             if (!mesh || !material || !place.Locate(scan, camera.transform.position, out var at, out var n, avoid)) return;
+            if (!RoomVisibility.Clear(ThingBody.Tracker ? ThingBody.Tracker.Zones : null, scan, camera.transform.position, at + Vector3.up * .4f)) return;
             if (actor.HasValue && (actor.Value-at).sqrMagnitude < .81f) return;
             var basis = Matrix4x4.TRS(at,Quaternion.LookRotation(-n),Vector3.one);
             Graphics.DrawMesh(mesh,basis,material,2,camera,0,null,ShadowCastingMode.Off,false,null,LightProbeUsage.Off,null);

@@ -22,6 +22,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             item.Title = title;
             item.transform.position = feet + Vector3.up * Height;
             item.body = item.gameObject.AddComponent<ThingBody>();
+            item.body.Pinned = true;
             item.body.Show(slug);
             var words = new GameObject("Label");
             words.transform.SetParent(item.transform, false);
@@ -41,6 +42,7 @@ namespace ARPartyHorror.Haunt.Tutorial
         {
             Vector3 feet = transform.position - Vector3.up * Height;
             body.Place(feet, feet);
+            if (!body.RoomVisible) { label.text = ""; return; }
             label.transform.position = body.Cabinet.Top;
             string words = wanted ? Title.ToUpperInvariant() : "NOT YET AUTHORIZED";
             if (label.text != words) label.text = words;
@@ -50,9 +52,9 @@ namespace ARPartyHorror.Haunt.Tutorial
         }
 
         public float Metres(Vector3 eye) => new Vector2(eye.x - Centre.x, eye.z - Centre.z).magnitude;
-        public bool WalkedInto(Vector3 eye) => Metres(eye) < WalkMeters;
+        public bool WalkedInto(Vector3 eye) => body.RoomVisible && Metres(eye) < WalkMeters;
         public bool TappedBy(Ray tap) =>
-            Vector3.Distance(tap.origin, Centre) < TapMeters && Vector3.Angle(tap.direction, Centre - tap.origin) < TapDegrees;
+            body.Reachable && Vector3.Distance(tap.origin, Centre) < TapMeters && Vector3.Angle(tap.direction, Centre - tap.origin) < TapDegrees;
 
         /// <summary>A wall turned up where it stands.</summary>
         public void KeepIn(RoomScan scan, Vector3 inside)

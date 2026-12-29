@@ -258,7 +258,11 @@ namespace ARPartyHorror.Haunt
             crowd.Clear();
             foreach (PropSighting prop in props)
             {
-                if (!TryLocate(prop.nodeId, out Vector3 floor)) continue;
+                if (!TryLocate(prop.nodeId, out Vector3 floor))
+                {
+                    if (propBodies.TryGetValue(prop.id, out var stale) && stale) stale.gameObject.SetActive(false);
+                    continue;
+                }
                 crowd.TryGetValue(prop.nodeId, out int n);
                 crowd[prop.nodeId] = n + 1;
                 if (!propBodies.TryGetValue(prop.id, out ThingBody body))

@@ -9,7 +9,10 @@ namespace ARPartyHorror.Haunt
     /// </summary>
     public static class MirrorHeadLogic
     {
-        public const float MaxMeters = 2.6f, MinMeters = 0.45f, MaxAngleDegrees = 42f;
+        public const float MaxMeters = 2.6f, MinMeters = .75f, MaxAngleDegrees = 24f;
+
+        public static bool Usable(RoomFeature f) => f != null && f.Sure && !f.partial &&
+            f.kind == FeatureKind.Mirror && f.width >= .36f && f.height >= .44f;
 
         /// <summary>Reflects the player's viewing direction across the mirror plane so the mirror head looks back out of the glass.</summary>
         public static Vector3 ReflectedLook(Vector3 cameraForward, Vector3 mirrorInward, Vector3 mirrorCentre, Vector3 eye)
@@ -42,8 +45,7 @@ namespace ARPartyHorror.Haunt
     }
 
     /// <summary>
-    /// When the player walks up to a real OWLv2-detected Mirror (or reflective Window), renders an extra-large (1.65x) 3D
-    /// bobbling version of their own selfie-painted head embedded behind the glass, looking in their general direction.
+    /// During a round a sustained look into a confirmed mirror can reveal the player's selfie behind the glass.
     /// At low Sanity or during scares, its gaze lags behind, its eyes darken, and a pale horror silhouette rises behind it.
     /// </summary>
     public sealed class MirrorSelfHead : MonoBehaviour
@@ -62,6 +64,7 @@ namespace ARPartyHorror.Haunt
         private BagState cachedBag;
         private float nextSelfieCheck, dwellSeconds, lurkerRise;
         private bool showing;
+        private RoomFeature watching;
 
         public bool Showing => showing;
 
@@ -95,7 +98,8 @@ namespace ARPartyHorror.Haunt
             Camera cam = tracker != null ? tracker.TrackedCamera : null;
             MinotaurView view = client != null ? client.View : null;
             bool paused = client != null && (client.Stopped || client.HostPaused || client.ActionsPaused);
-            if (cam == null || room == null || card == null || paused)
+            if (cam == null || room == null || card == null || !RoomHauntLogic.Allowed(view, paused) ||
+                (mixer != null && mixer.KidMode))
             {
                 Hide();
                 return;
@@ -107,7 +111,7 @@ namespace ARPartyHorror.Haunt
             }
 
             Vector3 eye = cam.transform.position, forward = cam.transform.forward;
-            RoomFeature mirror = FindMirror(eye, forward);
+            RoomFeature mirror = localSelfie ? FindMirror(eye, forward) : null;
             if (mirror == null)
             {
                 Hide();
@@ -115,9 +119,11 @@ namespace ARPartyHorror.Haunt
             }
 
             float dt = Mathf.Min(Time.deltaTime, 0.1f);
+            if (watching != mirror) { Hide(); watching = mirror; }
             dwellSeconds += dt;
+            if (dwellSeconds < .8f) return;
             EnsureHead();
-            head.Configure(card.Look, localSelfie, BobbleHead.MirrorScale, mirroredForSelf: true);
+            head.Configure(card.Look, localSelfie, 1f, mirroredForSelf: true);
             if (!head.gameObject.activeSelf) head.gameObject.SetActive(true);
             showing = true;
 
@@ -157,15 +163,14 @@ namespace ARPartyHorror.Haunt
             float bestScore = float.MaxValue;
             foreach (RoomFeature f in room.Memory.Scan.features)
             {
-                if (!f.Sure || (f.kind != FeatureKind.Mirror && f.kind != FeatureKind.Window)) continue;
+                if (!MirrorHeadLogic.Usable(f)) continue;
                 float dist = Vector3.Distance(eye, f.centre);
                 if (dist < MirrorHeadLogic.MinMeters || dist > MirrorHeadLogic.MaxMeters) continue;
                 if (Vector3.Dot(eye - f.centre, f.inward) < 0.25f) continue;
                 float angle = Vector3.Angle(forward, f.centre - eye);
                 if (angle > MirrorHeadLogic.MaxAngleDegrees) continue;
-                // Prefer real Mirrors over Windows.
-                float score = dist + (f.kind == FeatureKind.Mirror ? 0f : 1.5f);
-                if (score < bestScore) { bestScore = score; best = f; }
+                if (!RoomVisibility.Clear(tracker.Zones, room.Memory.Scan, eye, f.centre + f.inward * .05f)) continue;
+                if (dist < bestScore) { bestScore = dist; best = f; }
             }
             return best;
         }
@@ -199,6 +204,7 @@ namespace ARPartyHorror.Haunt
         private void Hide()
         {
             showing = false;
+            watching = null;
             dwellSeconds = 0f;
             lurkerRise = 0f;
             if (head != null && head.gameObject.activeSelf) head.gameObject.SetActive(false);

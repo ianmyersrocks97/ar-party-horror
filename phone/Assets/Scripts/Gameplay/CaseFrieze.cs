@@ -60,6 +60,7 @@ namespace ARPartyHorror.Haunt
                 if (mounted) WallMounts.Cut(material, point, normal);
             }
             if (!mounted || !Visible(scan, eye, point, normal) ||
+                !RoomVisibility.Clear(ThingBody.Tracker ? ThingBody.Tracker.Zones : null, scan, eye, point + normal * .04f) ||
                 surface && (surface.position - point).sqrMagnitude < 1.44f) return;
             var basis = Matrix4x4.TRS(point + normal * .008f, Quaternion.LookRotation(-normal), Vector3.one);
             Graphics.DrawMesh(mesh, basis, material, 2, cam, 0, null, ShadowCastingMode.Off, false, null, LightProbeUsage.Off, null);

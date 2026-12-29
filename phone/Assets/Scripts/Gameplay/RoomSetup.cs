@@ -110,6 +110,13 @@ namespace ARPartyHorror.Haunt
             Violet = new Color(0.36f, 0.22f, 0.56f), Green = new Color(0.1f, 0.45f, 0.25f), Faint = new Color(0.27f, 0.3f, 0.36f);
 
         private readonly RoomWalk walk = new RoomWalk();
+        // The host can decline a new scan. Keep edits separate until it accepts the floor.
+        private readonly RoomZones draft = new RoomZones();
+        private RoomZones Zones => step == Step.Walking ? draft : tracker.Zones;
+        private GameObject zoneStrip;
+        private Button nextZone, addDoor, undoDoor;
+        private Text zoneLabel, zoneHint;
+        private float noticeUntil;
         private readonly RoomScan seen = new RoomScan();
         private readonly OthersAway others = new OthersAway();
         private MinotaurClient client;
@@ -481,6 +488,7 @@ namespace ARPartyHorror.Haunt
                 if (step == Step.Walking)
                 {
                     walk.Step(cam.transform.position);
+                    draft.Tick(seen, cam.transform.position);
                     if (seen.hasFloor) walk.Floor(seen.floorY);
                 }
             }
@@ -489,6 +497,18 @@ namespace ARPartyHorror.Haunt
             if (step == Step.Ready && !LinedUp) step = Step.Doorway;
             if (step != Step.Ready) ShowPage(false);
             bool door = step == Step.Doorway, inside = step == Step.Ready;
+            Show(zoneStrip, (inside || step == Step.Walking) && problem == null);
+            if (zoneStrip.activeSelf)
+            {
+                RoomZones zones = Zones;
+                bool editing = ready && !client.Stopped && !client.HostPaused && (step == Step.Walking || tracker.HasAlignment);
+                addDoor.interactable = editing && zones.Count < RoomZones.MaxRooms;
+                nextZone.interactable = undoDoor.interactable = editing && zones.Count > 1;
+                Set(zoneLabel, zones.Current == 0 ? "TV ROOM" : "ROOM " + zones.Current);
+                if (Time.unscaledTime >= noticeUntil)
+                    Set(zoneHint, zones.Count == 1 ? "More rooms? Stand in a doorway facing the next room." :
+                        "Walk through a marked door or tap the room name to switch.");
+            }
             Set(title, inside ? "You are in the room" : joining ? "Join the room" : door ? "Scan the room: 1 of 2" : "Scan the room: 2 of 2");
             Set(words, problem ?? (inside
                 ? "If you scanned, aim at the calibrated TV mark. Or show your phone mark to a friend."
@@ -536,7 +556,7 @@ namespace ARPartyHorror.Haunt
                 if (cam == null || !provider.Tracking) return;
                 walk.Begin(cam.transform.position, RoomWalk.Ahead(cam.transform), TutorialRoom.Floor(seen, cam.transform.position));
                 walkedWith = cam;
-                if (!joining) { step = Step.Walking; return; }
+                if (!joining) { draft.Reset(); noticeUntil = 0f; step = Step.Walking; return; }
                 LineUp(poses.ActivePackage?.frameId, null);
             }
             else if (step == Step.Walking)
@@ -556,7 +576,12 @@ namespace ARPartyHorror.Haunt
         private void LineUp(string frame, string why, bool small = false)
         {
             if (!Open) return;
-            if (frame != null && (joining ? tracker.SetLocalRoom(frame, walk.ArFromRoom, 0.3f, 8f) : tracker.SetLocalRoom(frame, walk.ArFromRoom))) { Close(false); return; }
+            if (frame != null && (joining ? tracker.SetLocalRoom(frame, walk.ArFromRoom, 0.3f, 8f) : tracker.SetLocalRoom(frame, walk.ArFromRoom)))
+            {
+                if (!joining && walkedWith != null && walkedWith == tracker.TrackedCamera) tracker.Zones.CopyFrom(draft);
+                Close(false);
+                return;
+            }
             step = joining ? Step.Doorway : Step.Walking;
             tooSmall = small;
             trouble = (why ?? "The camera lost the room.") + (small ? " Walk more of the floor, or play small." : " Tap again.");
@@ -589,6 +614,40 @@ namespace ARPartyHorror.Haunt
         private static void Show(GameObject thing, bool on) { if (thing.activeSelf != on) thing.SetActive(on); }
         private static void Set(Text text, string value) { if (text.text != value) text.text = value; }
 
+        private void EditZone(Button action)
+        {
+            Camera cam = provider.Camera;
+            if (!action.interactable || !provider.Tracking || cam == null || Showing ||
+                client.Stopped || client.HostPaused || (step != Step.Walking && step != Step.Ready)) return;
+            RoomZones zones = Zones;
+            noticeUntil = 0f;
+            if (action == undoDoor) zones.Undo();
+            else if (action == nextZone) zones.SetCurrentRoom((zones.Current + 1) % zones.Count);
+            else
+            {
+                bool added = zones.AddDoor(seen, cam.transform.position, RoomWalk.Ahead(cam.transform));
+                Set(zoneHint, added ? "Door marked. Walk into the new room." : "Door already marked. Walk through to switch rooms.");
+                noticeUntil = Time.unscaledTime + 3f;
+            }
+        }
+
+        private void BuildZones(Font bold, Font plain)
+        {
+            var strip = new GameObject("Room zones").AddComponent<Image>();
+            strip.transform.SetParent(sheet.transform, false);
+            strip.color = Paper;
+            B4Ui.Anchor(strip.rectTransform, 0f, 1.015f, 1f, 1.30f);
+            zoneStrip = strip.gameObject;
+            zoneHint = B4Ui.MakeText(strip.transform, "Door instructions", "", 31, plain, TextAnchor.MiddleLeft, Ink);
+            PlayerCard.Fit(zoneHint, 18);
+            B4Ui.Anchor(zoneHint.rectTransform, .04f, .60f, .96f, .97f);
+            nextZone = Press(strip.transform, "TV ROOM", bold, Ink, Color.white, .04f, .08f, .34f, .58f, () => EditZone(nextZone));
+            zoneLabel = nextZone.GetComponentInChildren<Text>();
+            addDoor = Press(strip.transform, "ADD DOOR", bold, Violet, Color.white, .36f, .08f, .72f, .58f, () => EditZone(addDoor));
+            undoDoor = Press(strip.transform, "UNDO", plain, Faint, Color.white, .74f, .08f, .96f, .58f, () => EditZone(undoDoor));
+            Show(zoneStrip, false);
+        }
+
         private void Build()
         {
             var bold = Resources.Load<Font>("Badge/Roboto-Bold");
@@ -603,6 +662,7 @@ namespace ARPartyHorror.Haunt
             paper.color = Paper;
             B4Ui.Anchor(paper.rectTransform, 0.03f, 0.075f, 0.97f, 0.39f);
             sheet = paper.gameObject;
+            BuildZones(bold, plain);
             title = Write("Title", bold, 50, Ink, 0.82f, 0.97f);
             words = Write("Words", plain, 38, Ink, 0.52f, 0.81f);
             hint = Write("Hint", bold, 32, Faint, 0.38f, 0.51f);
