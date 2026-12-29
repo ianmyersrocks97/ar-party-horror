@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HAUNT · Room studies</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#101114;color:#e7e1cf;font:16px/1.5 system-ui}
+main{max-width:1050px;margin:auto;padding:clamp(16px,4vw,48px)}
+header,nav,.row{display:flex;align-items:center;justify-content:space-between;gap:12px}
+header,small,figcaption{font:600 12px/1.4 monospace;text-transform:uppercase;letter-spacing:.15em;color:#c7b28b}
+header{border-bottom:1px solid #605441;padding-bottom:15px}
+h1{font:normal clamp(35px,6vw,58px)/1.1 Georgia;margin:0}
+nav{margin:26px 0 0;flex-wrap:wrap}
+button,select{font:inherit;color:inherit;background:#1b1c1f;border:1px solid #585041;border-radius:4px;padding:9px 12px;cursor:pointer}
+button:hover,select:hover{border-color:#dab690}button:focus-visible,select:focus-visible{outline:2px solid #e8b77b}
+button{min-width:44px}p{color:#bab6aa;margin:.6em 0 1.4em}
+section{display:grid;grid-template-columns:1fr 1fr;gap:clamp(6px,2.5vw,26px)}
+figure{margin:0;min-width:0}figcaption{border-bottom:1px solid #383734;padding-bottom:8px}
+figure:last-child figcaption{color:#efac74}canvas{display:block;width:100%;height:auto}
+footer{border-top:1px solid #383734;margin-top:14px;padding-top:18px;font-size:14px}
+a{color:#e4cba4;text-underline-offset:3px}footer a{margin-right:12px}
+@media(max-width:560px){.row{width:100%}select{flex:1}header,figcaption{font-size:10px}main{padding:16px 10px}}
+</style>
+<main>
+<header><span>HAUNT &nbsp; / &nbsp; Room studies</span><span id="counter"></span></header>
+<nav aria-label="Select haunt">
+<h1 id="name"></h1>
+<div class="row">
+<button id="prev" aria-label="Previous haunt">←</button>
+<select id="select" aria-label="Haunt"></select>
+<button id="next" aria-label="Next haunt">→</button>
+</div>
+</nav>
+<p id="note" aria-live="polite">Loading Unity renders…</p>
+<section>
+<figure><figcaption>v45 · Original</figcaption><canvas width="300" height="240"></canvas><canvas width="300" height="180"></canvas></figure>
+<figure><figcaption>v46 · Weathered</figcaption><canvas width="300" height="240"></canvas><canvas width="300" height="180"></canvas></figure>
+</section>
+<footer>
+<a href="case-file-v46-sets.png">All floor sets</a>
+<a href="case-file-v46-art.png">All carvings</a>
+<a href="case-file-v46-bodycam.png">Bodycam close-up</a>
+<p>Unity editor renders. The v46 floor view turns 11° to show depth. The wall comparison uses the original v44 carvings carried into v45. Open the close-up for perspective and camera grading. Physical AR depth is absent.</p>
+</footer>
+</main>
+<script>
+const rooms=["minotaur","dracula","queen","talos","golem","drowned","clown","werewolf","cerberus","fairy","demon","troll","guardian","flood","brute","sage","llorona","leviathan","hunter","darkness","pharaoh","mech","hanged","kraken","shoggoth","camazotz","moult","star-spawn","lamp","deep-one","mimic","spitter","crimson-jack","scarecrow"], notes=[
+  "Teeth hung between snapped posts beneath the horns",
+  "A turned skull in a splintered casket with a failed barricade",
+  "A ruptured clutch tangled in containment lines",
+  "Bronze ribs peeling out of the forge",
+  "Thorns breaking through a clay armature",
+  "A salt-stiff net sagging between river pilings",
+  "A torn circus curtain beside a vacant chair",
+  "Claws breaking through roots and a cemetery fence",
+  "Three tooth collars hanging before a gate",
+  "Thorn trees closing around a pale fungal ring",
+  "A bank of spent tallow beneath the skull post",
+  "The bridge toll collected in teeth",
+  "Deteriorating standards flanking a shield",
+  "Slime draining from sheared water pipes",
+  "Ribs pushing up through a damaged grave",
+  "A stained hanging and wax spilling among books",
+  "A veil left on a riverside drying line",
+  "Two rows of jawbones closing around a drowned column",
+  "Cured hides stretched over a trophy rack",
+  "Wax pooling beneath a bank of burnt wicks",
+  "Oxidised bands and burial cloth beside the casket",
+  "Split hydraulics and a nest of stripped cables",
+  "The torn fibres of a severed cord above an empty chair",
+  "A shredded sail caught on a broken mast",
+  "Fungal stalks growing through a mass of tendrils",
+  "Hooked cave spires above a single lantern",
+  "Another shell emerging from the split husk",
+  "A thorn thicket curling toward suspended debris",
+  "A cord of teeth strung between candle banks",
+  "Waterlogged cloth giving way to a colony of fungi",
+  "Two severed cables ending in identical bone tips",
+  "An elbow pipe leaking into a patch of spores",
+  "Twisted roots growing across a sunken marker",
+  "A tooth line and torn cloth snagged over the harvest"
+];
+const label=s=>s==='llorona'?'La Llorona':s.replace(/(^|-)[a-z]/g,m=>m.toUpperCase()).replaceAll('-',' ');
+const byId=id=>document.getElementById(id);
+const menu=byId('select'),tiles=Array.from(document.querySelectorAll('canvas'));
+rooms.forEach((id,i)=>menu.add(new Option(label(id),i)));
+let current=rooms.indexOf(location.hash.slice(1));
+if(current<0) current=1;
+const images=['45-sets','44-art','46-sets','46-art'].map(src=>{
+ const image=new Image(); image.src='case-file-v'+src+'.png'; return image;
+});
+function show(index){
+ current=(index+rooms.length)%rooms.length;
+ menu.selectedIndex=current;
+ byId('counter').textContent=String(current+1).padStart(2,'0')+' / 34';
+ byId('name').textContent=label(rooms[current]);
+ byId('note').textContent=notes[current]+'.';
+ tiles.forEach((canvas,k)=>{
+  const w=canvas.width,h=canvas.height,x=(current%6+(current>=30?1:0))*w,y=Math.floor(current/6)*h;
+  canvas.getContext('2d').drawImage(images[k],x,y,w,h,0,0,w,h);
+ });
+}
+Promise.all(images.map(im=>im.decode())).then(()=>{
+ show(current);
+ menu.onchange=()=>show(menu.selectedIndex);
+ byId('next').onclick=()=>show(current+1);
+ byId('prev').onclick=()=>show(current-1);
+ document.onkeydown=e=>{if(e.target===menu)return;
+  if(e.key==='ArrowRight')show(current+1);
+  if(e.key==='ArrowLeft')show(current-1);
+ };
+}).catch(()=>byId('note').textContent='Open this file alongside the four Unity render sheets in docs.');
+</script>
+</html>

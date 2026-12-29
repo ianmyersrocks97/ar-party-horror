@@ -279,7 +279,7 @@ export function registerDesktopRoutes(
       gpuBatchViews: runner && reconstructionConfig?.pipeline ? reconstructionConfig.maxFrames : null,
       frameSelection: runner && reconstructionConfig?.pipeline ? 'decode-every-frame-sharpest-time-windows' : 'sampled' });
   });
-  for(const filename of ['haunt-v6-location-test.apk','haunt-v7-full-pass-test.apk','haunt-p3.apk','haunt-p3-v37.apk','haunt-p3-v38.apk','haunt-p3-v39.apk','haunt-p3-v40.apk','haunt-p3-v41.apk','haunt-p3-v42.apk','haunt-p3-v43.apk','haunt-p3-v44.apk','haunt-p3-v45.apk'])app.get('/downloads/'+filename,(_req,res)=>{
+  for(const filename of ['haunt-v6-location-test.apk','haunt-v7-full-pass-test.apk','haunt-p3.apk','haunt-p3-v37.apk','haunt-p3-v38.apk','haunt-p3-v39.apk','haunt-p3-v40.apk','haunt-p3-v41.apk','haunt-p3-v42.apk','haunt-p3-v43.apk','haunt-p3-v44.apk','haunt-p3-v45.apk','haunt-p3-v46.apk'])app.get('/downloads/'+filename,(_req,res)=>{
     const apk=join(resolvedAppRoot,'builds','android',filename);
     if(!existsSync(apk))return res.status(404).json({error:'The location test build is not available yet.'});
     addNoStoreHeaders(res);res.type('application/vnd.android.package-archive');res.setHeader('Content-Disposition','attachment; filename="'+filename+'"');res.sendFile(apk);
