@@ -938,6 +938,8 @@ export interface UnifiedHauntHandle {
   readonly gameTypeOverlay: any;
   adminToken: string;
   getRoomPackage: () => RoomPackageV2;
+  /** Phones currently joined; the only party fact the public lobby endpoint gives out. */
+  getPlayerCount: () => number;
   triggerUnifiedAllStop: (by: string, reason?: string, options?: { propagate?: boolean }) => { ok: boolean; stopGeneration: number };
   close: () => void;
 }
@@ -3576,6 +3578,7 @@ export function registerUnifiedHaunt(
     },
     adminToken,
     getRoomPackage: () => activePackage,
+    getPlayerCount: joinedClientsCount,
     triggerUnifiedAllStop,
     close: () => {
       clearInterval(tickTimer);

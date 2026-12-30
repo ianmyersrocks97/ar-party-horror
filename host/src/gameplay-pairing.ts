@@ -7,7 +7,7 @@ import type { CaptureStore } from './capture-store.js';
 import { readTrackingFrame } from './location-routes.js';
 import type { RoomPackageV2 } from './room-package-v2.js';
 
-export type ActiveRoom = () => { phase: string; roomPackage: RoomPackageV2 };
+export type ActiveRoom = () => { phase: string; roomPackage: RoomPackageV2; players?: number };
 type Grant = { setId: string; jobId: string; partyId: string; roomId: string; frameId: string };
 type Options = {
   store: CaptureStore;

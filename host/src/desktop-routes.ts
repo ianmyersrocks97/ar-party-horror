@@ -15,6 +15,7 @@ import { registerRoomLocationRoutes } from './location-routes.js';
 import { registerGameplayPairing, type ActiveRoom } from './gameplay-pairing.js';
 import { DESKTOP_HTML, CAPTURE_HTML, PLAYER_HTML } from "./desktop-pages.js";
 import { MAP_VIEWER_JS } from "./map-viewer.js";
+import { lanPage } from "./lan-page.js";
 import { createRoomSceneRouter } from "./room-scene-routes.js";
 import { readFileSync, existsSync } from "fs";
 import { join, dirname } from "path";
@@ -781,11 +782,22 @@ export function registerDesktopRoutes(
     res.type('html').send(PLAYER_HTML);
   });
 
+  // Anyone on the LAN may ask: the phase and how many phones are in, nothing else.
+  app.get("/api/unified/lobby", (_req, res) => {
+    addNoStoreHeaders(res);
+    const room = activeRoom?.();
+    res.json({ phase: room?.phase ?? "LOBBY", players: room?.players ?? 0 });
+  });
+
   app.get("/", (req, res) => {
+    addNoStoreHeaders(res);
     if (isLoopback(req)) {
       res.redirect("/host");
-    } else {
-      res.redirect("/player/invalid");
+      return;
     }
+    const apk = [...APPROVED_APKS].reverse().find(name => /^haunt-p3-v\d+\.apk$/.test(name)
+      && existsSync(join(resolvedAppRoot, "builds", "android", name)));
+    res.setHeader("Content-Security-Policy", "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'");
+    res.type("html").send(lanPage(apk));
   });
 }
