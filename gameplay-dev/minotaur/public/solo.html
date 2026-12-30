@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Haunt: solo practice</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #0c0809; color: #eee4dc; font: 16px/1.45 system-ui, sans-serif; }
+  body.near { background: #2a070b; }
+  main { max-width: 640px; margin: 0 auto; padding: 16px; }
+  h1 { font-size: 1.5rem; margin: 0 0 8px; }
+  h2 { font-size: 1rem; margin: 16px 0 6px; color: #c99; }
+  [hidden] { display: none !important; }
+  .row { display: flex; flex-wrap: wrap; gap: 8px; }
+  button { min-height: 48px; min-width: 96px; padding: 8px 14px; font: inherit; color: inherit; background: #2b1d1f;
+    border: 1px solid #6d4448; border-radius: 8px; touch-action: manipulation; user-select: none; -webkit-user-select: none; }
+  button:disabled { opacity: .38; }
+  button.here { border-color: #eee4dc; opacity: 1; }
+  button.loud { background: #7d1620; border-color: #ff7a7a; font-weight: 700; }
+  #note, #hp { color: #c99; }
+  #cue { min-height: 1.5em; font-weight: 600; }
+  #msg { min-height: 1.5em; color: #e9b36b; }
+  @media (prefers-reduced-motion: no-preference) {
+    body { transition: background-color .6s; }
+    main.hurt { animation: shake .35s linear; }
+    @keyframes shake { 25% { transform: translateX(-7px); } 75% { transform: translateX(7px); } }
+  }
+</style>
+</head>
+<body>
+<main id="main">
+  <h1>The house under the stairs</h1>
+  <p id="note">Practice version: you tap to move. No camera, no AR.</p>
+
+  <section id="intro">
+    <p>Something with horns lives below this house. It wants ten offerings laid at the Tribute Door, and two of the
+    things lying around are cursed. You cannot tell which. Lay the ten, leave your thread at the way out, and do not
+    let it touch you.</p>
+    <button id="enter" class="loud">Enter the house</button>
+  </section>
+
+  <section id="game" hidden>
+    <h2 id="title"></h2>
+    <p id="goal"></p>
+    <div id="hp"></div>
+    <p id="cue" role="status" aria-live="polite"></p>
+    <div class="row"><button id="dodge" class="loud" hidden>Dodge</button></div>
+    <h2>Here</h2>
+    <div class="row" id="here"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="drop" hidden>Set it down</button>
+      <button id="start" class="loud" hidden>Open the final room</button>
+      <button id="hold" class="loud" hidden>Hold to lay the offering</button>
+      <button id="hit" hidden>Strike him</button>
+      <button id="pickThread" hidden>Take the thread</button>
+      <button id="layThread" class="loud" hidden>Lay the thread</button>
+    </div>
+    <h2>Go to</h2>
+    <div class="row" id="rooms"></div>
+    <div class="row" style="margin-top:16px">
+      <button id="stop">Stop</button>
+      <button id="resume" hidden>Resume</button>
+    </div>
+  </section>
+
+  <section id="end" hidden>
+    <h1 id="endTitle"></h1>
+    <p id="endText"></p>
+    <button id="again" class="loud">Play again</button>
+    <p>Play again replays the same house. Restart the launcher for a different one.</p>
+  </section>
+
+  <p id="msg" role="alert"></p>
+</main>
+<script>
+(function () {
+  'use strict';
+  const $ = (id) => document.getElementById(id);
+  let ws = null, snap = null, n = 0, hold = null, lastHp = null, msgTimer = null, hereKey = '', roomKey = '';
+
+  function say(text) {
+    $('msg').textContent = text;
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(() => { $('msg').textContent = ''; }, 3500);
+  }
+  function send(type, extra) {
+    if (!ws || ws.readyState !== 1 || !snap) return null;
+    n += 1;
+    const commandId = 'solo-' + Date.now() + '-' + n;
+    ws.send(JSON.stringify(Object.assign({ type, commandId, stopGeneration: snap.stop.generation }, extra)));
+    return commandId;
+  }
+  function connect() {
+    snap = null; lastHp = null; hereKey = ''; roomKey = '';
+    let joined = false;
+    ws = new WebSocket('ws://' + location.host);
+    const mine = ws;
+    ws.onopen = () => ws.send(JSON.stringify({ type: 'join', name: 'You' }));
+    ws.onmessage = (event) => {
+      if (mine !== ws) return;
+      const data = JSON.parse(event.data);
+      if (data.type === 'joined') { joined = true; return; }
+      if (data.type === 'error') { say(data.message); if (hold) endHold(false); return; }
+      if (data.type !== 'snapshot') return;
+      snap = data;
+      if (snap.haunt.phase === 'LOBBY') send('begin'); else render();
+    };
+    ws.onclose = () => {
+      if (mine !== ws) return;
+      endHold(false);
+      // the one seat may still be closing from a reload: try again shortly
+      if (!joined) { say('Waiting for the house. Close any other solo tab.'); setTimeout(connect, 600); }
+      else { say('Connection lost. Press Play again.'); $('again').hidden = false; $('game').hidden = true; $('end').hidden = false;
+        $('endTitle').textContent = 'The line went dead'; $('endText').textContent = 'Check that the launcher is still running.'; }
+    };
+  }
+
+  function button(label, onClick, loud) {
+    const b = document.createElement('button');
+    b.textContent = label;
+    if (loud) b.className = 'loud';
+    b.addEventListener('click', onClick);
+    return b;
+  }
+  const clean = (label) => label.replace(/\s*\(DEV[^)]*\)/, '').replace(/^DEV /, '').replace(/^offering/, 'Offering');
+
+  function steps(nodes, from, to) {
+    const seen = new Set([from]);
+    let edge = [from];
+    for (let d = 0; edge.length; d += 1) {
+      if (edge.includes(to)) return d;
+      edge = edge.flatMap((id) => (nodes.find((x) => x.id === id) || { connections: [] }).connections).filter((id) => !seen.has(id) && seen.add(id));
+    }
+    return 99;
+  }
+
+  const TITLES = { PREP: 'Gather yourself', R1: 'First night: the calves', R2: 'Second night: the pack', R3: 'Last night: him',
+    BREATHER_1: 'A breath', BREATHER_2: 'A breath', STOPPED: 'Stopped', LOBBY: 'At the door' };
+
+  function render() {
+    const h = snap.haunt, you = snap.you, phase = h.phase;
+    const over = phase === 'COMPLETE' || phase === 'FAILED';
+    $('intro').hidden = true;
+    $('game').hidden = over;
+    $('end').hidden = !over;
+    if (over) {
+      endHold(false);
+      document.body.classList.remove('near');
+      $('endTitle').textContent = phase === 'COMPLETE' ? 'You made it out' : 'The house kept you';
+      $('endText').textContent = h.tributesDelivered + ' of ' + h.tributesTarget + ' offerings laid.';
+      return;
+    }
+    const me = you.nodeId, stopped = phase === 'STOPPED';
+    const nodes = snap.nodes;
+    const nodeName = (id) => clean((nodes.find((x) => x.id === id) || { label: id }).label);
+    const carrying = you.carryingOfferingId;
+    const item = snap.offerings.find((o) => o.id === carrying);
+
+    $('title').textContent = TITLES[phase] || phase;
+    let goal;
+    if (phase === 'PREP') goal = 'Find offerings: ' + h.prep.found + ' of ' + h.prep.need + '. Pick one up, set it down, find another.';
+    else if (h.breather) goal = 'Quiet for ' + Math.ceil(h.breather.remainingMs / 1000) + ' seconds. Get into position.';
+    else {
+      goal = 'Offerings laid: ' + h.tributesDelivered + ' of ' + h.tributesTarget + '. Carry one to the ' + nodeName('tribute-door') + ' and hold.';
+      if (phase === 'R3') goal += ' Strike him until he falls, then lay the offering or the thread while he is down.';
+    }
+    if (!h.thread.laid) goal += h.thread.carriedBy ? ' You hold the thread: lay it in the ' + nodeName(h.thread.exitNodeId) + ' on the last night.'
+      : phase === 'PREP' ? '' : ' The thread lies in ' + nodeName(h.thread.nodeId) + '.';
+    $('goal').textContent = goal;
+    $('hp').textContent = 'You are in ' + nodeName(me) + '. Health ' + you.hp + (item ? '. Carrying ' + clean(item.label) : '')
+      + (you.channel ? '. Laying ' + Math.round(you.channel.progress * 100) + '%' : '');
+    if (lastHp !== null && you.hp < lastHp) { $('main').classList.remove('hurt'); void $('main').offsetWidth; $('main').classList.add('hurt'); }
+    lastHp = you.hp;
+
+    const attack = h.attacks.find((a) => a.targetId === you.id);
+    const distance = steps(nodes, me, snap.creature.nodeId);
+    const near = !stopped && phase !== 'PREP' && !h.breather && distance <= 1;
+    document.body.classList.toggle('near', near || Boolean(attack));
+    const now = attack && attack.hitInMs <= 1000;
+    $('cue').textContent = attack ? (now ? 'NOW. Dodge!' : 'It lowers its head...')
+      : h.fell.active && !h.fell.used ? 'He is down. Move!'
+      : near ? (distance === 0 ? 'He is in the room with you.' : 'Hooves. Right next door.')
+      : distance === 2 && phase !== 'PREP' ? 'Something breathes nearby.' : '';
+    $('dodge').hidden = !attack;
+    $('dodge').textContent = now ? 'DODGE NOW' : 'Wait for it';
+
+    $('drop').hidden = !(phase === 'PREP' && carrying);
+    $('start').hidden = !(phase === 'PREP' && h.prep.found >= h.prep.need);
+    $('hold').hidden = !(carrying && me === 'tribute-door' && /^R/.test(phase));
+    $('hit').hidden = !((phase === 'R2' || phase === 'R3') && distance <= 1);
+    $('pickThread').hidden = !(!h.thread.carriedBy && !h.thread.laid && h.thread.nodeId === me && phase !== 'PREP' && !stopped);
+    $('layThread').hidden = !(phase === 'R3' && h.thread.carriedBy === you.id && me === h.thread.exitNodeId);
+    $('stop').hidden = stopped;
+    $('resume').hidden = !stopped;
+
+    if (hold && you.channel && you.channel.id === hold.id) {
+      hold.seen = true;
+      if (you.channel.progress >= 1 && !hold.sent) { hold.sent = true; send('finishDelivery', { channelId: hold.id }); }
+    } else if (hold && hold.seen) endHold(false);
+
+    // rebuild button lists only when they change, so a tap is never lost to a redraw
+    const lying = snap.offerings.filter((o) => o.state === 'STAGED' && o.nodeId === me);
+    const nextHere = JSON.stringify([lying.map((o) => o.id), carrying, h.strikeTargets, stopped]);
+    if (nextHere !== hereKey) {
+      hereKey = nextHere;
+      $('here').replaceChildren(
+        ...h.strikeTargets.map((id, i) => button('Strike calf ' + (i + 1), () => send('strike', { targetId: id }), true)),
+        ...lying.map((o) => {
+          const b = button('Take ' + clean(o.label), () => send('pickup', { offeringId: o.id }));
+          b.disabled = Boolean(carrying) || stopped;
+          return b;
+        }));
+      if (!$('here').childElementCount) $('here').textContent = 'Nothing but dust.';
+    }
+    const nextRooms = JSON.stringify([me, stopped, Boolean(hold)]);
+    if (nextRooms !== roomKey) {
+      roomKey = nextRooms;
+      const from = nodes.find((x) => x.id === me);
+      $('rooms').replaceChildren(...nodes.filter((x) => !x.forbidden).map((x) => {
+        const b = button(clean(x.label), () => send('move', { toNodeId: x.id }));
+        b.dataset.room = x.id;
+        b.disabled = stopped || !from.connections.includes(x.id);
+        if (x.id === me) b.className = 'here';
+        return b;
+      }));
+    }
+  }
+
+  function startHold() {
+    if (hold || !snap || !snap.you.carryingOfferingId) return;
+    const id = send('deliver', { offeringId: snap.you.carryingOfferingId });
+    if (!id) return;
+    hold = { id, seen: false, sent: false, timer: setInterval(() => send('holdAck', { channelId: id }), 400) };
+  }
+  function endHold(cancel) {
+    if (!hold) return;
+    clearInterval(hold.timer);
+    const { id, sent } = hold;
+    hold = null;
+    if (cancel && !sent) send('cancel', { channelId: id });
+  }
+
+  const holdButton = $('hold');
+  holdButton.addEventListener('pointerdown', (e) => { holdButton.setPointerCapture(e.pointerId); startHold(); });
+  for (const type of ['pointerup', 'pointercancel', 'blur']) holdButton.addEventListener(type, () => endHold(true));
+  holdButton.addEventListener('keydown', (e) => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat) { e.preventDefault(); startHold(); } });
+  holdButton.addEventListener('keyup', (e) => { if (e.key === ' ' || e.key === 'Enter') endHold(true); });
+  holdButton.addEventListener('contextmenu', (e) => e.preventDefault());
+  addEventListener('blur', () => endHold(true));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) endHold(true); });
+
+  $('enter').addEventListener('click', () => { $('intro').hidden = true; connect(); });
+  $('again').addEventListener('click', () => {
+    const old = ws;
+    ws = null;
+    if (old) old.close();
+    $('end').hidden = true;
+    setTimeout(connect, 400); // the closed seat is released before we ask for a new one
+  });
+  for (const [id, type, extra] of [['drop', 'drop'], ['start', 'start'], ['dodge', 'sidestep'], ['hit', 'hitMinotaur', { amount: 50 }],
+    ['pickThread', 'pickThread'], ['layThread', 'layThread'], ['stop', 'allStop'], ['resume', 'resume']]) {
+    $(id).addEventListener('click', () => send(type, extra));
+  }
+})();
+</script>
+</body>
+</html>

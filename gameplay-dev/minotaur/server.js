@@ -96,6 +96,9 @@ const HauntSchema = z.discriminatedUnion('type', [
   z.object({ type: type('trackingState'), commandId, stopGeneration, state: z.enum(['tracking', 'limited', 'lost']) }).strict(),
 ]);
 
+// Solo practice only (options.soloDrop): set the carried offering down during PREP.
+const DropSchema = z.object({ type: type('drop'), commandId, stopGeneration }).strict();
+
 // A phone that dropped reclaims its player with the secret it was issued at join.
 const RejoinSchema = z.object({
   type: type('rejoin'),
@@ -108,8 +111,19 @@ const JoinSchema = z.object({
   name: z.string().max(24).optional(),
 }).strict();
 
-function loadIndexHtml() {
-  return fs.readFileSync(path.join(__dirname, 'public', 'index.html'), 'utf8');
+function loadIndexHtml(file) {
+  return fs.readFileSync(path.join(__dirname, file || 'public/index.html'), 'utf8');
+}
+
+const SOLO_CSP = "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; connect-src 'self'; base-uri 'none'; frame-ancestors 'none'";
+
+// options.localOnly: this PC only. A foreign Host (DNS rebinding) or Origin (another website) is refused.
+function localRequest(req) {
+  const port = req.socket.localPort;
+  const host = req.headers.host;
+  if (host !== `127.0.0.1:${port}` && host !== `localhost:${port}`) return false;
+  const origin = req.headers.origin;
+  return !origin || origin === `http://${host}`;
 }
 
 function sanitizeName(value) {
@@ -129,7 +143,9 @@ function createDevServer(options) {
   }));
   const snapshotFor = (id) => (haunt ? haunt.getSnapshot(id) : engine.getSnapshot(id));
 
-  const indexHtml = loadIndexHtml();
+  const indexHtml = loadIndexHtml(opts.indexFile);
+  const maxClients = Number.isInteger(opts.maxClients) && opts.maxClients > 0 ? opts.maxClients : MAX_CLIENTS;
+  const localOnly = Boolean(opts.localOnly);
   let clientCounter = 0;
   const clients = new Map();
   // haunt mode only. playerId -> { secret, socket (live or null), goneAt }. Secrets are per server run, never in snapshots.
@@ -158,6 +174,11 @@ function createDevServer(options) {
   }
 
   const server = http.createServer((req, res) => {
+    if (localOnly && !localRequest(req)) {
+      res.writeHead(403, { 'content-type': 'text/plain; charset=utf-8' });
+      res.end('this PC only');
+      return;
+    }
     if (req.method !== 'GET' && req.method !== 'HEAD') {
       res.writeHead(405, { 'content-type': 'text/plain; charset=utf-8', allow: 'GET, HEAD' });
       res.end('method not allowed');
@@ -168,6 +189,7 @@ function createDevServer(options) {
       res.writeHead(200, {
         'content-type': 'text/html; charset=utf-8',
         'cache-control': 'no-store',
+        ...(localOnly ? { 'content-security-policy': SOLO_CSP } : {}),
       });
       res.end(req.method === 'HEAD' ? undefined : indexHtml);
       return;
@@ -184,6 +206,7 @@ function createDevServer(options) {
   const wss = new WebSocketServer({ noServer: true, maxPayload: MAX_PAYLOAD, clientTracking: true });
   server.on('upgrade', (req, sock, head) => {
     if (String(req.url || '').startsWith('/socket.io/')) return; // Socket.IO (native) owns its path
+    if (localOnly && !localRequest(req)) { sock.destroy(); return; }
     wss.handleUpgrade(req, sock, head, (ws) => wss.emit('connection', ws, req));
   });
 
@@ -208,7 +231,7 @@ function createDevServer(options) {
   }
 
   function onConnection(socket) {
-    if (clients.size >= MAX_CLIENTS) {
+    if (clients.size >= maxClients) {
       socket.close(1013, 'server full');
       return;
     }
@@ -293,6 +316,21 @@ function createDevServer(options) {
         return;
       }
 
+      if (haunt && opts.soloDrop && parsed && parsed.type === 'drop') {
+        const drop = DropSchema.safeParse(parsed);
+        const you = drop.success ? haunt.getSnapshot(entry.playerId).you : null;
+        if (!drop.success) sendError(socket, 'BAD_COMMAND', 'command failed schema validation');
+        else if (haunt.getPhase() !== 'PREP' || !you || !you.carryingOfferingId) sendError(socket, 'CANNOT_DROP', 'you can only set an offering down while preparing');
+        else {
+          // the engine has no drop command; a seat that leaves and returns releases what it carried, where it stands
+          const now = Date.now();
+          haunt.setConnected(entry.playerId, false, now);
+          haunt.setConnected(entry.playerId, true, now);
+        }
+        broadcastSnapshots();
+        return;
+      }
+
       const parsedCommand = haunt && HauntSchema.safeParse(parsed).success
         ? HauntSchema.safeParse(parsed)
         : CommandSchema.safeParse(parsed);
@@ -341,7 +379,8 @@ function createDevServer(options) {
   // P2D native transport (A2: Socket.IO is the native contract). Same JSON frames as the ws
   // browser protocol, carried as Socket.IO 'frame' events, fed into the same onConnection,
   // so browser and native share one authoritative haunt.
-  const io = new IoServer(server, { serveClient: false, destroyUpgrade: false, maxHttpBufferSize: MAX_PAYLOAD, cors: { origin: false } });
+  const io = new IoServer(server, { serveClient: false, destroyUpgrade: false, maxHttpBufferSize: MAX_PAYLOAD, cors: { origin: false },
+    ...(localOnly ? { allowRequest: (req, done) => done(null, localRequest(req)) } : {}) });
   io.on('connection', (ioSocket) => {
     const ee = new EventEmitter();
     const shim = {
@@ -366,7 +405,7 @@ function createDevServer(options) {
 
   const whenReady = new Promise((resolve, reject) => {
     server.once('error', reject);
-    server.listen(port, HOST, () => {
+    server.listen(port, localOnly ? '127.0.0.1' : HOST, () => {
       server.removeListener('error', reject);
       resolve(server.address());
     });

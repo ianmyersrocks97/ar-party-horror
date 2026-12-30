@@ -89,3 +89,16 @@ A0/A1 mapping, G=755 derivation, complete-haunt finishing rules, AR tracking,
 common coordinates, phone camera/gestures, Unity integration or physical
 two-phone STOP qualification. Asset-lab integration is the next isolated
 development step. This prototype is not a phone release.
+
+## Solo practice on this PC
+
+`node solo.js` (or `Start Haunt Solo.cmd`), then open the printed `http://127.0.0.1:3220` address. One player, in a
+browser, with on-screen buttons only: find three offerings, open the final room, survive three nights. It is practice,
+not AR and not the live party.
+
+It binds loopback only (whatever `HOST` says), takes one seat, refuses other websites, needs no network or database and
+is separate from the production host. It needs the already installed `host/node_modules`. Reloading the page starts a
+new game. `SOLO_SEED`, `SOLO_ROOM` (`minotaur-room-a` or `-b`) and `PORT` override the random house and the port.
+
+Tests: `node --test solo.test.js` and `node --test solo-browser.test.js` (needs Playwright). The win tests take several
+minutes because the game runs on the wall clock.
