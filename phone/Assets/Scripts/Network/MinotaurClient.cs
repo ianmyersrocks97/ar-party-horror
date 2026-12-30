@@ -615,6 +615,9 @@ namespace ARPartyHorror.Haunt
             _stop.Reset();
             ResetPackageScope(_roomId);
             SetLink(HauntLinkState.Joined);
+            // peerHeads carries every pose, so ask the host to stop sending partyPoses as well. Older hosts ignore this.
+            // A JObject, not an anonymous type: IL2CPP stripping can empty those.
+            _socket?.Emit("clientCaps", new JObject { ["peerHeadsOnly"] = true });
             Joined?.Invoke(pid, rejoined);
             QueuePackageFetch();
         }
