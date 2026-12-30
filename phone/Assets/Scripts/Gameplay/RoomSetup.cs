@@ -175,7 +175,7 @@ namespace ARPartyHorror.Haunt
             bool lobby = joined && view.phase == "LOBBY";
             // Back from the background the phone joins again by itself: a short gap must not take the camera away.
             away = joined ? 0f : away + Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            if (Open && (!MayStay(joined, client.Stopped, view?.phase, joining && Walked, away) ||
+            if (Open && (client.LeftRoom || !MayStay(joined, client.Stopped, view?.phase, joining && Walked, away) ||
                 prepRecovery && joined && !RegistrationPhase(view.phase))) Close(true);
             // Never a dead end once the haunt runs: when this phone is not in the room everybody plays in, or the camera
             // does not find the room again, the haunt goes on with buttons.
@@ -313,6 +313,9 @@ namespace ARPartyHorror.Haunt
         private Text tvNoticeText;
         private float nextDisplayCheck;
         private bool lockedDisplay;
+        private string DisplayHint => RetryTv && !Open ? RetryHint :
+            lockedDisplay ? "Aim at the entire crow and hold still." :
+            Open && step == Step.Ready && !tracker.HasTvLink ? "Using a TV? Set the scale and lock the picture on the PC first." : null;
         private string retryTvFrame;
         private bool RetryTv => retryTvFrame != null && retryTvFrame == tracker.LocalFrame && !tracker.HasTvLink;
         private const string RetryHint = "This phone is out of alignment. Tap LINE UP AGAIN.";
@@ -371,11 +374,10 @@ namespace ARPartyHorror.Haunt
             if (tv != null && (!CurrentTv(tv) || now - tv.began > 4f)) { EndTv(null); return; }
             bool visible = tracker.TrySeeTv(out Matrix4x4 ar, out int image, out long picture) && TvSightings.Upright(ar);
             // A locked display can coach the player before recognition. No host request per frame.
-            if (!visible && (tv != null || Open || now < nextDisplayCheck))
+            if (!visible && (tv != null || Open && step != Step.Ready || now < nextDisplayCheck))
             {
                 if (tv != null && !tv.pending) EndTv("Keep all four crow corners in view.", .3f);
-                else if (tv == null) tvHint = RetryTv && !Open ? RetryHint : lockedDisplay || (Open && step == Step.Ready && !tracker.HasTvLink)
-                    ? "Aim at the entire crow and hold still." : null;
+                else if (tv == null) tvHint = DisplayHint;
                 return;
             }
             if (tv == null)
@@ -402,7 +404,7 @@ namespace ARPartyHorror.Haunt
                     lockedDisplay = code == 200 && !tracker.HasTvLink;
                     if (!visible)
                     {
-                        EndTv(RetryTv ? RetryHint : lockedDisplay ? "Aim at the whole crow to align the TV." : null, 0);
+                        EndTv(DisplayHint, 0);
                         return;
                     }
                     if (!Open && attempt.existing && tracker.HasTvRevision(attempt.revision))
@@ -574,7 +576,7 @@ namespace ARPartyHorror.Haunt
             }
             Set(title, inside ? "You are in the room" : joining ? "Join the room" : door ? "Scan the room: 1 of 2" : "Scan the room: 2 of 2");
             Set(words, problem ?? (inside
-                ? "If you scanned, aim at the calibrated TV mark. Or show your phone mark to a friend."
+                ? "Your room is saved. Tap DONE to return. You can also align the TV or show your mark to a friend."
                 : door
                 ? joining ? (RegistrationPhase(client.View?.phase) || BreatherShopLogic.IsBreatherPhase(client.View?.phase) ? "Aim at the TV mark or a friend's phone mark." : "Aim at a friend's phone mark.") +
                               " Or stand in the same doorway, face the room and tap I'M HERE."

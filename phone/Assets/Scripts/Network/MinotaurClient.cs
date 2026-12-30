@@ -312,6 +312,8 @@ namespace ARPartyHorror.Haunt
         string _baseUrl;
         string _wsPath = "/socket.io";
         bool _wantConnection;
+        public bool LeftRoom { get; private set; }
+        float _leaveDeadline;
         float _connectStartedAt;
         float _nextRetryAt;
         float _retryDelay = 1f;
@@ -416,6 +418,8 @@ namespace ARPartyHorror.Haunt
             bool changed = normalized != _baseUrl || wsPath != _wsPath;
             _baseUrl = normalized;
             _wsPath = wsPath;
+            LeftRoom = false;
+            _leaveDeadline = 0f;
             _wantConnection = true;
             if (_seat == null) _seat = SeatStore.Load();
             if (_seat != null && SeatStore.Expired(_seat)) { SeatStore.Clear(); _seat = null; }
@@ -423,13 +427,39 @@ namespace ARPartyHorror.Haunt
             if (_link == HauntLinkState.Disconnected) OpenSocket();
         }
 
+        // The server closes this socket once it has retired its seat. Give it a short
+        // window to receive the event, then also allow leaving an unreachable host.
+        public void LeaveRoom()
+        {
+            if (LeftRoom) return;
+            LeftRoom = true;
+            _wantConnection = false;
+            if (_socket != null && IsJoined)
+            {
+                _leaveDeadline = Time.realtimeSinceStartup + 1.5f;
+                try { _socket.Emit("unifiedLeave", new { }); return; }
+                catch (Exception) { /* Already offline. Finish locally. */ }
+            }
+            Disconnect(true);
+        }
+
         /// <summary>Drop the socket. forgetSeat=true also wipes the saved rejoin credentials (leave for good).</summary>
         public void Disconnect(bool forgetSeat = false)
         {
             _wantConnection = false;
-            PersistSeat();
+            _leaveDeadline = 0f;
+            bool alreadyOffline = _link == HauntLinkState.Disconnected;
+            if (forgetSeat)
+            {
+                SeatStore.Clear();
+                _seat = null;
+                _isHost = false;
+                _roomId = _playerId = null;
+                _stop.Reset();
+            }
+            else PersistSeat();
             DisposeSocket();
-            if (forgetSeat) { SeatStore.Clear(); _seat = null; _isHost = false; _playerId = null; _stop.Reset(); }
+            if (alreadyOffline && LeftRoom) LinkStateChanged?.Invoke(HauntLinkState.Disconnected);
         }
 
         void OpenSocket()
@@ -515,6 +545,7 @@ namespace ARPartyHorror.Haunt
         void OnSocketDisconnected(int gen, string reason)
         {
             if (gen != _socketGeneration) return;
+            if (LeftRoom) { Disconnect(true); return; }
             PersistSeat(force: true); // server's 10 min seat TTL starts now
             DisposeSocket();
             ScheduleRetry();
@@ -1909,6 +1940,11 @@ namespace ARPartyHorror.Haunt
         void Update()
         {
             float now = Time.realtimeSinceStartup;
+            if (LeftRoom)
+            {
+                if (_leaveDeadline > 0f && now >= _leaveDeadline) Disconnect(true);
+                return;
+            }
 
             if (_link == HauntLinkState.Connecting && now - _connectStartedAt > connectTimeoutSeconds)
             {

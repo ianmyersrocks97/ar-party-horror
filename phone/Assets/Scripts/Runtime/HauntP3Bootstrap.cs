@@ -697,6 +697,7 @@ namespace ARPartyHorror
             if (minotaurClient != null)
             {
                 minotaurClient.Joined -= OnClientJoined;
+                minotaurClient.LinkStateChanged -= OnLeaveCompleted;
                 minotaurClient.HostChanged -= OnHostChanged;
                 minotaurClient.SnapshotReceived -= OnSnapshotReceived;
                 minotaurClient.RejoinDenied -= OnRejoinDenied;
@@ -705,6 +706,7 @@ namespace ARPartyHorror
                 if (subscribe)
                 {
                     minotaurClient.Joined += OnClientJoined;
+                    minotaurClient.LinkStateChanged += OnLeaveCompleted;
                     minotaurClient.HostChanged += OnHostChanged;
                     minotaurClient.SnapshotReceived += OnSnapshotReceived;
                     minotaurClient.RejoinDenied += OnRejoinDenied;
@@ -817,10 +819,20 @@ namespace ARPartyHorror
             }
         }
 
+        private void OnLeaveCompleted(HauntLinkState state)
+        {
+            if (state != HauntLinkState.Disconnected || !minotaurClient.LeftRoom) return;
+            pairingAttempt++;
+            locationTracker?.CancelForegroundResume();
+            if (locationTracker != null && locationTracker.IsActive) locationTracker.EndTracking();
+            UpdateActiveHauntVisibility(null);
+            joinFallback?.Show();
+        }
+
         private void OnServerFound(HauntServerInfo server)
         {
             if (server == null) return;
-            if (autoConnectFirstDiscoveredServer && minotaurClient != null && minotaurClient.Link == HauntLinkState.Disconnected)
+            if (autoConnectFirstDiscoveredServer && minotaurClient != null && !minotaurClient.LeftRoom && minotaurClient.Link == HauntLinkState.Disconnected)
             {
                 ConnectToServer(server);
             }

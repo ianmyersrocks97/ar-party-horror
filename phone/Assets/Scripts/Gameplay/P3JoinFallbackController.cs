@@ -376,6 +376,7 @@ namespace ARPartyHorror.Haunt
             _input.contentType = pairingOnly ? InputField.ContentType.Password : InputField.ContentType.Standard;
             _input.lineType = InputField.LineType.SingleLine;
             _input.keyboardType = TouchScreenKeyboardType.URL;
+            if (!pairingOnly && client != null && client.LeftRoom) _input.text = client.ServerBaseUrl ?? "";
             _status.text = "";
             _panel.SetActive(true);
             RefreshLauncher();

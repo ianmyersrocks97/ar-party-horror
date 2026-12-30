@@ -27,6 +27,8 @@ namespace ARPartyHorror.Haunt
         Image _bannerBg;
         Text _bannerSub;
         Button _allStop, _resume;
+        Button _leave;
+        GameObject _leavePrompt;
         float _startedAt;
         float _nextBatteryAt;
         string _bannerKey = "";
@@ -70,7 +72,11 @@ namespace ARPartyHorror.Haunt
         }
 
         void OnPausedChanged(bool p, string r) { RefreshBanner(); }
-        void OnLinkChanged(HauntLinkState s) { RefreshBanner(); }
+        void OnLinkChanged(HauntLinkState s)
+        {
+            if (_leavePrompt != null) _leavePrompt.SetActive(false);
+            RefreshBanner();
+        }
         void OnSnapshot(MinotaurView view) { RefreshBanner(); }
         void OnAllStop(MinotaurAllStopEvent e) { RefreshBanner(); }
         void OnResumed(MinotaurResumedEvent e) { RefreshBanner(); }
@@ -160,13 +166,15 @@ namespace ARPartyHorror.Haunt
             string title = null;
             bool showResume = false;
 
-            if (client != null && client.IsJoined)
+            bool leaving = client != null && client.LeftRoom;
+            if (leaving) _wasEverJoined = false;
+            if (!leaving && client != null && client.IsJoined)
             {
                 if (client.Stopped) { title = "ALL-STOP"; key = "stop"; bg = new Color(0.9f, 0.05f, 0.05f); showResume = client.IsHost; }
                 else if (client.ActionsPausedForTracking) { title = "TRACKING PAUSED"; key = "track"; bg = new Color(0.95f, 0.55f, 0.05f); }
                 else if (client.HostPaused) { title = "HOST PAUSED"; key = "host"; bg = new Color(0.2f, 0.45f, 0.9f); }
             }
-            else if (client != null && client.Link != HauntLinkState.Disconnected)
+            else if (!leaving && client != null && client.Link != HauntLinkState.Disconnected)
             {
                 title = "JOINING..."; key = "join"; bg = new Color(0.3f, 0.3f, 0.3f);
             }
@@ -174,7 +182,11 @@ namespace ARPartyHorror.Haunt
             {
                 title = "RECONNECTING..."; key = "recon"; bg = new Color(0.3f, 0.3f, 0.3f);
             }
-            if (client != null && client.IsJoined) _wasEverJoined = true;
+            if (!leaving && client != null && client.IsJoined) _wasEverJoined = true;
+            bool canLeave = !leaving && client != null && (_wasEverJoined || client.Link != HauntLinkState.Disconnected);
+            _leave.gameObject.SetActive(canLeave);
+            _mode.gameObject.SetActive(!canLeave);
+            if (!canLeave) _leavePrompt.SetActive(false);
 
             _bannerKey = key;
             bool visible = title != null;
@@ -275,6 +287,34 @@ namespace ARPartyHorror.Haunt
             _resume = NewButton("Resume", safe, "RESUME", new Color(0.1f, 0.55f, 0.2f, 0.9f), new Vector2(300, 120), new Vector2(1, 0), new Vector2(-360, 40));
             _resume.onClick.AddListener(() => { if (client != null) client.ResumeAfterStop(); });
             _resume.gameObject.SetActive(false);
+
+            // Use the NIGHT slot so the scan controls, tracking banner and emergency buttons stay clear.
+            _leave = NewButton("LeaveRoom", safe, "LEAVE ROOM", new Color(.09f,.11f,.15f,.9f),
+                new Vector2(294, 94), new Vector2(.5f, 1f), new Vector2(0, -6));
+            _leave.GetComponentInChildren<Text>().fontSize = 34;
+            var prompt = NewImage("LeavePrompt", safe, new Color(.06f,.07f,.09f,.98f), null);
+            prompt.raycastTarget = true;
+            Place(prompt.rectTransform, Vector2.one * .5f, Vector2.one * .5f, Vector2.one * .5f,
+                Vector2.zero, new Vector2(850, 340));
+            _leavePrompt = prompt.gameObject;
+            var warning = NewText("LeaveWarning", prompt.transform,
+                "Leave this room?\nYou give up your spot. During prep,\nthe group may return to the lobby.",
+                36, TextAnchor.MiddleCenter, Color.white);
+            Place(warning.rectTransform, new Vector2(0,.46f), Vector2.one, Vector2.one * .5f, Vector2.zero, Vector2.zero);
+            var stay = NewButton("Stay", prompt.transform, "STAY", new Color(.18f,.26f,.34f),
+                new Vector2(375, 114), Vector2.zero, new Vector2(32, 30));
+            var confirm = NewButton("ConfirmLeave", prompt.transform, "LEAVE", new Color(.61f,.15f,.1f),
+                new Vector2(375, 114), new Vector2(1, 0), new Vector2(-32, 30));
+            _leavePrompt.SetActive(false);
+            _leave.onClick.AddListener(() => _leavePrompt.SetActive(true));
+            stay.onClick.AddListener(() => _leavePrompt.SetActive(false));
+            confirm.onClick.AddListener(() =>
+            {
+                if (!_leavePrompt.activeSelf || client == null) return;
+                _leavePrompt.SetActive(false);
+                client.LeaveRoom();
+                RefreshBanner();
+            });
         }
 
         static void Place(RectTransform rt, Vector2 aMin, Vector2 aMax, Vector2 pivot, Vector2 pos, Vector2 size)
