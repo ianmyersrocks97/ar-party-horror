@@ -970,6 +970,8 @@ interface SocketState {
   stillSinceMs: number | null;
   baselineY: number | null;
   posePending?: boolean;
+  /** This phone reads poses from peerHeads alone (clientCaps), so partyPoses is not sent to it. */
+  peerHeadsOnly?: boolean;
   poseHistory: Array<{
     position: [number, number, number];
     rotation?: [number, number, number, number];
@@ -1646,10 +1648,13 @@ export function registerUnifiedHaunt(
       for (const entry of clients.values()) {
         if (!entry.joined || !entry.socket.connected || !entry.posePending) continue;
         entry.posePending = false;
+        if (entry.peerHeadsOnly) continue;
         entry.socket.emit('partyPoses', { ...event, poses: poses.filter((p) => p.playerId === entry.playerId) });
       }
     } else {
-      io.emit('partyPoses', event);
+      const optedOut: string[] = [];
+      for (const entry of clients.values()) if (entry.peerHeadsOnly) optedOut.push(entry.socket.id);
+      (optedOut.length ? io.except(optedOut) : io).emit('partyPoses', event);
     }
     // Linked-phone 3D bobble-heads:
     // - Non-Wave13 haunts: share exact room-space pose + facePhoto so phones render teammates at their live spot.
@@ -1684,7 +1689,8 @@ export function registerUnifiedHaunt(
         frameId: activePackage.frameId,
         mapRevision: activePackage.mapRevision,
         serverTimeMs: t,
-        heads: wave13 ? heads.filter((h) => h.playerId !== entry.playerId) : heads,
+        // a phone never draws its own head; old phones still get the list they always got
+        heads: wave13 || entry.peerHeadsOnly ? heads.filter((h) => h.playerId !== entry.playerId) : heads,
       });
     }
   }
@@ -3204,6 +3210,13 @@ export function registerUnifiedHaunt(
       if (session && session.fearAt !== undefined && t - session.fearAt < FEAR_PROFILE_MIN_GAP_MS) return;
       if (session) session.fearAt = t;
       haunt.setFearProfile(entry.playerId, profile.data);
+    });
+
+    // Opt in per socket: a rejoin is a new socket and says it again. Old phones say nothing and keep today's events.
+    socket.on('clientCaps', (raw: unknown) => {
+      if (!entry?.joined) return;
+      const caps = ClientCapsSchema.safeParse(raw);
+      if (caps.success) entry.peerHeadsOnly = caps.data.peerHeadsOnly;
     });
 
     socket.on('poseUpdate', (raw: unknown) => {
