@@ -224,5 +224,13 @@ export function registerTvCalibration(app: Express, room: Room) {
       ready.delete(id);
       if (mark && !morph) participants.add(id);
     },
+    left(id: string) {
+      participants.delete(id);
+      ready.delete(id);
+      if (scanLead === id) {
+        scanLead = undefined;
+        if (!mark) display = undefined;
+      }
+    },
   };
 }

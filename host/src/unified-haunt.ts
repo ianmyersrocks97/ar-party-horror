@@ -1731,7 +1731,7 @@ export function registerUnifiedHaunt(
     return isActiveHostSecret(req);
   }
 
-  function pruneExpiredSessions(t: number = now(), switching = false): boolean {
+  function pruneExpiredSessions(t: number = now(), switching = false, leaving?: string): boolean {
     // The timer and HTTP handlers may run late. Process each Wave 13 deadline at its own
     // instant, batching simultaneous removals before promoting or judging the remaining party.
     const wave13 = isWave13(hauntType);
@@ -1740,9 +1740,9 @@ export function registerUnifiedHaunt(
     for (const [playerId, session] of sessions) {
       if (session.socket) continue;
       const elapsed = t - session.goneAt;
-      if (wave13 ? elapsed < ttl : elapsed <= ttl) continue;
+      if (playerId !== leaving && (wave13 ? elapsed < ttl : elapsed <= ttl)) continue;
       // Switched engines have only just been created, and legacy engines use the original poll clock.
-      const deadline = wave13 && !switching ? session.goneAt + ttl : t;
+      const deadline = wave13 && !switching && playerId !== leaving ? session.goneAt + ttl : t;
       const batch = batches.get(deadline) ?? [];
       batch.push(playerId);
       batches.set(deadline, batch);
@@ -3498,6 +3498,15 @@ export function registerUnifiedHaunt(
       flushPartyPoses(false);
     });
 
+    // Only the current socket can surrender its own seat. Transport loss still gets the
+    // normal rejoin window, including when a phone is briefly in the background.
+    let leaving = false;
+    socket.on('unifiedLeave', () => {
+      if (!entry?.joined || entry.superseded || sessions.get(entry.playerId)?.socket !== socket) return;
+      leaving = true;
+      socket.disconnect(true);
+    });
+
     socket.on('disconnect', () => {
       clearHandshakeTimer();
       if (!entry) return;
@@ -3512,6 +3521,12 @@ export function registerUnifiedHaunt(
           delete session.micStatus;
         }
         haunt.setConnected(entry.playerId, false, t);
+        if (leaving) {
+          tv?.left(entry.playerId);
+          pruneExpiredSessions(t, false, entry.playerId);
+          if (!sessions.size) tv?.reset();
+          return;
+        }
         syncOverlayPlayers(t);
         broadcastSnapshots(true);
       }
