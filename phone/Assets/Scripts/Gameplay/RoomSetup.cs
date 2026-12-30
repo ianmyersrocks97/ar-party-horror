@@ -203,8 +203,15 @@ namespace ARPartyHorror.Haunt
             string label = LinedUp && (duringBreak || RetryTv) ? "LINE UP AGAIN" : LinedUp ? "ROOM READY" : Walked ? "JOIN ROOM" : "SCAN ROOM";
             if (launcherLabel.text != label) launcherLabel.text = label;
             launcher.image.color = LinedUp ? Green : Violet;
-            Show(sheet, Open);
-            if (room != null && room.Eyes != null) room.Eyes.Scanning = Open;
+            if (framing && (!Open || !CanCheckTv)) StopGuide();
+            Show(sheet, Open && !framing);
+            if (room != null && room.Eyes != null) room.Eyes.Scanning = Open && !framing;
+            if (framing)
+            {
+                provider.Keep();
+                TickGuide();
+                return;
+            }
             if (Open) Advance();
             LookForTv();
             bool notice = !Open && !string.IsNullOrEmpty(tvHint) && CanCheckTv;
@@ -281,7 +288,7 @@ namespace ARPartyHorror.Haunt
             client.AskMark((code, json) =>
             {
                 nextMark = Time.unscaledTime + (LinedUp ? 0.9f : 0.3f);
-                if (liningUp && (step != Step.Doorway || !joining)) return;
+                if (framing || liningUp && (step != Step.Doorway || !joining)) return;
                 if (code != 200 || with == null || with != tracker.TrackedCamera || !tracker.TrySeeScreenMark(out Matrix4x4 ar) || !TryReadMark(json, frame, out Matrix4x4 at)) return;
                 if (step == Step.Doorway && joining)
                 {
@@ -366,6 +373,13 @@ namespace ARPartyHorror.Haunt
             nextTv = Time.unscaledTime + wait;
         }
 
+        private TvAttempt StartTvAttempt() => tv = new TvAttempt
+        {
+            camera = tracker.TrackedCamera, epoch = tracker.TrackingEpoch, frame = poses.ActivePackage.frameId,
+            join = client.JoinGeneration, package = client.RoomPackageGeneration, stop = client.StopGeneration,
+            registering = !Open || step == Step.Ready, phase = client.View.phase, pending = true, began = Time.unscaledTime
+        };
+
         private void LookForTv()
         {
             if (!CanCheckTv) { lockedDisplay = false; EndTv(null, 0); return; }
@@ -382,13 +396,7 @@ namespace ARPartyHorror.Haunt
             }
             if (tv == null)
             {
-                var attempt = new TvAttempt
-                {
-                    camera = tracker.TrackedCamera, epoch = tracker.TrackingEpoch, frame = poses.ActivePackage.frameId,
-                    join = client.JoinGeneration, package = client.RoomPackageGeneration, stop = client.StopGeneration,
-                    registering = !Open || step == Step.Ready, phase = client.View.phase, pending = true, began = now
-                };
-                tv = attempt;
+                var attempt = StartTvAttempt();
                 nextDisplayCheck = now + 5f;
                 if (visible && !tracker.HasTvLink) tvHint = "Crow detected. Hold still.";
                 client.AskTvMark((code, json) =>
@@ -442,17 +450,7 @@ namespace ARPartyHorror.Haunt
                     CheckRegisteredTv(placement, a.roomFromTv, a.revision);
                     return;
                 }
-                client.RegisterTvMark(a.frame, a.revision, a.connection, placement, (code, _) =>
-                {
-                    if (!CurrentTv(a)) return;
-                    if (code == 204)
-                    {
-                        tracker.ConfirmTv(client, a.revision, placement);
-                        lockedDisplay = false;
-                        EndTv("TV registered. Keep the display in place.", 4f);
-                    }
-                    else EndTv("Could not register the TV. Try again or show your phone mark.");
-                });
+                RegisterPicture(a, placement);
                 return;
             }
 
@@ -472,6 +470,22 @@ namespace ARPartyHorror.Haunt
                 }
                 tracker.ConfirmTv(client, a.revision, at);
                 FinishAlignment();
+            });
+        }
+
+        private void RegisterPicture(TvAttempt a, Matrix4x4 placement)
+        {
+            client.RegisterTvMark(a.frame, a.revision, a.connection, placement, (code, _) =>
+            {
+                if (!CurrentTv(a)) return;
+                if (code == 204)
+                {
+                    tracker.ConfirmTv(client, a.revision, placement);
+                    lockedDisplay = false;
+                    if (framing) FinishAlignment();
+                    EndTv("TV registered. Keep the display in place.", 4f);
+                }
+                else EndTv("Could not register the TV. Check the PC lock and try again.");
             });
         }
 
@@ -528,6 +542,7 @@ namespace ARPartyHorror.Haunt
         private void Close(bool giveUp)
         {
             if (!Open) return;
+            if (framing) StopGuide();
             EndTv(null, 0);
             step = Step.Closed;
             ShowPage(false);
@@ -562,6 +577,7 @@ namespace ARPartyHorror.Haunt
             if (step == Step.Ready && !LinedUp) step = Step.Doorway;
             if (step != Step.Ready) ShowPage(false);
             bool door = step == Step.Doorway, inside = step == Step.Ready;
+            Show(alignTv.gameObject, problem == null && CanCheckTv);
             Show(zoneStrip, (inside || step == Step.Walking) && problem == null);
             if (zoneStrip.activeSelf)
             {
@@ -696,6 +712,173 @@ namespace ARPartyHorror.Haunt
             }
         }
 
+        private bool framing;
+        private readonly CrowGuide guide = new CrowGuide();
+        private readonly Image[] brackets = new Image[8];
+        private GameObject guidePage;
+        private Button alignTv, confirmGuide, backGuide;
+        private Text guideHint;
+
+        private void BuildGuide(Font bold)
+        {
+            alignTv = Press(sheet.transform, "ALIGN TV BY HAND", bold, Ink, Color.white,
+                .2f, 1.32f, .8f, 1.5f, () =>
+                {
+                    if (!Open || !CanCheckTv) return;
+                    EndTv(null, 0);
+                    trouble = null;
+                    framing = true;
+                    guide.Clear();
+                    Show(sheet, false);
+                    Show(guidePage, true);
+                    confirmGuide.interactable = false;
+                    backGuide.interactable = true;
+                });
+            guidePage = new GameObject("Match the crow", typeof(RectTransform));
+            guidePage.transform.SetParent(canvas.transform, false);
+            B4Ui.Anchor((RectTransform)guidePage.transform, 0, 0, 1, 1);
+            var banner = new GameObject("Instructions").AddComponent<Image>();
+            banner.transform.SetParent(guidePage.transform, false);
+            banner.color = Ink;
+            B4Ui.Anchor(banner.rectTransform, .04f, .78f, .96f, .88f);
+            guideHint = B4Ui.MakeText(banner.transform, "Guide status", "", 38, bold, TextAnchor.MiddleCenter, Paper);
+            PlayerCard.Fit(guideHint, 22);
+            B4Ui.Anchor(guideHint.rectTransform, .035f, .05f, .965f, .95f);
+            for (int i = 0; i < brackets.Length; i++)
+            {
+                var bar = new GameObject("Corner").AddComponent<Image>();
+                bar.transform.SetParent(guidePage.transform, false);
+                bar.raycastTarget = false;
+                bar.gameObject.AddComponent<Outline>().effectDistance = new Vector2(2, -2);
+                brackets[i] = bar;
+                Show(bar.gameObject, false);
+            }
+            backGuide = Press(guidePage.transform, "BACK", bold, Ink, Color.white, .04f, .11f, .34f, .18f, StopGuide);
+            confirmGuide = Press(guidePage.transform, "CONFIRM TV", bold, Green, Color.white,
+                .37f, .11f, .96f, .18f, ConfirmGuide);
+            Show(guidePage, false);
+        }
+
+        private void StopGuide()
+        {
+            framing = false;
+            Show(guidePage, false);
+            EndTv(null, 0);
+        }
+
+        private void ReadGuideDisplay()
+        {
+            var a = StartTvAttempt();
+            tvHint = "Checking the TV picture…";
+            client.AskTvMark((code, json) =>
+            {
+                if (!CurrentTv(a)) return;
+                if (code != 200)
+                {
+                    EndTv(code == 404 ? "On the PC, set the scale and lock the picture. Leave this guide open." :
+                        "Check the host connection. Retrying…");
+                    return;
+                }
+                a.existing = TvSightings.TryRead(json, a.frame, null, false, out a.revision, out a.roomFromTv);
+                if (!a.existing && (!a.registering || !RegistrationPhase(a.phase) ||
+                    !TvSightings.TryRead(json, a.frame, null, true, out a.revision, out _)))
+                {
+                    EndTv(!a.registering ? "No TV mark yet. On the scanning phone, go BACK and tap I'M HERE at the original doorway." :
+                        "Waiting for the scanning phone to register the TV in the lobby or PREP.");
+                    return;
+                }
+                a.connection = JObject.Parse(json)["connection"]?.Value<string>();
+                a.pending = false;
+                guide.Clear();
+            });
+        }
+
+        private bool GuidePose(out Matrix4x4 pose, out bool visible)
+        {
+            pose = Matrix4x4.identity;
+            visible = false;
+            if (tv == null || tv.pending || !CurrentTv(tv)) return false;
+            if (!provider.Tracking || !tracker.FreshTvCamera(out long stamp))
+                tvHint = "Camera tracking paused. Point at the floor or a corner first.";
+            else if (!guide.Project(tv.camera, out pose))
+                tvHint = "Hold the phone upright and level, facing the crow straight on.";
+            else
+            {
+                visible = true;
+                bool ready = guide.Steady(pose, stamp, Time.unscaledTime);
+                tvHint = "Face the screen straight on. Move until all four corners match the crow picture. " +
+                    (!ready ? "Hold still." : tv.existing ? "Confirm to line up this phone." : "Confirm to register the TV.");
+                return ready;
+            }
+            guide.Clear();
+            return false;
+        }
+
+        private void TickGuide()
+        {
+            float now = Time.unscaledTime;
+            if (tv != null && (!CurrentTv(tv) || tv.pending && now - tv.began > 5f))
+                EndTv("Camera or connection changed. Retrying…", .5f);
+            if (tv == null && now >= nextTv)
+            {
+                if (tracker.TrackedCamera != null) ReadGuideDisplay();
+                else tvHint = "Starting the camera…";
+            }
+            bool ready = GuidePose(out _, out bool visible);
+            Set(guideHint, tvHint);
+            confirmGuide.interactable = ready;
+            backGuide.interactable = tv == null || !tv.pending || tv.revision == null;
+            for (int i = 0; i < brackets.Length; ++i)
+            {
+                Image bar = brackets[i];
+                Show(bar.gameObject, visible);
+                if (!visible) continue;
+                int corner = i / 2;
+                RectTransform r = bar.rectTransform;
+                r.anchorMin = r.anchorMax = guide.Corners[corner];
+                r.pivot = new Vector2(corner & 1, corner >> 1);
+                r.sizeDelta = i % 2 == 0 ? new Vector2(72, 8) : new Vector2(8, 72);
+                r.anchoredPosition = Vector2.zero;
+                bar.color = ready ? new Color(.25f, 1f, .7f) : Color.yellow;
+            }
+        }
+
+        private void ConfirmGuide()
+        {
+            if (!framing || !GuidePose(out Matrix4x4 pose, out _)) return;
+            var a = tv;
+            a.pending = true;
+            a.began = Time.unscaledTime;
+            tvHint = "Confirming with the PC…";
+            backGuide.interactable = confirmGuide.interactable = false;
+            if (!a.existing)
+            {
+                // The host atomically checks the lock revision, socket, scan owner and fresh room pose.
+                Matrix4x4 placement = tracker.Layers.ArFromRoom.inverse * pose;
+                if (!TvSightings.Upright(placement)) { EndTv("Check the room alignment first."); return; }
+                RegisterPicture(a, placement);
+                return;
+            }
+            client.AskTvMark((code, json) =>
+            {
+                if (!CurrentTv(a)) return;
+                if (code != 200 || Time.unscaledTime - a.began > .65f ||
+                    !TvSightings.TryRead(json, a.frame, a.revision, false, out _, out Matrix4x4 at) ||
+                    !TvSightings.Agrees(at, a.roomFromTv) || !tracker.FreshTvCamera(out _) ||
+                    !guide.Project(a.camera, out Matrix4x4 latest) || !TvSightings.Agrees(latest, pose) ||
+                    !RoomLayers.TryFromMark(pose, at, out Matrix4x4 found) ||
+                    !tracker.SetLocalRoom(a.frame, found, .05f, 3f))
+                {
+                    EndTv("Picture or phone moved. Match the corners again.");
+                    return;
+                }
+                tracker.ConfirmTv(client, a.revision, at);
+                lockedDisplay = false;
+                FinishAlignment();
+                EndTv("TV aligned.", 4f);
+            });
+        }
+
         private void BuildZones(Font bold, Font plain)
         {
             var strip = new GameObject("Room zones").AddComponent<Image>();
@@ -752,6 +935,7 @@ namespace ARPartyHorror.Haunt
             done.gameObject.SetActive(false);
             anew.gameObject.SetActive(false);
             sheet.SetActive(false);
+            BuildGuide(bold);
             BuildPage(bold);
             launcher.gameObject.SetActive(false);
         }

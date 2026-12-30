@@ -313,13 +313,17 @@ namespace ARPartyHorror
         private bool TvInSight(Matrix4x4 pose) => Zones.Current == 0 && arCamera != null &&
             RoomVisibility.Clear(Zones, Seen?.Invoke(), arCamera.transform.position,
                 pose.MultiplyPoint3x4(Vector3.up * .05f));
+        internal bool FreshTvCamera(out long cameraFrame)
+        {
+            cameraFrame = pictureStamp;
+            return Solo && IsActive && arCamera != null && pictureSeen && pictureAge <= .25f &&
+                ARSession.state == ARSessionState.SessionTracking;
+        }
         internal bool TrySeeTv(out Matrix4x4 pose, out int markerFrame, out long cameraFrame)
         {
             pose = Matrix4x4.identity;
             markerFrame = 0;
-            cameraFrame = pictureStamp;
-            if (!Solo || !IsActive || arCamera == null || !pictureSeen || pictureAge > 0.25f ||
-                ARSession.state != ARSessionState.SessionTracking || roomMarker == null ||
+            if (!FreshTvCamera(out cameraFrame) || roomMarker == null ||
                 !roomMarker.TryGetMarker(RoomMarkerSource.Tv, out pose)) return false;
             markerFrame = roomMarker.TvFrame;
             Vector3 centre = pose.GetColumn(3);

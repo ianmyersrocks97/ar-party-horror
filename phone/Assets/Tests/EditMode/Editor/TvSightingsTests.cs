@@ -94,11 +94,24 @@ namespace ARPartyHorror.Tests.EditMode
                 button.onClick.Invoke();
                 Assert.AreEqual("Doorway", Field("step").GetValue(setup).ToString());
                 Assert.True((bool)Field("joining").GetValue(setup));
+                Call("Update");
+                var manual = (Button)Field("alignTv").GetValue(setup);
+                Assert.True(manual.gameObject.activeInHierarchy);
+                manual.onClick.Invoke();
+                Call("Update");
+                Assert.True(((GameObject)Field("guidePage").GetValue(setup)).activeInHierarchy);
+                Assert.False(((GameObject)Field("sheet").GetValue(setup)).activeSelf);
+                Assert.False(((Button)Field("confirmGuide").GetValue(setup)).interactable, "No camera");
+                ((Button)Field("backGuide").GetValue(setup)).onClick.Invoke();
+                Call("Update");
+                Assert.True(manual.gameObject.activeInHierarchy);
+                manual.onClick.Invoke();
                 Assert.AreSame(package, poses.ActivePackage);
                 Assert.AreEqual("room", tracker.LocalFrame);
                 view.phase = "R1";
                 Call("Update");
                 Assert.False(setup.Open, "PREP recovery must yield to the round");
+                Assert.False(((GameObject)Field("guidePage").GetValue(setup)).activeSelf);
                 view.phase = "PREP";
                 Call("Update");
                 button.onClick.Invoke();
@@ -117,6 +130,59 @@ namespace ARPartyHorror.Tests.EditMode
             Assert.IsTrue(RoomSetup.TvSetupAllowed(true, false, true));
             Assert.IsFalse(RoomSetup.TvSetupAllowed(true, false, false));
             Assert.IsFalse(RoomSetup.TvSetupAllowed(false, false, true));
+        }
+
+        [TestCase(0f, 0f)]
+        [TestCase(52f, .07f)]
+        public void ManualCornersMatchThePhysicalCrow(float yaw, float lensShift)
+        {
+            var root = new GameObject("AR preview");
+            try
+            {
+                var camera = root.AddComponent<Camera>();
+                camera.transform.SetPositionAndRotation(new Vector3(1, 1.3f, -2), Quaternion.Euler(0, yaw, 0));
+                var projection = Matrix4x4.Perspective(72f, .4455f, .05f, 30);
+                projection.m02 = lensShift;
+                camera.projectionMatrix = projection;
+                var guide = new CrowGuide();
+                Assert.True(guide.Project(camera, out var pose));
+                Assert.True(TvSightings.Upright(pose));
+                Vector3 center = pose.GetColumn(3);
+                Assert.Greater(Vector3.Dot((camera.transform.position - center).normalized, pose.GetColumn(1)), .999f);
+                var plane = new Plane(pose.GetColumn(1), center);
+                Vector3 Hit(int i)
+                {
+                    Ray ray = camera.ViewportPointToRay(guide.Corners[i]);
+                    Assert.True(plane.Raycast(ray, out float t));
+                    return ray.GetPoint(t);
+                }
+                Assert.AreEqual(.22f, Vector3.Distance(Hit(0), Hit(1)), .0001f);
+                Assert.AreEqual(.22f, Vector3.Distance(Hit(0), Hit(2)), .0001f);
+                Assert.Less(Vector3.Distance(center, (Hit(0) + Hit(3)) * .5f), .0001f);
+                Assert.True(RoomLayers.TryFromMark(pose, At(0), out var room));
+                Assert.True(TvSightings.Agrees(pose, room * At(0)));
+                camera.transform.rotation = Quaternion.Euler(25, yaw, 0);
+                Assert.False(guide.Project(camera, out _));
+                camera.transform.rotation = Quaternion.Euler(0, yaw, 35);
+                Assert.False(guide.Project(camera, out _));
+            }
+            finally { Object.DestroyImmediate(root); }
+        }
+
+        [Test]
+        public void ManualHoldRequiresFreshFramesAndResetsOnMotionAndCancel()
+        {
+            var guide = new CrowGuide();
+            Assert.False(guide.Steady(At(0), 1, 0));
+            Assert.False(guide.Steady(At(0), 1, .14f));
+            Assert.False(guide.Steady(At(0), 2, .21f));
+            Assert.True(guide.Steady(At(0), 3, .24f));
+            Assert.False(guide.Steady(At(.06f), 3, .24f));
+            Assert.False(guide.Steady(At(.06f), 4, .36f));
+            Assert.True(guide.Steady(At(.06f), 5, .49f));
+            Assert.False(guide.Steady(At(.06f), 5, .8f));
+            guide.Clear();
+            Assert.False(guide.Steady(At(.06f), 6, .9f));
         }
 
         [Test]
