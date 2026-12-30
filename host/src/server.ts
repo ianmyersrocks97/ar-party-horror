@@ -8,7 +8,7 @@ import { safeParse, CreateRoomRequestSchema } from "./events.js";
 import { closeDatabase, backupDatabase, getDatabasePath } from "./database.js";
 import { getAllParties, getParty, createParty, authenticateDesktopController } from "./rooms.js";
 import { CaptureStore } from "./capture-store.js";
-import { registerDesktopRoutes } from "./desktop-routes.js";
+import { registerDesktopRoutes, APPROVED_APKS } from "./desktop-routes.js";
 import { mkdirSync, existsSync, statSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
@@ -326,8 +326,7 @@ httpServer.listen(PORT, HOST, () => {
   }
   console.log(`[AR Party Horror] Host server listening on ${HOST}:${listeningPort}`);
   console.log(`[AR Party Horror] LAN IP: ${localIP}:${listeningPort}`);
-  for (const version of ['v51', 'v50', 'v49', 'v48', 'v47', 'v46', 'v45', 'v44', 'v43', 'v42', 'v41', 'v40', 'v39', 'v38', 'v37']) {
-    const filename = `haunt-p3-${version}.apk`;
+  for (const filename of [...APPROVED_APKS].reverse().filter((name) => /^haunt-p3-v\d+\.apk$/.test(name))) {
     if (!existsSync(join(appRoot, 'builds', 'android', filename))) continue;
     console.log(`[HAUNT] Case File APK: http://${localIP}:${listeningPort}/downloads/${filename}`);
     break;
