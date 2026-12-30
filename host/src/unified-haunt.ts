@@ -3,7 +3,7 @@ import { registerTvCalibration } from './tv-calibration.js';
 import { createGoreBridge } from './gore-bridge.js';
 import crypto from 'node:crypto';
 import { existsSync } from 'node:fs';
-import { createServer, type Server as HttpServer } from 'node:http';
+import { createServer, type IncomingMessage, type Server as HttpServer } from 'node:http';
 import { createRequire } from 'node:module';
 import { dirname, join, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -3600,6 +3600,24 @@ export interface UnifiedLanServer {
 /** The floor one phone walked, measured, with places that everybody's phone uses. */
 interface WalkedSpace { frameId: string; room: RoomGeometryProvider; found: Space; marks?: object; budget: { enemies: number; items: number }; items: (Spot & { nodeId: string })[] }
 
+const ClientCapsSchema = z.object({ peerHeadsOnly: z.boolean() }).strict();
+
+/**
+ * Socket.IO allowRequest, for polling and WebSocket alike (CORS does not limit WebSocket). Native phones send no
+ * Origin and host pages are same origin. Any other website, or an opaque "null" origin, is refused.
+ */
+export function allowLanOrigin(req: IncomingMessage, decide: (error: string | null | undefined, allow: boolean) => void): void {
+  const origin = req.headers.origin;
+  if (origin === undefined) return decide(null, true);
+  let allow = false;
+  try {
+    allow = new URL(origin).host === req.headers.host;
+  } catch {
+    // not a URL: refused
+  }
+  decide(null, allow);
+}
+
 export function createUnifiedLanServer(options: UnifiedLanServerOptions = {}): UnifiedLanServer {
   const host = options.host ?? '127.0.0.1';
   const port = options.port ?? 0;
@@ -3609,7 +3627,7 @@ export function createUnifiedLanServer(options: UnifiedLanServerOptions = {}): U
   const httpServer = createServer(app);
   const io = new IoServer(httpServer, {
     serveClient: false,
-    cors: { origin: false },
+    allowRequest: allowLanOrigin,
     transports: ['websocket', 'polling'],
   });
   const unified = registerUnifiedHaunt(app, io, options);

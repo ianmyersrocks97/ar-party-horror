@@ -13,7 +13,7 @@ import { mkdirSync, existsSync, statSync } from "fs";
 import { join, dirname, resolve } from "path";
 import { fileURLToPath } from "url";
 import { MapRunnerImpl, MapRunner } from "./map-runner.js";
-import { AVAILABLE_HAUNTS, registerUnifiedHaunt } from "./unified-haunt.js";
+import { allowLanOrigin, AVAILABLE_HAUNTS, registerUnifiedHaunt } from "./unified-haunt.js";
 import { startDirectorRuntime } from "./director-runtime.js";
 import { createLanDiscoveryBeacon, type LanDiscoveryBeacon } from "./lan-discovery.js";
 
@@ -32,10 +32,7 @@ app.use(express.json());
 const httpServer = createServer(app);
 const stopPlanner = startDirectorRuntime();
 const io = new Server(httpServer, {
-  cors: {
-    origin: "*",
-    methods: ["GET", "POST"],
-  },
+  allowRequest: allowLanOrigin,
   transports: ["websocket", "polling"],
 });
 
