@@ -994,6 +994,11 @@ export function registerUnifiedHaunt(
   io: IoServer,
   options: UnifiedHauntOptions = {},
 ): UnifiedHauntHandle {
+  // H02: the game namespace takes no Origin (native phones) or this host's own pages, never "null" or another site.
+  io.use((socket, next) => {
+    const { origin, host } = socket.handshake.headers;
+    next(origin === undefined || sameOrigin(origin, host) ? undefined : new Error('Origin refused'));
+  });
   const repoRoot = findRepoRoot(options.appRoot);
   const { createHaunt, ATTACK_CONFIG: minotaurAttack } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt.js'));
   const { BAG_ITEMS } = require(join(repoRoot, 'gameplay-dev', 'minotaur', 'haunt-bag.js'));
@@ -3618,20 +3623,24 @@ interface WalkedSpace { frameId: string; room: RoomGeometryProvider; found: Spac
 
 const ClientCapsSchema = z.object({ peerHeadsOnly: z.boolean() }).strict();
 
+const sameOrigin = (origin: string, host: string | string[] | undefined): boolean => {
+  try {
+    return new URL(origin).host === host;
+  } catch {
+    return false; // "null", empty or not a URL
+  }
+};
+
 /**
  * Socket.IO allowRequest, for polling and WebSocket alike (CORS does not limit WebSocket). Native phones send no
- * Origin and host pages are same origin. Any other website, or an opaque "null" origin, is refused.
+ * Origin and host pages are same origin. Any other LAN page is refused here. Pages on this PC reach the handshake
+ * because the /gore desktop is a local file or another loopback port and has its own pairing gate; the game
+ * namespace applies the same-origin rule to them too (registerUnifiedHaunt).
  */
 export function allowLanOrigin(req: IncomingMessage, decide: (error: string | null | undefined, allow: boolean) => void): void {
   const origin = req.headers.origin;
-  if (origin === undefined) return decide(null, true);
-  let allow = false;
-  try {
-    allow = new URL(origin).host === req.headers.host;
-  } catch {
-    // not a URL: refused
-  }
-  decide(null, allow);
+  const local = ['::1', '127.0.0.1', '::ffff:127.0.0.1'].includes(req.socket?.remoteAddress ?? '');
+  decide(null, origin === undefined || local || sameOrigin(origin, req.headers.host));
 }
 
 export function createUnifiedLanServer(options: UnifiedLanServerOptions = {}): UnifiedLanServer {
