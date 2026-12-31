@@ -2409,9 +2409,32 @@ export function mountUnifiedPanel(
   hiveAdvanceBtn.type = 'button';
   hiveAdvanceBtn.dataset.hiveAdvance = '';
   const hiveSvgLink = el('a', 'Open house.svg');
-  hiveSvgLink.target = '_blank';
+  hiveSvgLink.href = '#';
   hiveSvgLink.rel = 'noopener noreferrer';
-  hiveSvgLink.style.cssText = 'font-size:12px;color:#38bdf8;align-self:center;';
+  hiveSvgLink.style.cssText = 'font-size:12px;color:#38bdf8;align-self:center;cursor:pointer;';
+  hiveSvgLink.onclick = async (e) => {
+    e.preventDefault();
+    const rid = latest && latest.roomId;
+    const tok = getToken && getToken();
+    if (!rid || !tok || typeof doFetch !== 'function') return;
+    try {
+      const res = await doFetch('/api/rooms/' + encodeURIComponent(rid) + '/house.svg', {
+        headers: { Authorization: 'Bearer ' + tok },
+        cache: 'no-store',
+      });
+      if (!res.ok) {
+        say('Could not open house.svg: HTTP ' + res.status, 'err', 'action');
+        return;
+      }
+      const svgText = await res.text();
+      const blob = new Blob([svgText], { type: 'image/svg+xml' });
+      const blobUrl = URL.createObjectURL(blob);
+      window.open(blobUrl, '_blank', 'noopener,noreferrer');
+      setTimeout(() => URL.revokeObjectURL(blobUrl), 60000);
+    } catch (err) {
+      say('Could not open house.svg: ' + err.message, 'err', 'action');
+    }
+  };
   let hiveStylesLoaded = false;
 
   const row = (...kids) => {
@@ -5250,7 +5273,7 @@ export function mountUnifiedPanel(
       ]);
       if (disposed || !hs) return;
       if (s && s.roomId) {
-        hiveSvgLink.href = '/api/rooms/' + encodeURIComponent(s.roomId) + '/house.svg';
+        hiveSvgLink.dataset.roomId = s.roomId;
       }
       const hw = hs.hardware || {};
       const slmLabel = hw.ollamaOnline ? ('SLM online (' + (hw.directorModel || 'none') + ')') : 'SLM deterministic fallback';

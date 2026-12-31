@@ -36,6 +36,19 @@ export const BEHAVIOR_FLAGS = [
 ] as const;
 export type BehaviorFlag = (typeof BEHAVIOR_FLAGS)[number];
 
+/** Subset of behavior flags implemented end-to-end on the Unity phone client. */
+export const SUPPORTED_BEHAVIOR_FLAGS = [
+  'persist_headless',
+  'throw_severed_head',
+  'stalk_behind_gaze',
+  'mimic_door_close',
+  'false_footstep_echo',
+  'hunt_flashlight_beam',
+  'whisper_bait',
+  'silent_approach',
+] as const;
+const SUPPORTED_BEHAVIOR_FLAG_SET = new Set<string>(SUPPORTED_BEHAVIOR_FLAGS);
+
 export const ANIMATION_OVERRIDE_KEYS = [
   'anim_var_posture_hunch',
   'anim_var_locomotion_sprint',
@@ -69,6 +82,7 @@ export const TelemetryBatchSchema = z
     darkness_stealth_duration: z.number().finite().min(0).max(3600).optional(),
     mic_spike_count: z.number().int().min(0).max(500).optional(),
     quiet_movement_ratio: z.number().finite().min(0).max(1).optional(),
+    final: z.boolean().optional(),
   })
   .strict();
 export type TelemetryBatch = z.infer<typeof TelemetryBatchSchema>;
@@ -273,7 +287,7 @@ export const SLM_MUTATION_JSON_SCHEMA = {
     mutation_summary: { type: 'string' },
     discoverable_tell: { type: 'string' },
     counter_play: { type: 'string' },
-    behavior_flags_enable: { type: 'array', items: { type: 'string', enum: [...BEHAVIOR_FLAGS] } },
+    behavior_flags_enable: { type: 'array', items: { type: 'string', enum: [...SUPPORTED_BEHAVIOR_FLAGS] } },
     anim_var_posture_hunch: { type: 'number' },
     anim_var_locomotion_sprint: { type: 'number' },
     anim_var_neck_twitch_rate: { type: 'number' },
@@ -339,7 +353,10 @@ export function compileAndAuditPatch(
       }
     }
     const flags = mp.behavior_flags_enable.filter((f) => {
-      if (!(BEHAVIOR_FLAGS as readonly string[]).includes(f)) return false;
+      if (!SUPPORTED_BEHAVIOR_FLAG_SET.has(f)) {
+        warnings.push(`Stripped unsupported behavior flag ${f}`);
+        return false;
+      }
       if (options.kidMode && (f === 'persist_headless' || f === 'throw_severed_head')) {
         warnings.push(`Stripped adult flag ${f} in kid mode`);
         return false;

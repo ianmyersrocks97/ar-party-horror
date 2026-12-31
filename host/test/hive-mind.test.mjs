@@ -138,13 +138,20 @@ test('compileAndAuditPatch enforces Fairness Contract, Camazotz silence, and Kid
   assert.doesNotMatch(camazotzRes.patch.fairness_contract.discoverable_tell, /whisper/i);
   assert.doesNotMatch(camazotzRes.patch.grimoire_hint, /whisper/i);
 
-  const fairRes = compileAndAuditPatch(basePatch, {
+  const fairRes = compileAndAuditPatch({
+    ...basePatch,
+    monster_patches: [{
+      ...basePatch.monster_patches[0],
+      behavior_flags_enable: ['persist_headless', 'throw_severed_head', 'flank_doorway_loop', 'wall_phase_ambush'],
+    }],
+  }, {
     hauntType: 'minotaur',
     kidMode: false,
     fallbackContract: { discoverable_tell: 'neck glow', counter_play: 'shine light' },
     fallbackHint: 'Keep your beam steady.',
   });
   assert.equal(fairRes.patch.monster_patches.length, 1);
+  assert.deepEqual(fairRes.patch.monster_patches[0].behavior_flags_enable, ['persist_headless', 'throw_severed_head']);
   assert.equal(fairRes.patch.fairness_contract?.discoverable_tell, 'neck glow');
   assert.equal(fairRes.patch.grimoire_hint, 'Keep your beam steady.');
 });
@@ -382,10 +389,28 @@ test('end-to-end unified LAN server emits hiveMutationPatch and exposes house & 
 
   phone.ws.send('42' + JSON.stringify(['hiveTelemetry', {
     round_number: 1,
-    rapid_camera_turn_away: 6,
-    anchor_doorway_crossings: 4,
-    head_severed_count: 2,
+    rapid_camera_turn_away: 3,
+    anchor_doorway_crossings: 2,
+    head_severed_count: 1,
     flashlight_on_ratio: 0.9,
+  }]));
+  // Immediate final breather flush within 1s must bypass throttle once for round 1.
+  phone.ws.send('42' + JSON.stringify(['hiveTelemetry', {
+    round_number: 1,
+    rapid_camera_turn_away: 3,
+    anchor_doorway_crossings: 2,
+    head_severed_count: 1,
+    flashlight_on_ratio: 0.9,
+    final: true,
+  }]));
+  // A second final flush for the same round within 1s must be throttled.
+  phone.ws.send('42' + JSON.stringify(['hiveTelemetry', {
+    round_number: 1,
+    rapid_camera_turn_away: 99,
+    anchor_doorway_crossings: 2,
+    head_severed_count: 1,
+    flashlight_on_ratio: 0.9,
+    final: true,
   }]));
 
   // Give WebSocket frame a moment to be ingested before advancing.

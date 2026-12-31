@@ -4,14 +4,14 @@
  */
 import { execFileSync } from 'node:child_process';
 import { z } from 'zod';
-import { BEHAVIOR_FLAGS, SLM_MUTATION_JSON_SCHEMA, type RoundTelemetrySummary } from './schema.js';
+import { SUPPORTED_BEHAVIOR_FLAGS, SLM_MUTATION_JSON_SCHEMA, type RoundTelemetrySummary } from './schema.js';
 
 const SlmProposalSchema = z
   .object({
     mutation_summary: z.string().min(1).max(320),
     discoverable_tell: z.string().min(1).max(200),
     counter_play: z.string().min(1).max(240),
-    behavior_flags_enable: z.array(z.enum(BEHAVIOR_FLAGS)).min(1).max(6),
+    behavior_flags_enable: z.array(z.enum(SUPPORTED_BEHAVIOR_FLAGS)).min(1).max(6),
     anim_var_posture_hunch: z.number().finite().min(0).max(1.5),
     anim_var_locomotion_sprint: z.number().finite().min(0.7).max(1.6),
     anim_var_neck_twitch_rate: z.number().finite().min(0).max(1.5),
@@ -294,7 +294,7 @@ export class SlmRunner {
             {
               role: 'system',
               content:
-                'You are the HIVE v4 Nemesis Director for an AR horror game. Counter the mastered player tactic fairly. Always provide a discoverable_tell, counter_play, and grimoire_hint. Return strictly the requested JSON.',
+                `You are the HIVE v4 Nemesis Director for an AR horror game. Counter the mastered player tactic fairly. Only emit behavior_flags_enable values from: ${SUPPORTED_BEHAVIOR_FLAGS.join(', ')}. Always provide a discoverable_tell, counter_play, and grimoire_hint. Return strictly the requested JSON.`,
             },
             { role: 'user', content: JSON.stringify(context) },
           ],
