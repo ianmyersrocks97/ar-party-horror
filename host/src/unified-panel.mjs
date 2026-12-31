@@ -2389,6 +2389,31 @@ export function mountUnifiedPanel(
   putBtn.disabled = true;
   putBtn.dataset.unifiedPutPackage = '';
 
+  // Whole House & HIVE v4 Mind (DOM-safe: textContent only)
+  const hiveSummary = el('div', 'HIVE Mind: waiting for status...');
+  hiveSummary.dataset.hiveSummary = '';
+  hiveSummary.style.cssText = 'font-size:12px;line-height:1.5;margin-bottom:6px;color:#e2e8f0;';
+  const hiveMastery = el('div', undefined, 'ub-events');
+  hiveMastery.dataset.hiveMastery = '';
+  const hiveActivePatch = el('div', '');
+  hiveActivePatch.dataset.hiveActivePatch = '';
+  hiveActivePatch.style.cssText = 'font-size:12px;color:#cbd5e1;margin-bottom:6px;white-space:pre-wrap;';
+  const hiveStyleSelect = el('select');
+  hiveStyleSelect.setAttribute('aria-label', 'Vote wall style');
+  hiveStyleSelect.style.cssText = inputStyle;
+  hiveStyleSelect.dataset.hiveStyleSelect = '';
+  const hiveVoteBtn = el('button', 'Vote Style');
+  hiveVoteBtn.type = 'button';
+  hiveVoteBtn.dataset.hiveVoteStyle = '';
+  const hiveAdvanceBtn = el('button', 'Mutate House (Next Round)', 'primary');
+  hiveAdvanceBtn.type = 'button';
+  hiveAdvanceBtn.dataset.hiveAdvance = '';
+  const hiveSvgLink = el('a', 'Open house.svg');
+  hiveSvgLink.target = '_blank';
+  hiveSvgLink.rel = 'noopener noreferrer';
+  hiveSvgLink.style.cssText = 'font-size:12px;color:#38bdf8;align-self:center;';
+  let hiveStylesLoaded = false;
+
   const row = (...kids) => {
     const r = el('div', undefined, 'row');
     kids.forEach((k) => r.appendChild(k));
@@ -2412,6 +2437,11 @@ export function mountUnifiedPanel(
     row(...lightBtns),
     row(nextBtn, skipLessonBtn, kidBtn, pickBtn),
     row(hauntLabel, hauntSelect, gameTypeLabel, gameTypeSelect, switchHauntBtn),
+    el('h3', 'Whole House & HIVE v4 Mind'),
+    hiveSummary,
+    hiveActivePatch,
+    hiveMastery,
+    row(hiveStyleSelect, hiveVoteBtn, hiveAdvanceBtn, hiveSvgLink),
     el('h3', 'Recent Events'),
     eventsBox,
     el('h3', 'RoomPackage v2'),
@@ -5211,6 +5241,102 @@ export function mountUnifiedPanel(
     renderMap();
   }
 
+  async function refreshHive(s) {
+    if (disposed) return;
+    try {
+      const [{ data: hs }, { data: houseData }] = await Promise.all([
+        call('GET', '/api/hive/status'),
+        s && s.roomId ? call('GET', '/api/rooms/' + encodeURIComponent(s.roomId) + '/house').catch(() => ({ data: null })) : Promise.resolve({ data: null }),
+      ]);
+      if (disposed || !hs) return;
+      if (s && s.roomId) {
+        hiveSvgLink.href = '/api/rooms/' + encodeURIComponent(s.roomId) + '/house.svg';
+      }
+      const hw = hs.hardware || {};
+      const slmLabel = hw.ollamaOnline ? ('SLM online (' + (hw.directorModel || 'none') + ')') : 'SLM deterministic fallback';
+      const roomInfo = houseData && houseData.plan
+        ? houseData.plan.rooms.length + ' room(s), ' + houseData.plan.walls.length + ' wall(s), ' + houseData.plan.portals.length + ' portal(s), ' + (Array.isArray(houseData.placements) ? houseData.placements.length : 0) + ' placement(s)'
+        : (hs.roomCount + ' room(s), ' + hs.wallCount + ' wall(s), ' + hs.portalCount + ' portal(s), ' + (hs.placementsCount || 0) + ' placement(s)');
+      const line1 = el('div');
+      line1.append(
+        badge('R' + (hs.runRound || 1), 'meta'),
+        badge(String(hs.activeStyleId || 'FP_01_CLEAN_DRYWALL'), 'meta'),
+        badge('intensity ' + Number(hs.hauntIntensity || 0).toFixed(2), hs.hauntIntensity >= 0.7 ? 'bad' : 'warn'),
+        badge('scars ' + (hs.scarCount || 0), 'meta'),
+        badge('grimoire ' + (Array.isArray(hs.grimoire) ? hs.grimoire.length : 0), 'ok'),
+        badge('tier ' + (hw.tier || 'low'), 'meta'),
+      );
+      const line2 = el('div', roomInfo + ' | ' + slmLabel + (hs.votedStyleId ? ' | voted: ' + hs.votedStyleId : ''));
+      hiveSummary.replaceChildren(line1, line2);
+
+      const patch = hs.activePatch;
+      if (patch) {
+        const parts = ['Mutation: ' + String(patch.mutation_summary || '')];
+        if (patch.wall_mutation && patch.wall_mutation.triggered_rule_id) parts.push('Rule: ' + patch.wall_mutation.triggered_rule_id);
+        if (patch.fairness_contract) {
+          parts.push('Tell: ' + patch.fairness_contract.discoverable_tell);
+          parts.push('Counter: ' + patch.fairness_contract.counter_play);
+        }
+        hiveActivePatch.textContent = parts.join('\n');
+      } else {
+        hiveActivePatch.textContent = 'No mutation patch emitted yet.';
+      }
+
+      const mastery = hs.mastery || {};
+      const rows = Object.keys(mastery).map((k) => {
+        const m = mastery[k] || {};
+        const d = el('div', k + ': ' + Number(m.score || 0).toFixed(2) + ' (imprint ' + Number(m.imprint || 0).toFixed(2) + ', n=' + (m.samples || 0) + ')', 'ub-event');
+        return d;
+      });
+      hiveMastery.replaceChildren(...(rows.length ? rows : [el('div', 'No mastery samples yet.', 'ub-event-empty')]));
+
+      if (!hiveStylesLoaded && typeof doFetch === 'function') {
+        const catRes = await doFetch('/api/styles/catalog', { cache: 'no-store' }).catch(() => null);
+        if (catRes && catRes.ok) {
+          const cat = await catRes.json().catch(() => null);
+          if (cat && Array.isArray(cat.styles)) {
+            hiveStyleSelect.replaceChildren(
+              ...cat.styles.map((st) => {
+                const opt = el('option', 'T' + st.tier + ' ' + st.style_id + ' — ' + st.name);
+                opt.value = st.style_id;
+                return opt;
+              }),
+            );
+            hiveStylesLoaded = true;
+          }
+        }
+      }
+    } catch {
+      // HIVE Mind panel is advisory; never disrupt main status polling.
+    }
+  }
+
+  hiveVoteBtn.onclick = async () => {
+    const rid = latest && latest.roomId;
+    const styleId = hiveStyleSelect.value;
+    if (!rid || !styleId) return;
+    try {
+      await call('POST', '/api/rooms/' + encodeURIComponent(rid) + '/house/vote-style', { styleId });
+      say('Voted wall style: ' + styleId, 'ok', 'action');
+      await refreshHive(latest);
+    } catch (e) {
+      say('Style vote failed: ' + e.message, 'err', 'action');
+    }
+  };
+
+  hiveAdvanceBtn.onclick = async () => {
+    hiveAdvanceBtn.disabled = true;
+    try {
+      const { data: r } = await call('POST', '/api/hive/endless/advance', {});
+      say('House mutated to Round ' + r.roundNumber + ' (' + (r.patch && r.patch.wall_mutation ? r.patch.wall_mutation.active_style_id : '') + ')', 'ok', 'action');
+      await refreshHive(latest);
+    } catch (e) {
+      say('Mutate House failed: ' + e.message, 'err', 'action');
+    } finally {
+      hiveAdvanceBtn.disabled = false;
+    }
+  };
+
   async function refresh() {
     if (disposed) return;
     const tok = getToken && getToken();
@@ -5234,6 +5360,7 @@ export function mountUnifiedPanel(
       render(s);
       if (msg.dataset.kind === 'poll') say('', 'info', 'poll');
       await syncMapPackage(s);
+      await refreshHive(s);
     } catch (e) {
       if (disposed || seq <= switchRefreshFloor || seq < lastRenderedSeq) return;
       lastRenderedSeq = seq;

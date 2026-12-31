@@ -145,6 +145,8 @@ const unifiedHaunt = registerUnifiedHaunt(app, io, {
   ...(startupHaunt ? { hauntType: startupHaunt } : {}),
   roomId: process.env.HAUNT_ROOM || 'minotaur-room-a',
   seed: Number.parseInt(process.env.HAUNT_SEED || '1', 10) || 1,
+  hiveDbPath: join(dirname(dbPath), 'hive-mind.db'),
+  styleCacheDir: join(dirname(dbPath), 'styles-cache'),
   authorizeEditor: (req) => {
     const auth = req.headers.authorization;
     if (!auth || !auth.startsWith('Bearer ')) return false;

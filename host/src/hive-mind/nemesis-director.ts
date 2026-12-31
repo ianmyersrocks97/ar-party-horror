@@ -1,0 +1,583 @@
+/**
+ * HIVE v4 Nemesis Director: runs the 4-step between-round co-evolutionary generation pipeline.
+ * Produces a Fairness-Contract-audited HiveMutationPatch combining wall style progression,
+ * permanent scars, monster co-evolution, ambiance patches, and Living Grimoire hints.
+ */
+import type { HouseFloorPlan } from '../house-plan.js';
+import {
+  baseIntensityForRound,
+  getWallStyleById,
+  maxScarsForRound,
+  selectStyleForRound,
+  stylePackSlug,
+} from '../wall-styles.js';
+import {
+  compileAndAuditPatch,
+  evaluateBehavioralRules,
+  masteryBand,
+  MASTERY_NODES,
+  type BehaviorFlag,
+  type HiveMutationPatch,
+  type MasteryNodeId,
+  type PermanentScar,
+  type RoundTelemetrySummary,
+  type ScarType,
+} from './schema.js';
+import type { HiveStore } from './store.js';
+import type { SlmRunner } from './slm-runner.js';
+
+interface ArchetypeTemplate {
+  key: string;
+  summary: string;
+  tell: string;
+  counterPlay: string;
+  hint: string;
+  flags: BehaviorFlag[];
+  anim: Record<string, number>;
+  aggression: number;
+  recovery: number;
+  ambId: string;
+  anchor: 'nearest_doorway' | 'darkest_corner' | 'behind_player' | 'center_room' | 'wet_room';
+}
+
+const ARCHETYPES: Record<MasteryNodeId, ArchetypeTemplate[]> = {
+  tactic_decapitation_finish: [
+    {
+      key: 'decap_headless_throw',
+      summary: 'The Stalker now survives decapitation briefly and returns to hurl its severed head as a tracking hazard.',
+      tell: 'anim_neck_twitch_glow + amb_042_wet_whisper',
+      counterPlay: 'Shine your flashlight directly on the severed head to blind its throw trajectory.',
+      hint: 'Its neck twitches even after the blade falls. Keep your beam on the eyes—even if they roll across the floor.',
+      flags: ['persist_headless', 'throw_severed_head'],
+      anim: { anim_var_posture_hunch: 0.85, anim_var_locomotion_sprint: 1.15, anim_var_neck_twitch_rate: 0.9 },
+      aggression: 1.1,
+      recovery: 1.8,
+      ambId: 'amb_042',
+      anchor: 'nearest_doorway',
+    },
+    {
+      key: 'decap_iron_collar',
+      summary: 'The entity hunches low to shield its neck until startled by a sustained beam.',
+      tell: 'anim_var_stalk_crouch + amb_019_metal_scrape',
+      counterPlay: 'Wait for its lunge recovery window when its spine straightens before striking.',
+      hint: 'It guards its throat now. Only strike when it straightens out of the crouch after a miss.',
+      flags: ['stalk_behind_gaze'],
+      anim: { anim_var_stalk_crouch: 0.95, anim_var_posture_hunch: 1.0, anim_var_neck_twitch_rate: 0.45 },
+      aggression: 1.05,
+      recovery: 2.1,
+      ambId: 'amb_019',
+      anchor: 'center_room',
+    },
+  ],
+  tactic_gaze_aversion: [
+    {
+      key: 'gaze_door_mimic',
+      summary: 'The Stalker mimics the sound of a closing door behind you to bait a turn-around.',
+      tell: 'false_footstep_echo + subtle doorway shadow shift',
+      counterPlay: 'Ignore the single rear knock and watch the opposite corner for its hunched silhouette.',
+      hint: 'When a door clicks shut behind you with no footsteps after, do not turn. Watch the shadows ahead.',
+      flags: ['mimic_door_close', 'false_footstep_echo'],
+      anim: { anim_var_head_tilt: 0.92, anim_var_posture_hunch: 0.72, anim_var_neck_twitch_rate: 0.65 },
+      aggression: 1.08,
+      recovery: 1.9,
+      ambId: 'amb_077',
+      anchor: 'behind_player',
+    },
+    {
+      key: 'gaze_corner_creep',
+      summary: 'It freezes when looked away from only for a breath, advancing silently through peripheral angles.',
+      tell: 'anim_var_limb_reach + low sub-bass breath pulse',
+      counterPlay: 'Sweep your phone quickly left and right rather than holding a dead-still gaze.',
+      hint: 'Turning away completely lets it slide closer. Sweep the corners in steady arcs.',
+      flags: ['stalk_behind_gaze', 'silent_approach'],
+      anim: { anim_var_limb_reach: 0.88, anim_var_stalk_crouch: 0.8, anim_var_locomotion_sprint: 1.08 },
+      aggression: 1.12,
+      recovery: 1.7,
+      ambId: 'amb_133',
+      anchor: 'darkest_corner',
+    },
+  ],
+  tactic_doorway_kiting: [
+    {
+      key: 'kite_portal_flank',
+      summary: 'Looping the same doorway triggers a secondary flank apparition on the exit side.',
+      tell: 'doorway dust burst + amb_104_wood_groan',
+      counterPlay: 'Pivot back into the room center before crossing the same threshold twice in a row.',
+      hint: 'It learned the doorway you trust. Cross once, then break left before the frame groans.',
+      flags: ['flank_doorway_loop', 'wall_phase_ambush'],
+      anim: { anim_var_locomotion_sprint: 1.2, anim_var_limb_reach: 0.95, anim_var_posture_hunch: 0.65 },
+      aggression: 1.15,
+      recovery: 1.6,
+      ambId: 'amb_104',
+      anchor: 'nearest_doorway',
+    },
+    {
+      key: 'kite_threshold_feint',
+      summary: 'The entity hesitates inside doorways to trap players backing toward corners.',
+      tell: 'red doorway haze + double knuckle knock',
+      counterPlay: 'Step sideways away from the jamb during its hesitation pause.',
+      hint: 'A pause at the frame means it is baiting a sprint. Sidestep first, run second.',
+      flags: ['mimic_door_close', 'flank_doorway_loop'],
+      anim: { anim_var_stalk_crouch: 0.78, anim_var_head_tilt: 0.75, anim_var_locomotion_sprint: 1.12 },
+      aggression: 1.06,
+      recovery: 2.0,
+      ambId: 'R027',
+      anchor: 'nearest_doorway',
+    },
+  ],
+  tactic_flashlight_flicker: [
+    {
+      key: 'light_beam_hunter',
+      summary: 'Sustained beams now attract the entity directly along the light cone.',
+      tell: 'high-frequency eye glint + bulb sputter whine',
+      counterPlay: 'Kill your beam for two full seconds when its eyes flare bright amber.',
+      hint: 'It feeds on steady beams. Count two dark seconds when the eyes flash amber, then relight.',
+      flags: ['hunt_flashlight_beam'],
+      anim: { anim_var_locomotion_sprint: 1.22, anim_var_head_tilt: 0.88, anim_var_neck_twitch_rate: 0.78 },
+      aggression: 1.18,
+      recovery: 1.75,
+      ambId: 'amb_152',
+      anchor: 'center_room',
+    },
+    {
+      key: 'light_stutter_stalk',
+      summary: 'It advances aggressively only during beam flicker blackouts.',
+      tell: 'low-voltage ballast hum prior to stutter',
+      counterPlay: 'Listen for the ballast hum and step lateral before the light cuts.',
+      hint: 'When the ballast hums, step off your line before the beam dies.',
+      flags: ['silent_approach', 'hunt_flashlight_beam'],
+      anim: { anim_var_posture_hunch: 0.9, anim_var_stalk_crouch: 0.82, anim_var_limb_reach: 0.85 },
+      aggression: 1.09,
+      recovery: 2.0,
+      ambId: 'R042',
+      anchor: 'darkest_corner',
+    },
+  ],
+  tactic_audio_discipline: [
+    {
+      key: 'audio_whisper_bait',
+      summary: 'The house projects directional whispers to lure quiet players into moving.',
+      tell: 'stereo whisper panning slightly ahead of footsteps',
+      counterPlay: 'Stay anchored for 1.5 seconds until the echo fades; only real threats crunch twice.',
+      hint: 'A true threat lands two heavy steps. A lone whisper wants you to panic and give yourself away.',
+      flags: ['whisper_bait', 'false_footstep_echo'],
+      anim: { anim_var_head_tilt: 1.0, anim_var_stalk_crouch: 0.85, anim_var_neck_twitch_rate: 0.55 },
+      aggression: 1.07,
+      recovery: 2.2,
+      ambId: 'R038',
+      anchor: 'darkest_corner',
+    },
+    {
+      key: 'audio_silent_stalker',
+      summary: 'Footfall volume drops sharply as it creeps near quiet rooms.',
+      tell: 'frost edge creeping on camera border + faint intake breath',
+      counterPlay: 'Watch the frosted screen corners instead of waiting for loud steps.',
+      hint: 'It stopped stomping. When frost hugs your screen corners, it is already close.',
+      flags: ['silent_approach', 'wall_phase_ambush'],
+      anim: { anim_var_stalk_crouch: 0.95, anim_var_posture_hunch: 0.8, anim_var_limb_reach: 0.9 },
+      aggression: 1.12,
+      recovery: 1.9,
+      ambId: 'R133',
+      anchor: 'wet_room',
+    },
+  ],
+};
+
+export interface NemesisRunOptions {
+  roundNumber: number;
+  plan: HouseFloorPlan;
+  summary: RoundTelemetrySummary;
+  hauntType: string;
+  baseOriginUrl: string;
+  kidMode?: boolean;
+  votedStyleId?: string | undefined;
+  signal?: AbortSignal | undefined;
+  isDisposed?: (() => boolean) | undefined;
+}
+
+export class NemesisDirector {
+  private readonly profileKey: string;
+  private runRound = 1;
+  private activeStyleId = 'FP_01_CLEAN_DRYWALL';
+  private scars: PermanentScar[] = [];
+  private activePatch: HiveMutationPatch | null = null;
+  private pendingAbort: AbortController | null = null;
+  private scarCounter = 0;
+
+  constructor(
+    private readonly store: HiveStore,
+    private readonly slm: SlmRunner,
+    profileKey = 'party-default',
+  ) {
+    this.profileKey = profileKey;
+  }
+
+  getRunRound(): number {
+    return this.runRound;
+  }
+
+  getActivePatch(): HiveMutationPatch | null {
+    return this.activePatch;
+  }
+
+  getScars(): readonly PermanentScar[] {
+    return this.scars;
+  }
+
+  getActiveStyleId(): string {
+    return this.activeStyleId;
+  }
+
+  abortPending(): void {
+    if (this.pendingAbort) {
+      this.pendingAbort.abort();
+      this.pendingAbort = null;
+    }
+  }
+
+  resetForNewHouse(): void {
+    this.abortPending();
+    this.scars = [];
+    this.scarCounter = 0;
+  }
+
+  buildInitialRoundPatch(plan: HouseFloorPlan, baseOriginUrl: string, kidMode = false, votedStyleId?: string): HiveMutationPatch {
+    this.runRound = 1;
+    const style = selectStyleForRound({
+      roundNumber: 1,
+      votedStyleId,
+      kidMode,
+      seed: plan.walls.length + plan.rooms.length + 1,
+    });
+    this.activeStyleId = style.style_id;
+    const slug = stylePackSlug(style);
+    const patch: HiveMutationPatch = {
+      round_target: 1,
+      mutation_key: 'baseline_round_1',
+      source: 'deterministic',
+      triggered_by_mastery: null,
+      adaptation_band: 'learning',
+      mutation_summary: `Initial house state: ${style.name}.`,
+      fairness_contract: null,
+      monster_patches: [],
+      house_ambiance_patches: [],
+      grimoire_hint: '',
+      wall_mutation: {
+        round_number: 1,
+        active_style_id: style.style_id,
+        style_pack_url: `${baseOriginUrl.replace(/\/$/, '')}/styles/${slug}/`,
+        haunt_intensity: kidMode ? 0.12 : baseIntensityForRound(1),
+        amb_id: style.audio_loop.replace(/\.ogg$/i, ''),
+        triggered_rule_id: null,
+        vertex_breathe_multiplier: 1.0,
+        wetness_bonus: 0,
+        seal_false_doorway: false,
+        permanent_scars: [...this.scars],
+      },
+      dossier_summary: 'Round 1 baseline: subtle domestic house state.',
+      hardware_tier: this.slm.getStack().tier,
+      model_used: this.slm.getStack().directorModel,
+    };
+    const { patch: audited } = compileAndAuditPatch(patch, { hauntType: 'minotaur', kidMode });
+    this.activePatch = audited;
+    this.store.saveHouseSession(plan);
+    this.store.recordRoundMutation(plan.sessionId, 1, audited.wall_mutation.active_style_id, audited.wall_mutation.haunt_intensity, null, this.scars, audited);
+    return audited;
+  }
+
+  private addScarForRule(plan: HouseFloorPlan, roundNumber: number, scarType: ScarType, summary: RoundTelemetrySummary): PermanentScar | null {
+    if (plan.walls.length === 0) return null;
+    const cap = maxScarsForRound(roundNumber);
+    const currentRoundScars = this.scars.filter((s) => s.scar_id.startsWith(`scar_r${roundNumber}_`)).length;
+    if (currentRoundScars >= cap || this.scars.length >= 32) return null;
+
+    const chosenWall =
+      summary.camping_wall_index !== null && plan.walls[summary.camping_wall_index]
+        ? plan.walls[summary.camping_wall_index]!
+        : plan.walls[(this.scarCounter + roundNumber) % plan.walls.length]!;
+    const along =
+      summary.camping_wall_index === chosenWall.wallIndex && summary.camping_wall_along !== null
+        ? Math.max(0.25, Math.min(Math.max(0.25, chosenWall.lengthMeters - 0.25), summary.camping_wall_along))
+        : Math.max(0.25, chosenWall.lengthMeters * (0.25 + ((this.scarCounter * 37) % 50) / 100));
+    const y = Math.min(chosenWall.topY - 0.4, Math.max(chosenWall.bottomY + 0.6, 1.2 + ((this.scarCounter % 3) * 0.22)));
+    this.scarCounter += 1;
+    const scar: PermanentScar = {
+      scar_id: `scar_r${roundNumber}_${String(this.scarCounter).padStart(2, '0')}`,
+      wall_index: chosenWall.wallIndex,
+      local_pos: [Math.round(along * 100) / 100, Math.round(y * 100) / 100, 0],
+      decal_type: scarType,
+      scale: Math.round((0.85 + Math.min(0.8, roundNumber * 0.12)) * 100) / 100,
+    };
+    this.scars.push(scar);
+    return scar;
+  }
+
+  async runIntermissionPipeline(options: NemesisRunOptions): Promise<HiveMutationPatch> {
+    this.abortPending();
+    const localAbort = new AbortController();
+    this.pendingAbort = localAbort;
+    const signal = options.signal ? AbortSignal.any([localAbort.signal, options.signal]) : localAbort.signal;
+
+    const { roundNumber, plan, summary, hauntType, baseOriginUrl, kidMode = false, votedStyleId } = options;
+    this.runRound = Math.max(1, roundNumber);
+
+    try {
+      if (!signal.aborted) {
+        await this.slm.probe();
+      }
+      if (options.isDisposed?.()) {
+        throw new Error('NemesisDirector disposed during intermission probe');
+      }
+      // Step 1: Compress telemetry into ~300-token Round Dossier
+      const roomTags = [...new Set(plan.rooms.map((r) => r.tag))].join(',');
+      const roomContext = `${plan.rooms.length} room(s) [${roomTags}], ${plan.walls.length} walls, ${plan.portals.length} portals`;
+      const dossier = await this.slm.compressTelemetry(summary, roomContext, signal);
+      if (options.isDisposed?.()) {
+        throw new Error('NemesisDirector disposed during intermission compression');
+      }
+
+      // Step 2 & 3: Update Mastery Graph + retrieve similar House Memory records
+      const masteryGraph = this.store.getMasteryGraph(this.profileKey);
+      const queryEmbedding = await this.slm.embedText(dossier, signal);
+      const memories = this.store.retrieveSimilarMemories(this.profileKey, queryEmbedding, 3);
+
+      const triggeredRules = evaluateBehavioralRules(summary);
+      const primaryRule = triggeredRules[0] ?? null;
+      const preferTags = triggeredRules.flatMap((r) => r.prefer_tags);
+      const wetnessBonus = Math.min(0.6, triggeredRules.reduce((a, r) => a + r.wetness_bonus, 0));
+      const breatheMult = Math.max(1.0, ...triggeredRules.map((r) => r.vertex_breathe_multiplier));
+      const intensityDelta = triggeredRules.reduce((a, r) => a + r.haunt_intensity_delta, 0);
+      const sealFalseDoorway = triggeredRules.some((r) => r.seal_false_doorway) || this.runRound >= 6;
+
+      // Select top Mastery Node
+      const rankedNodes = MASTERY_NODES.map((id) => masteryGraph[id]).sort((a, b) => b.score - a.score);
+      const topNode = rankedNodes[0]!;
+      const band = masteryBand(topNode.score);
+
+      const style = selectStyleForRound({
+        roundNumber: this.runRound,
+        preferTags,
+        excludeStyleId: this.activeStyleId,
+        votedStyleId,
+        kidMode,
+        seed: this.runRound * 97 + Math.round(topNode.score * 100),
+      });
+      this.activeStyleId = style.style_id;
+      const slug = stylePackSlug(style);
+
+      // Add permanent wall scars for triggered rules (capped by round escalation table)
+      const scarPool: ScarType[] =
+        triggeredRules.length > 0 ? triggeredRules.map((r) => r.scar_type) : ['black_mold_bloom', 'claw_marks_behind_player'];
+      const scarsToAdd = Math.min(maxScarsForRound(this.runRound), Math.max(1, triggeredRules.length));
+      for (let i = 0; i < scarsToAdd; i++) {
+        this.addScarForRule(plan, this.runRound, scarPool[i % scarPool.length]!, summary);
+      }
+
+      const rawIntensity = Math.min(1.0, baseIntensityForRound(this.runRound) + intensityDelta);
+      const archetypes = ARCHETYPES[topNode.node_id];
+      const archetype = archetypes[this.runRound % archetypes.length]!;
+      const monsterId = hauntType === 'minotaur' ? 'entity_minotaur_01' : `entity_${hauntType}_01`;
+
+      let source: 'slm' | 'deterministic' = 'deterministic';
+      let mutationKey = `band_${band}_${topNode.node_id}`;
+      let mutationSummary =
+        band === 'learning'
+          ? `House escalates to ${style.name}. Base rules reinforced while players learn.`
+          : `${style.name} presses against player habits (${topNode.node_id}).`;
+      let fairness: { discoverable_tell: string; counter_play: string } | null = null;
+      let monsterPatches: HiveMutationPatch['monster_patches'] = [];
+      let ambiancePatches: HiveMutationPatch['house_ambiance_patches'] = [];
+      let grimoireHint = '';
+
+      if (band === 'proficient') {
+        ambiancePatches = [
+          {
+            amb_id: archetype.ambId,
+            intensity: Math.round(Math.min(0.85, 0.45 + topNode.score * 0.4) * 100) / 100,
+            trigger_anchor: archetype.anchor,
+          },
+        ];
+        mutationSummary = `House shifts toward ${style.name} with environmental friction targeting ${topNode.node_id}.`;
+      } else if (band === 'mastered') {
+        const slmProposal = !signal.aborted
+          ? await this.slm.generateNemesisMutation(
+              {
+                round_target: this.runRound,
+                haunt_type: hauntType,
+                mastered_node: topNode.node_id,
+                mastery_score: topNode.score,
+                dossier,
+                past_memories: memories.map((m) => m.dossier_text),
+                room_context: roomContext,
+              },
+              signal,
+            )
+          : null;
+
+        if (slmProposal) {
+          source = 'slm';
+          mutationKey = `slm_${topNode.node_id}_r${this.runRound}`;
+          mutationSummary = slmProposal.mutation_summary.slice(0, 300);
+          fairness = {
+            discoverable_tell: slmProposal.discoverable_tell.slice(0, 180),
+            counter_play: slmProposal.counter_play.slice(0, 220),
+          };
+          grimoireHint = slmProposal.grimoire_hint.slice(0, 300);
+          monsterPatches = [
+            {
+              monster_id: monsterId,
+              behavior_flags_enable: slmProposal.behavior_flags_enable as BehaviorFlag[],
+              animation_overrides: {
+                anim_var_posture_hunch: slmProposal.anim_var_posture_hunch,
+                anim_var_locomotion_sprint: slmProposal.anim_var_locomotion_sprint,
+                anim_var_neck_twitch_rate: slmProposal.anim_var_neck_twitch_rate,
+              },
+              stat_modifiers: {
+                aggression_curve: slmProposal.aggression_curve,
+                recovery_window_sec: slmProposal.recovery_window_sec,
+              },
+            },
+          ];
+          ambiancePatches = [
+            {
+              amb_id: slmProposal.amb_id,
+              intensity: Math.min(1, 0.65 + (this.runRound - 1) * 0.06),
+              trigger_anchor: slmProposal.trigger_anchor,
+            },
+          ];
+        } else {
+          source = 'deterministic';
+          mutationKey = archetype.key;
+          mutationSummary = archetype.summary;
+          fairness = {
+            discoverable_tell: archetype.tell,
+            counter_play: archetype.counterPlay,
+          };
+          grimoireHint = archetype.hint;
+          monsterPatches = [
+            {
+              monster_id: monsterId,
+              behavior_flags_enable: [...archetype.flags],
+              animation_overrides: { ...archetype.anim },
+              stat_modifiers: {
+                aggression_curve: Math.min(1.5, archetype.aggression + Math.max(0, this.runRound - 2) * 0.04),
+                recovery_window_sec: archetype.recovery,
+              },
+            },
+          ];
+          ambiancePatches = [
+            {
+              amb_id: archetype.ambId,
+              intensity: Math.min(0.95, 0.55 + Math.min(0.35, this.runRound * 0.05)),
+              trigger_anchor: archetype.anchor,
+            },
+          ];
+        }
+      }
+
+      // Step 4: Schema & Fairness Compiler + SQLite persistence
+      const candidate: HiveMutationPatch = {
+        round_target: this.runRound,
+        mutation_key: mutationKey,
+        source,
+        triggered_by_mastery:
+          band === 'learning' ? null : { node_id: topNode.node_id, mastery_score: topNode.score },
+        adaptation_band: band,
+        mutation_summary: mutationSummary,
+        fairness_contract: fairness,
+        monster_patches: monsterPatches,
+        house_ambiance_patches: ambiancePatches,
+        grimoire_hint: grimoireHint,
+        wall_mutation: {
+          round_number: this.runRound,
+          active_style_id: style.style_id,
+          style_pack_url: `${baseOriginUrl.replace(/\/$/, '')}/styles/${slug}/`,
+          haunt_intensity: Math.round(rawIntensity * 1000) / 1000,
+          amb_id: style.audio_loop.replace(/\.ogg$/i, ''),
+          triggered_rule_id: primaryRule?.rule_id ?? null,
+          vertex_breathe_multiplier: breatheMult,
+          wetness_bonus: wetnessBonus,
+          seal_false_doorway: sealFalseDoorway,
+          permanent_scars: this.scars.map((s) => ({ ...s })),
+        },
+        dossier_summary: dossier,
+        hardware_tier: this.slm.getStack().tier,
+        model_used: source === 'slm' ? this.slm.getStack().directorModel : null,
+      };
+
+      const { patch: audited } = compileAndAuditPatch(candidate, {
+        hauntType,
+        kidMode,
+        fallbackContract: { discoverable_tell: archetype.tell, counter_play: archetype.counterPlay },
+        fallbackHint: archetype.hint,
+      });
+
+      if (options.isDisposed?.()) {
+        throw new Error('NemesisDirector disposed before persisting mutation');
+      }
+      this.activePatch = audited;
+      this.store.saveHouseSession(plan);
+      this.store.recordRoundMutation(
+        plan.sessionId,
+        this.runRound,
+        audited.wall_mutation.active_style_id,
+        audited.wall_mutation.haunt_intensity,
+        audited.wall_mutation.triggered_rule_id,
+        this.scars,
+        audited,
+      );
+      this.store.addHouseMemory(
+        plan.sessionId,
+        this.profileKey,
+        this.runRound,
+        dossier,
+        queryEmbedding,
+        preferTags,
+        band,
+      );
+      return audited;
+    } finally {
+      if (this.pendingAbort === localAbort) this.pendingAbort = null;
+    }
+  }
+
+  recordRoundSurvival(survived: boolean): boolean {
+    if (!survived) {
+      this.store.resetRunPreserveImprint(this.profileKey);
+      this.runRound = 1;
+      this.scars = [];
+      this.scarCounter = 0;
+      return false;
+    }
+    const patch = this.activePatch;
+    if (patch && patch.fairness_contract && patch.grimoire_hint) {
+      this.store.unlockGrimoireEntry(this.profileKey, {
+        mutation_key: patch.mutation_key,
+        node_id: patch.triggered_by_mastery?.node_id ?? 'tactic_gaze_aversion',
+        summary: patch.mutation_summary,
+        discoverable_tell: patch.fairness_contract.discoverable_tell,
+        counter_play: patch.fairness_contract.counter_play,
+        grimoire_hint: patch.grimoire_hint,
+      });
+      return true;
+    }
+    return false;
+  }
+
+  status(plan: HouseFloorPlan) {
+    return {
+      enabled: true,
+      runRound: this.runRound,
+      activeStyleId: this.activeStyleId,
+      hauntIntensity: this.activePatch?.wall_mutation.haunt_intensity ?? baseIntensityForRound(this.runRound),
+      scarCount: this.scars.length,
+      roomCount: plan.rooms.length,
+      wallCount: plan.walls.length,
+      portalCount: plan.portals.length,
+      hardware: this.slm.getStack(),
+      mastery: this.store.getMasteryGraph(this.profileKey),
+      activePatch: this.activePatch,
+      grimoire: this.store.getGrimoireEntries(this.profileKey),
+    };
+  }
+}

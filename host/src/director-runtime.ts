@@ -12,8 +12,10 @@ export function startDirectorRuntime() {
     HAUNT_DIRECTOR_MODEL: model, HAUNT_DIRECTOR_PORT: port } = process.env;
   if (process.env.HAUNT_DIRECTOR !== '1' || !exe || !model) return;
   delete process.env.HAUNT_DIRECTOR_MODEL;
-  if (!models || !existsSync(exe) || !existsSync(models) || model !== 'qwen3:1.7b' ||
+  if (!models || !existsSync(exe) || !existsSync(models) || !/^[a-z0-9_.-]+(:[a-z0-9_.-]+)?$/i.test(model) ||
+      /cloud/i.test(model) ||
       !port || !/^[1-9]\d{3,4}$/.test(port) || Number(port) > 65535) return;
+  const numGpu = process.env.HAUNT_DIRECTOR_GPU === '1' ? -1 : 0;
   const host = '127.0.0.1:' + port;
   warming = true;
   const controller = new AbortController();
@@ -42,7 +44,7 @@ export function startDirectorRuntime() {
       try {
         const r = await fetch(url, {
           method: 'POST', redirect: 'error', headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ model, stream: false, options: { num_gpu: 0, num_thread: 3, num_ctx: 2048 } }),
+          body: JSON.stringify({ model, stream: false, options: { num_gpu: numGpu, num_thread: 3, num_ctx: 2048 } }),
           signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]),
         });
         if (!r.ok) { await r.body?.cancel(); break; }

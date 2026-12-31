@@ -448,3 +448,103 @@ export function drawSpace(room: RoomGeometryProvider, s: Space, cfg = SPATIAL_CO
     s.items.map((i, n) => dot(i.at, 0.13, `fill="${n < s.budget.items ? '#ffc94a' : '#7d6a35'}"`)).join('') +
     s.enemies.map((e) => dot(e.at, cfg.enemyDiameterMeters / 2, 'fill="#ff5a4f" fill-opacity=".85"')).join('') + '</svg>';
 }
+
+// ------------------------------------------------------------------ multi-room whole-house provider
+
+export interface HouseLikeForSpace {
+  bounds: { min: [number, number, number]; max: [number, number, number] };
+  ceilingHeightMeters: number;
+  rooms: Array<{ id: number; polygon: XZ[]; areaSqM: number }>;
+  walls: Array<{ a: XZ; b: XZ; openings: Array<{ kind: string; offsetAlong: number; width: number }> }>;
+  portals: Array<{ center: XZ; width: number }>;
+  furniture: Array<{ polygon: XZ[] }>;
+}
+
+const HOUSE_PAST = 2.0;
+
+/**
+ * Multi-room counterpart to `scannedRoom`: treats every room polygon, seen floor patch,
+ * and portal threshold across the whole house as connected navigable floor (no z < 0 clamp).
+ */
+export function scannedHouse(path: XZ[], seen: ScannedSpace, plan: HouseLikeForSpace): RoomGeometryProvider {
+  const safePath = path.length ? path : [[0, 0] as XZ];
+  const last = safePath[safePath.length - 1]!;
+  const before = safePath[safePath.length - 2] ?? [last[0], last[1] + 1];
+  const openings: Opening[] = [];
+  for (const w of plan.walls) {
+    const len = dist(w.a, w.b);
+    if (len < 1e-4) continue;
+    const ux = (w.b[0] - w.a[0]) / len;
+    const uz = (w.b[1] - w.a[1]) / len;
+    for (const op of w.openings) {
+      openings.push({ at: [w.a[0] + ux * op.offsetAlong, w.a[1] + uz * op.offsetAlong], width: op.width });
+    }
+  }
+  const allInside: XZ[] = [...safePath, ...plan.portals.map((p) => p.center)];
+  return {
+    isFloor: (p) => {
+      if (plan.portals.some((portal) => dist(p, portal.center) <= Math.max(0.55, portal.width * 0.6))) return true;
+      if (plan.rooms.some((r) => inPolygon(p, r.polygon))) return true;
+      let near = Infinity;
+      for (const q of safePath) near = Math.min(near, dist(p, q));
+      return near <= BODY || (near <= HOUSE_PAST && seen.floors.some((f) => inPolygon(p, f)));
+    },
+    bounds: () => ({
+      min: [plan.bounds.min[0] - 0.5, plan.bounds.min[2] - 0.5],
+      max: [plan.bounds.max[0] + 0.5, plan.bounds.max[2] + 0.5],
+    }),
+    obstacles: () => (plan.furniture.length ? plan.furniture.map((f) => f.polygon) : seen.tables),
+    walls: () => plan.walls.map((w) => ({ a: w.a, b: w.b })),
+    openings: () => openings,
+    inside: () => allInside,
+    keepClear: () => [[0, 0], ...plan.portals.map((p) => p.center)],
+    player: () => ({ at: last, forward: [last[0] - before[0], last[1] - before[1]] }),
+    ceilingMeters: () => seen.ceiling ?? plan.ceilingHeightMeters ?? null,
+  };
+}
+
+/**
+ * Distributes enemies and items across a whole multi-room house, ensuring each navigable
+ * room with area >= 2.5 m^2 receives balanced spot coverage when floor geometry allows.
+ */
+export function distributeAcrossHouse(
+  plan: HouseLikeForSpace,
+  path: XZ[],
+  seen: ScannedSpace,
+  options: { seed?: number; compact?: boolean; cfg?: SpatialConfig } = {},
+): Space {
+  const provider = scannedHouse(path, seen, plan);
+  const space = distribute(provider, options);
+  if (space.area.state === 'INSUFFICIENT_SPACE' || plan.rooms.length <= 1) return space;
+
+  // Check if any navigable room >= 2.5 m^2 lacks an enemy spot and borrow/assign one safely from its floor.
+  const cfg = options.cfg ?? SPATIAL_CONFIG;
+  const f = space.area.floor;
+  const rand = dice((options.seed ?? 1) ^ 0x51f1);
+  for (const room of plan.rooms) {
+    if (room.areaSqM < 2.5) continue;
+    const hasEnemy = space.enemies.some((e) => inPolygon(e.at, room.polygon));
+    if (hasEnemy) continue;
+    const candidates: XZ[] = [];
+    for (let j = 1; j < f.h - 1; j++) {
+      for (let i = 1; i < f.w - 1; i++) {
+        if (!f.free[j * f.w + i]) continue;
+        const p = centre(f, i, j);
+        if (
+          inPolygon(p, room.polygon) &&
+          f.edge[j * f.w + i]! >= cfg.wallMarginMeters &&
+          space.enemies.every((e) => dist(e.at, p) >= cfg.enemyDiameterMeters * 1.4) &&
+          plan.portals.every((pt) => dist(pt.center, p) >= 0.7)
+        ) {
+          candidates.push(p);
+        }
+      }
+    }
+    if (candidates.length > 0) {
+      const pick = candidates[Math.floor(rand() * candidates.length)]!;
+      space.enemies.push({ at: pick, inward: slope(f, pick), on: 'floor', height: 0 });
+    }
+  }
+  space.budget.enemies = Math.min(space.enemies.length, Math.max(cfg.maxEnemies, plan.rooms.length * 2));
+  return space;
+}

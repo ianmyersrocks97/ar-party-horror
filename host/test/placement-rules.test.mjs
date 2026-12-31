@@ -1,0 +1,88 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { buildHouseFloorPlan } from '../dist/house-plan.js';
+import {
+  MAX_FLOOR_OCCUPANCY,
+  WALL_END_CLEARANCE,
+  solveHousePlacements,
+  validatePlacement,
+} from '../dist/placement-rules.js';
+
+function makePlan() {
+  return buildHouseFloorPlan({
+    sessionId: 'sess-place',
+    roomId: 'room-a',
+    frameId: 'frame-p1',
+    min: [-3.5, -2.5],
+    max: [6.5, 2.5],
+    house: {
+      ceilingHeightMeters: 2.7,
+      rooms: [
+        { id: 0, name: 'Living', tag: 'living_room', polygon: [[-3.5, -2.5], [2.5, -2.5], [2.5, 2.5], [-3.5, 2.5]], floorY: 0, ceilingY: 2.7 },
+        { id: 1, name: 'Wet Room', tag: 'wet_room', polygon: [[2.5, -2.5], [6.5, -2.5], [6.5, 2.5], [2.5, 2.5]], floorY: 0, ceilingY: 2.7 },
+      ],
+      portals: [
+        { portalId: 'p01', fromRoomId: 0, toRoomId: 1, center: [2.5, 0], normal: [1, 0], width: 1.0, height: 2.1 },
+      ],
+      openings: [
+        { kind: 'window', center: [-0.5, -2.5], width: 1.4, bottomY: 0.9, topY: 2.0 },
+      ],
+      furniture: [
+        { id: 'sofa', roomId: 0, kind: 'table', polygon: [[-2.0, 0.8], [0.0, 0.8], [0.0, 1.8], [-2.0, 1.8]], topY: 0.8 },
+      ],
+    },
+  });
+}
+
+test('solveHousePlacements respects clearances, occupancy cap, and validates cleanly', () => {
+  const plan = makePlan();
+  const placements = solveHousePlacements(plan, {
+    seed: 123,
+    styleTags: ['historic', 'damp', 'water'],
+    maxPropsPerRoom: 6,
+  });
+  assert.ok(placements.length >= 4);
+
+  for (const p of placements) {
+    const res = validatePlacement(plan, p, placements);
+    assert.equal(res.ok, true, `placement ${p.id} (${p.propRole}) failed: ${res.reason}`);
+  }
+
+  for (const room of plan.rooms) {
+    const floorArea = placements
+      .filter((p) => p.roomId === room.id && p.ruleType === 'floor_against_wall')
+      .reduce((sum, p) => sum + p.dimensions[0] * p.dimensions[2], 0);
+    assert.ok(floorArea <= Math.max(0.5, room.areaSqM * MAX_FLOOR_OCCUPANCY) + 0.01);
+  }
+});
+
+test('sealFalseDoorway places a false_doorway on the secondary portal', () => {
+  const plan = makePlan();
+  const placements = solveHousePlacements(plan, { seed: 5, sealFalseDoorway: true });
+  const fd = placements.find((p) => p.propRole === 'false_doorway');
+  assert.ok(fd, 'expected a false_doorway placement');
+  assert.equal(fd.portalId, 'p01');
+  assert.ok(fd.ruleTrace.includes('seal_false_doorway'));
+});
+
+test('validatePlacement rejects wall-mounted prop violating wall-end clearance', () => {
+  const plan = makePlan();
+  const wall = plan.walls[0];
+  const bad = {
+    id: 'bad-1',
+    propRole: 'painting',
+    ruleType: 'wall_mounted',
+    roomId: wall.roomId,
+    roomTag: 'living_room',
+    wallIndex: wall.wallIndex,
+    portalId: null,
+    position: [wall.a[0] + 0.05, 1.4, wall.a[1]],
+    inward: [wall.inward[0], 0, wall.inward[1]],
+    dimensions: [0.65, 0.5, 0.06],
+    score: 1,
+    ruleTrace: [],
+  };
+  assert.ok(WALL_END_CLEARANCE > 0);
+  const res = validatePlacement(plan, bad, []);
+  assert.equal(res.ok, false);
+});

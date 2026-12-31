@@ -1,0 +1,307 @@
+{
+  "catalog_version": "1.0.0",
+  "shader_target": "URP17_MasterTriplanarWall",
+  "base_url": "http://{PC_LAN_IP}:8080/styles",
+  "styles": [
+    {
+      "style_id": "FP_01_CLEAN_DRYWALL",
+      "tier": 1,
+      "category": "Subtle Domestic",
+      "name": "Clean Drywall & Subtle Shadow",
+      "tags": ["domestic", "starter", "shadow", "dry"],
+      "textures": { "albedo": "/fp01/albedo.ktx2", "normal": "/fp01/normal.ktx2", "rma": "/fp01/rma.ktx2", "decay_mask": "/fp01/decay.ktx2", "trim": "/fp01/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.15, "vertex_breathe_amp": 0.002, "ambient_tint": "#D8D6D0" },
+      "audio_loop": "amb_house_settle_quiet.ogg"
+    },
+    {
+      "style_id": "FP_02_70S_FLORAL",
+      "tier": 1,
+      "category": "Subtle Domestic",
+      "name": "Peeling 1970s Floral Wallpaper",
+      "tags": ["domestic", "vintage", "peeling", "dry"],
+      "textures": { "albedo": "/fp02/albedo.ktx2", "normal": "/fp02/normal.ktx2", "rma": "/fp02/rma.ktx2", "decay_mask": "/fp02/decay.ktx2", "trim": "/fp02/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.5, "wetness_smoothness": 0.2, "vertex_breathe_amp": 0.004, "ambient_tint": "#C4B48C" },
+      "audio_loop": "amb_wallpaper_rustle.ogg"
+    },
+    {
+      "style_id": "FP_03_WATER_PLASTER",
+      "tier": 1,
+      "category": "Subtle Domestic",
+      "name": "Water-Stained Plaster",
+      "tags": ["domestic", "damp", "stain", "mold"],
+      "textures": { "albedo": "/fp03/albedo.ktx2", "normal": "/fp03/normal.ktx2", "rma": "/fp03/rma.ktx2", "decay_mask": "/fp03/decay.ktx2", "trim": "/fp03/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.2, "wetness_smoothness": 0.55, "vertex_breathe_amp": 0.005, "ambient_tint": "#9DA39A" },
+      "audio_loop": "amb_pipe_drip_distant.ogg"
+    },
+    {
+      "style_id": "FP_04_WOOD_DEN",
+      "tier": 1,
+      "category": "Subtle Domestic",
+      "name": "Wood-Paneled Den",
+      "tags": ["domestic", "wood", "vintage", "creak"],
+      "textures": { "albedo": "/fp04/albedo.ktx2", "normal": "/fp04/normal.ktx2", "rma": "/fp04/rma.ktx2", "decay_mask": "/fp04/decay.ktx2", "trim": "/fp04/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.8, "wetness_smoothness": 0.3, "vertex_breathe_amp": 0.003, "ambient_tint": "#6E4E37" },
+      "audio_loop": "amb_wood_creak_low.ogg"
+    },
+    {
+      "style_id": "FP_05_CRACKED_STUCCO",
+      "tier": 1,
+      "category": "Subtle Domestic",
+      "name": "Cracked Stucco & Hairline Fractures",
+      "tags": ["domestic", "stone", "cracked", "dry"],
+      "textures": { "albedo": "/fp05/albedo.ktx2", "normal": "/fp05/normal.ktx2", "rma": "/fp05/rma.ktx2", "decay_mask": "/fp05/decay.ktx2", "trim": "/fp05/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.1, "vertex_breathe_amp": 0.006, "ambient_tint": "#B8B0A4" },
+      "audio_loop": "amb_plaster_dust_fall.ogg"
+    },
+    {
+      "style_id": "FP_06_VICTORIAN_DAMASK",
+      "tier": 2,
+      "category": "Historic & Period",
+      "name": "Victorian Damask & Dark Wainscoting",
+      "tags": ["historic", "ornate", "wood", "gothic"],
+      "textures": { "albedo": "/fp06/albedo.ktx2", "normal": "/fp06/normal.ktx2", "rma": "/fp06/rma.ktx2", "decay_mask": "/fp06/decay.ktx2", "trim": "/fp06/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.6, "wetness_smoothness": 0.25, "vertex_breathe_amp": 0.008, "ambient_tint": "#4A2528" },
+      "audio_loop": "amb_grandfather_clock_slow.ogg"
+    },
+    {
+      "style_id": "FP_07_CENTURY_BRICK",
+      "tier": 2,
+      "category": "Historic & Period",
+      "name": "Exposed Century Brick",
+      "tags": ["historic", "stone", "masonry", "cold"],
+      "textures": { "albedo": "/fp07/albedo.ktx2", "normal": "/fp07/normal.ktx2", "rma": "/fp07/rma.ktx2", "decay_mask": "/fp07/decay.ktx2", "trim": "/fp07/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.35, "vertex_breathe_amp": 0.005, "ambient_tint": "#693A2E" },
+      "audio_loop": "amb_cellar_draft.ogg"
+    },
+    {
+      "style_id": "FP_08_CABIN_TIMBER",
+      "tier": 2,
+      "category": "Historic & Period",
+      "name": "Rotting Cabin Timber",
+      "tags": ["historic", "wood", "rot", "rural"],
+      "textures": { "albedo": "/fp08/albedo.ktx2", "normal": "/fp08/normal.ktx2", "rma": "/fp08/rma.ktx2", "decay_mask": "/fp08/decay.ktx2", "trim": "/fp08/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.4, "wetness_smoothness": 0.4, "vertex_breathe_amp": 0.009, "ambient_tint": "#4D3B2B" },
+      "audio_loop": "amb_wind_through_slats.ogg"
+    },
+    {
+      "style_id": "FP_09_COLONIAL_LIMEWASH",
+      "tier": 2,
+      "category": "Historic & Period",
+      "name": "Colonial Limewash",
+      "tags": ["historic", "plaster", "chalky", "folklore"],
+      "textures": { "albedo": "/fp09/albedo.ktx2", "normal": "/fp09/normal.ktx2", "rma": "/fp09/rma.ktx2", "decay_mask": "/fp09/decay.ktx2", "trim": "/fp09/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.2, "wetness_smoothness": 0.12, "vertex_breathe_amp": 0.007, "ambient_tint": "#C9C2B2" },
+      "audio_loop": "amb_hearth_ash_whisper.ogg"
+    },
+    {
+      "style_id": "FP_10_ART_DECO_MARBLE",
+      "tier": 2,
+      "category": "Historic & Period",
+      "name": "Art Deco Tarnished Gold & Marble",
+      "tags": ["historic", "luxury", "reflective", "cold"],
+      "textures": { "albedo": "/fp10/albedo.ktx2", "normal": "/fp10/normal.ktx2", "rma": "/fp10/rma.ktx2", "decay_mask": "/fp10/decay.ktx2", "trim": "/fp10/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.5, "wetness_smoothness": 0.72, "vertex_breathe_amp": 0.006, "ambient_tint": "#3B423D" },
+      "audio_loop": "amb_distant_gramophone_hum.ogg"
+    },
+    {
+      "style_id": "FP_11_ASYLUM_TILE",
+      "tier": 3,
+      "category": "Institutional & Cold",
+      "name": "Chipped Asylum Tile (Mint Green)",
+      "tags": ["institutional", "tile", "sterile", "cold"],
+      "textures": { "albedo": "/fp11/albedo.ktx2", "normal": "/fp11/normal.ktx2", "rma": "/fp11/rma.ktx2", "decay_mask": "/fp11/decay.ktx2", "trim": "/fp11/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.5, "wetness_smoothness": 0.68, "vertex_breathe_amp": 0.008, "ambient_tint": "#7C9B8E" },
+      "audio_loop": "amb_fluorescent_buzz_ward.ogg"
+    },
+    {
+      "style_id": "FP_12_BRUTALIST_CONCRETE",
+      "tier": 3,
+      "category": "Institutional & Cold",
+      "name": "Brutalist Weeping Concrete",
+      "tags": ["institutional", "concrete", "damp", "heavy"],
+      "textures": { "albedo": "/fp12/albedo.ktx2", "normal": "/fp12/normal.ktx2", "rma": "/fp12/rma.ktx2", "decay_mask": "/fp12/decay.ktx2", "trim": "/fp12/trim.ktx2" },
+      "shader_params": { "tiling_meters": 3.0, "wetness_smoothness": 0.58, "vertex_breathe_amp": 0.01, "ambient_tint": "#5C6163" },
+      "audio_loop": "amb_bunker_subbass_drone.ogg"
+    },
+    {
+      "style_id": "FP_13_RUSTED_METAL",
+      "tier": 3,
+      "category": "Institutional & Cold",
+      "name": "Rusted Industrial Sheet Metal",
+      "tags": ["institutional", "metal", "rust", "industrial"],
+      "textures": { "albedo": "/fp13/albedo.ktx2", "normal": "/fp13/normal.ktx2", "rma": "/fp13/rma.ktx2", "decay_mask": "/fp13/decay.ktx2", "trim": "/fp13/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.45, "vertex_breathe_amp": 0.011, "ambient_tint": "#5E3726" },
+      "audio_loop": "amb_boiler_metal_groan.ogg"
+    },
+    {
+      "style_id": "FP_14_OFFICE_PARTITION",
+      "tier": 3,
+      "category": "Institutional & Cold",
+      "name": "Flickering Fluorescent Office Partition",
+      "tags": ["institutional", "liminal", "dry", "uncanny"],
+      "textures": { "albedo": "/fp14/albedo.ktx2", "normal": "/fp14/normal.ktx2", "rma": "/fp14/rma.ktx2", "decay_mask": "/fp14/decay.ktx2", "trim": "/fp14/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.8, "wetness_smoothness": 0.18, "vertex_breathe_amp": 0.007, "ambient_tint": "#BFB88F" },
+      "audio_loop": "amb_backrooms_ballast_hum.ogg"
+    },
+    {
+      "style_id": "FP_15_MORGUE_STAINLESS",
+      "tier": 3,
+      "category": "Institutional & Cold",
+      "name": "Morgue Stainless & Grout",
+      "tags": ["institutional", "metal", "cold", "sterile"],
+      "textures": { "albedo": "/fp15/albedo.ktx2", "normal": "/fp15/normal.ktx2", "rma": "/fp15/rma.ktx2", "decay_mask": "/fp15/decay.ktx2", "trim": "/fp15/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.6, "wetness_smoothness": 0.88, "vertex_breathe_amp": 0.006, "ambient_tint": "#849299" },
+      "audio_loop": "amb_chiller_fan_loop.ogg"
+    },
+    {
+      "style_id": "FP_16_FLOODED_BAYOU",
+      "tier": 4,
+      "category": "Elemental & Environmental",
+      "name": "Flooded Bayou Mold & Cypress",
+      "tags": ["elemental", "water", "mold", "rot"],
+      "textures": { "albedo": "/fp16/albedo.ktx2", "normal": "/fp16/normal.ktx2", "rma": "/fp16/rma.ktx2", "decay_mask": "/fp16/decay.ktx2", "trim": "/fp16/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.85, "vertex_breathe_amp": 0.015, "ambient_tint": "#1A2E28" },
+      "audio_loop": "amb_water_drip_wood_creak.ogg"
+    },
+    {
+      "style_id": "FP_17_CHARRED_FIRE",
+      "tier": 4,
+      "category": "Elemental & Environmental",
+      "name": "Charred House-Fire Ash & Timber",
+      "tags": ["elemental", "fire", "ash", "charred"],
+      "textures": { "albedo": "/fp17/albedo.ktx2", "normal": "/fp17/normal.ktx2", "rma": "/fp17/rma.ktx2", "decay_mask": "/fp17/decay.ktx2", "trim": "/fp17/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.2, "wetness_smoothness": 0.08, "vertex_breathe_amp": 0.014, "ambient_tint": "#241E1C" },
+      "audio_loop": "amb_embers_crackle_low.ogg"
+    },
+    {
+      "style_id": "FP_18_FROST_FREEZER",
+      "tier": 4,
+      "category": "Elemental & Environmental",
+      "name": "Frost-Caked Freezer Walls",
+      "tags": ["elemental", "ice", "cold", "crystalline"],
+      "textures": { "albedo": "/fp18/albedo.ktx2", "normal": "/fp18/normal.ktx2", "rma": "/fp18/rma.ktx2", "decay_mask": "/fp18/decay.ktx2", "trim": "/fp18/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.8, "wetness_smoothness": 0.9, "vertex_breathe_amp": 0.009, "ambient_tint": "#7AA6B8" },
+      "audio_loop": "amb_ice_crack_subzero.ogg"
+    },
+    {
+      "style_id": "FP_19_OVERGROWN_ROOTS",
+      "tier": 4,
+      "category": "Elemental & Environmental",
+      "name": "Overgrown Roots & Moss Masonry",
+      "tags": ["elemental", "nature", "organic", "damp"],
+      "textures": { "albedo": "/fp19/albedo.ktx2", "normal": "/fp19/normal.ktx2", "rma": "/fp19/rma.ktx2", "decay_mask": "/fp19/decay.ktx2", "trim": "/fp19/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.5, "wetness_smoothness": 0.62, "vertex_breathe_amp": 0.018, "ambient_tint": "#263B25" },
+      "audio_loop": "amb_roots_shifting_soil.ogg"
+    },
+    {
+      "style_id": "FP_20_TERMITE_COBWEB",
+      "tier": 4,
+      "category": "Elemental & Environmental",
+      "name": "Termite-Hollowed Dust & Cobweb",
+      "tags": ["elemental", "insects", "dry", "rot"],
+      "textures": { "albedo": "/fp20/albedo.ktx2", "normal": "/fp20/normal.ktx2", "rma": "/fp20/rma.ktx2", "decay_mask": "/fp20/decay.ktx2", "trim": "/fp20/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.9, "wetness_smoothness": 0.1, "vertex_breathe_amp": 0.012, "ambient_tint": "#574B3E" },
+      "audio_loop": "amb_wall_skitter_dry.ogg"
+    },
+    {
+      "style_id": "FP_21_CHALK_SIGIL_STONE",
+      "tier": 5,
+      "category": "Folklore & Ritual",
+      "name": "Chalk-Sigil Basement Stone",
+      "tags": ["folklore", "ritual", "stone", "occult"],
+      "textures": { "albedo": "/fp21/albedo.ktx2", "normal": "/fp21/normal.ktx2", "rma": "/fp21/rma.ktx2", "decay_mask": "/fp21/decay.ktx2", "trim": "/fp21/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.2, "wetness_smoothness": 0.35, "vertex_breathe_amp": 0.016, "ambient_tint": "#333438" },
+      "audio_loop": "amb_ritual_whisper_low.ogg"
+    },
+    {
+      "style_id": "FP_22_TALISMAN_CORRIDOR",
+      "tier": 5,
+      "category": "Folklore & Ritual",
+      "name": "Talisman-Papered Corridor",
+      "tags": ["folklore", "paper", "occult", "flutter"],
+      "textures": { "albedo": "/fp22/albedo.ktx2", "normal": "/fp22/normal.ktx2", "rma": "/fp22/rma.ktx2", "decay_mask": "/fp22/decay.ktx2", "trim": "/fp22/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.4, "wetness_smoothness": 0.15, "vertex_breathe_amp": 0.02, "ambient_tint": "#9E844A" },
+      "audio_loop": "amb_paper_flutter_chime.ogg"
+    },
+    {
+      "style_id": "FP_23_CATACOMB_BONE",
+      "tier": 5,
+      "category": "Folklore & Ritual",
+      "name": "Catacomb Bone & Limestone",
+      "tags": ["folklore", "bone", "stone", "crypt"],
+      "textures": { "albedo": "/fp23/albedo.ktx2", "normal": "/fp23/normal.ktx2", "rma": "/fp23/rma.ktx2", "decay_mask": "/fp23/decay.ktx2", "trim": "/fp23/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.8, "wetness_smoothness": 0.28, "vertex_breathe_amp": 0.015, "ambient_tint": "#8C8270" },
+      "audio_loop": "amb_crypt_echo_rattle.ogg"
+    },
+    {
+      "style_id": "FP_24_CANDLE_CHAPEL",
+      "tier": 5,
+      "category": "Folklore & Ritual",
+      "name": "Candle-Waxed Chapel Plaster",
+      "tags": ["folklore", "wax", "gothic", "warm"],
+      "textures": { "albedo": "/fp24/albedo.ktx2", "normal": "/fp24/normal.ktx2", "rma": "/fp24/rma.ktx2", "decay_mask": "/fp24/decay.ktx2", "trim": "/fp24/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.5, "vertex_breathe_amp": 0.014, "ambient_tint": "#6B513B" },
+      "audio_loop": "amb_chapel_organ_breath.ogg"
+    },
+    {
+      "style_id": "FP_25_WICKER_TAPESTRY",
+      "tier": 5,
+      "category": "Folklore & Ritual",
+      "name": "Woven Wicker & Pagan Tapestry",
+      "tags": ["folklore", "woven", "rural", "occult"],
+      "textures": { "albedo": "/fp25/albedo.ktx2", "normal": "/fp25/normal.ktx2", "rma": "/fp25/rma.ktx2", "decay_mask": "/fp25/decay.ktx2", "trim": "/fp25/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.7, "wetness_smoothness": 0.14, "vertex_breathe_amp": 0.017, "ambient_tint": "#634E34" },
+      "audio_loop": "amb_wicker_creak_chant.ogg"
+    },
+    {
+      "style_id": "FP_26_ORGANIC_FLESH",
+      "tier": 6,
+      "category": "Surreal / Full Takeover",
+      "name": "Breathing Organic Flesh-Wall",
+      "tags": ["surreal", "organic", "wet", "body_horror"],
+      "textures": { "albedo": "/fp26/albedo.ktx2", "normal": "/fp26/normal.ktx2", "rma": "/fp26/rma.ktx2", "decay_mask": "/fp26/decay.ktx2", "trim": "/fp26/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.92, "vertex_breathe_amp": 0.045, "ambient_tint": "#591A1A" },
+      "audio_loop": "amb_heartbeat_visceral.ogg"
+    },
+    {
+      "style_id": "FP_27_MIRROR_LABYRINTH",
+      "tier": 6,
+      "category": "Surreal / Full Takeover",
+      "name": "Shifting Mirror/Glass Labyrinth",
+      "tags": ["surreal", "reflective", "glass", "disorienting"],
+      "textures": { "albedo": "/fp27/albedo.ktx2", "normal": "/fp27/normal.ktx2", "rma": "/fp27/rma.ktx2", "decay_mask": "/fp27/decay.ktx2", "trim": "/fp27/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.5, "wetness_smoothness": 0.98, "vertex_breathe_amp": 0.025, "ambient_tint": "#89A1A8" },
+      "audio_loop": "amb_glass_resonance_hum.ogg"
+    },
+    {
+      "style_id": "FP_28_UPSIDE_DOWN",
+      "tier": 6,
+      "category": "Surreal / Full Takeover",
+      "name": "Upside-Down Gravity Wallpaper",
+      "tags": ["surreal", "domestic", "inverted", "uncanny"],
+      "textures": { "albedo": "/fp28/albedo.ktx2", "normal": "/fp28/normal.ktx2", "rma": "/fp28/rma.ktx2", "decay_mask": "/fp28/decay.ktx2", "trim": "/fp28/trim.ktx2" },
+      "shader_params": { "tiling_meters": 1.6, "wetness_smoothness": 0.3, "vertex_breathe_amp": 0.03, "ambient_tint": "#453A54" },
+      "audio_loop": "amb_reverse_room_tone.ogg"
+    },
+    {
+      "style_id": "FP_29_STATIC_VOID",
+      "tier": 6,
+      "category": "Surreal / Full Takeover",
+      "name": "Static-Glitch Void Geometry",
+      "tags": ["surreal", "glitch", "digital", "void"],
+      "textures": { "albedo": "/fp29/albedo.ktx2", "normal": "/fp29/normal.ktx2", "rma": "/fp29/rma.ktx2", "decay_mask": "/fp29/decay.ktx2", "trim": "/fp29/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.0, "wetness_smoothness": 0.4, "vertex_breathe_amp": 0.035, "ambient_tint": "#1B1E26" },
+      "audio_loop": "amb_crt_static_void.ogg"
+    },
+    {
+      "style_id": "FP_30_FALSE_DOORWAYS",
+      "tier": 6,
+      "category": "Surreal / Full Takeover",
+      "name": "Infinite False-Doorway Hallway",
+      "tags": ["surreal", "liminal", "doors", "impossible"],
+      "textures": { "albedo": "/fp30/albedo.ktx2", "normal": "/fp30/normal.ktx2", "rma": "/fp30/rma.ktx2", "decay_mask": "/fp30/decay.ktx2", "trim": "/fp30/trim.ktx2" },
+      "shader_params": { "tiling_meters": 2.4, "wetness_smoothness": 0.25, "vertex_breathe_amp": 0.028, "ambient_tint": "#2E2924" },
+      "audio_loop": "amb_distant_knocks_all_sides.ogg"
+    }
+  ]
+}

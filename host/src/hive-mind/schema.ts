@@ -1,0 +1,401 @@
+/**
+ * HIVE v4 Schema, Telemetry Events, Behavioral Mutation Rules & Anti-Bullshit Fairness Compiler.
+ */
+import { z } from 'zod';
+import { getWallStyleById } from '../wall-styles.js';
+
+export const MASTERY_NODES = [
+  'tactic_gaze_aversion',
+  'tactic_doorway_kiting',
+  'tactic_decapitation_finish',
+  'tactic_flashlight_flicker',
+  'tactic_audio_discipline',
+] as const;
+export type MasteryNodeId = (typeof MASTERY_NODES)[number];
+
+export const SCAR_TYPES = [
+  'claw_marks_behind_player',
+  'burned_silhouette_shadow',
+  'bricked_over_frame',
+  'shattered_plaster_sigil',
+  'black_mold_bloom',
+] as const;
+export type ScarType = (typeof SCAR_TYPES)[number];
+
+export const BEHAVIOR_FLAGS = [
+  'persist_headless',
+  'throw_severed_head',
+  'mimic_door_close',
+  'stalk_behind_gaze',
+  'hunt_flashlight_beam',
+  'flank_doorway_loop',
+  'whisper_bait',
+  'silent_approach',
+  'wall_phase_ambush',
+  'false_footstep_echo',
+] as const;
+export type BehaviorFlag = (typeof BEHAVIOR_FLAGS)[number];
+
+export const ANIMATION_OVERRIDE_KEYS = [
+  'anim_var_posture_hunch',
+  'anim_var_locomotion_sprint',
+  'anim_var_neck_twitch_rate',
+  'anim_var_head_tilt',
+  'anim_var_limb_reach',
+  'anim_var_stalk_crouch',
+] as const;
+export type AnimationOverrideKey = (typeof ANIMATION_OVERRIDE_KEYS)[number];
+
+export const ADAPTATION_BANDS = ['learning', 'proficient', 'mastered'] as const;
+export type AdaptationBand = (typeof ADAPTATION_BANDS)[number];
+
+export function masteryBand(score: number): AdaptationBand {
+  if (score >= 0.7) return 'mastered';
+  if (score >= 0.4) return 'proficient';
+  return 'learning';
+}
+
+export const TelemetryBatchSchema = z
+  .object({
+    round_number: z.number().int().min(1).max(999).optional(),
+    monster_in_fov_duration: z.number().finite().min(0).max(3600).optional(),
+    rapid_camera_turn_away: z.number().int().min(0).max(500).optional(),
+    anchor_doorway_crossings: z.number().int().min(0).max(500).optional(),
+    monster_path_reset_count: z.number().int().min(0).max(500).optional(),
+    head_severed_count: z.number().int().min(0).max(500).optional(),
+    time_to_kill_headshot: z.number().finite().min(0).max(600).optional(),
+    flashlight_toggle_rate: z.number().finite().min(0).max(60).optional(),
+    flashlight_on_ratio: z.number().finite().min(0).max(1).optional(),
+    darkness_stealth_duration: z.number().finite().min(0).max(3600).optional(),
+    mic_spike_count: z.number().int().min(0).max(500).optional(),
+    quiet_movement_ratio: z.number().finite().min(0).max(1).optional(),
+  })
+  .strict();
+export type TelemetryBatch = z.infer<typeof TelemetryBatchSchema>;
+
+export const PermanentScarSchema = z
+  .object({
+    scar_id: z.string().min(1).max(64),
+    wall_index: z.number().int().min(0),
+    local_pos: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]),
+    decal_type: z.enum(SCAR_TYPES),
+    scale: z.number().finite().min(0.4).max(2.5),
+  })
+  .strict();
+export type PermanentScar = z.infer<typeof PermanentScarSchema>;
+
+export const WallMutationPatchSchema = z
+  .object({
+    round_number: z.number().int().min(1),
+    active_style_id: z.string().min(1).max(64),
+    style_pack_url: z.string().min(1).max(240),
+    haunt_intensity: z.number().finite().min(0).max(1),
+    amb_id: z.string().min(1).max(128),
+    triggered_rule_id: z.string().min(1).max(64).nullable(),
+    vertex_breathe_multiplier: z.number().finite().min(0.5).max(3.0),
+    wetness_bonus: z.number().finite().min(0).max(0.6),
+    seal_false_doorway: z.boolean(),
+    permanent_scars: z.array(PermanentScarSchema).max(32),
+  })
+  .strict();
+export type WallMutationPatch = z.infer<typeof WallMutationPatchSchema>;
+
+export const MonsterPatchSchema = z
+  .object({
+    monster_id: z.string().min(1).max(64),
+    behavior_flags_enable: z.array(z.enum(BEHAVIOR_FLAGS)).max(6),
+    animation_overrides: z.record(z.enum(ANIMATION_OVERRIDE_KEYS), z.number().finite().min(0).max(1.5)),
+    stat_modifiers: z
+      .object({
+        aggression_curve: z.number().finite().min(0.7).max(1.6),
+        recovery_window_sec: z.number().finite().min(0.8).max(4.0),
+      })
+      .strict(),
+  })
+  .strict();
+export type MonsterPatch = z.infer<typeof MonsterPatchSchema>;
+
+export const AmbiancePatchSchema = z
+  .object({
+    amb_id: z.string().regex(/^(amb_[a-z0-9_]{1,60}|R\d{3})$/),
+    intensity: z.number().finite().min(0).max(1),
+    trigger_anchor: z.enum(['nearest_doorway', 'darkest_corner', 'behind_player', 'center_room', 'wet_room']),
+  })
+  .strict();
+export type AmbiancePatch = z.infer<typeof AmbiancePatchSchema>;
+
+export const FairnessContractSchema = z
+  .object({
+    discoverable_tell: z.string().min(1).max(200),
+    counter_play: z.string().min(1).max(240),
+  })
+  .strict();
+export type FairnessContract = z.infer<typeof FairnessContractSchema>;
+
+export const HiveMutationPatchSchema = z
+  .object({
+    round_target: z.number().int().min(1),
+    mutation_key: z.string().min(1).max(96),
+    source: z.enum(['slm', 'deterministic']),
+    triggered_by_mastery: z
+      .object({
+        node_id: z.enum(MASTERY_NODES),
+        mastery_score: z.number().finite().min(0).max(1),
+      })
+      .strict()
+      .nullable(),
+    adaptation_band: z.enum(ADAPTATION_BANDS),
+    mutation_summary: z.string().min(1).max(320),
+    fairness_contract: FairnessContractSchema.nullable(),
+    monster_patches: z.array(MonsterPatchSchema).max(4),
+    house_ambiance_patches: z.array(AmbiancePatchSchema).max(4),
+    grimoire_hint: z.string().max(320),
+    wall_mutation: WallMutationPatchSchema,
+    dossier_summary: z.string().max(1200),
+    hardware_tier: z.enum(['high', 'mid', 'low']),
+    model_used: z.string().max(128).nullable(),
+  })
+  .strict();
+export type HiveMutationPatch = z.infer<typeof HiveMutationPatchSchema>;
+
+/** Behavioral Mutation Rules (exact 5 rules from HIVE v4 spec §3B). */
+export interface BehavioralRuleResult {
+  rule_id: string;
+  prefer_tags: string[];
+  scar_type: ScarType;
+  vertex_breathe_multiplier: number;
+  wetness_bonus: number;
+  haunt_intensity_delta: number;
+  seal_false_doorway: boolean;
+}
+
+export interface RoundTelemetrySummary {
+  round_number: number;
+  room_count: number;
+  player_stationary_seconds: number;
+  distance_to_wall: number;
+  flashlight_on_ratio: number;
+  flashlight_toggle_rate: number;
+  darkness_stealth_duration: number;
+  doorway_crossings: number;
+  monster_path_reset_count: number;
+  mic_peak_events: number;
+  quiet_movement_ratio: number;
+  longest_room_tag: string;
+  monster_in_fov_duration: number;
+  rapid_camera_turn_away: number;
+  head_severed_count: number;
+  time_to_kill_headshot: number;
+  camping_wall_index: number | null;
+  camping_wall_along: number | null;
+}
+
+export function evaluateBehavioralRules(summary: RoundTelemetrySummary): BehavioralRuleResult[] {
+  const triggered: BehavioralRuleResult[] = [];
+  if (summary.player_stationary_seconds > 45 && summary.distance_to_wall < 1.2) {
+    triggered.push({
+      rule_id: 'RULE_CAMPING_CORNER',
+      prefer_tags: ['organic', 'insects', 'body_horror'],
+      scar_type: 'claw_marks_behind_player',
+      vertex_breathe_multiplier: 1.5,
+      wetness_bonus: 0,
+      haunt_intensity_delta: 0.05,
+      seal_false_doorway: false,
+    });
+  }
+  if (summary.flashlight_on_ratio > 0.85) {
+    triggered.push({
+      rule_id: 'RULE_FLASHLIGHT_SPAM',
+      prefer_tags: ['reflective', 'glass', 'shadow'],
+      scar_type: 'burned_silhouette_shadow',
+      vertex_breathe_multiplier: 1.0,
+      wetness_bonus: 0.2,
+      haunt_intensity_delta: 0.03,
+      seal_false_doorway: false,
+    });
+  }
+  if (summary.doorway_crossings < 2 && summary.room_count > 1) {
+    triggered.push({
+      rule_id: 'RULE_DOORWAY_CHOKEPOINT',
+      prefer_tags: ['doors', 'liminal', 'impossible'],
+      scar_type: 'bricked_over_frame',
+      vertex_breathe_multiplier: 1.0,
+      wetness_bonus: 0,
+      haunt_intensity_delta: 0.04,
+      seal_false_doorway: true,
+    });
+  }
+  if (summary.mic_peak_events > 6) {
+    triggered.push({
+      rule_id: 'RULE_HIGH_NOISE_PANIC',
+      prefer_tags: ['fire', 'ash', 'cracked', 'occult'],
+      scar_type: 'shattered_plaster_sigil',
+      vertex_breathe_multiplier: 1.15,
+      wetness_bonus: 0,
+      haunt_intensity_delta: 0.15,
+      seal_false_doorway: false,
+    });
+  }
+  if (summary.longest_room_tag === 'wet_room') {
+    triggered.push({
+      rule_id: 'RULE_BATHROOM_OR_WATER_HIDING',
+      prefer_tags: ['water', 'mold', 'ice'],
+      scar_type: 'black_mold_bloom',
+      vertex_breathe_multiplier: 1.0,
+      wetness_bonus: 0.3,
+      haunt_intensity_delta: 0.05,
+      seal_false_doorway: false,
+    });
+  }
+  return triggered;
+}
+
+/** Valid JSON Schema passed to Ollama GBNF / structured decoding for Step 3. */
+export const SLM_MUTATION_JSON_SCHEMA = {
+  type: 'object',
+  additionalProperties: false,
+  required: [
+    'mutation_summary',
+    'discoverable_tell',
+    'counter_play',
+    'behavior_flags_enable',
+    'anim_var_posture_hunch',
+    'anim_var_locomotion_sprint',
+    'anim_var_neck_twitch_rate',
+    'aggression_curve',
+    'recovery_window_sec',
+    'amb_id',
+    'trigger_anchor',
+    'grimoire_hint',
+  ],
+  properties: {
+    mutation_summary: { type: 'string' },
+    discoverable_tell: { type: 'string' },
+    counter_play: { type: 'string' },
+    behavior_flags_enable: { type: 'array', items: { type: 'string', enum: [...BEHAVIOR_FLAGS] } },
+    anim_var_posture_hunch: { type: 'number' },
+    anim_var_locomotion_sprint: { type: 'number' },
+    anim_var_neck_twitch_rate: { type: 'number' },
+    aggression_curve: { type: 'number' },
+    recovery_window_sec: { type: 'number' },
+    amb_id: {
+      type: 'string',
+      enum: ['amb_042', 'amb_019', 'amb_077', 'amb_104', 'amb_133', 'amb_152', 'R027', 'R038', 'R040', 'R042', 'R046', 'R106', 'R133'],
+    },
+    trigger_anchor: {
+      type: 'string',
+      enum: ['nearest_doorway', 'darkest_corner', 'behind_player', 'center_room', 'wet_room'],
+    },
+    grimoire_hint: { type: 'string' },
+  },
+} as const;
+
+const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
+const ALLOWED_AMB_RE = /^(amb_[a-z0-9_]{1,60}|R\d{3})$/;
+
+export interface AuditOptions {
+  hauntType: string;
+  kidMode: boolean;
+  fallbackContract?: FairnessContract;
+  fallbackHint?: string;
+}
+
+/**
+ * Schema & Fairness Compiler: enforces the Anti-Bullshit Fairness Contract,
+ * clamps every animation/stat/intensity range, validates style IDs & ambiance IDs,
+ * and enforces Camazotz silence & Kid Mode safety rules.
+ */
+export function compileAndAuditPatch(
+  rawPatch: HiveMutationPatch,
+  options: AuditOptions,
+): { patch: HiveMutationPatch; warnings: string[] } {
+  const warnings: string[] = [];
+  const wall = { ...rawPatch.wall_mutation };
+
+  if (!getWallStyleById(wall.active_style_id)) {
+    warnings.push(`Unknown style_id ${wall.active_style_id}; clamped to FP_01_CLEAN_DRYWALL`);
+    wall.active_style_id = 'FP_01_CLEAN_DRYWALL';
+  }
+  wall.haunt_intensity = Math.round(clamp(wall.haunt_intensity, 0, options.kidMode ? 0.35 : 1.0) * 1000) / 1000;
+  wall.vertex_breathe_multiplier = Math.round(clamp(wall.vertex_breathe_multiplier, 0.5, options.kidMode ? 1.0 : 3.0) * 100) / 100;
+  wall.wetness_bonus = Math.round(clamp(wall.wetness_bonus, 0, 0.6) * 100) / 100;
+  if (!ALLOWED_AMB_RE.test(wall.amb_id)) {
+    warnings.push(`Invalid wall amb_id ${wall.amb_id}; reset to amb_house_settle_quiet`);
+    wall.amb_id = 'amb_house_settle_quiet';
+  }
+
+  let monsterPatches = rawPatch.monster_patches.map((mp) => {
+    const overrides: Record<string, number> = {};
+    for (const [k, v] of Object.entries(mp.animation_overrides)) {
+      if ((ANIMATION_OVERRIDE_KEYS as readonly string[]).includes(k)) {
+        overrides[k] = Math.round(clamp(v, 0, 1.5) * 1000) / 1000;
+      } else {
+        warnings.push(`Dropped unknown animation var ${k}`);
+      }
+    }
+    const flags = mp.behavior_flags_enable.filter((f) => {
+      if (!(BEHAVIOR_FLAGS as readonly string[]).includes(f)) return false;
+      if (options.kidMode && (f === 'persist_headless' || f === 'throw_severed_head')) {
+        warnings.push(`Stripped adult flag ${f} in kid mode`);
+        return false;
+      }
+      if (options.hauntType === 'camazotz' && (f === 'whisper_bait' || f === 'mimic_door_close')) {
+        warnings.push(`Stripped acoustic flag ${f} in Camazotz`);
+        return false;
+      }
+      return true;
+    });
+    return {
+      monster_id: mp.monster_id.slice(0, 64),
+      behavior_flags_enable: flags as BehaviorFlag[],
+      animation_overrides: overrides as Partial<Record<AnimationOverrideKey, number>>,
+      stat_modifiers: {
+        aggression_curve: Math.round(clamp(mp.stat_modifiers.aggression_curve, 0.7, 1.6) * 100) / 100,
+        recovery_window_sec: Math.round(clamp(mp.stat_modifiers.recovery_window_sec, 0.8, 4.0) * 100) / 100,
+      },
+    };
+  });
+
+  if (options.kidMode && monsterPatches.some((m) => m.behavior_flags_enable.length === 0)) {
+    monsterPatches = [];
+  }
+
+  let fairness = rawPatch.fairness_contract;
+  let grimoireHint = rawPatch.grimoire_hint.trim();
+  if (monsterPatches.length > 0) {
+    const tell = fairness?.discoverable_tell?.trim() ?? '';
+    const counter = fairness?.counter_play?.trim() ?? '';
+    if (!tell || !counter) {
+      warnings.push('Fairness contract incomplete; enforcing fallback or rejecting monster mutation');
+      if (options.fallbackContract) {
+        fairness = options.fallbackContract;
+      } else {
+        monsterPatches = [];
+        fairness = null;
+      }
+    }
+    if (monsterPatches.length > 0 && !grimoireHint) {
+      grimoireHint = options.fallbackHint ?? fairness!.counter_play;
+      warnings.push('Missing grimoire_hint populated from counter_play');
+    }
+  }
+
+  const ambiancePatches = (options.hauntType === 'camazotz' ? [] : rawPatch.house_ambiance_patches)
+    .filter((a) => ALLOWED_AMB_RE.test(a.amb_id))
+    .filter((a) => !(options.hauntType === 'camazotz' && /whisper|knock|voice|mimic/i.test(a.amb_id)))
+    .map((a) => ({
+      ...a,
+      intensity: Math.round(clamp(a.intensity, 0, options.kidMode ? 0.45 : 1.0) * 100) / 100,
+    }));
+
+  const validated = HiveMutationPatchSchema.parse({
+    ...rawPatch,
+    fairness_contract: fairness,
+    monster_patches: monsterPatches,
+    house_ambiance_patches: ambiancePatches,
+    grimoire_hint: grimoireHint.slice(0, 320),
+    wall_mutation: wall,
+  });
+
+  return { patch: validated, warnings };
+}
