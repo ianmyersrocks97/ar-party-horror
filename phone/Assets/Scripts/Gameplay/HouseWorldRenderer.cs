@@ -254,7 +254,7 @@ namespace ARPartyHorror.Haunt
             {
                 RebuildGeometry();
             }
-            if (resp.activePatch == null && (currentStyleId != prevStyleId || activePack == null || activePackIsProcedural))
+            if (resp.activePatch == null && !IsNetworkPackLoaded(currentStyleId))
             {
                 RequestStylePack(currentStyleId, null);
             }
@@ -285,9 +285,8 @@ namespace ARPartyHorror.Haunt
             targetWetnessBonus = kid ? 0f : wm.wetnessBonus;
             targetBreatheMult = kid ? 0f : wm.vertexBreatheMultiplier;
 
-            bool styleChanged = !string.IsNullOrEmpty(wm.activeStyleId) && wm.activeStyleId != currentStyleId;
             if (!string.IsNullOrEmpty(wm.activeStyleId)) currentStyleId = wm.activeStyleId;
-            if (styleChanged || activePack == null || activePackIsProcedural)
+            if (!IsNetworkPackLoaded(currentStyleId))
             {
                 RequestStylePack(currentStyleId, wm.stylePackUrl);
             }
@@ -358,6 +357,8 @@ namespace ARPartyHorror.Haunt
             if (houseRoot.activeSelf != visible) houseRoot.SetActive(visible);
             if (!visible)
             {
+                headHazardActive = false;
+                pendingSeveredHeadThrow = false;
                 if (headHazardOrb != null && headHazardOrb.activeSelf) headHazardOrb.SetActive(false);
                 return;
             }
@@ -768,6 +769,9 @@ namespace ARPartyHorror.Haunt
             });
         }
 
+        private bool IsNetworkPackLoaded(string styleId) =>
+            activePack != null && !activePackIsProcedural && activePack.meta != null && activePack.meta.styleId == styleId;
+
         private static string ResolveAmbianceClip(string ambId)
         {
             if (string.IsNullOrEmpty(ambId)) return "step-wood";
@@ -776,8 +780,8 @@ namespace ARPartyHorror.Haunt
             if (ambId.Contains("door") || ambId == "amb_077" || ambId == "amb_104") return "door-slam";
             if (ambId.Contains("scrape") || ambId == "amb_019") return "scrape";
             if (ambId.Contains("creak")) return "creak";
-            if (ambId.Contains("frost") || ambId == "R133") return "frost";
-            if (ambId.Contains("static") || ambId == "R042") return "static";
+            if (ambId.Contains("frost") || ambId == "R133") return "breath-scared";
+            if (ambId.Contains("static") || ambId == "R042") return "mon-click";
             return "step-wood";
         }
 

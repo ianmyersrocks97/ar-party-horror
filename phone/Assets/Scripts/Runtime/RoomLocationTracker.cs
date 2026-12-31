@@ -594,6 +594,10 @@ namespace ARPartyHorror
             }
 
             // Smoothly step SE(3) alignment drift correction when locked and actively tracking.
+            if (hasAlignment && ARSession.state == ARSessionState.SessionTracking)
+            {
+                Zones.Tick(Seen?.Invoke(), arCamera.transform.position);
+            }
             if (hasAlignment && poseFilter.IsInitialized && !poseFilter.IsTrackingPaused &&
                 ARSession.state == ARSessionState.SessionTracking)
             {

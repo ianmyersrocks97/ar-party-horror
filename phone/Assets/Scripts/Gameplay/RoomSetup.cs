@@ -298,7 +298,7 @@ namespace ARPartyHorror.Haunt
                     for (int k = 0; k < bestLen; k += step) polyArr.Add(Pt(bestFloor.pts[k]));
                     if (polyArr.Count >= 3) roomObj["polygon"] = polyArr;
                 }
-                else if (r > 0)
+                else if (roomCount > 1)
                 {
                     int roomWallPts = 0;
                     float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
@@ -318,18 +318,33 @@ namespace ARPartyHorror.Haunt
                     bool insufficientWalls = roomWallPts < 2 || (maxX - minX) < 0.4f || (maxZ - minZ) < 0.4f;
                     if (insufficientWalls)
                     {
-                        HousePortalDto portal = exportedPortals.Find(p => p.toRoomId == r);
-                        if (portal != null)
+                        Vector2 center;
+                        if (r > 0)
                         {
+                            HousePortalDto portal = exportedPortals.Find(p => p.toRoomId == r);
+                            if (portal == null) { roomsArr.Add(roomObj); continue; }
                             Vector2 dir = portal.normal.sqrMagnitude > 1e-4f ? portal.normal.normalized : new Vector2(0f, -1f);
-                            Vector2 center = portal.center + dir * 1.2f;
-                            roomObj["polygon"] = new JArray(
-                                new JArray(ClampCoord(center.x - 1f), ClampCoord(center.y - 1f)),
-                                new JArray(ClampCoord(center.x + 1f), ClampCoord(center.y - 1f)),
-                                new JArray(ClampCoord(center.x + 1f), ClampCoord(center.y + 1f)),
-                                new JArray(ClampCoord(center.x - 1f), ClampCoord(center.y + 1f))
-                            );
+                            center = portal.center + dir * 1.2f;
                         }
+                        else
+                        {
+                            HousePortalDto portal = exportedPortals.Find(p => p.fromRoomId == 0);
+                            if (portal != null)
+                            {
+                                Vector2 dir = portal.normal.sqrMagnitude > 1e-4f ? portal.normal.normalized : new Vector2(0f, -1f);
+                                center = portal.center - dir * 1.2f;
+                            }
+                            else
+                            {
+                                center = new Vector2(0f, -1.2f);
+                            }
+                        }
+                        roomObj["polygon"] = new JArray(
+                            new JArray(ClampCoord(center.x - 1f), ClampCoord(center.y - 1f)),
+                            new JArray(ClampCoord(center.x + 1f), ClampCoord(center.y - 1f)),
+                            new JArray(ClampCoord(center.x + 1f), ClampCoord(center.y + 1f)),
+                            new JArray(ClampCoord(center.x - 1f), ClampCoord(center.y + 1f))
+                        );
                     }
                 }
                 roomsArr.Add(roomObj);
