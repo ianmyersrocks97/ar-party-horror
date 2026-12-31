@@ -47,7 +47,7 @@ namespace ARPartyHorror.Haunt
                 HouseWallDto wall = plan.walls[placement.wallIndex.Value];
                 Vector2 dir = (wall.b - wall.a).normalized;
                 float along = Vector2.Dot(ptXZ - wall.a, dir);
-                if (along - width * 0.5f < WallEndClearance - 0.02f || along + width * 0.5f > wall.lengthMeters - WallEndClearance + 0.02f)
+                if (along - width * 0.5f < WallEndClearance - 0.05f || along + width * 0.5f > wall.lengthMeters - WallEndClearance + 0.05f)
                 {
                     reason = "Wall-mounted prop violates wall-end clearance.";
                     return false;
@@ -75,7 +75,7 @@ namespace ARPartyHorror.Haunt
                 }
                 foreach (var portal in plan.portals)
                 {
-                    if (Vector2.Distance(ptXZ, portal.center) < FloorPortalClearance - 0.02f)
+                    if (Vector2.Distance(ptXZ, portal.center) < FloorPortalClearance - 0.02f + portal.width * 0.25f)
                     {
                         reason = "Floor prop blocks a portal threshold.";
                         return false;
@@ -87,32 +87,35 @@ namespace ARPartyHorror.Haunt
                     foreach (var f in plan.furniture)
                     {
                         if (f != null && f.roomId == room.id && f.polygon != null && f.polygon.Count >= 3 &&
-                            (PointInPolygon(ptXZ, f.polygon) || PolygonDistance(ptXZ, f.polygon) < 0.33f + radius * 0.3f))
+                            (PointInPolygon(ptXZ, f.polygon) || PolygonDistance(ptXZ, f.polygon) < 0.35f + radius - 0.02f))
                         {
                             reason = "Floor prop overlaps furniture clearance margin.";
                             return false;
                         }
                     }
                 }
-                Vector2 centroid = PolygonCentroid(room.polygon);
+                var anchors = new List<Vector2>();
+                if (room.polygon != null && room.polygon.Count >= 3 && PointInPolygon(Vector2.zero, room.polygon))
+                    anchors.Add(Vector2.zero);
                 if (plan.portals != null)
                 {
                     foreach (var portal in plan.portals)
                     {
                         if (portal.fromRoomId == room.id || portal.toRoomId == room.id)
-                        {
-                            if (PointToSegmentDistance(ptXZ, portal.center, centroid) < WalkwayHalfWidth + radius * 0.35f)
-                            {
-                                reason = "Floor prop intrudes on the 0.85m room walkway spine.";
-                                return false;
-                            }
-                        }
+                            anchors.Add(portal.center);
                     }
                 }
-                if (room.areaSqM >= 3.5f && Vector2.Distance(ptXZ, centroid) < WalkwayHalfWidth + radius * 0.35f)
+                for (int ai = 0; ai < anchors.Count; ai++)
                 {
-                    reason = "Floor prop intrudes on the 0.85m room walkway spine.";
-                    return false;
+                    for (int aj = ai + 1; aj < anchors.Count; aj++)
+                    {
+                        if (Vector2.Distance(anchors[ai], anchors[aj]) < 0.4f) continue;
+                        if (PointToSegmentDistance(ptXZ, anchors[ai], anchors[aj]) < WalkwayHalfWidth + radius - 0.02f)
+                        {
+                            reason = "Floor prop intrudes on the 0.85m room walkway spine.";
+                            return false;
+                        }
+                    }
                 }
 
                 float usedArea = width * depth;
@@ -136,7 +139,7 @@ namespace ARPartyHorror.Haunt
             {
                 foreach (var portal in plan.portals)
                 {
-                    if (Vector2.Distance(ptXZ, portal.center) < 0.78f)
+                    if (Vector2.Distance(ptXZ, portal.center) < 0.78f + portal.width * 0.25f)
                     {
                         reason = "Corner prop too close to portal.";
                         return false;
@@ -157,6 +160,17 @@ namespace ARPartyHorror.Haunt
                 {
                     reason = "Ceiling too low for overhead prop.";
                     return false;
+                }
+                if (plan.walls != null)
+                {
+                    foreach (var w in plan.walls)
+                    {
+                        if (w != null && w.roomId == room.id && PointToSegmentDistance(ptXZ, w.a, w.b) < 0.58f)
+                        {
+                            reason = "Ceiling prop too close to wall.";
+                            return false;
+                        }
+                    }
                 }
             }
 

@@ -146,6 +146,8 @@ namespace ARPartyHorror.Haunt
         private float hiveHeadTilt;
         private float hiveLimbReach;
         private float hiveTwitchTimer;
+        private bool hiveForcedCrouch;
+        private float headlessSurgeUntil;
         public bool PersistHeadless { get; private set; }
         public bool ThrowSeveredHead { get; private set; }
         public bool StalkBehindGaze { get; private set; }
@@ -192,11 +194,39 @@ namespace ARPartyHorror.Haunt
             HuntFlashlightBeam = huntFlashlightBeam;
             EyeShine = huntFlashlightBeam ? 2f : Mathf.Clamp(0.6f + hiveNeckTwitchRate * 0.9f, 0.6f, 2f);
             if (hivePostureHunch >= 0.6f && Posture == MonsterPosture.Normal)
+            {
                 Posture = MonsterPosture.CrouchedPeek;
+                hiveForcedCrouch = true;
+            }
+            else if (hivePostureHunch < 0.6f && hiveForcedCrouch && Posture == MonsterPosture.CrouchedPeek)
+            {
+                Posture = MonsterPosture.Normal;
+                hiveForcedCrouch = false;
+            }
+        }
+
+        public void TriggerHeadlessSurge(float durationSec = 4.5f)
+        {
+            headlessSurgeUntil = Time.unscaledTime + Mathf.Max(0.5f, durationSec);
+            TriggerHeadSnap(glanceSign);
+        }
+
+        public float HiveMoveMultiplier(Vector3 eye, Vector3 look, Vector3 worldPos)
+        {
+            bool inView = PlaySpace.InView(eye, look, worldPos);
+            bool beamOn = ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.FlashlightIntensity > 0.2f;
+            float gazeMult = StalkBehindGaze ? (inView ? 0.6f : 1.3f) : 1f;
+            float beamMult = HuntFlashlightBeam ? (beamOn && inView ? 1.25f : (!beamOn ? 0.75f : 1f)) : 1f;
+            float headlessMult = PersistHeadless && Time.unscaledTime < headlessSurgeUntil ? 1.25f : 1f;
+            return hiveSprintMult * hiveAggression * gazeMult * beamMult * headlessMult;
         }
 
         public void ClearHiveMutation()
         {
+            if (hiveForcedCrouch && Posture == MonsterPosture.CrouchedPeek)
+                Posture = MonsterPosture.Normal;
+            hiveForcedCrouch = false;
+            headlessSurgeUntil = 0f;
             hivePostureHunch = 0f;
             hiveSprintMult = 1f;
             hiveNeckTwitchRate = 0f;
@@ -465,10 +495,7 @@ namespace ARPartyHorror.Haunt
             if (Walls != null) to = WallGuard.Pull(Walls, node, to, 0.3f);
             float dt = Paused ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             bool inView = PlaySpace.InView(eye, look, stood);
-            bool beamOn = ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.FlashlightIntensity > 0.2f;
-            float gazeMult = StalkBehindGaze ? (inView ? 0.6f : 1.3f) : 1f;
-            float beamMult = HuntFlashlightBeam ? (beamOn && inView ? 1.25f : (!beamOn ? 0.75f : 1f)) : 1f;
-            stood = turnsUp ? to : Vector3.MoveTowards(stood, to, PlaySpace.Pace(eye, look, stood, to) * hiveSprintMult * hiveAggression * gazeMult * beamMult * dt);
+            stood = turnsUp ? to : Vector3.MoveTowards(stood, to, PlaySpace.Pace(eye, look, stood, to) * HiveMoveMultiplier(eye, look, stood) * dt);
             stood.y = to.y;
             Stand(stood, eye, look);
             stood = model.position;   // the player walked into it: it goes on from where it was pushed

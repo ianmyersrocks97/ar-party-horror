@@ -57,6 +57,10 @@ namespace ARPartyHorror.Haunt
         private HouseFloorPlanData currentPlan;
         private readonly List<HousePlacementDto> currentPlacements = new List<HousePlacementDto>();
         private HiveMutationPatchDto currentPatch;
+        private bool pendingSeveredHeadThrow;
+        private Vector3 pendingHeadSpawnPos;
+        private string activeRequestStyleId;
+        private string activeRequestUrl;
         private string currentStyleId = "FP_01_CLEAN_DRYWALL";
         private float currentIntensity = 0.15f;
         private float targetIntensity = 0.15f;
@@ -78,20 +82,32 @@ namespace ARPartyHorror.Haunt
 
         public void Bind(MinotaurClient c, RoomLocationTracker t, RoomScars scars, AmbientLaneMixer mixer)
         {
-            if (client != null) client.HiveMutationReceived -= OnHiveMutationReceived;
+            if (client != null)
+            {
+                client.HiveMutationReceived -= OnHiveMutationReceived;
+                client.GoreReceived -= OnGoreReceived;
+            }
             if (tracker != null) tracker.AlignmentUpdated -= OnAlignmentUpdated;
             client = c;
             tracker = t;
             roomScars = scars;
             ambientMixer = mixer;
-            if (client != null) client.HiveMutationReceived += OnHiveMutationReceived;
+            if (client != null)
+            {
+                client.HiveMutationReceived += OnHiveMutationReceived;
+                client.GoreReceived += OnGoreReceived;
+            }
             if (tracker != null) tracker.AlignmentUpdated += OnAlignmentUpdated;
             MonsterBody.OnApplyActiveHiveMutation = ApplyActivePatchToMonster;
         }
 
         private void OnDestroy()
         {
-            if (client != null) client.HiveMutationReceived -= OnHiveMutationReceived;
+            if (client != null)
+            {
+                client.HiveMutationReceived -= OnHiveMutationReceived;
+                client.GoreReceived -= OnGoreReceived;
+            }
             if (tracker != null) tracker.AlignmentUpdated -= OnAlignmentUpdated;
             if (MonsterBody.OnApplyActiveHiveMutation == ApplyActivePatchToMonster)
                 MonsterBody.OnApplyActiveHiveMutation = null;
@@ -105,12 +121,58 @@ namespace ARPartyHorror.Haunt
             if (headHazardOrb != null) DestroyObj(headHazardOrb);
         }
 
-        private void OnAlignmentUpdated(Matrix4x4 arFromRoom, float _confidence)
+        private void OnGoreReceived(HiveGorePacket packet)
+        {
+            if (packet?.trigger == null || packet.trigger.type != "slice") return;
+            if (client == null || !client.IsJoined || client.View == null) return;
+            bool inRound = client.View.phase == "R1" || client.View.phase == "R2" || client.View.phase == "R3";
+            if (!inRound || (ambientMixer != null && ambientMixer.KidMode)) return;
+
+            bool hasHeadThrow = false;
+            if (currentPatch?.monsterPatches != null)
+            {
+                for (int i = 0; i < currentPatch.monsterPatches.Count; i++)
+                {
+                    var mp = currentPatch.monsterPatches[i];
+                    if (mp != null && mp.behaviorFlagsEnable.Contains("throw_severed_head"))
+                        hasHeadThrow = true;
+                }
+            }
+
+            Camera cam = tracker != null ? tracker.TrackedCamera : null;
+            Vector3 spawn = cam != null ? cam.transform.position + cam.transform.forward * 3.2f + Vector3.up * 0.1f : Vector3.up;
+            float bestDist = float.MaxValue;
+            for (int i = 0; i < MonsterBody.Active.Count; i++)
+            {
+                var m = MonsterBody.Active[i];
+                if (m == null) continue;
+                if (m.PersistHeadless) m.TriggerHeadlessSurge();
+                if (hasHeadThrow && cam != null)
+                {
+                    float d = Vector3.Distance(m.SculptPosition, cam.transform.position);
+                    if (d < bestDist)
+                    {
+                        bestDist = d;
+                        spawn = m.SculptPosition + Vector3.up * Mathf.Max(0.8f, m.Height * 0.85f);
+                    }
+                }
+            }
+            if (hasHeadThrow)
+            {
+                pendingSeveredHeadThrow = true;
+                pendingHeadSpawnPos = spawn;
+            }
+        }
+
+        private void OnAlignmentUpdated(Matrix4x4 _unusedPose, float _confidence)
         {
             if (currentPlan == null || tracker == null) return;
-            tracker.Zones.ImportFromHouse(currentPlan, arFromRoom);
-            lastImportedPose = arFromRoom;
-            zonesNeedImport = false;
+            if (TryGetAlignment(out Matrix4x4 arFromRoom))
+            {
+                tracker.Zones.ImportFromHouse(currentPlan, arFromRoom, resetCurrentRoom: false);
+                lastImportedPose = arFromRoom;
+                zonesNeedImport = false;
+            }
         }
 
         public void OnRoomPackageReady(string frameId, bool forceRefetch = false)
@@ -137,9 +199,15 @@ namespace ARPartyHorror.Haunt
             falseDoorSealed = false;
             sealedPortalId = null;
             headHazardActive = false;
+            pendingSeveredHeadThrow = false;
             zonesNeedImport = false;
             if (headHazardOrb != null) headHazardOrb.SetActive(false);
             CancelStyleLoad();
+            if (activePack != null) { activePack.Dispose(); activePack = null; }
+            activePackIsProcedural = true;
+            currentStyleId = "FP_01_CLEAN_DRYWALL";
+            activeRequestStyleId = null;
+            activeRequestUrl = null;
             ClearAllMonsterMutations();
             if (roomScars != null) roomScars.ClearAll();
             ReleaseGeometry();
@@ -154,6 +222,7 @@ namespace ARPartyHorror.Haunt
                 return false;
 
             bool sameGeometry = currentPlan != null && resp.plan.frameId == currentPlan.frameId && wallObjects.Count > 0;
+            string prevStyleId = currentStyleId;
             currentPlan = resp.plan;
             currentPlacements.Clear();
             if (resp.placements != null) currentPlacements.AddRange(resp.placements);
@@ -161,7 +230,7 @@ namespace ARPartyHorror.Haunt
 
             if (TryGetAlignment(out Matrix4x4 arFromRoom))
             {
-                tracker?.Zones.ImportFromHouse(currentPlan, arFromRoom);
+                tracker?.Zones.ImportFromHouse(currentPlan, arFromRoom, resetCurrentRoom: !sameGeometry);
                 lastImportedPose = arFromRoom;
                 zonesNeedImport = false;
             }
@@ -185,7 +254,7 @@ namespace ARPartyHorror.Haunt
             {
                 RebuildGeometry();
             }
-            if (resp.activePatch == null && (activePack == null || activePackIsProcedural))
+            if (resp.activePatch == null && (currentStyleId != prevStyleId || activePack == null || activePackIsProcedural))
             {
                 RequestStylePack(currentStyleId, null);
             }
@@ -267,18 +336,6 @@ namespace ARPartyHorror.Haunt
             bool trackingLost = client != null && client.View != null && client.View.trackingState == "lost";
             bool paused = client != null && (client.Stopped || client.HostPaused);
             bool visible = aligned && !paused && !trackingLost;
-            if (houseRoot.activeSelf != visible) houseRoot.SetActive(visible);
-            if (!visible) return;
-
-            houseRoot.transform.SetPositionAndRotation(shown.GetColumn(3), shown.rotation);
-            bool zonesDropped = currentPlan.portals != null && currentPlan.portals.Count > 0 && tracker != null && tracker.Zones.Count <= 1;
-            if (zonesNeedImport || zonesDropped || MatrixMovedSignificantly(shown, lastImportedPose))
-            {
-                tracker?.Zones.ImportFromHouse(currentPlan, shown);
-                lastImportedPose = shown;
-                zonesNeedImport = false;
-            }
-
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
             bool kid = ambientMixer != null && ambientMixer.KidMode;
             if (kid != lastKidMode)
@@ -291,10 +348,27 @@ namespace ARPartyHorror.Haunt
                     targetBreatheMult = 0f;
                     targetWetnessBonus = 0f;
                     headHazardActive = false;
+                    pendingSeveredHeadThrow = false;
                     if (headHazardOrb != null) headHazardOrb.SetActive(false);
                 }
                 ReapplyAllActiveMonsters();
                 UpdateShaderParams();
+            }
+
+            if (houseRoot.activeSelf != visible) houseRoot.SetActive(visible);
+            if (!visible)
+            {
+                if (headHazardOrb != null && headHazardOrb.activeSelf) headHazardOrb.SetActive(false);
+                return;
+            }
+
+            houseRoot.transform.SetPositionAndRotation(shown.GetColumn(3), shown.rotation);
+            bool zonesDropped = currentPlan.portals != null && currentPlan.portals.Count > 0 && tracker != null && tracker.Zones.Count <= 1;
+            if (zonesNeedImport || zonesDropped || MatrixMovedSignificantly(shown, lastImportedPose))
+            {
+                tracker?.Zones.ImportFromHouse(currentPlan, shown, resetCurrentRoom: false);
+                lastImportedPose = shown;
+                zonesNeedImport = false;
             }
 
             float clampedTarget = kid ? Mathf.Min(targetIntensity, 0.35f) : targetIntensity;
@@ -333,11 +407,7 @@ namespace ARPartyHorror.Haunt
                     ambianceTimer = 9f;
                     var ap = currentPatch.houseAmbiancePatches[0];
                     Vector3 anchor = ResolveAmbianceAnchor(ap.triggerAnchor, arFromRoom, cam);
-                    string clip = ap.ambId.Contains("whisper") || ap.ambId == "amb_042" || ap.ambId == "R038"
-                        ? "whisper"
-                        : ap.ambId.Contains("knock") || ap.ambId == "R027"
-                            ? "knock"
-                            : "footsteps";
+                    string clip = ResolveAmbianceClip(ap.ambId);
                     HauntSounds.Play(clip, Mathf.Clamp01(ap.intensity * 0.65f), anchor);
                 }
             }
@@ -370,13 +440,13 @@ namespace ARPartyHorror.Haunt
                     mutationCueTimer = 7.5f;
                     if (hasMimicDoor)
                     {
-                        HauntSounds.Play("knock", 0.55f, ResolveAmbianceAnchor("nearest_doorway", arFromRoom, cam));
+                        HauntSounds.Play("door-slam", 0.55f, ResolveAmbianceAnchor("nearest_doorway", arFromRoom, cam));
                         BodycamDarknessSettings.PulseChroma(0.25f, 1.5f);
                     }
                     if (hasWhisperBait)
                         HauntSounds.Play("whisper", 0.5f, ResolveAmbianceAnchor("behind_player", arFromRoom, cam));
                     if (hasFalseFootstep)
-                        HauntSounds.Play("footsteps", 0.5f, ResolveAmbianceAnchor("behind_player", arFromRoom, cam));
+                        HauntSounds.Play("step-heavy", 0.5f, ResolveAmbianceAnchor("behind_player", arFromRoom, cam));
                 }
             }
 
@@ -390,21 +460,19 @@ namespace ARPartyHorror.Haunt
                 }
             }
 
-            // Severed-head throw hazard with flashlight counter-play (aim beam at orb to blind/dissolve)
+            // Severed-head throw hazard triggered strictly by a confirmed decapitation ("slice") event.
             if (hasHeadThrow && cam != null)
             {
                 if (!headHazardActive)
                 {
-                    headHazardTimer -= dt;
-                    if (headHazardTimer <= 0f)
+                    if (pendingSeveredHeadThrow)
                     {
-                        headHazardTimer = 14f;
+                        pendingSeveredHeadThrow = false;
                         headHazardBlindedSec = 0f;
                         headHazardActive = true;
-                        Vector3 start = cam.transform.position + cam.transform.forward * 3.8f + Vector3.up * 0.1f;
-                        headHazardPos = start;
+                        headHazardPos = pendingHeadSpawnPos;
                         EnsureHeadHazardOrb();
-                        headHazardOrb.transform.position = start;
+                        headHazardOrb.transform.position = pendingHeadSpawnPos;
                         headHazardOrb.SetActive(true);
                     }
                 }
@@ -493,7 +561,9 @@ namespace ARPartyHorror.Haunt
             }
             if (depthOcclusionMaterial == null)
             {
-                Shader depthSh = Shader.Find("Hidden/Haunt/OcclusionDepthOnly");
+                Shader depthSh = Shader.Find("Hidden/Haunt/MasterWallDepth") ??
+                                 Resources.Load<Shader>("HauntMasterWallDepth") ??
+                                 Shader.Find("Hidden/Haunt/OcclusionDepthOnly");
                 if (depthSh != null)
                     depthOcclusionMaterial = new Material(depthSh) { name = "HouseWallDepthOcclusionMat" };
             }
@@ -665,14 +735,25 @@ namespace ARPartyHorror.Haunt
                 activeLoad.Cancel(this);
                 activeLoad = null;
             }
+            activeRequestStyleId = null;
+            activeRequestUrl = null;
         }
 
         private void RequestStylePack(string styleId, string stylePackUrl)
         {
+            var meta = HouseStyleLoader.GetMeta(styleId);
+            string resolved = HouseStyleLoader.ResolvePackUrl(meta, stylePackUrl, client?.ServerBaseUrl);
+            if (activeLoad != null && activeRequestStyleId == meta.styleId && activeRequestUrl == resolved) return;
+            if (activeLoad == null && activePack != null && !activePackIsProcedural && activePack.meta != null && activePack.meta.styleId == meta.styleId) return;
+
             CancelStyleLoad();
-            activeLoad = HouseStyleLoader.LoadStylePack(this, styleId, stylePackUrl, client?.ServerBaseUrl, pack =>
+            activeRequestStyleId = meta.styleId;
+            activeRequestUrl = resolved;
+            activeLoad = HouseStyleLoader.LoadStylePack(this, meta.styleId, stylePackUrl, client?.ServerBaseUrl, pack =>
             {
                 activeLoad = null;
+                activeRequestStyleId = null;
+                activeRequestUrl = null;
                 if (this == null) { pack?.Dispose(); return; }
                 if (activePack != null) activePack.Dispose();
                 activePack = pack;
@@ -687,6 +768,19 @@ namespace ARPartyHorror.Haunt
             });
         }
 
+        private static string ResolveAmbianceClip(string ambId)
+        {
+            if (string.IsNullOrEmpty(ambId)) return "step-wood";
+            if (ambId.Contains("whisper") || ambId == "amb_042" || ambId == "R038") return "whisper";
+            if (ambId.Contains("knock") || ambId == "R027") return "knock";
+            if (ambId.Contains("door") || ambId == "amb_077" || ambId == "amb_104") return "door-slam";
+            if (ambId.Contains("scrape") || ambId == "amb_019") return "scrape";
+            if (ambId.Contains("creak")) return "creak";
+            if (ambId.Contains("frost") || ambId == "R133") return "frost";
+            if (ambId.Contains("static") || ambId == "R042") return "static";
+            return "step-wood";
+        }
+
         private void UpdateShaderParams()
         {
             if (wallMaterial == null) return;
@@ -694,13 +788,23 @@ namespace ARPartyHorror.Haunt
             // TvThermalBudget.DirectorTier: 0 = severe throttle (skip breathing/sagging), 3 = coolest.
             int tier = tracker != null ? tracker.DirectorTier : 3;
             bool skipBreathe = tier <= 0 || (ambientMixer != null && ambientMixer.KidMode);
+            float breatheAmp = skipBreathe ? 0f : meta.vertexBreatheAmp;
+            float breatheMult = skipBreathe ? 0f : targetBreatheMult;
+            float ceilH = currentPlan != null ? currentPlan.ceilingHeightMeters : 2.6f;
             wallMaterial.SetFloat(TilingId, meta.tilingMeters);
             wallMaterial.SetFloat(IntensityId, currentIntensity);
             wallMaterial.SetFloat(WetnessId, Mathf.Clamp01(meta.wetnessSmoothness + targetWetnessBonus));
-            wallMaterial.SetFloat(BreatheAmpId, skipBreathe ? 0f : meta.vertexBreatheAmp);
-            wallMaterial.SetFloat(BreatheMultId, skipBreathe ? 0f : targetBreatheMult);
+            wallMaterial.SetFloat(BreatheAmpId, breatheAmp);
+            wallMaterial.SetFloat(BreatheMultId, breatheMult);
             wallMaterial.SetColor(TintId, meta.ambientTint);
-            wallMaterial.SetFloat(CeilId, currentPlan != null ? currentPlan.ceilingHeightMeters : 2.6f);
+            wallMaterial.SetFloat(CeilId, ceilH);
+            if (depthOcclusionMaterial != null)
+            {
+                depthOcclusionMaterial.SetFloat(IntensityId, currentIntensity);
+                depthOcclusionMaterial.SetFloat(BreatheAmpId, breatheAmp);
+                depthOcclusionMaterial.SetFloat(BreatheMultId, breatheMult);
+                depthOcclusionMaterial.SetFloat(CeilId, ceilH);
+            }
         }
 
         private void ApplyScars(List<PermanentScarDto> scars)

@@ -78,11 +78,12 @@ namespace ARPartyHorror.Haunt
             return list;
         }
 
-        public void ImportFromHouse(HouseFloorPlanData plan) => ImportFromHouse(plan, Matrix4x4.identity);
+        public void ImportFromHouse(HouseFloorPlanData plan) => ImportFromHouse(plan, Matrix4x4.identity, false);
 
-        public void ImportFromHouse(HouseFloorPlanData plan, Matrix4x4 arFromRoom)
+        public void ImportFromHouse(HouseFloorPlanData plan, Matrix4x4 arFromRoom, bool resetCurrentRoom = false)
         {
             if (plan == null) return;
+            int prevRoom = Current;
             doors.Clear();
             roomTags.Clear();
             if (plan.rooms != null)
@@ -113,7 +114,16 @@ namespace ARPartyHorror.Haunt
                     });
                 }
             }
-            SetCurrentRoom(0);
+            if (resetCurrentRoom)
+            {
+                SetCurrentRoom(0);
+            }
+            else
+            {
+                Current = Mathf.Clamp(prevRoom, 0, Count - 1);
+                entering = -1;
+                havePosition = false;
+            }
         }
 
         static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
@@ -159,6 +169,7 @@ namespace ARPartyHorror.Haunt
             if (doors.Count == 0) return;
             int last = doors.Count - 1;
             SetCurrentRoom(Current == Count - 1 ? doors[last].parent : Current);
+            roomTags.Remove(last + 1);
             doors.RemoveAt(last);
         }
 

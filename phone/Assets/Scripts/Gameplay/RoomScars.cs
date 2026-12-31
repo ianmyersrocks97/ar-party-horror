@@ -110,6 +110,11 @@ namespace ARPartyHorror.Haunt
             if (inward.sqrMagnitude < 0.01f) inward = Vector3.forward;
             GameObject quad = Acquire(out slotIndex);
             if (quad == null) return false;
+            if (slotIndex >= 0 && slotIndex < slotIds.Length && !string.IsNullOrEmpty(slotIds[slotIndex]))
+            {
+                placedIds.Remove(slotIds[slotIndex]);
+                slotIds[slotIndex] = null;
+            }
             Transform parent = anchorParent != null ? anchorParent : transform;
             if (quad.transform.parent != parent) quad.transform.SetParent(parent, false);
             float s = 0.75f * Mathf.Clamp(scale, 0.4f, 2.5f);

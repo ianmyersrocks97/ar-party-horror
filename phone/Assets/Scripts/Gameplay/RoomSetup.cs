@@ -82,7 +82,10 @@ namespace ARPartyHorror.Haunt
                 return all;
             }
             var walls = new JArray(seen.walls.Where(w => !w.fresh).Take(64).Select(w => new JArray(Point(w.a).Concat(Point(w.b)))));
-            var openings = new JArray(seen.features.Select(f => (f.centre, f.width)).Concat(seen.doors.Select(d => (d.centre, d.width))).Take(64)
+            var openings = new JArray(seen.features
+                .Where(f => f.kind == FeatureKind.Door || f.kind == FeatureKind.Doorway)
+                .Select(f => (f.centre, f.width))
+                .Concat(seen.doors.Select(d => (d.centre, d.width))).Take(64)
                 .Select(o => new JArray(Point(o.centre).Concat(new JArray(Mathf.Clamp(o.width, 0f, 10f))))));
             var space = new JObject { ["floors"] = Shapes(seen.floors, 12, 60), ["tables"] = Shapes(seen.tops, 24, 30), ["walls"] = walls, ["openings"] = openings, ["marks"] = RoomMap.Of(seen, toRoom).ToJson() };
             if (seen.ceiling > 0.5f && seen.ceiling < 20f) space["ceiling"] = seen.ceiling;
@@ -102,7 +105,7 @@ namespace ARPartyHorror.Haunt
     public sealed class HouseScanAccumulator
     {
         private struct SavedWall { public int roomId; public Vector3 a, b, inward; }
-        private struct SavedOpening { public string kind; public Vector3 centre; public float width, height; }
+        private struct SavedOpening { public int roomId; public string kind; public Vector3 centre; public float width, height; }
         private struct SavedPoly { public int roomId; public Vector3[] pts; public bool isTable; public float topY; }
 
         private readonly List<SavedWall> walls = new List<SavedWall>();
@@ -123,6 +126,7 @@ namespace ARPartyHorror.Haunt
         public void PruneRoomsAbove(int maxRoomId)
         {
             walls.RemoveAll(w => w.roomId > maxRoomId);
+            openings.RemoveAll(o => o.roomId > maxRoomId);
             polys.RemoveAll(p => p.roomId > maxRoomId);
             seenRooms.RemoveWhere(id => id > maxRoomId);
         }
@@ -165,12 +169,12 @@ namespace ARPartyHorror.Haunt
                 if (!f.Sure) continue;
                 string kind = NormalizeOpeningKind(f.kind.ToString().ToLowerInvariant());
                 if (kind == null) continue;
-                AddOpening(kind, f.centre, f.width, f.height > 0.1f ? f.height : 1.2f);
+                AddOpening(ResolveRoom(f.centre), kind, f.centre, f.width, f.height > 0.1f ? f.height : 1.2f);
             }
             for (int i = 0; i < seen.doors.Count && openings.Count < 64; i++)
             {
                 var d = seen.doors[i];
-                AddOpening("doorway", d.centre, d.width, 2.1f);
+                AddOpening(ResolveRoom(d.centre), "doorway", d.centre, d.width, 2.1f);
             }
 
             for (int i = 0; i < seen.floors.Count && polys.Count < 128; i++)
@@ -192,12 +196,12 @@ namespace ARPartyHorror.Haunt
             return pts.Length > 0 ? c / pts.Length : c;
         }
 
-        private void AddOpening(string kind, Vector3 centre, float width, float height)
+        private void AddOpening(int roomId, string kind, Vector3 centre, float width, float height)
         {
             if (string.IsNullOrEmpty(kind)) return;
             for (int i = 0; i < openings.Count; i++)
                 if ((openings[i].centre - centre).sqrMagnitude < 0.35f * 0.35f) return;
-            openings.Add(new SavedOpening { kind = kind, centre = centre, width = Mathf.Clamp(width, 0.2f, 6f), height = Mathf.Clamp(height, 0.2f, 4f) });
+            openings.Add(new SavedOpening { roomId = roomId, kind = kind, centre = centre, width = Mathf.Clamp(width, 0.2f, 6f), height = Mathf.Clamp(height, 0.2f, 4f) });
         }
 
         private static float PolyAreaApprox(Vector3[] pts)
@@ -296,9 +300,23 @@ namespace ARPartyHorror.Haunt
                 }
                 else if (r > 0)
                 {
-                    int roomWallCount = 0;
-                    for (int i = 0; i < walls.Count; i++) if (walls[i].roomId == r) roomWallCount++;
-                    if (roomWallCount < 2)
+                    int roomWallPts = 0;
+                    float minX = float.MaxValue, maxX = float.MinValue, minZ = float.MaxValue, maxZ = float.MinValue;
+                    for (int i = 0; i < walls.Count; i++)
+                    {
+                        if (walls[i].roomId != r) continue;
+                        Vector3 wa = toRoom.MultiplyPoint3x4(walls[i].a);
+                        Vector3 wb = toRoom.MultiplyPoint3x4(walls[i].b);
+                        float ax = ClampCoord(wa.x), az = ClampCoord(-wa.z);
+                        float bx = ClampCoord(wb.x), bz = ClampCoord(-wb.z);
+                        minX = Mathf.Min(minX, Mathf.Min(ax, bx));
+                        maxX = Mathf.Max(maxX, Mathf.Max(ax, bx));
+                        minZ = Mathf.Min(minZ, Mathf.Min(az, bz));
+                        maxZ = Mathf.Max(maxZ, Mathf.Max(az, bz));
+                        roomWallPts += 2;
+                    }
+                    bool insufficientWalls = roomWallPts < 2 || (maxX - minX) < 0.4f || (maxZ - minZ) < 0.4f;
+                    if (insufficientWalls)
                     {
                         HousePortalDto portal = exportedPortals.Find(p => p.toRoomId == r);
                         if (portal != null)

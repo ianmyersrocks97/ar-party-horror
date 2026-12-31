@@ -61,13 +61,34 @@ namespace ARPartyHorror.Tests
 
             var zones = new RoomZones();
             Matrix4x4 align = Matrix4x4.TRS(new Vector3(5f, 0f, -2f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
-            zones.ImportFromHouse(resp.plan, align);
+            zones.ImportFromHouse(resp.plan, align, resetCurrentRoom: true);
             Assert.AreEqual(2, zones.Count);
             Assert.AreEqual("living_room", zones.GetRoomTag(0));
             Assert.AreEqual("wet_room", zones.GetRoomTag(1));
 
+            // Transformed portal center/normal must match AR world frame BEFORE testing identity.
+            var transformed = zones.ExportPortals(Matrix4x4.identity);
+            Assert.AreEqual(1, transformed.Count);
+            Assert.AreEqual(5f, transformed[0].center.x, 1e-3f);
+            Assert.AreEqual(5f, transformed[0].center.y, 1e-3f);
+            var roundTripped = zones.ExportPortals(align.inverse);
+            Assert.AreEqual(3f, roundTripped[0].center.x, 1e-3f);
+            Assert.AreEqual(0f, roundTripped[0].center.y, 1e-3f);
+            Vector3 room0PointAr = align.MultiplyPoint3x4(new Vector3(1.5f, 0f, 0f));
+            Vector3 room1PointAr = align.MultiplyPoint3x4(new Vector3(4.5f, 0f, 0f));
+            Assert.AreEqual(0, zones.At(room0PointAr));
+            Assert.AreEqual(1, zones.At(room1PointAr));
+
+            // Non-reset re-import preserves current room index; Undo clears undone child room tag.
+            zones.SetCurrentRoom(1);
+            zones.ImportFromHouse(resp.plan, align, resetCurrentRoom: false);
+            Assert.AreEqual(1, zones.Current);
+            zones.Undo();
+            Assert.AreEqual(1, zones.Count);
+            Assert.AreEqual("custom", zones.GetRoomTag(1));
+
             // Identity export matches room coordinates cleanly
-            zones.ImportFromHouse(resp.plan, Matrix4x4.identity);
+            zones.ImportFromHouse(resp.plan, Matrix4x4.identity, resetCurrentRoom: true);
             var exported = zones.ExportPortals(Matrix4x4.identity);
             Assert.AreEqual(1, exported.Count);
             Assert.AreEqual(3f, exported[0].center.x, 1e-3f);

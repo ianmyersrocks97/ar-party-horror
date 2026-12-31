@@ -114,6 +114,17 @@ namespace ARPartyHorror.Haunt
             yawWindowTimer = 0f;
         }
 
+        public void ResetAll()
+        {
+            ResetBatch();
+            hasLastYaw = false;
+            lastYawDeg = 0f;
+            hasLastZone = false;
+            lastZone = 0;
+            hasLastLightState = false;
+            lastLightOn = false;
+        }
+
         private static float Round2(float v) => Mathf.Round(v * 100f) / 100f;
     }
 
@@ -148,8 +159,10 @@ namespace ARPartyHorror.Haunt
 
         private void OnGore(HiveGorePacket packet)
         {
-            if (packet?.trigger != null && !string.IsNullOrEmpty(packet.trigger.type))
-                accumulator.ObserveGore(packet.trigger.type);
+            if (packet?.trigger == null || string.IsNullOrEmpty(packet.trigger.type)) return;
+            // Desktop (troll_os) slices are counted once host-side by gore-bridge.ts; never multiply per phone.
+            if (packet.trigger.source == "troll_os") return;
+            accumulator.ObserveGore(packet.trigger.type);
         }
 
         private void Update()
@@ -158,7 +171,7 @@ namespace ARPartyHorror.Haunt
             {
                 if (lastPhase != "")
                 {
-                    accumulator.ResetBatch();
+                    accumulator.ResetAll();
                     flushTimer = 0f;
                     lastPhase = "";
                 }
@@ -174,18 +187,14 @@ namespace ARPartyHorror.Haunt
             if (enteredBreather && accumulator.HasPendingData)
             {
                 Flush(ParseRound(prevPhase), isFinal: true);
+                accumulator.ResetAll();
                 return;
             }
-            if (phaseChanged && !activeRound)
+            if (phaseChanged)
             {
-                accumulator.ResetBatch();
+                accumulator.ResetAll();
                 flushTimer = 0f;
-                return;
-            }
-            if (phaseChanged && activeRound)
-            {
-                accumulator.ResetBatch();
-                flushTimer = 0f;
+                if (!activeRound) return;
             }
             if (!activeRound || client.Stopped || client.HostPaused) return;
 

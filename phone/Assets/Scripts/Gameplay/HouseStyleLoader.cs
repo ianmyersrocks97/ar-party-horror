@@ -66,6 +66,7 @@ namespace ARPartyHorror.Haunt
         public Coroutine coroutine;
         public bool cancelled;
         public StyleTexturePack partialPack;
+        internal Texture2D inFlightTexture;
 
         public void Cancel(MonoBehaviour runner)
         {
@@ -73,6 +74,12 @@ namespace ARPartyHorror.Haunt
             cancelled = true;
             if (coroutine != null && runner != null) runner.StopCoroutine(coroutine);
             coroutine = null;
+            if (inFlightTexture != null)
+            {
+                if (Application.isPlaying) UnityEngine.Object.Destroy(inFlightTexture);
+                else UnityEngine.Object.DestroyImmediate(inFlightTexture);
+                inFlightTexture = null;
+            }
             if (partialPack != null)
             {
                 partialPack.Dispose();
@@ -156,6 +163,7 @@ namespace ARPartyHorror.Haunt
                 return new Uri(serverUri, norm).AbsoluteUri;
             }
             if (Uri.TryCreate(rawPackUrl.EndsWith("/") ? rawPackUrl : rawPackUrl + "/", UriKind.Absolute, out Uri abs) &&
+                string.Equals(abs.Scheme, serverUri.Scheme, StringComparison.OrdinalIgnoreCase) &&
                 string.Equals(abs.Host, serverUri.Host, StringComparison.OrdinalIgnoreCase) &&
                 abs.Port == serverUri.Port &&
                 abs.AbsolutePath.Equals(expectedPath, StringComparison.OrdinalIgnoreCase))
@@ -193,6 +201,7 @@ namespace ARPartyHorror.Haunt
                 string diskPath = Path.Combine(cacheDir, map + ".png");
                 string etagPath = diskPath + ".etag";
                 Texture2D loaded = TryLoadFromDisk(diskPath, map != "albedo");
+                session.inFlightTexture = loaded;
                 string savedEtag = TryReadText(etagPath);
 
                 if (!string.IsNullOrEmpty(baseUrl))
@@ -204,7 +213,13 @@ namespace ARPartyHorror.Haunt
                         if (loaded != null && !string.IsNullOrEmpty(savedEtag))
                             req.SetRequestHeader("If-None-Match", savedEtag);
                         yield return req.SendWebRequest();
-                        if (session.cancelled) { if (loaded != null) DestroySingle(loaded); pack.Dispose(); yield break; }
+                        if (session.cancelled)
+                        {
+                            session.inFlightTexture = null;
+                            if (loaded != null) DestroySingle(loaded);
+                            pack.Dispose();
+                            yield break;
+                        }
                         if (req.responseCode == 304 && loaded != null)
                         {
                             anyNetwork = true;
@@ -214,6 +229,7 @@ namespace ARPartyHorror.Haunt
                             Texture2D netTex = DownloadHandlerTexture.GetContent(req);
                             if (netTex != null)
                             {
+                                session.inFlightTexture = null;
                                 if (loaded != null) DestroySingle(loaded);
                                 loaded = netTex;
                                 loaded.name = meta.styleId + "_" + map;
@@ -228,6 +244,7 @@ namespace ARPartyHorror.Haunt
                 }
 
                 if (loaded == null) loaded = CreateProceduralMap(meta, map, 64);
+                session.inFlightTexture = null;
                 Assign(pack, map, loaded);
             }
 

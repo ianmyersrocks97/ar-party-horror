@@ -74,10 +74,11 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(1, acc.HeadSeveredCount);
             Assert.AreEqual(1, acc.FlashlightToggles);
 
-            // Style URL same-origin validation & RMA channel check (R = roughness)
+            // Style URL same-origin validation (including scheme) & RMA channel check (R = roughness)
             var meta = HouseStyleLoader.GetMeta("FP_07_CENTURY_BRICK");
             Assert.IsNotNull(HouseStyleLoader.ResolvePackUrl(meta, "/styles/fp07/", "http://192.168.1.10:3000"));
             Assert.IsNull(HouseStyleLoader.ResolvePackUrl(meta, "http://evil.example/styles/fp07/", "http://192.168.1.10:3000"));
+            Assert.IsNull(HouseStyleLoader.ResolvePackUrl(meta, "https://192.168.1.10:3000/styles/fp07/", "http://192.168.1.10:3000"));
             var proc = HouseStyleLoader.CreateProceduralFallback(meta, 16);
             try { Assert.AreEqual(0f, proc.rma.GetPixel(0, 0).g, 1e-3f); }
             finally { proc.Dispose(); }
@@ -86,6 +87,14 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(2, batch["round_number"].Value<int>());
             Assert.AreEqual(1, batch["head_severed_count"].Value<int>());
             Assert.AreEqual(0, acc.DoorwayCrossings);
+
+            // ResetAll clears yaw, zone, and light history so first new sample creates no phantom transition.
+            acc.ResetAll();
+            acc.ObserveZone(2);
+            acc.ObserveFrame(0.2f, 180f, false, true);
+            Assert.AreEqual(0, acc.DoorwayCrossings);
+            Assert.AreEqual(0, acc.RapidCameraTurnAway);
+            Assert.AreEqual(0, acc.FlashlightToggles);
         }
 
         [Test]
@@ -99,16 +108,22 @@ namespace ARPartyHorror.Tests
                 Assert.IsTrue(scars.PlaceScarById("s1", Vector3.zero, Vector3.forward, RoomScarKind.ClawMarksBehindPlayer, 1.2f));
                 Assert.IsFalse(scars.PlaceScarById("s1", Vector3.zero, Vector3.forward, RoomScarKind.ClawMarksBehindPlayer, 1.2f));
                 Assert.AreEqual(1, scars.ActiveCount);
+                for (int i = 0; i < RoomScars.MaxScars + 2; i++)
+                    scars.PlaceAt(Vector3.zero, Vector3.forward, RoomScarKind.RotSeep);
+                Assert.IsTrue(scars.PlaceScarById("s1", Vector3.zero, Vector3.forward, RoomScarKind.ClawMarksBehindPlayer, 1.2f), "anonymous PlaceAt must evict overwritten scar ID");
                 scars.ClearAll();
                 Assert.AreEqual(0, scars.ActiveCount);
 
                 var monster = go.AddComponent<MonsterBody>();
+                monster.Posture = MonsterPosture.Normal;
                 monster.ApplyHiveMutation(0.85f, 1.2f, 0.9f, true, true);
                 Assert.IsTrue(monster.HasHiveMutation);
                 Assert.IsTrue(monster.PersistHeadless);
                 Assert.IsTrue(monster.ThrowSeveredHead);
+                Assert.AreEqual(MonsterPosture.CrouchedPeek, monster.Posture);
                 monster.ClearHiveMutation();
                 Assert.IsFalse(monster.HasHiveMutation);
+                Assert.AreEqual(MonsterPosture.Normal, monster.Posture);
             }
             finally
             {

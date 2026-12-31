@@ -90,6 +90,30 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(-1.2f, worldPos.x, 1e-3f);
             Assert.AreEqual(2f, worldPos.z, 1e-3f);
             Assert.IsNotNull(rot);
+
+            // Walkway spine between origin (0,0) and portal (2,0) rejects intruding floor prop.
+            var badWalkway = new HousePlacementDto
+            {
+                id = "bad-walk",
+                propRole = "cabinet",
+                ruleType = "floor_against_wall",
+                roomId = 0,
+                position = new Vector3(0.8f, 0f, 0.2f),
+                dimensions = new Vector3(0.5f, 1.1f, 0.35f),
+            };
+            Assert.IsFalse(HousePlacementRules.ValidatePlacement(plan, badWalkway, null, out _));
+
+            // Ceiling overhead prop too close to a wall (<0.58m) is rejected.
+            var badCeil = new HousePlacementDto
+            {
+                id = "bad-ceil",
+                propRole = "lamp",
+                ruleType = "ceiling_overhead",
+                roomId = 0,
+                position = new Vector3(0f, 2.3f, -1.7f),
+                dimensions = new Vector3(0.36f, 0.28f, 0.36f),
+            };
+            Assert.IsFalse(HousePlacementRules.ValidatePlacement(plan, badCeil, null, out _));
         }
     }
 }
