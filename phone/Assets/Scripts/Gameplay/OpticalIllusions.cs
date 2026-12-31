@@ -8,13 +8,23 @@ namespace ARPartyHorror.Haunt
         public const float MinPortalWidth = 0.45f;
         public const float MinPortalHeight = 0.55f;
         public static float SafeFadeInnerMeters => PlaySpace.SafeRadius;
-        public const float SafeFadeOuterMeters = 1.35f;
+        public static float SafeFadeOuterMeters => PlaySpace.SafeRadius + 0.35f;
         public const float MaxRangeMeters = 4.2f;
         public const float MaxAngleDegrees = 32f;
 
+        /// <summary>Minimum of flat XZ distance and wall-plane distance so angled approaches or vertical eye offset never violate SafeRadius.</summary>
+        public static float SafeDistance(Vector3 eye, Vector3 centre, Vector3 inward)
+        {
+            Vector3 delta = eye - centre;
+            float flat = new Vector2(delta.x, delta.z).magnitude;
+            Vector3 n = inward.sqrMagnitude > 0.0001f ? inward.normalized : Vector3.forward;
+            float plane = Vector3.Dot(delta, n);
+            return Mathf.Min(flat, plane);
+        }
+
         public static bool IsValidPortalFeature(RoomFeature f) =>
             f != null && f.Sure && !f.partial &&
-            (f.kind == FeatureKind.Doorway || f.kind == FeatureKind.Mirror || f.kind == FeatureKind.Window) &&
+            f.kind == FeatureKind.Doorway &&
             f.width >= MinPortalWidth && f.height >= MinPortalHeight;
 
         public static bool IsValidGhostFeature(RoomFeature f) =>
@@ -44,13 +54,15 @@ namespace ARPartyHorror.Haunt
     /// <summary>
     /// Zero-extra-camera URP 14 illusions anchored to confirmed RoomFeatures:
     /// - Pepper's Ghost: premultiplied semi-transparent apparition plane over Window/Mirror openings.
-    /// - Non-Euclidean Opening Portal: recessed corridor chamber behind Doorway/Window/Mirror openings
+    /// - Non-Euclidean Opening Portal: recessed corridor chamber behind Doorway openings
     ///   using HauntThing + WallMounts.Cut mode 2 (no stencil dependency, fades out inside SafeRadius).
     /// </summary>
     public sealed class OpticalIllusionsController : MonoBehaviour
     {
         private static readonly int ColorId = Shader.PropertyToID("_BaseColor");
         private static readonly int FallbackColorId = Shader.PropertyToID("_Color");
+        private static readonly System.Func<RoomFeature, bool> GhostFilter = OpticalIllusionLogic.IsValidGhostFeature;
+        private static readonly System.Func<RoomFeature, bool> PortalFilter = OpticalIllusionLogic.IsValidPortalFeature;
 
         private MinotaurClient client;
         private RoomLocationTracker tracker;
@@ -63,6 +75,8 @@ namespace ARPartyHorror.Haunt
         private GameObject portalRoot;
         private Material portalMat;
         private float dwellSeconds;
+        private float ghostShown;
+        private float portalShown;
         private RoomFeature activeGhostFeature;
         private RoomFeature activePortalFeature;
 
@@ -101,15 +115,27 @@ namespace ARPartyHorror.Haunt
             Vector3 forward = cam.transform.forward;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
 
-            RoomFeature ghostF = FindBestFeature(eye, forward, OpticalIllusionLogic.IsValidGhostFeature);
+            RoomFeature ghostF = FindBestFeature(eye, forward, GhostFilter);
+            float wantedGhost = 0f;
             if (ghostF != null)
             {
                 if (ghostF != activeGhostFeature) { activeGhostFeature = ghostF; dwellSeconds = 0f; }
                 dwellSeconds += dt;
-                float dist = Vector3.Distance(eye, ghostF.centre);
-                float alpha = OpticalIllusionLogic.PeppersGhostAlpha(dist, dwellSeconds, kid);
-                if (alpha > 0.02f) UpdateGhost(ghostF, alpha, kid);
-                else if (ghostQuad != null && ghostQuad.activeSelf) ghostQuad.SetActive(false);
+                float safeDist = OpticalIllusionLogic.SafeDistance(eye, ghostF.centre, ghostF.inward);
+                wantedGhost = OpticalIllusionLogic.PeppersGhostAlpha(safeDist, dwellSeconds, kid);
+            }
+            if (activeGhostFeature != null &&
+                OpticalIllusionLogic.SafeDistance(eye, activeGhostFeature.centre, activeGhostFeature.inward) <= OpticalIllusionLogic.SafeFadeInnerMeters)
+            {
+                ghostShown = 0f;
+            }
+            else
+            {
+                ghostShown = Mathf.MoveTowards(ghostShown, wantedGhost, dt / 0.45f);
+            }
+            if (activeGhostFeature != null && ghostShown > 0.02f)
+            {
+                UpdateGhost(activeGhostFeature, ghostShown, kid);
             }
             else
             {
@@ -118,23 +144,38 @@ namespace ARPartyHorror.Haunt
                 if (ghostQuad != null && ghostQuad.activeSelf) ghostQuad.SetActive(false);
             }
 
-            // Non-Euclidean interior chamber is adults-only and strictly fades to 0 inside SafeRadius.
-            RoomFeature portalF = kid ? null : FindBestFeature(eye, forward, OpticalIllusionLogic.IsValidPortalFeature);
-            if (portalF != null)
+            // Non-Euclidean interior chamber is adults-only on doorways and strictly snaps closed inside SafeRadius.
+            if (kid)
             {
-                float dist = Vector3.Distance(eye, portalF.centre);
-                float alpha = OpticalIllusionLogic.PortalAlphaForDistance(dist);
-                if (alpha > 0.04f)
-                {
-                    activePortalFeature = portalF;
-                    UpdatePortal(portalF, alpha);
-                }
-                else if (portalRoot != null && portalRoot.activeSelf) portalRoot.SetActive(false);
+                portalShown = 0f;
+                activePortalFeature = null;
+                if (portalRoot != null && portalRoot.activeSelf) portalRoot.SetActive(false);
             }
             else
             {
-                activePortalFeature = null;
-                if (portalRoot != null && portalRoot.activeSelf) portalRoot.SetActive(false);
+                RoomFeature portalF = FindBestFeature(eye, forward, PortalFilter);
+                if (portalF != null) activePortalFeature = portalF;
+                float wantedPortal = portalF != null
+                    ? OpticalIllusionLogic.PortalAlphaForDistance(OpticalIllusionLogic.SafeDistance(eye, portalF.centre, portalF.inward))
+                    : 0f;
+                if (activePortalFeature != null &&
+                    OpticalIllusionLogic.SafeDistance(eye, activePortalFeature.centre, activePortalFeature.inward) <= OpticalIllusionLogic.SafeFadeInnerMeters)
+                {
+                    portalShown = 0f;
+                }
+                else
+                {
+                    portalShown = Mathf.MoveTowards(portalShown, wantedPortal, dt / 0.5f);
+                }
+                if (activePortalFeature != null && portalShown > 0.02f)
+                {
+                    UpdatePortal(activePortalFeature, portalShown);
+                }
+                else
+                {
+                    activePortalFeature = null;
+                    if (portalRoot != null && portalRoot.activeSelf) portalRoot.SetActive(false);
+                }
             }
         }
 
@@ -145,12 +186,13 @@ namespace ARPartyHorror.Haunt
             foreach (RoomFeature f in room.Memory.Scan.features)
             {
                 if (!accept(f)) continue;
-                float dist = Vector3.Distance(eye, f.centre);
-                if (dist <= OpticalIllusionLogic.SafeFadeInnerMeters || dist > OpticalIllusionLogic.MaxRangeMeters) continue;
-                if (Vector3.Dot(eye - f.centre, f.inward) < 0.25f) continue;
+                Vector3 delta = eye - f.centre;
+                float flat = new Vector2(delta.x, delta.z).magnitude;
+                float safeDist = OpticalIllusionLogic.SafeDistance(eye, f.centre, f.inward);
+                if (safeDist <= OpticalIllusionLogic.SafeFadeInnerMeters || flat > OpticalIllusionLogic.MaxRangeMeters) continue;
                 if (Vector3.Angle(forward, f.centre - eye) > OpticalIllusionLogic.MaxAngleDegrees) continue;
                 if (!RoomVisibility.Clear(tracker.Zones, room.Memory.Scan, eye, f.centre + f.inward * 0.05f)) continue;
-                if (dist < bestDist) { bestDist = dist; best = f; }
+                if (flat < bestDist) { bestDist = flat; best = f; }
             }
             return best;
         }
@@ -171,16 +213,16 @@ namespace ARPartyHorror.Haunt
             if (!ghostQuad.activeSelf) ghostQuad.SetActive(true);
         }
 
-        private void UpdatePortal(RoomFeature f, float alpha)
+        private void UpdatePortal(RoomFeature f, float shown)
         {
             EnsurePortal();
             if (portalRoot == null || portalMat == null) return;
             Vector2 half = new Vector2(Mathf.Max(0.22f, f.width * 0.5f - 0.02f), Mathf.Max(0.28f, f.height * 0.5f - 0.02f));
             Vector3 inward = f.inward.sqrMagnitude > 0.01f ? f.inward.normalized : Vector3.forward;
             portalRoot.transform.SetPositionAndRotation(f.centre - inward * 0.02f, Quaternion.LookRotation(-inward, Vector3.up));
-            // Scale box chamber wider/deeper than the real opening behind the wall plane.
-            portalRoot.transform.localScale = new Vector3(half.x * 2.1f, half.y * 2.1f, Mathf.Lerp(1.6f, 2.8f, alpha));
-            WallMounts.Cut(portalMat, f.centre, inward, half);
+            // Scale box chamber wider/deeper than the real opening behind the wall plane; shown shrinks opening smoothly to avoid pops/flicker.
+            portalRoot.transform.localScale = new Vector3(half.x * 2.1f, half.y * 2.1f, Mathf.Lerp(1.6f, 2.8f, shown));
+            WallMounts.Cut(portalMat, f.centre, inward, half * shown);
             if (!portalRoot.activeSelf) portalRoot.SetActive(true);
         }
 
@@ -270,6 +312,8 @@ namespace ARPartyHorror.Haunt
             activeGhostFeature = null;
             activePortalFeature = null;
             dwellSeconds = 0f;
+            ghostShown = 0f;
+            portalShown = 0f;
             if (ghostQuad != null && ghostQuad.activeSelf) ghostQuad.SetActive(false);
             if (portalRoot != null && portalRoot.activeSelf) portalRoot.SetActive(false);
         }

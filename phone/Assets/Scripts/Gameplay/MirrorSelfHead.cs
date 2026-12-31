@@ -223,7 +223,7 @@ namespace ARPartyHorror.Haunt
                 desat = desat,
                 warp = warp,
                 mouthOpen = mouthOpen,
-                hollowFace = !kid && stage >= 3 && sanity < 45,
+                hollowFace = false, // Disabled until a dedicated 180-deg inverted mask without hair/hats is authored and tested in Unity Editor.
                 scaleMultiplier = BobbleHead.MirrorScale
             }, kid);
             head.Pose(anchor, look, dt, turnSpeed);

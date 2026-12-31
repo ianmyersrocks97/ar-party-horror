@@ -279,7 +279,7 @@ namespace ARPartyHorror.Tests
               },
               ""puzzle_chain"": {
                 ""puzzle_id"": ""puz_r3_test"", ""input_tags"": [""UV_WALL_CRACK""], ""filter_tags"": [""INVERTED_SYMBOL_DIAL""],
-                ""output_tag"": ""THREE_SYMBOL_DIAL"", ""fallback_2d_prompt"": ""Match clue"", ""unique_solution_verified"": true
+                ""output_tag"": ""THREE_SYMBOL_DIAL"", ""fallback_2d_prompt"": ""Match clue"", ""tags_compatible"": true
               },
               ""wall_mutation"": {
                 ""round_number"": 3, ""active_style_id"": ""FP_01_CLEAN_DRYWALL"", ""style_pack_url"": ""/styles/fp01/"",
@@ -295,7 +295,7 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual("RULE_CAMPING_CORNER", p.activeHazard);
             Assert.AreEqual(1, p.compactedTraits.Count);
             Assert.AreEqual("MID_08", p.nextRoundPreview.id);
-            Assert.IsTrue(p.puzzleChain.uniqueSolutionVerified);
+            Assert.IsTrue(p.puzzleChain.tagsCompatible);
             Assert.AreEqual(1, p.wallMutation.permanentScars[0].roomId);
         }
 
@@ -325,6 +325,26 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(0f, OpticalIllusionLogic.PortalAlphaForDistance(PlaySpace.SafeRadius));
             Assert.Greater(OpticalIllusionLogic.PortalAlphaForDistance(2.0f), 0.5f);
             Assert.LessOrEqual(OpticalIllusionLogic.PeppersGhostAlpha(2.0f, 5.0f, true), 0.42f);
+            Assert.Greater(OpticalIllusionLogic.SafeFadeOuterMeters, OpticalIllusionLogic.SafeFadeInnerMeters);
+
+            // Angled approach 0.25m from wall plane and vertical eye offset must stay inside SafeRadius.
+            float angledSafe = OpticalIllusionLogic.SafeDistance(new Vector3(1.5f, 1.6f, 0.25f), new Vector3(0f, 1.0f, 0f), Vector3.forward);
+            Assert.AreEqual(0.25f, angledSafe, 0.001f);
+            Assert.AreEqual(0f, OpticalIllusionLogic.PortalAlphaForDistance(angledSafe));
+            float overheadSafe = OpticalIllusionLogic.SafeDistance(new Vector3(0f, 2.6f, 0.5f), new Vector3(0f, 1.0f, 0f), Vector3.forward);
+            Assert.AreEqual(0.5f, overheadSafe, 0.001f);
+            Assert.AreEqual(0f, OpticalIllusionLogic.PortalAlphaForDistance(overheadSafe));
+
+            // Disjoint feature kinds prevent portals from occluding Pepper's Ghost.
+            var door = new RoomFeature { kind = FeatureKind.Doorway, width = 0.9f, height = 2.0f, hits = 3 };
+            var window = new RoomFeature { kind = FeatureKind.Window, width = 0.9f, height = 1.2f, hits = 3 };
+            var mirror = new RoomFeature { kind = FeatureKind.Mirror, width = 0.6f, height = 0.9f, hits = 3 };
+            Assert.IsTrue(OpticalIllusionLogic.IsValidPortalFeature(door));
+            Assert.IsFalse(OpticalIllusionLogic.IsValidPortalFeature(window));
+            Assert.IsFalse(OpticalIllusionLogic.IsValidPortalFeature(mirror));
+            Assert.IsFalse(OpticalIllusionLogic.IsValidGhostFeature(door));
+            Assert.IsTrue(OpticalIllusionLogic.IsValidGhostFeature(window));
+            Assert.IsTrue(OpticalIllusionLogic.IsValidGhostFeature(mirror));
 
             var badgeDelay = new BadgePreviewDelay(4);
             int read0 = badgeDelay.PushAndPickDelayed(0.0f, 0.4f, out int write0);

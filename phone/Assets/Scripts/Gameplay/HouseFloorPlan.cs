@@ -136,7 +136,7 @@ namespace ARPartyHorror.Haunt
         public List<string> filterTags = new List<string>();
         public string outputTag = "";
         public string fallback2dPrompt = "";
-        public bool uniqueSolutionVerified;
+        public bool tagsCompatible;
     }
 
     [Serializable]
@@ -438,7 +438,7 @@ namespace ARPartyHorror.Haunt
                             puzzleId = pzId,
                             outputTag = Str(pzObj["output_tag"], ""),
                             fallback2dPrompt = Str(pzObj["fallback_2d_prompt"], ""),
-                            uniqueSolutionVerified = Bool(pzObj["unique_solution_verified"]),
+                            tagsCompatible = Bool(pzObj["tags_compatible"]),
                         };
                         if (pzObj["input_tags"] is JArray inArr)
                             foreach (var t in inArr) { string s = Str(t, null); if (!string.IsNullOrEmpty(s)) pz.inputTags.Add(s); }

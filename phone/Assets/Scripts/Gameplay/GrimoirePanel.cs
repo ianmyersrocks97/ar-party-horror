@@ -163,8 +163,6 @@ namespace ARPartyHorror.Haunt
                     sb.AppendLine($"• Tell: {patch.fairnessContract.discoverableTell}");
                     sb.AppendLine($"• Counter: {patch.fairnessContract.counterPlay}");
                 }
-                if (patch.activeMechanics != null && patch.activeMechanics.Count > 0)
-                    sb.AppendLine($"• Active (cap 2): {string.Join(", ", patch.activeMechanics)}");
                 if (patch.compactedTraits != null && patch.compactedTraits.Count > 0)
                 {
                     sb.Append("• Traits: ");
@@ -175,10 +173,6 @@ namespace ARPartyHorror.Haunt
                     }
                     sb.AppendLine();
                 }
-                if (patch.nextRoundPreview != null)
-                    sb.AppendLine($"• Next Round ({patch.nextRoundPreview.name}): {patch.nextRoundPreview.summary}");
-                if (patch.puzzleChain != null && !string.IsNullOrEmpty(patch.puzzleChain.fallback2dPrompt))
-                    sb.AppendLine($"• Clue Chain: {patch.puzzleChain.fallback2dPrompt}");
                 sb.AppendLine();
             }
             sb.AppendLine("UNLOCKED ENTRIES:");

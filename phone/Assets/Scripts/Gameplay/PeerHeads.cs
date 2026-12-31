@@ -381,7 +381,7 @@ namespace ARPartyHorror.Haunt
             }
             Vector3 look = doppelSnapped ? Quaternion.Euler(0f, 32f, 22f) * (eye - doppelAt) : (eye - doppelAt);
             int stage = WallLife.Stage(client?.View?.phase);
-            doppelHead.SetHollowFace(!kid && stage >= 3);
+            doppelHead.SetHollowFace(false); // Disabled until a dedicated 180-deg inverted mask without hair/hats is authored and tested in Unity Editor.
             doppelHead.SetDynamicScale(BobbleHead.PeerScale * 1.12f * AmesHeadScale.Compute(dist, stage, kid));
             doppelHead.Pose(doppelAt, look, dt, doppelSnapped ? 18f : 1.5f);
             doppelLabel.transform.position = doppelAt + Vector3.up * 0.38f;
@@ -400,7 +400,7 @@ namespace ARPartyHorror.Haunt
             }
             int stage = WallLife.Stage(client?.View?.phase);
             float dist = Vector3.Distance(eye, ghostAt);
-            ghostHead.SetHollowFace(!kid && stage >= 3);
+            ghostHead.SetHollowFace(false); // Disabled until a dedicated 180-deg inverted mask without hair/hats is authored and tested in Unity Editor.
             ghostHead.SetDynamicScale(BobbleHead.PeerScale * 1.05f * AmesHeadScale.Compute(dist, stage, kid));
             ghostHead.Pose(ghostAt, eye - ghostAt, dt, 2.2f);
         }
