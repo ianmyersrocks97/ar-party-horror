@@ -1213,7 +1213,13 @@ export function registerUnifiedHaunt(
     targetRound: number,
     originUrl?: string,
     signal?: AbortSignal,
-    opts?: { reuseSummary?: RoundTelemetrySummary; skipMasteryUpdate?: boolean; deterministicOnly?: boolean },
+    opts?: {
+      reuseSummary?: RoundTelemetrySummary;
+      skipMasteryUpdate?: boolean;
+      deterministicOnly?: boolean;
+      styleIdOverride?: string;
+      overrideTierOverride?: boolean;
+    },
   ): Promise<ReturnType<NemesisDirector['buildInitialRoundPatch']> | null> {
     if (!hiveEnabled || hiveDisposed || hiveStorageClosed) return Promise.resolve(null);
     const seq = ++hiveIntermissionSeq;
@@ -1223,8 +1229,9 @@ export function registerUnifiedHaunt(
     if (!opts?.reuseSummary) {
       lastIntermissionSummary = summary;
     }
-    const chosenVote = votedStyleId;
-    const chosenOverride = votedOverrideTier;
+    const hasDirectStyle = opts?.styleIdOverride !== undefined;
+    const chosenVote = hasDirectStyle ? opts.styleIdOverride : votedStyleId;
+    const chosenOverride = hasDirectStyle ? Boolean(opts.overrideTierOverride) : votedOverrideTier;
     const capturedVoteSeq = voteSeq;
     return nemesisDirector
       .runIntermissionPipeline({
@@ -1243,7 +1250,7 @@ export function registerUnifiedHaunt(
       })
       .then((patch) => {
         if (patch && !hiveDisposed && !hiveStorageClosed && seq === hiveIntermissionSeq) {
-          if (voteSeq === capturedVoteSeq) {
+          if (!hasDirectStyle && voteSeq === capturedVoteSeq) {
             votedStyleId = undefined;
             votedOverrideTier = false;
           }
@@ -1414,6 +1421,7 @@ export function registerUnifiedHaunt(
       const chosenOverride = votedOverrideTier;
       votedStyleId = undefined;
       votedOverrideTier = false;
+      voteSeq += 1;
       const patch = nemesisDirector.buildInitialRoundPatch(housePlan, undefined, hauntType, Boolean(night.kid), chosenVote, chosenOverride);
       applyHousePatch(patch);
     } else if (phase === 'BREATHER_1' && prev === 'R1') {
@@ -1481,6 +1489,9 @@ export function registerUnifiedHaunt(
       hiveIntermissionInFlight = false;
       lastRecordedSurvivalPhase = null;
       hiveTelemetry.resetRound(1);
+      votedStyleId = undefined;
+      votedOverrideTier = false;
+      voteSeq += 1;
       nemesisDirector.recordRoundSurvival(false);
       applyHousePatch(nemesisDirector.buildSafeResetPatch(hauntType, Boolean(night.kid)));
     } else if (phase === 'LOBBY' && prev !== 'LOBBY') {
@@ -1493,6 +1504,9 @@ export function registerUnifiedHaunt(
       hiveIntermissionInFlight = false;
       lastRecordedSurvivalPhase = null;
       hiveTelemetry.resetRound(1);
+      votedStyleId = undefined;
+      votedOverrideTier = false;
+      voteSeq += 1;
     }
   }
   // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
@@ -2573,19 +2587,23 @@ export function registerUnifiedHaunt(
 
   app.post('/api/hive/trigger-mutation', async (req: Request, res: Response) => {
     if (!canTriggerManualHive(req, res, 'trigger')) return;
+    let styleIdOverride: string | undefined;
+    let overrideTierOverride = false;
     if (typeof req.body?.styleId === 'string' && req.body.styleId.trim()) {
       const s = getWallStyleById(req.body.styleId.trim());
       if (!s) {
         res.status(400).json({ error: 'Unknown styleId' });
         return;
       }
-      votedStyleId = s.style_id;
-      votedOverrideTier = req.body?.overrideTier === true;
-      voteSeq += 1;
+      styleIdOverride = s.style_id;
+      overrideTierOverride = req.body?.overrideTier === true;
     }
     const rawRound = Number(req.body?.roundNumber);
     const targetRound = Number.isInteger(rawRound) && rawRound >= 1 && rawRound <= 99 ? rawRound : Math.min(99, nemesisDirector.getRunRound() + 1);
-    const patch = await runHiveIntermission(targetRound, noteOrigin(req));
+    const patch = await runHiveIntermission(targetRound, noteOrigin(req), undefined, {
+      styleIdOverride,
+      overrideTierOverride,
+    });
     if (!patch) {
       res.status(409).json({ error: 'Mutation generation aborted or unavailable' });
       return;
@@ -3203,6 +3221,9 @@ export function registerUnifiedHaunt(
     hiveIntermissionInFlight = false;
     lastRecordedSurvivalPhase = null;
     hiveTelemetry.resetRound(1);
+    votedStyleId = undefined;
+    votedOverrideTier = false;
+    voteSeq += 1;
     syncHiveKidMode();
     broadcastSnapshots(true);
     return true;

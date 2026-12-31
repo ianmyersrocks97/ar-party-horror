@@ -317,7 +317,8 @@ function withNight(bare, type, options = {}) {
     const p = b.player(pid);
     // refuse() only lets a downed player through as an SOS, and a ghost is a downed player.
     const no = b.refuse(p, cmd.type === 'ghostAct' ? Object.assign({}, cmd, { type: 'bagSos' }) : cmd);
-    if (no) return cmd.type === 'ghostAct' && no.error.code === 'NOT_DOWN' ? fail('NOT_DOWN', 'You are alive. Haunting is for the dead.') : no;
+    const allowWhenDowned = (cmd.type === 'nightKid' || cmd.type === 'nightSkip') && no?.error?.code === 'PLAYER_DOWNED';
+    if (no && !allowWhenDowned) return cmd.type === 'ghostAct' && no.error.code === 'NOT_DOWN' ? fail('NOT_DOWN', 'You are alive. Haunting is for the dead.') : no;
     if (cmd.type === 'ghostAct') return haunted(p, cmd);
     if (cmd.type === 'nightReady') {
       if (!['LOBBY', 'PREP'].includes(b.phase())) return fail('WRONG_PHASE', 'The hunt has begun already.');

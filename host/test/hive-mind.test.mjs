@@ -687,6 +687,10 @@ test('defeat resets active adult style into Kid Mode and broadcasts clean patch'
   assert.equal((await advRes.json()).patch.wall_mutation.active_style_id, 'FP_26_ORGANIC_FLESH');
 
   const failMark = host.events.length;
+  for (const p of live().players.values()) {
+    p.downed = true;
+    p.hp = 0;
+  }
   live().camp.phase = 'FAILED';
   await host.wait('FAILED phase', () => host.last.haunt.phase === 'FAILED');
   const defeatPatch = await host.wait('post-defeat reset patch', () =>
@@ -750,4 +754,126 @@ test('stale manual lobby round does not allow Kid Mode Tier 2 votes', async (t) 
     body: JSON.stringify({ styleId: 'FP_01_CLEAN_DRYWALL' }),
   });
   assert.equal(tier1Vote.status, 200);
+});
+
+test('canceled trigger-mutation in FAILED does not survive as a vote into next PREP', async (t) => {
+  let releaseTags;
+  let markTagsSeen;
+  const tagsSeen = new Promise((r) => { markTagsSeen = r; });
+  const tagsGate = new Promise((r) => { releaseTags = r; });
+  const server = http.createServer((req, res) => {
+    if (req.url === '/api/tags') {
+      markTagsSeen();
+      void tagsGate.then(() => {
+        if (!res.writableEnded) {
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ models: [] }));
+        }
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const { port } = server.address();
+  const prevOllama = process.env.HAUNT_HIVE_OLLAMA_URL;
+  const prevSkipGpu = process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
+  process.env.HAUNT_HIVE_OLLAMA_URL = `http://127.0.0.1:${port}`;
+  process.env.HAUNT_HIVE_SKIP_GPU_PROBE = '1';
+  t.after(async () => {
+    releaseTags();
+    if (prevOllama === undefined) delete process.env.HAUNT_HIVE_OLLAMA_URL;
+    else process.env.HAUNT_HIVE_OLLAMA_URL = prevOllama;
+    if (prevSkipGpu === undefined) delete process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
+    else process.env.HAUNT_HIVE_SKIP_GPU_PROBE = prevSkipGpu;
+    await new Promise((r) => server.close(r));
+  });
+
+  const room = await openRoom(t, 'minotaur', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'cancel-vote-token',
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer cancel-vote-token', 'Content-Type': 'application/json' };
+  const host = await room.join('Host');
+  await host.phase('begin', 'PREP');
+  const live = room.engine._live || room.engine._core;
+  for (const p of live().players.values()) {
+    p.downed = true;
+    p.hp = 0;
+  }
+  live().camp.phase = 'FAILED';
+  await host.wait('FAILED phase', () => host.last.haunt.phase === 'FAILED');
+
+  const triggerPromise = fetch(`${base}/api/hive/trigger-mutation`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ roundNumber: 6, styleId: 'FP_26_ORGANIC_FLESH', overrideTier: true }),
+  });
+  await tagsSeen;
+  await host.command('nightNext', {}, (f) => f.haunt.phase === 'LOBBY');
+  releaseTags();
+
+  const triggerRes = await triggerPromise;
+  assert.equal(triggerRes.status, 409);
+
+  const statusRes = await fetch(`${base}/api/hive/status`, { headers });
+  assert.equal(statusRes.status, 200);
+  assert.equal((await statusRes.json()).votedStyleId, null);
+
+  const houseRes = await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers });
+  assert.equal(houseRes.status, 200);
+  assert.equal((await houseRes.json()).votedStyleId, null);
+
+  const prepMark = host.events.length;
+  await host.phase('begin', 'PREP');
+  const prepPatch = await host.wait('next PREP baseline patch', () =>
+    host.events.slice(prepMark).find((e) => e.event === 'hiveMutationPatch'));
+  assert.notEqual(prepPatch.body.wall_mutation.active_style_id, 'FP_26_ORGANIC_FLESH');
+});
+
+test('Kid Mode Tier 2 vote during R1 is cleared on defeat and does not survive into FAILED or next LOBBY', async (t) => {
+  const room = await openRoom(t, 'minotaur', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'r1-vote-token',
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer r1-vote-token', 'Content-Type': 'application/json' };
+  const host = await room.join('Host');
+  await host.command('nightKid', { on: true }, (f) => f.night?.kid === true);
+  await host.phase('begin', 'PREP');
+  const live = room.engine._live || room.engine._core;
+  live().camp.phase = 'R1';
+  await host.wait('R1 phase', () => host.last.haunt.phase === 'R1');
+
+  const voteRes = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ styleId: 'FP_07_CENTURY_BRICK' }),
+  });
+  assert.equal(voteRes.status, 200);
+
+  for (const p of live().players.values()) {
+    p.downed = true;
+    p.hp = 0;
+  }
+  live().camp.phase = 'FAILED';
+  await host.wait('FAILED phase', () => host.last.haunt.phase === 'FAILED');
+
+  let status = await (await fetch(`${base}/api/hive/status`, { headers })).json();
+  let house = await (await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers })).json();
+  assert.equal(status.votedStyleId, null);
+  assert.equal(house.votedStyleId, null);
+
+  await host.command('nightNext', {}, (f) => f.haunt.phase === 'LOBBY');
+
+  status = await (await fetch(`${base}/api/hive/status`, { headers })).json();
+  house = await (await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers })).json();
+  assert.equal(status.votedStyleId, null);
+  assert.equal(house.votedStyleId, null);
 });
