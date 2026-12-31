@@ -83,6 +83,8 @@ export const HAUNT_BASE_TAGS: Partial<Record<HauntType | string, HauntBaseTagEnt
   leviathan: { primaryInput: 'FROST_CONDENSATION_PATTERN', compatibilityTags: ['WALL_BLEED', 'THERMAL_SHIFT'] },
   kraken: { primaryInput: 'AR_RED_THREAD_NODE', compatibilityTags: ['TWO_PLAYER_SPLIT', 'ROOM_SWAP'] },
   guardian: { primaryInput: 'AR_DOORFRAME_SILHOUETTE', compatibilityTags: ['OPTICAL_LOCK', 'STILLNESS'] },
+  cerberus: { primaryInput: 'AR_DOORFRAME_SILHOUETTE', compatibilityTags: ['TIMED_WINDOW', 'AUDIO_LURE'] },
+  flood: { primaryInput: 'FROST_CONDENSATION_PATTERN', compatibilityTags: ['WALL_BLEED', 'THERMAL_SHIFT'] },
   pharaoh: { primaryInput: 'BURNED_PAGE_CIPHER', compatibilityTags: ['MEMORY_TEST', 'PERSISTENT_SCAR'] },
   sage: { primaryInput: 'BURNED_PAGE_CIPHER', compatibilityTags: ['MEMORY_TEST', 'FALSE_CLUE'] },
   fairy: { primaryInput: 'RESONANCE_CHIME_ORDER', compatibilityTags: ['AUDIO_LURE', 'SYMMETRY'] },
@@ -290,7 +292,12 @@ export function applyRuleOfTwo(
   const active = currentActive.slice(-2);
   const traits = currentTraits
     .filter((t) => !BANNED_TRAIT_IDS.has(t.trait_id))
-    .map((t) => ({ ...t }));
+    .map((t) => ({
+      ...t,
+      sprint_mult_delta: kidMode ? Math.min(0.04, t.sprint_mult_delta) : t.sprint_mult_delta,
+      recovery_delta: kidMode ? 0 : t.recovery_delta,
+      haunt_intensity_delta: kidMode ? Math.min(0.02, t.haunt_intensity_delta) : t.haunt_intensity_delta,
+    }));
 
   if (!nextMechanicKey || active.includes(nextMechanicKey)) {
     return { activeMechanics: active, compactedTraits: traits.slice(-6) };
@@ -373,44 +380,6 @@ export function arePuzzleTagsCompatible(
   return true;
 }
 
-/**
- * Exhaustive Boolean uniqueness check modeled on investigation.ts `solveInvestigation`.
- * Proves that a 4-state evidence table over (primaryClue, filterCondition) uniquely selects 1 of 16 rules.
- */
-export function verifyUniquePuzzleSolution(
-  inputTags: readonly string[],
-  filterTags: readonly string[],
-  outputTag: string,
-): boolean {
-  if (inputTags.length === 0 || !outputTag) return false;
-  const hasFilter = filterTags.some((f) => f !== 'NONE');
-  // Four controlled observations cover all 2^2 combinations of (clueActive, filterSatisfied).
-  const observations = hasFilter
-    ? [
-        { clue: true, filter: true, solves: true },
-        { clue: true, filter: false, solves: false },
-        { clue: false, filter: true, solves: false },
-        { clue: false, filter: false, solves: false },
-      ]
-    : [
-        { clue: true, filter: true, solves: true },
-        { clue: true, filter: false, solves: true },
-        { clue: false, filter: true, solves: false },
-        { clue: false, filter: false, solves: false },
-      ];
-  let matched: number | undefined;
-  for (let rule = 0; rule < 16; rule++) {
-    const ok = observations.every((o) => {
-      const bit = Number(o.clue) + 2 * Number(o.filter);
-      return ((rule & (1 << bit)) !== 0) === o.solves;
-    });
-    if (!ok) continue;
-    if (matched !== undefined) return false;
-    matched = rule;
-  }
-  return matched !== undefined;
-}
-
 export function selectSafeMidPreview(ctx: Omit<PuzzleContext, 'midFilterTag'>): MidRoundPreview | null {
   const candidates = SAFE_MID_PREVIEWS.filter((m) => {
     if (m.requiresMultiplayer && ctx.playerCount < 2) return false;
@@ -459,33 +428,27 @@ export function synthesizePuzzleChain(ctx: PuzzleContext): PublicPuzzleChain | n
   ];
   for (let i = 0; i < outputPreference.length; i++) {
     const outputTag = outputPreference[(i + Math.max(0, ctx.roundNumber - 1)) % outputPreference.length]!;
-    if (
-      arePuzzleTagsCompatible(inputTags, filterTags, outputTag, ctx) &&
-      verifyUniquePuzzleSolution(inputTags, filterTags, outputTag)
-    ) {
+    if (arePuzzleTagsCompatible(inputTags, filterTags, outputTag, ctx)) {
       return {
         puzzle_id: `puz_r${ctx.roundNumber}_${primaryInput.toLowerCase()}_${outputTag.toLowerCase()}`,
         input_tags: inputTags,
         filter_tags: filterTags,
         output_tag: outputTag,
         fallback_2d_prompt: describeFallbackPrompt(inputTags, filterTags, outputTag),
-        unique_solution_verified: true,
+        tags_compatible: true,
       };
     }
   }
   // Safe fallback: strip filter to NONE and use universal THREE_SYMBOL_DIAL.
   const safeFilters: PuzzleFilterTag[] = ['NONE'];
-  if (
-    arePuzzleTagsCompatible(inputTags, safeFilters, 'THREE_SYMBOL_DIAL', ctx) &&
-    verifyUniquePuzzleSolution(inputTags, safeFilters, 'THREE_SYMBOL_DIAL')
-  ) {
+  if (arePuzzleTagsCompatible(inputTags, safeFilters, 'THREE_SYMBOL_DIAL', ctx)) {
     return {
       puzzle_id: `puz_r${ctx.roundNumber}_${primaryInput.toLowerCase()}_three_symbol_dial`,
       input_tags: inputTags,
       filter_tags: safeFilters,
       output_tag: 'THREE_SYMBOL_DIAL',
       fallback_2d_prompt: describeFallbackPrompt(inputTags, safeFilters, 'THREE_SYMBOL_DIAL'),
-      unique_solution_verified: true,
+      tags_compatible: true,
     };
   }
   return null;

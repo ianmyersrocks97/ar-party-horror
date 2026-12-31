@@ -8,7 +8,6 @@ import {
   arePuzzleTagsCompatible,
   selectSafeMidPreview,
   synthesizePuzzleChain,
-  verifyUniquePuzzleSolution,
 } from '../dist/hive-mind/puzzle-synth.js';
 import { compileAndAuditPatch, HiveMutationPatchSchema } from '../dist/hive-mind/schema.js';
 import { HiveStore } from '../dist/hive-mind/store.js';
@@ -50,7 +49,6 @@ test('exhaustive puzzle tag fuzz verifies no contradictions and unique Boolean s
           const ok = arePuzzleTagsCompatible([input], [filter], output, ctx);
           if (!ok) continue;
           accepted++;
-          assert.equal(verifyUniquePuzzleSolution([input], [filter], output), true);
           if (ctx.hauntType === 'camazotz') {
             assert.notEqual(input, 'MIMIC_AUDIO_CUE');
             assert.notEqual(input, 'RESONANCE_CHIME_ORDER');
@@ -71,7 +69,7 @@ test('exhaustive puzzle tag fuzz verifies no contradictions and unique Boolean s
     }
   }
   assert.ok(accepted > 100);
-  // Pair contradictions must fail closed.
+  // Pair contradictions must fail closed, and exhaustive filter pairs stay consistent.
   assert.equal(
     arePuzzleTagsCompatible(['UV_WALL_CRACK'], ['INVERTED_SYMBOL_DIAL', 'BLIND_INPUT_LAST_DIGIT'], 'THREE_SYMBOL_DIAL', contexts[1]),
     false,
@@ -80,6 +78,26 @@ test('exhaustive puzzle tag fuzz verifies no contradictions and unique Boolean s
     arePuzzleTagsCompatible(['UV_WALL_CRACK'], ['MUST_HOLD_PHONE_STILL', 'PHYSICAL_ROOM_SWAP'], 'THREE_SYMBOL_DIAL', contexts[1]),
     false,
   );
+  for (const ctx of contexts) {
+    for (const f1 of PUZZLE_FILTER_TAGS) {
+      for (const f2 of PUZZLE_FILTER_TAGS) {
+        for (const output of PUZZLE_OUTPUT_TAGS) {
+          const ok = arePuzzleTagsCompatible(['UV_WALL_CRACK'], [f1, f2], output, ctx);
+          if (!ok) continue;
+          assert.ok(f1 !== 'NONE' && f2 !== 'NONE', 'NONE cannot be paired with another filter');
+          assert.ok(!(f1 === 'INVERTED_SYMBOL_DIAL' && f2 === 'BLIND_INPUT_LAST_DIGIT') && !(f2 === 'INVERTED_SYMBOL_DIAL' && f1 === 'BLIND_INPUT_LAST_DIGIT'));
+          assert.ok(!((f1 === 'MUST_HOLD_PHONE_STILL' && f2 === 'PHYSICAL_ROOM_SWAP') || (f2 === 'MUST_HOLD_PHONE_STILL' && f1 === 'PHYSICAL_ROOM_SWAP')));
+          assert.ok(!((f1 === 'MIC_SILENCE_REQUIRED' || f2 === 'MIC_SILENCE_REQUIRED') && output === 'AUDIO_MIMICRY_MIC'));
+          if (ctx.playerCount < 2) assert.ok(f1 !== 'TWO_PLAYERS_STAND_APART' && f2 !== 'TWO_PLAYERS_STAND_APART');
+          if (ctx.roomCount < 2) assert.ok(f1 !== 'PHYSICAL_ROOM_SWAP' && f2 !== 'PHYSICAL_ROOM_SWAP' && output !== 'ROOM_THRESHOLD_SWAP');
+          if (ctx.hauntType === 'camazotz') {
+            assert.ok(f1 !== 'MIC_SILENCE_REQUIRED' && f2 !== 'MIC_SILENCE_REQUIRED' && f1 !== 'VERIFY_TRUE_AUDIO_SOURCE' && f2 !== 'VERIFY_TRUE_AUDIO_SOURCE' && output !== 'AUDIO_MIMICRY_MIC');
+          }
+          if (ctx.kidMode) assert.notEqual(output, 'AUDIO_MIMICRY_MIC');
+        }
+      }
+    }
+  }
 });
 
 test('synthesizePuzzleChain and selectSafeMidPreview omit answer keys and obey constraints', () => {
@@ -93,10 +111,14 @@ test('synthesizePuzzleChain and selectSafeMidPreview omit answer keys and obey c
 
     const chain = synthesizePuzzleChain({ hauntType: 'camazotz', roundNumber, playerCount: 1, roomCount: 1, kidMode: true, midFilterTag: kid?.filter_tag });
     assert.ok(chain);
-    assert.equal(chain.unique_solution_verified, true);
+    assert.equal(chain.tags_compatible, true);
     assert.equal('answer' in chain, false);
     assert.equal('solution' in chain, false);
   }
+  const cerberus = synthesizePuzzleChain({ hauntType: 'cerberus', roundNumber: 2, playerCount: 2, roomCount: 2, kidMode: false });
+  const flood = synthesizePuzzleChain({ hauntType: 'flood', roundNumber: 2, playerCount: 2, roomCount: 2, kidMode: false });
+  assert.ok(cerberus && cerberus.input_tags[0] === 'AR_DOORFRAME_SILHOUETTE');
+  assert.ok(flood && flood.input_tags[0] === 'FROST_CONDENSATION_PATTERN');
 });
 
 test('Rule of Two compacts oldest mechanic into clamped traits and drops banned traits', () => {
@@ -146,7 +168,7 @@ test('Rule of Two compacts oldest mechanic into clamped traits and drops banned 
       filter_tags: ['NONE'],
       output_tag: 'THREE_SYMBOL_DIAL',
       fallback_2d_prompt: 'Match',
-      unique_solution_verified: true,
+      tags_compatible: true,
       solution: 'secret',
     },
   }));
@@ -209,8 +231,8 @@ test('NemesisDirector promotes counter-graft at tactic_repeat_counts >= 2 and em
     const r2 = await director.runIntermissionPipeline({ roundNumber: 2, plan, summary, hauntType: 'minotaur', playerCount: 2, deterministicOnly: true });
     assert.equal(r2.tactic_repeat_counts.tactic_gaze_aversion, 1);
     assert.equal(r2.monster_patches.length, 0);
-    assert.ok(r2.next_round_preview);
-    assert.ok(r2.puzzle_chain && r2.puzzle_chain.unique_solution_verified);
+    assert.equal(r2.next_round_preview, null);
+    assert.equal(r2.puzzle_chain, null);
     assert.ok(r2.wall_mutation.permanent_scars.every((s) => typeof s.room_id === 'number'));
 
     // Second repeat at proficient (0.55) forces deterministic counter-graft!

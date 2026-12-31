@@ -1241,7 +1241,7 @@ export function registerUnifiedHaunt(
         hauntType,
         baseOriginUrl: originUrl,
         kidMode: Boolean(night.kid),
-        playerCount: Math.max(1, sessions.size),
+        playerCount: Math.max(1, [...sessions.values()].filter((s) => s.socket?.connected).length),
         votedStyleId: chosenVote,
         overrideStyleTier: chosenOverride,
         deterministicOnly: opts?.deterministicOnly,

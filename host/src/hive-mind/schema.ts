@@ -128,7 +128,7 @@ export const PublicPuzzleChainSchema = z
     filter_tags: z.array(z.string().min(1).max(64)).max(2),
     output_tag: z.string().min(1).max(64),
     fallback_2d_prompt: z.string().min(1).max(240),
-    unique_solution_verified: z.literal(true),
+    tags_compatible: z.literal(true),
   })
   .strict();
 export type PublicPuzzleChain = z.infer<typeof PublicPuzzleChainSchema>;
@@ -349,11 +349,15 @@ export const SLM_MUTATION_JSON_SCHEMA = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
 const ALLOWED_AMB_RE = /^(amb_[a-z0-9_]{1,60}|R\d{3})$/;
-const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decapitat\w*|flesh|gore|blood\w*|bleed\w*|hemorrhag\w*|behead\w*|limb\w*|coffin\w*|undertaker|dismember\w*|blade|throat|neck|rolling\s+eyes|roll\s+across|corpse|skull)/i;
+const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decap\w*|flesh|gore|blood\w*|bleed\w*|hemorrhag\w*|behead\w*|limb\w*|coffin\w*|undertaker|dismember\w*|blade|throat|neck|rolling\s+eyes|roll\s+across|corpse|skull)/i;
 const ACOUSTIC_COPY_RE = /(?:^|[^a-z])(amb_[a-z0-9_]*|whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*|breath\w*|stomp\w*|click\w*|whine\w*|echo\w*|listen\w*|loud|hear)/i;
 
 export function isAdultCopy(text: string): boolean {
   return ADULT_COPY_RE.test(text.replace(/\banim_[a-z0-9_]+\b/gi, ''));
+}
+
+export function isAcousticCopy(text: string): boolean {
+  return ACOUSTIC_COPY_RE.test(text);
 }
 
 export function filterScarsForKidMode(scars: readonly PermanentScar[]): PermanentScar[] {
@@ -513,7 +517,13 @@ export function compileAndAuditPatch(
     }));
 
   const bannedTraitIds = new Set(['TRAIT_VOICE_THIEF', 'TRAIT_DIMMING_PULSE', 'TRAIT_SNAG', 'TRAIT_MISDIRECT']);
-  const activeMechanics = rawPatch.active_mechanics ? rawPatch.active_mechanics.slice(-2) : undefined;
+  const activeMechanics = rawPatch.active_mechanics
+    ? rawPatch.active_mechanics
+        .filter((k) => !(monsterPatches.length === 0 && rawPatch.monster_patches.length > 0 && k === rawPatch.mutation_key))
+        .filter((k) => !(options.kidMode && isAdultCopy(k)))
+        .filter((k) => !(options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(k)))
+        .slice(-2)
+    : undefined;
   const activeHazard = rawPatch.active_hazard === undefined ? undefined : (rawPatch.active_hazard ? rawPatch.active_hazard.slice(0, 64) : null);
   let compactedTraits = rawPatch.compacted_traits
     ? rawPatch.compacted_traits

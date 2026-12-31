@@ -1266,3 +1266,79 @@ test('buildInitialRoundPatch resets run-scoped roguelite state while preserving 
     store.close();
   }
 });
+
+test('Kid Mode and Camazotz sanitize active_mechanics and mid-run trait strength', async () => {
+  assert.equal(isAdultCopy('decap_iron_collar'), true);
+  assert.equal(isAdultCopy('decap_headless_throw'), true);
+
+  const plan = samplePlan();
+  const baseSummary = {
+    round_number: 1, room_count: 2, player_stationary_seconds: 10, distance_to_wall: 2,
+    flashlight_on_ratio: 0.5, flashlight_toggle_rate: 0.2, darkness_stealth_duration: 1,
+    doorway_crossings: 3, monster_path_reset_count: 0, mic_peak_events: 0, quiet_movement_ratio: 0.7,
+    longest_room_tag: 'living_room', monster_in_fov_duration: 5, rapid_camera_turn_away: 1,
+    head_severed_count: 3, time_to_kill_headshot: 4, camping_wall_index: 0, camping_wall_along: 1.0,
+  };
+
+  // P1-3(a): Kid Mode R2 with decapitation mastery & Camazotz R2 with audio mastery leave active_mechanics empty.
+  const storeKid = new HiveStore(':memory:');
+  const dirKid = new NemesisDirector(storeKid, new SlmRunner('http://127.0.0.1:1'), 'prof-p13-kid');
+  const storeCama = new HiveStore(':memory:');
+  const dirCama = new NemesisDirector(storeCama, new SlmRunner('http://127.0.0.1:1'), 'prof-p13-cama');
+  try {
+    storeKid.upsertMasteryNode('prof-p13-kid', 'tactic_decapitation_finish', 0.9, 4, 0);
+    const kidR2 = await dirKid.runIntermissionPipeline({ roundNumber: 2, plan, summary: baseSummary, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+    assert.deepEqual(kidR2.monster_patches, []);
+    assert.deepEqual(kidR2.active_mechanics, []);
+
+    storeCama.upsertMasteryNode('prof-p13-cama', 'tactic_audio_discipline', 0.9, 4, 0);
+    const camaR2 = await dirCama.runIntermissionPipeline({ roundNumber: 2, plan, summary: baseSummary, hauntType: 'camazotz', deterministicOnly: true });
+    assert.deepEqual(camaR2.monster_patches, []);
+    assert.deepEqual(camaR2.active_mechanics, []);
+  } finally {
+    storeKid.close();
+    storeCama.close();
+  }
+
+  // P1-3(b): Adult -> Kid Mode mid-run switch matches Kid Mode from the start for sprint/recovery.
+  const storeSw = new HiveStore(':memory:');
+  const dirSw = new NemesisDirector(storeSw, new SlmRunner('http://127.0.0.1:1'), 'prof-p13-sw');
+  const storeBase = new HiveStore(':memory:');
+  const dirBase = new NemesisDirector(storeBase, new SlmRunner('http://127.0.0.1:1'), 'prof-p13-base');
+  try {
+    for (const [s, prof] of [[storeSw, 'prof-p13-sw'], [storeBase, 'prof-p13-base']]) {
+      s.upsertMasteryNode(prof, 'tactic_gaze_aversion', 0.85, 3, 0);
+    }
+    await dirSw.runIntermissionPipeline({ roundNumber: 2, plan, summary: baseSummary, hauntType: 'minotaur', kidMode: false, deterministicOnly: true });
+    await dirBase.runIntermissionPipeline({ roundNumber: 2, plan, summary: baseSummary, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+
+    for (const [s, prof] of [[storeSw, 'prof-p13-sw'], [storeBase, 'prof-p13-base']]) {
+      s.upsertMasteryNode(prof, 'tactic_doorway_kiting', 0.90, 3, 0);
+    }
+    await dirSw.runIntermissionPipeline({ roundNumber: 3, plan, summary: { ...baseSummary, round_number: 2 }, hauntType: 'minotaur', kidMode: false, deterministicOnly: true });
+    await dirBase.runIntermissionPipeline({ roundNumber: 3, plan, summary: { ...baseSummary, round_number: 2 }, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+
+    for (const [s, prof] of [[storeSw, 'prof-p13-sw'], [storeBase, 'prof-p13-base']]) {
+      s.upsertMasteryNode(prof, 'tactic_flashlight_flicker', 0.95, 3, 0);
+    }
+    await dirSw.runIntermissionPipeline({ roundNumber: 4, plan, summary: { ...baseSummary, round_number: 3 }, hauntType: 'minotaur', kidMode: false, deterministicOnly: true });
+    await dirBase.runIntermissionPipeline({ roundNumber: 4, plan, summary: { ...baseSummary, round_number: 3 }, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+
+    // Switch dirSw from Adult -> Kid Mode AFTER an adult trait was already compacted in R4.
+    dirSw.reAuditActivePatch('minotaur', true);
+    for (const [s, prof] of [[storeSw, 'prof-p13-sw'], [storeBase, 'prof-p13-base']]) {
+      s.upsertMasteryNode(prof, 'tactic_audio_discipline', 0.98, 3, 0);
+    }
+    const swR5 = await dirSw.runIntermissionPipeline({ roundNumber: 5, plan, summary: { ...baseSummary, round_number: 4 }, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+    const baseR5 = await dirBase.runIntermissionPipeline({ roundNumber: 5, plan, summary: { ...baseSummary, round_number: 4 }, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+
+    assert.equal(swR5.monster_patches.length, 1);
+    assert.equal(baseR5.monster_patches.length, 1);
+    assert.ok((swR5.compacted_traits?.length ?? 0) >= 2, 'expected compacted traits carried into R5');
+    assert.equal(swR5.monster_patches[0].animation_overrides.anim_var_locomotion_sprint, baseR5.monster_patches[0].animation_overrides.anim_var_locomotion_sprint);
+    assert.equal(swR5.monster_patches[0].stat_modifiers.recovery_window_sec, baseR5.monster_patches[0].stat_modifiers.recovery_window_sec);
+  } finally {
+    storeSw.close();
+    storeBase.close();
+  }
+});

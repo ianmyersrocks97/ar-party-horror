@@ -15,6 +15,7 @@ import {
   compileAndAuditPatch,
   evaluateBehavioralRules,
   filterScarsForKidMode,
+  isAcousticCopy,
   isAdultCopy,
   masteryBand,
   MASTERY_NODES,
@@ -26,11 +27,7 @@ import {
   type RoundTelemetrySummary,
   type ScarType,
 } from './schema.js';
-import {
-  applyRuleOfTwo,
-  selectSafeMidPreview,
-  synthesizePuzzleChain,
-} from './puzzle-synth.js';
+import { applyRuleOfTwo } from './puzzle-synth.js';
 import type { HiveStore } from './store.js';
 import { deterministicEmbed, type SlmRunner } from './slm-runner.js';
 import { computeNextMasteryGraph } from './telemetry.js';
@@ -256,6 +253,8 @@ export class NemesisDirector {
     const { patch: audited } = compileAndAuditPatch(this.activePatch, { hauntType, kidMode });
     this.activePatch = audited;
     this.activeStyleId = audited.wall_mutation.active_style_id;
+    this.activeMechanics = audited.active_mechanics ? [...audited.active_mechanics] : [];
+    this.compactedTraits = audited.compacted_traits ? audited.compacted_traits.map((t) => ({ ...t })) : [];
     return audited;
   }
 
@@ -662,10 +661,13 @@ export class NemesisDirector {
 
       const nextMechanicKey = monsterPatches.length > 0 ? mutationKey : null;
       const compacted = applyRuleOfTwo(this.activeMechanics, this.compactedTraits, nextMechanicKey, kidMode);
-      const traitSprintDelta = compacted.compactedTraits.reduce((acc, t) => acc + t.sprint_mult_delta, 0);
-      const traitRecoveryDelta = compacted.compactedTraits.reduce((acc, t) => acc + t.recovery_delta, 0);
-      const traitIntensityDelta = compacted.compactedTraits.reduce((acc, t) => acc + t.haunt_intensity_delta, 0);
-      if (monsterPatches.length > 0 && compacted.compactedTraits.length > 0) {
+      const effectiveTraits = compacted.compactedTraits
+        .filter((t) => !(kidMode && isAdultCopy(t.label)))
+        .filter((t) => !(hauntType === 'camazotz' && isAcousticCopy(t.label + ' ' + t.trait_id)));
+      const traitSprintDelta = effectiveTraits.reduce((acc, t) => acc + t.sprint_mult_delta, 0);
+      const traitRecoveryDelta = effectiveTraits.reduce((acc, t) => acc + t.recovery_delta, 0);
+      const traitIntensityDelta = effectiveTraits.reduce((acc, t) => acc + t.haunt_intensity_delta, 0);
+      if (monsterPatches.length > 0 && effectiveTraits.length > 0) {
         monsterPatches = monsterPatches.map((mp) => ({
           ...mp,
           animation_overrides: {
@@ -679,21 +681,6 @@ export class NemesisDirector {
         }));
       }
       const nextHazard = primaryRule?.rule_id ?? null;
-      const preview = selectSafeMidPreview({
-        hauntType,
-        roundNumber: targetRound,
-        playerCount,
-        roomCount: plan.rooms.length,
-        kidMode,
-      });
-      const puzzleChain = synthesizePuzzleChain({
-        hauntType,
-        roundNumber: targetRound,
-        playerCount,
-        roomCount: plan.rooms.length,
-        kidMode,
-        ...(preview ? { midFilterTag: preview.filter_tag as Parameters<typeof synthesizePuzzleChain>[0]['midFilterTag'] } : {}),
-      });
 
       const candidate: HiveMutationPatch = {
         round_target: targetRound,
@@ -726,10 +713,10 @@ export class NemesisDirector {
         run_epoch: this.runEpoch,
         active_mechanics: compacted.activeMechanics,
         active_hazard: nextHazard,
-        compacted_traits: compacted.compactedTraits,
+        compacted_traits: effectiveTraits,
         tactic_repeat_counts: { ...nextRepeatCounts },
-        next_round_preview: preview,
-        puzzle_chain: puzzleChain,
+        next_round_preview: null,
+        puzzle_chain: null,
       };
 
       const { patch: audited } = compileAndAuditPatch(candidate, {
