@@ -126,15 +126,21 @@ Shader "Hidden/Haunt/Thing"
                     float ny = (i.os.y - _FaceBounds.y) / spanY;
                     float2 fuv = float2(0.5 + nx * _FaceUv.z, lerp(_FaceUv.y, _FaceUv.x, ny));
                     // Subtle horror distortion & amplitude lip-sync jaw shift around the mouth/cheeks.
-                    float mouthDist = length((fuv - float2(0.5, _FaceUv.y + (_FaceUv.x - _FaceUv.y) * 0.35)) * float2(1.0, 1.8));
+                    float mouthY = _FaceUv.y + (_FaceUv.x - _FaceUv.y) * 0.35;
+                    float dyMouth = fuv.y - mouthY;
+                    float mouthDist = length(float2(fuv.x - 0.5, dyMouth * 1.8));
                     float mouthMask = exp(-mouthDist * mouthDist * 45.0);
                     fuv.y += _FaceHorror.z * 0.035 * mouthMask * (0.6 + 0.4 * sin(_FaceHorror.w * 2.3));
-                    fuv.y += saturate(_FaceMouth) * 0.045 * mouthMask * sign(fuv.y - (_FaceUv.y + (_FaceUv.x - _FaceUv.y) * 0.35));
+                    float mouthOpen = saturate(_FaceMouth);
+                    fuv.y -= mouthOpen * 0.045 * mouthMask * (dyMouth / (abs(dyMouth) + 0.035));
                     float inBounds = step(0.02, fuv.x) * step(fuv.x, 0.98) * step(0.02, fuv.y) * step(fuv.y, 0.98);
                     float2 oval = float2(nx * 0.92, (ny - 0.62) * 0.95);
                     float ovalMask = 1.0 - smoothstep(0.72, 1.08, length(oval));
                     float blend = front * ovalMask * inBounds * _FaceUv.w * (1.0 - mask.g * 0.85);
                     half3 faceCol = SAMPLE_TEXTURE2D(_FaceTex, sampler_Skin, saturate(fuv)).rgb;
+                    float2 mouthCav = float2((fuv.x - 0.5) / max(_FaceUv.z * 0.42, 0.04), dyMouth / max(0.012 + mouthOpen * 0.042, 0.012));
+                    float cavity = mouthOpen * exp(-dot(mouthCav, mouthCav) * 2.2);
+                    faceCol *= 1.0 - saturate(cavity * 0.85);
                     // Hollow darkened eye sockets when _FaceHorror.x > 0.
                     float2 eL = (fuv - float2(0.5 - _FaceUv.z * 0.44, _FaceUv.x)) * float2(1.0, 1.45);
                     float2 eR = (fuv - float2(0.5 + _FaceUv.z * 0.44, _FaceUv.x)) * float2(1.0, 1.45);

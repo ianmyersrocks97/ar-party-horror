@@ -356,8 +356,14 @@ namespace ARPartyHorror.Haunt
         private void UpdateDoppelganger(Vector3 eye, Vector3 forward, float now, float dt)
         {
             if (doppelHead == null || !doppelHead.gameObject.activeSelf) return;
-            if (now >= doppelUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, doppelAt))
-            { doppelHead.gameObject.SetActive(false); return; }
+            bool kid = Bodycam.BodycamDarknessSettings.KidMode;
+            if (kid || now >= doppelUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, doppelAt))
+            {
+                doppelUntil = 0f;
+                doppelHead.SetHollowFace(false);
+                doppelHead.gameObject.SetActive(false);
+                return;
+            }
             float dist = Vector3.Distance(eye, doppelAt);
             float angle = Vector3.Angle(forward, doppelAt - eye);
             if (angle < 16f || dist < 1.7f) doppelStared += dt;
@@ -374,7 +380,6 @@ namespace ARPartyHorror.Haunt
                 HauntSounds.Pulse(90);
             }
             Vector3 look = doppelSnapped ? Quaternion.Euler(0f, 32f, 22f) * (eye - doppelAt) : (eye - doppelAt);
-            bool kid = Bodycam.BodycamDarknessSettings.KidMode;
             int stage = WallLife.Stage(client?.View?.phase);
             doppelHead.SetHollowFace(!kid && stage >= 3);
             doppelHead.SetDynamicScale(BobbleHead.PeerScale * 1.12f * AmesHeadScale.Compute(dist, stage, kid));
@@ -385,9 +390,14 @@ namespace ARPartyHorror.Haunt
         private void UpdateGhostPeek(Vector3 eye, float now, float dt)
         {
             if (ghostHead == null || !ghostHead.gameObject.activeSelf) return;
-            if (now >= ghostUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, ghostAt))
-            { ghostHead.gameObject.SetActive(false); return; }
             bool kid = Bodycam.BodycamDarknessSettings.KidMode;
+            if (kid || now >= ghostUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, ghostAt))
+            {
+                ghostUntil = 0f;
+                ghostHead.SetHollowFace(false);
+                ghostHead.gameObject.SetActive(false);
+                return;
+            }
             int stage = WallLife.Stage(client?.View?.phase);
             float dist = Vector3.Distance(eye, ghostAt);
             ghostHead.SetHollowFace(!kid && stage >= 3);

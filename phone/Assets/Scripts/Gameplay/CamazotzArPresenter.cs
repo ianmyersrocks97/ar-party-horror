@@ -67,7 +67,11 @@ namespace ARPartyHorror.Haunt
 
         public CamazotzMicrophone(MicPriority priority = MicPriority.Ambient) { this.priority = priority; }
 
-        public static float LocalVoiceLevel { get; private set; }
+        private static float localVoiceLevel;
+        private static float localVoiceAt;
+        public static float LocalVoiceLevel =>
+            (Bodycam.BodycamDarknessSettings.KidMode || !MicArbiter.HasOwner || Time.unscaledTime - localVoiceAt > 0.6f)
+                ? 0f : localVoiceLevel;
         public bool Running => clip != null;
         /// <summary>Sees each fresh block (samples, rate, channels) before it is wiped. Must not keep it.</summary>
         public Action<float[], int, int> Block;
@@ -126,7 +130,8 @@ namespace ARPartyHorror.Haunt
             clip.GetData(block, from);
             int level = CamazotzArLogic.Loudness(block, clip.frequency / 20 * clip.channels, out float peak);
             Level = peak;
-            LocalVoiceLevel = Bodycam.BodycamDarknessSettings.KidMode ? 0f : peak;
+            localVoiceLevel = Bodycam.BodycamDarknessSettings.KidMode ? 0f : peak;
+            localVoiceAt = now;
             Block?.Invoke(block, clip.frequency, clip.channels);
             Array.Clear(block, 0, block.Length);
             return level;
@@ -135,7 +140,7 @@ namespace ARPartyHorror.Haunt
         private void StopForPreemption()
         {
             Level = 0f;
-            LocalVoiceLevel = 0f;
+            if (!MicArbiter.HasOwner) localVoiceLevel = 0f;
             if (clip != null)
             {
                 // Only end the device mic if no other owner has already acquired it (e.g. after Reset).
@@ -149,8 +154,8 @@ namespace ARPartyHorror.Haunt
         public void Stop()
         {
             Level = 0f;
-            LocalVoiceLevel = 0f;
             bool owns = MicArbiter.IsOwner(this);
+            if (owns || !MicArbiter.HasOwner) localVoiceLevel = 0f;
             if (clip != null)
             {
                 if (owns) Microphone.End(null);

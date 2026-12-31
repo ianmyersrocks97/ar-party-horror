@@ -193,7 +193,7 @@ namespace ARPartyHorror.Haunt
             dwellSeconds += dt;
             if (dwellSeconds < .8f) return;
             EnsureHead();
-            head.Configure(card.Look, localSelfie, 1f, mirroredForSelf: true);
+            head.Configure(card.Look, localSelfie, BobbleHead.MirrorScale, mirroredForSelf: true);
             if (!head.gameObject.activeSelf) head.gameObject.SetActive(true);
             showing = true;
 
@@ -224,7 +224,7 @@ namespace ARPartyHorror.Haunt
                 warp = warp,
                 mouthOpen = mouthOpen,
                 hollowFace = !kid && stage >= 3 && sanity < 45,
-                scaleMultiplier = 1f
+                scaleMultiplier = BobbleHead.MirrorScale
             }, kid);
             head.Pose(anchor, look, dt, turnSpeed);
 

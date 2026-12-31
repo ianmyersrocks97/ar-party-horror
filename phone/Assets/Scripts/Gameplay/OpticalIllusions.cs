@@ -168,7 +168,6 @@ namespace ARPartyHorror.Haunt
             Color tint = kid ? new Color(0.75f, 0.88f, 1f, alpha) : new Color(1.35f, 1.50f, 1.65f, alpha);
             if (ghostMat.HasProperty(ColorId)) ghostMat.SetColor(ColorId, tint);
             if (ghostMat.HasProperty(FallbackColorId)) ghostMat.SetColor(FallbackColorId, tint);
-            WallMounts.Cut(ghostMat, f.centre, f.inward, half);
             if (!ghostQuad.activeSelf) ghostQuad.SetActive(true);
         }
 
@@ -178,7 +177,7 @@ namespace ARPartyHorror.Haunt
             if (portalRoot == null || portalMat == null) return;
             Vector2 half = new Vector2(Mathf.Max(0.22f, f.width * 0.5f - 0.02f), Mathf.Max(0.28f, f.height * 0.5f - 0.02f));
             Vector3 inward = f.inward.sqrMagnitude > 0.01f ? f.inward.normalized : Vector3.forward;
-            portalRoot.transform.SetPositionAndRotation(f.centre, Quaternion.LookRotation(-inward, Vector3.up));
+            portalRoot.transform.SetPositionAndRotation(f.centre - inward * 0.02f, Quaternion.LookRotation(-inward, Vector3.up));
             // Scale box chamber wider/deeper than the real opening behind the wall plane.
             portalRoot.transform.localScale = new Vector3(half.x * 2.1f, half.y * 2.1f, Mathf.Lerp(1.6f, 2.8f, alpha));
             WallMounts.Cut(portalMat, f.centre, inward, half);
@@ -192,6 +191,12 @@ namespace ARPartyHorror.Haunt
             if (sh == null) return;
             ghostTex = BuildGhostSilhouetteTexture();
             ghostMat = new Material(sh) { name = "PeppersGhostMat", mainTexture = ghostTex };
+            if (ghostMat.HasProperty("_BaseMap")) ghostMat.SetTexture("_BaseMap", ghostTex);
+            if (ghostMat.HasProperty("_Surface")) ghostMat.SetFloat("_Surface", 1f);
+            if (ghostMat.HasProperty("_Blend")) ghostMat.SetFloat("_Blend", 2f);
+            if (ghostMat.HasProperty("_Cull")) ghostMat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
+            ghostMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            ghostMat.SetOverrideTag("RenderType", "Transparent");
             ghostMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
             ghostMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
             ghostMat.SetInt("_ZWrite", 0);

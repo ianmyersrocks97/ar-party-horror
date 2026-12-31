@@ -62,6 +62,7 @@ namespace ARPartyHorror.Haunt
         private bool asking, seen;
         private readonly BadgePreviewDelay previewDelay = new BadgePreviewDelay(12);
         private RenderTexture[] previewRing;
+        private int previewRingW, previewRingH;
         private float nextPreviewStamp;
 
         public bool IsOpen => panel != null && panel.activeSelf;
@@ -103,7 +104,11 @@ namespace ARPartyHorror.Haunt
             if (picture != null) { window.texture = null; picture.Release(); Things.Kill(picture); picture = null; }
         }
 
-        private void OnDestroy() { if (panel != null) Shut(); }
+        private void OnDestroy()
+        {
+            ClearPreviewRing();
+            if (panel != null) Shut();
+        }
 
         private void OnDisable() => StopLens();
 
@@ -422,14 +427,20 @@ namespace ARPartyHorror.Haunt
                 }
             }
             previewRing = null;
+            previewRingW = previewRingH = 0;
         }
 
-        private void EnsurePreviewRing()
+        private void EnsurePreviewRing(int srcW, int srcH)
         {
-            if (previewRing != null) return;
+            int rw = 256;
+            int rh = Mathf.Clamp(Mathf.RoundToInt(256f * srcH / Mathf.Max(1, srcW)), 64, 512);
+            if (previewRing != null && previewRingW == rw && previewRingH == rh) return;
+            ClearPreviewRing();
+            previewRingW = rw;
+            previewRingH = rh;
             previewRing = new RenderTexture[previewDelay.Capacity];
             for (int i = 0; i < previewRing.Length; i++)
-                previewRing[i] = new RenderTexture(256, 182, 0) { name = "BadgePreviewRing_" + i };
+                previewRing[i] = new RenderTexture(rw, rh, 0) { name = "BadgePreviewRing_" + i };
         }
 
         /// <summary>Puts each new camera picture into the photo's place on the badge.</summary>
@@ -451,7 +462,7 @@ namespace ARPartyHorror.Haunt
             if (now >= nextPreviewStamp)
             {
                 nextPreviewStamp = now + 0.045f; // ~22 Hz capture -> ~0.5s total span across 12 RAM-only slots
-                EnsurePreviewRing();
+                EnsurePreviewRing(lens.width, lens.height);
                 int readSlot = previewDelay.PushAndPickDelayed(now, 0.40f, out int writeSlot);
                 Graphics.Blit(lens, previewRing[writeSlot]);
                 var crop = BadgeSelfie.CropOf(lens.width, lens.height, lens.videoRotationAngle, lens.videoVerticallyMirrored, true, BadgePrint.PhotoAspect);

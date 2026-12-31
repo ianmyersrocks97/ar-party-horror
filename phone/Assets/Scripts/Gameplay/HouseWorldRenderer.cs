@@ -898,28 +898,14 @@ namespace ARPartyHorror.Haunt
             }
 
             bool kid = ambientMixer != null && ambientMixer.KidMode;
-            float traitSprint = 0f;
-            float traitRecovery = 0f;
-            if (!kid && currentPatch.compactedTraits != null)
-            {
-                for (int i = 0; i < currentPatch.compactedTraits.Count; i++)
-                {
-                    var tr = currentPatch.compactedTraits[i];
-                    if (tr == null) continue;
-                    traitSprint += tr.sprintMultDelta;
-                    traitRecovery += tr.recoveryDelta;
-                }
-            }
-            traitSprint = Mathf.Clamp(traitSprint, 0f, 0.30f);
-            traitRecovery = Mathf.Clamp(traitRecovery, -0.50f, 0f);
             body.ApplyHiveMutation(
                 GetAnim(match, "anim_var_posture_hunch", 0f),
-                Mathf.Clamp(GetAnim(match, "anim_var_locomotion_sprint", 1f) + traitSprint, 0.7f, 1.6f),
+                Mathf.Clamp(GetAnim(match, "anim_var_locomotion_sprint", 1f), 0.7f, 1.5f),
                 GetAnim(match, "anim_var_neck_twitch_rate", 0f),
                 !kid && match.behaviorFlagsEnable.Contains("persist_headless"),
                 !kid && match.behaviorFlagsEnable.Contains("throw_severed_head"),
                 match.aggressionCurve,
-                Mathf.Clamp(match.recoveryWindowSec + traitRecovery, 0.8f, 4.0f),
+                Mathf.Clamp(match.recoveryWindowSec, 0.8f, 4.0f),
                 GetAnim(match, "anim_var_head_tilt", 0f),
                 GetAnim(match, "anim_var_limb_reach", 0f),
                 match.behaviorFlagsEnable.Contains("silent_approach"),
