@@ -907,27 +907,30 @@ test('consecutive haunts increment scar epoch so round 2 and 3 caps do not stall
   });
 
   try {
-    director.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    const p1 = director.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    const e1 = p1.run_epoch;
     const h1r2 = await director.runIntermissionPipeline({
       roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
     });
     const h1r3 = await director.runIntermissionPipeline({
       roundNumber: 3, plan, summary: baseSummary(2), hauntType: 'minotaur', deterministicOnly: true,
     });
-    assert.ok(h1r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e1_r2_')));
-    assert.ok(h1r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e1_r3_')));
+    assert.ok(h1r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith(`scar_e${e1}_r2_`)));
+    assert.ok(h1r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith(`scar_e${e1}_r3_`)));
     const h1Count = h1r3.wall_mutation.permanent_scars.length;
 
     // Start haunt #2 without resetForNewHouse (matches real PREP flow after COMPLETE).
-    director.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    const p2 = director.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    assert.ok(p2.run_epoch > e1);
+    const e2 = p2.run_epoch;
     const h2r2 = await director.runIntermissionPipeline({
       roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
     });
     const h2r3 = await director.runIntermissionPipeline({
       roundNumber: 3, plan, summary: baseSummary(2), hauntType: 'minotaur', deterministicOnly: true,
     });
-    assert.ok(h2r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e2_r2_')));
-    assert.ok(h2r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e2_r3_')));
+    assert.ok(h2r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith(`scar_e${e2}_r2_`)));
+    assert.ok(h2r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith(`scar_e${e2}_r3_`)));
     assert.ok(h2r3.wall_mutation.permanent_scars.length > h1Count);
 
     // Defeat and house reset must keep incrementing runEpoch (never reuse epoch IDs).
@@ -935,13 +938,15 @@ test('consecutive haunts increment scar epoch so round 2 and 3 caps do not stall
     const afterDefeat = await director.runIntermissionPipeline({
       roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
     });
-    assert.ok(afterDefeat.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e3_r2_')));
+    assert.ok(afterDefeat.run_epoch > e2);
+    assert.ok(afterDefeat.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith(`scar_e${afterDefeat.run_epoch}_r2_`)));
 
     director.resetForNewHouse();
     const afterReset = await director.runIntermissionPipeline({
       roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
     });
-    assert.ok(afterReset.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e4_r2_')));
+    assert.ok(afterReset.run_epoch > afterDefeat.run_epoch);
+    assert.ok(afterReset.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith(`scar_e${afterReset.run_epoch}_r2_`)));
     assert.equal(director.getScars(true).some((s) => s.decal_type === 'claw_marks_behind_player' || s.decal_type === 'burned_silhouette_shadow'), false);
   } finally {
     store.close();

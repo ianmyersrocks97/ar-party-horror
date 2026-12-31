@@ -19,12 +19,18 @@ import {
   masteryBand,
   MASTERY_NODES,
   type BehaviorFlag,
+  type CompactedTrait,
   type HiveMutationPatch,
   type MasteryNodeId,
   type PermanentScar,
   type RoundTelemetrySummary,
   type ScarType,
 } from './schema.js';
+import {
+  applyRuleOfTwo,
+  selectSafeMidPreview,
+  synthesizePuzzleChain,
+} from './puzzle-synth.js';
 import type { HiveStore } from './store.js';
 import { deterministicEmbed, type SlmRunner } from './slm-runner.js';
 import { computeNextMasteryGraph } from './telemetry.js';
@@ -193,6 +199,7 @@ export interface NemesisRunOptions {
   hauntType: string;
   baseOriginUrl?: string | undefined;
   kidMode?: boolean;
+  playerCount?: number | undefined;
   votedStyleId?: string | undefined;
   overrideStyleTier?: boolean | undefined;
   deterministicOnly?: boolean | undefined;
@@ -204,7 +211,7 @@ export interface NemesisRunOptions {
 export class NemesisDirector {
   private readonly profileKey: string;
   private runRound = 1;
-  private runEpoch = 0;
+  private runEpoch = 1;
   private activeStyleId = 'FP_01_CLEAN_DRYWALL';
   private scars: PermanentScar[] = [];
   private activePatch: HiveMutationPatch | null = null;
@@ -212,6 +219,26 @@ export class NemesisDirector {
   private scarCounter = 0;
   private pipelineSeq = 0;
   private lastMemorySessionId: string | null = null;
+  private activeMechanics: string[] = [];
+  private activeHazard: string | null = null;
+  private compactedTraits: CompactedTrait[] = [];
+  private tacticRepeatCounts: Record<MasteryNodeId, number> = {
+    tactic_gaze_aversion: 0,
+    tactic_doorway_kiting: 0,
+    tactic_decapitation_finish: 0,
+    tactic_flashlight_flicker: 0,
+    tactic_audio_discipline: 0,
+  };
+
+  private emptyRepeatCounts(): Record<MasteryNodeId, number> {
+    return {
+      tactic_gaze_aversion: 0,
+      tactic_doorway_kiting: 0,
+      tactic_decapitation_finish: 0,
+      tactic_flashlight_flicker: 0,
+      tactic_audio_discipline: 0,
+    };
+  }
 
   constructor(
     private readonly store: HiveStore,
@@ -309,6 +336,10 @@ export class NemesisDirector {
     this.scars = [];
     this.scarCounter = 0;
     this.lastMemorySessionId = null;
+    this.activeMechanics = [];
+    this.activeHazard = null;
+    this.compactedTraits = [];
+    this.tacticRepeatCounts = this.emptyRepeatCounts();
   }
 
   private resolvePackUrl(slug: string, baseOriginUrl?: string): string {
@@ -366,6 +397,13 @@ export class NemesisDirector {
       dossier_summary: 'Round 1 baseline: subtle domestic house state.',
       hardware_tier: this.slm.getStack().tier,
       model_used: this.slm.getStack().directorModel,
+      run_epoch: this.runEpoch,
+      active_mechanics: [...this.activeMechanics],
+      active_hazard: this.activeHazard,
+      compacted_traits: this.compactedTraits.map((t) => ({ ...t })),
+      tactic_repeat_counts: { ...this.tacticRepeatCounts },
+      next_round_preview: null,
+      puzzle_chain: null,
     };
     const { patch: audited } = compileAndAuditPatch(patch, { hauntType, kidMode });
     this.activePatch = audited;
@@ -403,6 +441,7 @@ export class NemesisDirector {
       scar: {
         scar_id: `${epochPrefix}${String(nextCounter).padStart(2, '0')}`,
         wall_index: chosenWall.wallIndex,
+        room_id: chosenWall.roomId,
         local_pos: [Math.round(along * 100) / 100, Math.round(y * 100) / 100, 0],
         decal_type: scarType,
         scale: Math.round((0.85 + Math.min(0.8, roundNumber * 0.12)) * 100) / 100,
@@ -436,6 +475,8 @@ export class NemesisDirector {
     const priorStyleId = this.activeStyleId;
     const nextScars = this.scars.map((s) => ({ ...s }));
     let nextScarCounter = this.scarCounter;
+    const nextRepeatCounts: Record<MasteryNodeId, number> = { ...this.tacticRepeatCounts };
+    const playerCount = Math.max(1, options.playerCount ?? 1);
 
     try {
       if (!deterministicOnly) {
@@ -475,6 +516,10 @@ export class NemesisDirector {
       const topNode = rankedNodes[0]!;
       const topThreeNodes = rankedNodes.slice(0, 3).map((n) => ({ node_id: n.node_id, score: n.score }));
       const band = masteryBand(topNode.score);
+      if (topNode.score >= 0.4) {
+        nextRepeatCounts[topNode.node_id] = Math.min(99, (nextRepeatCounts[topNode.node_id] ?? 0) + 1);
+      }
+      const counterGraftTriggered = band === 'proficient' && nextRepeatCounts[topNode.node_id] >= 2;
 
       const style = selectStyleForRound({
         roundNumber: targetRound,
@@ -514,7 +559,7 @@ export class NemesisDirector {
       let ambiancePatches: HiveMutationPatch['house_ambiance_patches'] = [];
       let grimoireHint = '';
 
-      if (band === 'proficient') {
+      if (band === 'proficient' && !counterGraftTriggered) {
         ambiancePatches = [
           {
             amb_id: archetype.ambId,
@@ -523,8 +568,8 @@ export class NemesisDirector {
           },
         ];
         mutationSummary = `House shifts toward ${style.name} with environmental friction targeting ${topNode.node_id}.`;
-      } else if (band === 'mastered') {
-        const slmProposal = !deterministicOnly && !isStale()
+      } else if (band === 'mastered' || counterGraftTriggered) {
+        const slmProposal = band === 'mastered' && !deterministicOnly && !isStale()
           ? await this.slm.generateNemesisMutation(
               {
                 round_target: targetRound,
@@ -604,6 +649,41 @@ export class NemesisDirector {
 
       if (isStale()) return null;
 
+      const nextMechanicKey = monsterPatches.length > 0 ? mutationKey : null;
+      const compacted = applyRuleOfTwo(this.activeMechanics, this.compactedTraits, nextMechanicKey, kidMode);
+      const traitSprintDelta = compacted.compactedTraits.reduce((acc, t) => acc + t.sprint_mult_delta, 0);
+      const traitRecoveryDelta = compacted.compactedTraits.reduce((acc, t) => acc + t.recovery_delta, 0);
+      const traitIntensityDelta = compacted.compactedTraits.reduce((acc, t) => acc + t.haunt_intensity_delta, 0);
+      if (monsterPatches.length > 0 && compacted.compactedTraits.length > 0) {
+        monsterPatches = monsterPatches.map((mp) => ({
+          ...mp,
+          animation_overrides: {
+            ...mp.animation_overrides,
+            anim_var_locomotion_sprint: Math.min(1.5, Math.round(((mp.animation_overrides.anim_var_locomotion_sprint ?? 1) + traitSprintDelta) * 1000) / 1000),
+          },
+          stat_modifiers: {
+            aggression_curve: mp.stat_modifiers.aggression_curve,
+            recovery_window_sec: Math.max(0.8, Math.round((mp.stat_modifiers.recovery_window_sec + traitRecoveryDelta) * 100) / 100),
+          },
+        }));
+      }
+      const nextHazard = primaryRule?.rule_id ?? null;
+      const preview = selectSafeMidPreview({
+        hauntType,
+        roundNumber: targetRound,
+        playerCount,
+        roomCount: plan.rooms.length,
+        kidMode,
+      });
+      const puzzleChain = synthesizePuzzleChain({
+        hauntType,
+        roundNumber: targetRound,
+        playerCount,
+        roomCount: plan.rooms.length,
+        kidMode,
+        ...(preview ? { midFilterTag: preview.filter_tag as Parameters<typeof synthesizePuzzleChain>[0]['midFilterTag'] } : {}),
+      });
+
       const candidate: HiveMutationPatch = {
         round_target: targetRound,
         mutation_key: mutationKey,
@@ -620,7 +700,7 @@ export class NemesisDirector {
           round_number: targetRound,
           active_style_id: style.style_id,
           style_pack_url: this.resolvePackUrl(slug, baseOriginUrl),
-          haunt_intensity: Math.round(rawIntensity * 1000) / 1000,
+          haunt_intensity: Math.round(Math.min(1.0, rawIntensity + traitIntensityDelta) * 1000) / 1000,
           amb_id: hauntType === 'camazotz' ? 'amb_silence' : style.audio_loop.replace(/\.ogg$/i, ''),
           triggered_rule_id: primaryRule?.rule_id ?? null,
           vertex_breathe_multiplier: breatheMult,
@@ -632,6 +712,13 @@ export class NemesisDirector {
         dossier_summary: dossier,
         hardware_tier: this.slm.getStack().tier,
         model_used: source === 'slm' ? this.slm.getStack().directorModel : null,
+        run_epoch: this.runEpoch,
+        active_mechanics: compacted.activeMechanics,
+        active_hazard: nextHazard,
+        compacted_traits: compacted.compactedTraits,
+        tactic_repeat_counts: { ...nextRepeatCounts },
+        next_round_preview: preview,
+        puzzle_chain: puzzleChain,
       };
 
       const { patch: audited } = compileAndAuditPatch(candidate, {
@@ -647,6 +734,10 @@ export class NemesisDirector {
       this.activeStyleId = audited.wall_mutation.active_style_id;
       this.scars = nextScars;
       this.scarCounter = nextScarCounter;
+      this.activeMechanics = audited.active_mechanics ? [...audited.active_mechanics] : [];
+      this.activeHazard = audited.active_hazard ?? null;
+      this.compactedTraits = audited.compacted_traits ? audited.compacted_traits.map((t) => ({ ...t })) : [];
+      this.tacticRepeatCounts = nextRepeatCounts;
       this.activePatch = audited;
       if (options.applyMasteryUpdate) {
         for (const id of MASTERY_NODES) {
@@ -696,6 +787,10 @@ export class NemesisDirector {
       this.activePatch = null;
       this.scars = [];
       this.scarCounter = 0;
+      this.activeMechanics = [];
+      this.activeHazard = null;
+      this.compactedTraits = [];
+      this.tacticRepeatCounts = this.emptyRepeatCounts();
       return false;
     }
     if (this.lastMemorySessionId) {

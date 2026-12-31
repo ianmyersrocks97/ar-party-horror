@@ -1241,6 +1241,7 @@ export function registerUnifiedHaunt(
         hauntType,
         baseOriginUrl: originUrl,
         kidMode: Boolean(night.kid),
+        playerCount: Math.max(1, sessions.size),
         votedStyleId: chosenVote,
         overrideStyleTier: chosenOverride,
         deterministicOnly: opts?.deterministicOnly,

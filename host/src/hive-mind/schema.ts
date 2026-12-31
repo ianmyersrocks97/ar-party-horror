@@ -91,12 +91,47 @@ export const PermanentScarSchema = z
   .object({
     scar_id: z.string().min(1).max(64),
     wall_index: z.number().int().min(0),
+    room_id: z.number().int().min(0).optional(),
     local_pos: z.tuple([z.number().finite(), z.number().finite(), z.number().finite()]),
     decal_type: z.enum(SCAR_TYPES),
     scale: z.number().finite().min(0.4).max(2.5),
   })
   .strict();
 export type PermanentScar = z.infer<typeof PermanentScarSchema>;
+
+export const CompactedTraitSchema = z
+  .object({
+    trait_id: z.string().min(1).max(64),
+    label: z.string().min(1).max(64),
+    sprint_mult_delta: z.number().finite().min(0).max(0.12),
+    recovery_delta: z.number().finite().min(-0.2).max(0),
+    haunt_intensity_delta: z.number().finite().min(0).max(0.06),
+  })
+  .strict();
+export type CompactedTrait = z.infer<typeof CompactedTraitSchema>;
+
+export const MidRoundPreviewSchema = z
+  .object({
+    id: z.enum(['MID_01', 'MID_06', 'MID_08', 'MID_11', 'MID_12', 'MID_13']),
+    name: z.string().min(1).max(64),
+    filter_tag: z.string().min(1).max(64),
+    scar_written: z.string().min(1).max(64),
+    summary: z.string().min(1).max(240),
+  })
+  .strict();
+export type MidRoundPreview = z.infer<typeof MidRoundPreviewSchema>;
+
+export const PublicPuzzleChainSchema = z
+  .object({
+    puzzle_id: z.string().min(1).max(96),
+    input_tags: z.array(z.string().min(1).max(64)).min(1).max(2),
+    filter_tags: z.array(z.string().min(1).max(64)).max(2),
+    output_tag: z.string().min(1).max(64),
+    fallback_2d_prompt: z.string().min(1).max(240),
+    unique_solution_verified: z.literal(true),
+  })
+  .strict();
+export type PublicPuzzleChain = z.infer<typeof PublicPuzzleChainSchema>;
 
 export const WallMutationPatchSchema = z
   .object({
@@ -169,6 +204,13 @@ export const HiveMutationPatchSchema = z
     dossier_summary: z.string().max(1200),
     hardware_tier: z.enum(['high', 'mid', 'low']),
     model_used: z.string().max(128).nullable(),
+    run_epoch: z.number().int().min(1).optional(),
+    active_mechanics: z.array(z.string().min(1).max(64)).max(2).optional(),
+    active_hazard: z.string().min(1).max(64).nullable().optional(),
+    compacted_traits: z.array(CompactedTraitSchema).max(6).optional(),
+    tactic_repeat_counts: z.record(z.enum(MASTERY_NODES), z.number().int().min(0).max(99)).optional(),
+    next_round_preview: MidRoundPreviewSchema.nullable().optional(),
+    puzzle_chain: PublicPuzzleChainSchema.nullable().optional(),
   })
   .strict();
 export type HiveMutationPatch = z.infer<typeof HiveMutationPatchSchema>;
@@ -470,6 +512,45 @@ export function compileAndAuditPatch(
       intensity: Math.round(clamp(a.intensity, 0, options.kidMode ? 0.35 : 1.0) * 100) / 100,
     }));
 
+  const bannedTraitIds = new Set(['TRAIT_VOICE_THIEF', 'TRAIT_DIMMING_PULSE', 'TRAIT_SNAG', 'TRAIT_MISDIRECT']);
+  const activeMechanics = rawPatch.active_mechanics ? rawPatch.active_mechanics.slice(-2) : undefined;
+  const activeHazard = rawPatch.active_hazard === undefined ? undefined : (rawPatch.active_hazard ? rawPatch.active_hazard.slice(0, 64) : null);
+  let compactedTraits = rawPatch.compacted_traits
+    ? rawPatch.compacted_traits
+        .filter((t) => !bannedTraitIds.has(t.trait_id))
+        .filter((t) => !(options.kidMode && isAdultCopy(t.label)))
+        .filter((t) => !(options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(t.label + ' ' + t.trait_id)))
+        .map((t) => ({
+          ...t,
+          sprint_mult_delta: Math.round(clamp(t.sprint_mult_delta, 0, options.kidMode ? 0.04 : 0.12) * 1000) / 1000,
+          recovery_delta: Math.round(clamp(t.recovery_delta, options.kidMode ? 0 : -0.2, 0) * 1000) / 1000,
+          haunt_intensity_delta: Math.round(clamp(t.haunt_intensity_delta, 0, options.kidMode ? 0.02 : 0.06) * 1000) / 1000,
+        }))
+        .slice(-6)
+    : undefined;
+  let nextRoundPreview = rawPatch.next_round_preview;
+  if (nextRoundPreview) {
+    const previewText = `${nextRoundPreview.name} ${nextRoundPreview.summary} ${nextRoundPreview.filter_tag}`;
+    if (
+      (options.kidMode && (isAdultCopy(previewText) || nextRoundPreview.id === 'MID_12')) ||
+      (options.hauntType === 'camazotz' && (nextRoundPreview.id === 'MID_12' || ACOUSTIC_COPY_RE.test(previewText)))
+    ) {
+      warnings.push(`Cleared incompatible mid-round preview ${nextRoundPreview.id}`);
+      nextRoundPreview = null;
+    }
+  }
+  let puzzleChain = rawPatch.puzzle_chain;
+  if (puzzleChain) {
+    const joined = [...puzzleChain.input_tags, ...puzzleChain.filter_tags, puzzleChain.output_tag, puzzleChain.fallback_2d_prompt].join(' ');
+    if (
+      (options.hauntType === 'camazotz' && (ACOUSTIC_COPY_RE.test(joined) || joined.includes('MIC_'))) ||
+      (options.kidMode && (isAdultCopy(joined) || puzzleChain.output_tag === 'AUDIO_MIMICRY_MIC' || puzzleChain.input_tags.includes('BURNED_PAGE_CIPHER')))
+    ) {
+      warnings.push(`Cleared incompatible puzzle chain ${puzzleChain.puzzle_id}`);
+      puzzleChain = null;
+    }
+  }
+
   const validated = HiveMutationPatchSchema.parse({
     ...rawPatch,
     mutation_summary: mutationSummary,
@@ -478,6 +559,11 @@ export function compileAndAuditPatch(
     house_ambiance_patches: ambiancePatches,
     grimoire_hint: grimoireHint.slice(0, 320),
     wall_mutation: wall,
+    ...(activeMechanics !== undefined ? { active_mechanics: activeMechanics } : {}),
+    ...(activeHazard !== undefined ? { active_hazard: activeHazard } : {}),
+    ...(compactedTraits !== undefined ? { compacted_traits: compactedTraits } : {}),
+    ...(nextRoundPreview !== undefined ? { next_round_preview: nextRoundPreview } : {}),
+    ...(puzzleChain !== undefined ? { puzzle_chain: puzzleChain } : {}),
   });
 
   return { patch: validated, warnings };
