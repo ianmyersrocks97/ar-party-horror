@@ -1341,4 +1341,61 @@ test('Kid Mode and Camazotz sanitize active_mechanics and mid-run trait strength
     storeSw.close();
     storeBase.close();
   }
+
+  // Audited-away Kid Mode mechanic must NOT evict valid active mechanics into compacted_traits.
+  const storeNoEvict = new HiveStore(':memory:');
+  const dirNoEvict = new NemesisDirector(storeNoEvict, new SlmRunner('http://127.0.0.1:1'), 'prof-no-evict');
+  try {
+    storeNoEvict.upsertMasteryNode('prof-no-evict', 'tactic_gaze_aversion', 0.85, 3, 0);
+    await dirNoEvict.runIntermissionPipeline({ roundNumber: 2, plan, summary: baseSummary, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+    storeNoEvict.upsertMasteryNode('prof-no-evict', 'tactic_doorway_kiting', 0.90, 3, 0);
+    const r3 = await dirNoEvict.runIntermissionPipeline({ roundNumber: 3, plan, summary: { ...baseSummary, round_number: 2 }, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+    assert.equal(r3.active_mechanics.length, 2);
+    assert.equal(r3.compacted_traits.length, 0);
+    storeNoEvict.upsertMasteryNode('prof-no-evict', 'tactic_decapitation_finish', 0.95, 3, 0);
+    const r4 = await dirNoEvict.runIntermissionPipeline({ roundNumber: 4, plan, summary: { ...baseSummary, round_number: 3 }, hauntType: 'minotaur', kidMode: true, deterministicOnly: true });
+    assert.deepEqual(r4.monster_patches, []);
+    assert.deepEqual(r4.active_mechanics, r3.active_mechanics);
+    assert.equal(r4.compacted_traits.length, 0);
+  } finally {
+    storeNoEvict.close();
+  }
+
+  // Strict puzzle tag enums reject arbitrary strings like 'BANANA'.
+  const { HiveMutationPatchSchema } = await import('../dist/hive-mind/schema.js');
+  assert.throws(() => HiveMutationPatchSchema.parse({
+    round_target: 2,
+    mutation_key: 'bad_tag',
+    source: 'deterministic',
+    triggered_by_mastery: null,
+    adaptation_band: 'learning',
+    mutation_summary: 'x',
+    fairness_contract: null,
+    monster_patches: [],
+    house_ambiance_patches: [],
+    grimoire_hint: '',
+    wall_mutation: {
+      round_number: 2,
+      active_style_id: 'FP_01_CLEAN_DRYWALL',
+      style_pack_url: '/styles/fp01/',
+      haunt_intensity: 0.2,
+      amb_id: 'amb_house_settle_quiet',
+      triggered_rule_id: null,
+      vertex_breathe_multiplier: 1,
+      wetness_bonus: 0,
+      seal_false_doorway: false,
+      permanent_scars: [],
+    },
+    dossier_summary: 'd',
+    hardware_tier: 'low',
+    model_used: null,
+    puzzle_chain: {
+      puzzle_id: 'p_bad',
+      input_tags: ['BANANA'],
+      filter_tags: ['NONE'],
+      output_tag: 'THREE_SYMBOL_DIAL',
+      fallback_2d_prompt: 'Match',
+      tags_compatible: true,
+    },
+  }));
 });

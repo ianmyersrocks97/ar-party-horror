@@ -110,11 +110,47 @@ export const CompactedTraitSchema = z
   .strict();
 export type CompactedTrait = z.infer<typeof CompactedTraitSchema>;
 
+export const PUZZLE_INPUT_TAGS = [
+  'UV_WALL_CRACK',
+  'AR_DOORFRAME_SILHOUETTE',
+  'SHADOW_ANGLE_MATCH',
+  'METRONOME_TICK_GAP',
+  'INVERTED_GLYPH_REFLECTION',
+  'AR_RED_THREAD_NODE',
+  'FROST_CONDENSATION_PATTERN',
+  'BURNED_PAGE_CIPHER',
+  'MIMIC_AUDIO_CUE',
+  'RESONANCE_CHIME_ORDER',
+] as const;
+export type PuzzleInputTag = (typeof PUZZLE_INPUT_TAGS)[number];
+
+export const PUZZLE_FILTER_TAGS = [
+  'NONE',
+  'WALL_CLOSING_TIMER',
+  'MUST_HOLD_PHONE_STILL',
+  'TWO_PLAYERS_STAND_APART',
+  'INVERTED_SYMBOL_DIAL',
+  'DIRECT_AR_GAZE_ONLY',
+  'PHYSICAL_ROOM_SWAP',
+  'VERIFY_TRUE_AUDIO_SOURCE',
+  'BLIND_INPUT_LAST_DIGIT',
+  'MIC_SILENCE_REQUIRED',
+] as const;
+export type PuzzleFilterTag = (typeof PUZZLE_FILTER_TAGS)[number];
+
+export const PUZZLE_OUTPUT_TAGS = [
+  'THREE_SYMBOL_DIAL',
+  'AR_LOS_ALIGNMENT',
+  'AUDIO_MIMICRY_MIC',
+  'ROOM_THRESHOLD_SWAP',
+] as const;
+export type PuzzleOutputTag = (typeof PUZZLE_OUTPUT_TAGS)[number];
+
 export const MidRoundPreviewSchema = z
   .object({
     id: z.enum(['MID_01', 'MID_06', 'MID_08', 'MID_11', 'MID_12', 'MID_13']),
     name: z.string().min(1).max(64),
-    filter_tag: z.string().min(1).max(64),
+    filter_tag: z.enum(PUZZLE_FILTER_TAGS),
     scar_written: z.string().min(1).max(64),
     summary: z.string().min(1).max(240),
   })
@@ -124,9 +160,9 @@ export type MidRoundPreview = z.infer<typeof MidRoundPreviewSchema>;
 export const PublicPuzzleChainSchema = z
   .object({
     puzzle_id: z.string().min(1).max(96),
-    input_tags: z.array(z.string().min(1).max(64)).min(1).max(2),
-    filter_tags: z.array(z.string().min(1).max(64)).max(2),
-    output_tag: z.string().min(1).max(64),
+    input_tags: z.array(z.enum(PUZZLE_INPUT_TAGS)).min(1).max(2),
+    filter_tags: z.array(z.enum(PUZZLE_FILTER_TAGS)).max(2),
+    output_tag: z.enum(PUZZLE_OUTPUT_TAGS),
     fallback_2d_prompt: z.string().min(1).max(240),
     tags_compatible: z.literal(true),
   })

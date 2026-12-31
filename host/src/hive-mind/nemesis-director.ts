@@ -659,7 +659,19 @@ export class NemesisDirector {
 
       if (isStale()) return null;
 
-      const nextMechanicKey = monsterPatches.length > 0 ? mutationKey : null;
+      const mechanicSurvivesAudit =
+        monsterPatches.length > 0 &&
+        !(kidMode && isAdultCopy(mutationKey)) &&
+        !(hauntType === 'camazotz' && isAcousticCopy(mutationKey)) &&
+        monsterPatches.every((mp) => {
+          const surviving = mp.behavior_flags_enable.filter(
+            (f) =>
+              !(kidMode && (f === 'persist_headless' || f === 'throw_severed_head')) &&
+              !(hauntType === 'camazotz' && (f === 'whisper_bait' || f === 'mimic_door_close' || f === 'false_footstep_echo')),
+          );
+          return surviving.length > 0;
+        });
+      const nextMechanicKey = mechanicSurvivesAudit ? mutationKey : null;
       const compacted = applyRuleOfTwo(this.activeMechanics, this.compactedTraits, nextMechanicKey, kidMode);
       const effectiveTraits = compacted.compactedTraits
         .filter((t) => !(kidMode && isAdultCopy(t.label)))

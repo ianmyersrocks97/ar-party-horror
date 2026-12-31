@@ -5,43 +5,26 @@
  * and exhaustive Boolean uniqueness (same fail-closed pattern as investigation.ts).
  */
 import type { HauntType } from '../unified-haunt.js';
-import type { CompactedTrait, MidRoundPreview, PublicPuzzleChain } from './schema.js';
+import {
+  PUZZLE_FILTER_TAGS,
+  PUZZLE_INPUT_TAGS,
+  PUZZLE_OUTPUT_TAGS,
+  type CompactedTrait,
+  type MidRoundPreview,
+  type PublicPuzzleChain,
+  type PuzzleFilterTag,
+  type PuzzleInputTag,
+  type PuzzleOutputTag,
+} from './schema.js';
 
-export const PUZZLE_INPUT_TAGS = [
-  'UV_WALL_CRACK',
-  'AR_DOORFRAME_SILHOUETTE',
-  'SHADOW_ANGLE_MATCH',
-  'METRONOME_TICK_GAP',
-  'INVERTED_GLYPH_REFLECTION',
-  'AR_RED_THREAD_NODE',
-  'FROST_CONDENSATION_PATTERN',
-  'BURNED_PAGE_CIPHER',
-  'MIMIC_AUDIO_CUE',
-  'RESONANCE_CHIME_ORDER',
-] as const;
-export type PuzzleInputTag = (typeof PUZZLE_INPUT_TAGS)[number];
-
-export const PUZZLE_FILTER_TAGS = [
-  'NONE',
-  'WALL_CLOSING_TIMER',
-  'MUST_HOLD_PHONE_STILL',
-  'TWO_PLAYERS_STAND_APART',
-  'INVERTED_SYMBOL_DIAL',
-  'DIRECT_AR_GAZE_ONLY',
-  'PHYSICAL_ROOM_SWAP',
-  'VERIFY_TRUE_AUDIO_SOURCE',
-  'BLIND_INPUT_LAST_DIGIT',
-  'MIC_SILENCE_REQUIRED',
-] as const;
-export type PuzzleFilterTag = (typeof PUZZLE_FILTER_TAGS)[number];
-
-export const PUZZLE_OUTPUT_TAGS = [
-  'THREE_SYMBOL_DIAL',
-  'AR_LOS_ALIGNMENT',
-  'AUDIO_MIMICRY_MIC',
-  'ROOM_THRESHOLD_SWAP',
-] as const;
-export type PuzzleOutputTag = (typeof PUZZLE_OUTPUT_TAGS)[number];
+export {
+  PUZZLE_FILTER_TAGS,
+  PUZZLE_INPUT_TAGS,
+  PUZZLE_OUTPUT_TAGS,
+  type PuzzleFilterTag,
+  type PuzzleInputTag,
+  type PuzzleOutputTag,
+};
 
 const ACOUSTIC_INPUT_TAGS = new Set<string>(['MIMIC_AUDIO_CUE', 'RESONANCE_CHIME_ORDER']);
 const ACOUSTIC_FILTER_TAGS = new Set<string>(['VERIFY_TRUE_AUDIO_SOURCE', 'MIC_SILENCE_REQUIRED']);
