@@ -311,7 +311,13 @@ const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decapitat\w*|flesh|gore|blo
 const ACOUSTIC_COPY_RE = /(?:^|[^a-z])(amb_[a-z0-9_]*|whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*|breath\w*|stomp\w*|click\w*|whine\w*|echo\w*|listen\w*|loud|hear)/i;
 
 export function isAdultCopy(text: string): boolean {
-  return ADULT_COPY_RE.test(text);
+  return ADULT_COPY_RE.test(text.replace(/\banim_[a-z0-9_]+\b/gi, ''));
+}
+
+export function filterScarsForKidMode(scars: readonly PermanentScar[]): PermanentScar[] {
+  return scars.filter(
+    (s) => s.decal_type !== 'claw_marks_behind_player' && s.decal_type !== 'burned_silhouette_shadow',
+  );
 }
 
 export interface AuditOptions {
@@ -352,9 +358,7 @@ export function compileAndAuditPatch(
     }
   }
   if (options.kidMode && wall.permanent_scars.length > 0) {
-    const filteredScars = wall.permanent_scars.filter(
-      (s) => s.decal_type !== 'claw_marks_behind_player' && s.decal_type !== 'burned_silhouette_shadow',
-    );
+    const filteredScars = filterScarsForKidMode(wall.permanent_scars);
     if (filteredScars.length !== wall.permanent_scars.length) {
       warnings.push('Filtered violent scars in kid mode');
       wall.permanent_scars = filteredScars;
@@ -365,7 +369,7 @@ export function compileAndAuditPatch(
   wall.wetness_bonus = Math.round(clamp(wall.wetness_bonus, 0, 0.6) * 100) / 100;
   if (options.hauntType === 'camazotz') {
     wall.amb_id = 'amb_silence';
-  } else if (!ALLOWED_AMB_RE.test(wall.amb_id) || (options.kidMode && ADULT_COPY_RE.test(wall.amb_id))) {
+  } else if (!ALLOWED_AMB_RE.test(wall.amb_id) || (options.kidMode && isAdultCopy(wall.amb_id))) {
     warnings.push(`Invalid wall amb_id ${wall.amb_id}; reset to amb_house_settle_quiet`);
     wall.amb_id = 'amb_house_settle_quiet';
   }
@@ -418,7 +422,7 @@ export function compileAndAuditPatch(
   if (monsterPatches.length === 0) {
     fairness = null;
     grimoireHint = '';
-    if (options.kidMode && (ADULT_COPY_RE.test(mutationSummary) || rawPatch.monster_patches.length > 0)) {
+    if (options.kidMode && (isAdultCopy(mutationSummary) || rawPatch.monster_patches.length > 0)) {
       mutationSummary = 'The house shifts gently in Kid Mode.';
     }
   } else {
@@ -434,7 +438,7 @@ export function compileAndAuditPatch(
       }
     }
     if (monsterPatches.length > 0 && fairness) {
-      if (options.kidMode && ADULT_COPY_RE.test(fairness.discoverable_tell + ' ' + fairness.counter_play)) {
+      if (options.kidMode && isAdultCopy(fairness.discoverable_tell + ' ' + fairness.counter_play)) {
         fairness = { discoverable_tell: 'Amber eye glint', counter_play: 'Step back and shine your flashlight.' };
       }
       if (options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(fairness.discoverable_tell + ' ' + fairness.counter_play)) {
@@ -446,10 +450,10 @@ export function compileAndAuditPatch(
       }
     }
   }
-  if (options.kidMode && ADULT_COPY_RE.test(grimoireHint)) {
+  if (options.kidMode && isAdultCopy(grimoireHint)) {
     grimoireHint = 'Keep your light steady and watch the corners.';
   }
-  if (options.kidMode && ADULT_COPY_RE.test(mutationSummary)) {
+  if (options.kidMode && isAdultCopy(mutationSummary)) {
     mutationSummary = 'The house shifts gently in Kid Mode.';
   }
   if (options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(grimoireHint)) {

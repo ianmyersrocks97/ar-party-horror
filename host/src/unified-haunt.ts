@@ -2463,7 +2463,7 @@ export function registerUnifiedHaunt(
       placements: housePlacements,
       activeStyleId: activePatch?.wall_mutation.active_style_id ?? nemesisDirector.getActiveStyleId(Boolean(night.kid)),
       votedStyleId: votedStyleId ?? null,
-      scars: nemesisDirector.getScars(),
+      scars: nemesisDirector.getScars(Boolean(night.kid)),
       runRound: nemesisDirector.getRunRound(),
       activePatch,
     });
@@ -2475,7 +2475,7 @@ export function registerUnifiedHaunt(
       if (by === null) return;
     }
     if (!matchesRoomId(req, res)) return;
-    res.type('image/svg+xml').send(renderHouseSvg(housePlan, housePlacements, nemesisDirector.getScars()));
+    res.type('image/svg+xml').send(renderHouseSvg(housePlan, housePlacements, nemesisDirector.getScars(Boolean(night.kid))));
   });
 
   app.post('/api/rooms/:roomId/house/vote-style', (req: Request, res: Response) => {

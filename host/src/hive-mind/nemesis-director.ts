@@ -14,6 +14,7 @@ import {
 import {
   compileAndAuditPatch,
   evaluateBehavioralRules,
+  filterScarsForKidMode,
   isAdultCopy,
   masteryBand,
   MASTERY_NODES,
@@ -243,8 +244,8 @@ export class NemesisDirector {
     return this.activePatch;
   }
 
-  getScars(): readonly PermanentScar[] {
-    return this.scars;
+  getScars(kidMode = false): readonly PermanentScar[] {
+    return kidMode ? filterScarsForKidMode(this.scars) : this.scars;
   }
 
   getActiveStyleId(kidMode = false): string {
@@ -302,7 +303,7 @@ export class NemesisDirector {
   resetForNewHouse(): void {
     this.abortPending();
     this.runRound = 1;
-    this.runEpoch = 0;
+    this.runEpoch += 1;
     this.activeStyleId = 'FP_01_CLEAN_DRYWALL';
     this.activePatch = null;
     this.scars = [];
@@ -690,6 +691,7 @@ export class NemesisDirector {
       this.lastMemorySessionId = null;
       this.store.resetRunPreserveImprint(this.profileKey);
       this.runRound = 1;
+      this.runEpoch += 1;
       this.activeStyleId = 'FP_01_CLEAN_DRYWALL';
       this.activePatch = null;
       this.scars = [];
@@ -736,7 +738,7 @@ export class NemesisDirector {
       runRound: this.runRound,
       activeStyleId: activePatch?.wall_mutation.active_style_id ?? this.getActiveStyleId(kidMode),
       hauntIntensity: activePatch?.wall_mutation.haunt_intensity ?? (kidMode ? Math.min(0.35, baseIntensityForRound(this.runRound)) : baseIntensityForRound(this.runRound)),
-      scarCount: this.scars.length,
+      scarCount: this.getScars(kidMode).length,
       roomCount: plan.rooms.length,
       wallCount: plan.walls.length,
       portalCount: plan.portals.length,

@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { buildHouseFloorPlan } from '../dist/house-plan.js';
-import { compileAndAuditPatch, evaluateBehavioralRules, masteryBand, SLM_MUTATION_JSON_SCHEMA } from '../dist/hive-mind/schema.js';
+import { compileAndAuditPatch, evaluateBehavioralRules, isAdultCopy, masteryBand, SLM_MUTATION_JSON_SCHEMA } from '../dist/hive-mind/schema.js';
 import { HiveStore, cosineSimilarity } from '../dist/hive-mind/store.js';
 import { SlmRunner, deterministicEmbed } from '../dist/hive-mind/slm-runner.js';
 import { ARCHETYPES, NemesisDirector } from '../dist/hive-mind/nemesis-director.js';
@@ -929,12 +929,31 @@ test('consecutive haunts increment scar epoch so round 2 and 3 caps do not stall
     assert.ok(h2r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e2_r2_')));
     assert.ok(h2r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e2_r3_')));
     assert.ok(h2r3.wall_mutation.permanent_scars.length > h1Count);
+
+    // Defeat and house reset must keep incrementing runEpoch (never reuse epoch IDs).
+    director.recordRoundSurvival(false);
+    const afterDefeat = await director.runIntermissionPipeline({
+      roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
+    });
+    assert.ok(afterDefeat.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e3_r2_')));
+
+    director.resetForNewHouse();
+    const afterReset = await director.runIntermissionPipeline({
+      roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
+    });
+    assert.ok(afterReset.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e4_r2_')));
+    assert.equal(director.getScars(true).some((s) => s.decal_type === 'claw_marks_behind_player' || s.decal_type === 'burned_silhouette_shadow'), false);
   } finally {
     store.close();
   }
 });
 
-test('Kid Mode expands adult copy filter and strips violent permanent scars', () => {
+test('Kid Mode expands adult copy filter, ignores anim_* tokens, and strips violent scars on house endpoints', async (t) => {
+  assert.equal(isAdultCopy('anim_var_limb_reach'), false);
+  assert.equal(isAdultCopy('anim_neck_twitch_glow'), false);
+  assert.equal(isAdultCopy('amb_bleeding_seam'), true);
+  assert.equal(isAdultCopy('Drywall Hemorrhage'), true);
+
   const res = compileAndAuditPatch({
     round_target: 2,
     mutation_key: 'kid_filter_test',
@@ -972,6 +991,35 @@ test('Kid Mode expands adult copy filter and strips violent permanent scars', ()
   assert.doesNotMatch(res.patch.grimoire_hint, /bleed|undertaker|limb/i);
   assert.equal(res.patch.wall_mutation.amb_id, 'amb_house_settle_quiet');
   assert.deepEqual(res.patch.wall_mutation.permanent_scars.map((s) => s.scar_id), ['s_mold']);
+
+  const room = await openRoom(t, 'scarecrow', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'kid-scar-token',
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer kid-scar-token', 'Content-Type': 'application/json' };
+  const host = await room.join('Host');
+  const phones = [host];
+  await startRun(room, phones);
+  host.ws.send('42' + JSON.stringify(['hiveTelemetry', {
+    round_number: 1,
+    flashlight_on_ratio: 0.9,
+    final: true,
+  }]));
+  await walk(host, 'mouth');
+  await until(room, phones, () => host.last.haunt.phase === 'BREATHER_1', 'BREATHER_1', () => AWAY);
+  await host.wait('R2 patch', () => host.events.find((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2));
+
+  const adultHouse = await (await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers })).json();
+  assert.ok(adultHouse.scars.some((s) => s.decal_type === 'claw_marks_behind_player' || s.decal_type === 'burned_silhouette_shadow'));
+
+  await host.command('nightKid', { on: true }, (f) => f.night?.kid === true);
+  const kidHouse = await (await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers })).json();
+  assert.equal(kidHouse.scars.some((s) => s.decal_type === 'claw_marks_behind_player' || s.decal_type === 'burned_silhouette_shadow'), false);
+  const kidSvg = await (await fetch(`${base}/api/rooms/minotaur-room-a/house.svg`, { headers })).text();
+  assert.doesNotMatch(kidSvg, /claw_marks_behind_player|burned_silhouette_shadow/);
 });
 
 test('all ARCHETYPES and SLM enum amb_ids match the 13 phone-resolved clips', () => {
@@ -989,24 +1037,49 @@ test('all ARCHETYPES and SLM enum amb_ids match the 13 phone-resolved clips', ()
   }
 });
 
-test('skipBreather during slow SLM aborts model run and emits deterministic R2 patch', async (t) => {
-  let releaseTags;
-  let markTagsSeen;
-  const tagsSeen = new Promise((r) => { markTagsSeen = r; });
-  const tagsGate = new Promise((r) => { releaseTags = r; });
+test('skipBreather during slow SLM /api/chat aborts model run and emits one deterministic R2 patch', async (t) => {
+  let releaseChat;
+  let markChatSeen;
+  const chatSeen = new Promise((r) => { markChatSeen = r; });
+  const chatGate = new Promise((r) => { releaseChat = r; });
   const server = http.createServer((req, res) => {
-    if (req.url === '/api/tags') {
-      markTagsSeen();
-      void tagsGate.then(() => {
-        if (!res.writableEnded) {
-          res.writeHead(200, { 'content-type': 'application/json' });
-          res.end(JSON.stringify({ models: [] }));
-        }
-      });
-      return;
-    }
-    res.writeHead(404);
-    res.end();
+    req.resume();
+    req.on('end', () => {
+      if (req.url === '/api/tags') {
+        res.writeHead(200, { 'content-type': 'application/json' });
+        res.end(JSON.stringify({ models: [{ name: 'qwen3:1.7b' }] }));
+        return;
+      }
+      if (req.url === '/api/chat') {
+        markChatSeen();
+        void chatGate.then(() => {
+          if (!res.writableEnded) {
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({
+              message: {
+                content: JSON.stringify({
+                  mutation_summary: 'Late SLM response that must be dropped.',
+                  discoverable_tell: 'amber neck twitch',
+                  counter_play: 'hold beam on head',
+                  behavior_flags_enable: ['stalk_behind_gaze'],
+                  anim_var_posture_hunch: 0.9,
+                  anim_var_locomotion_sprint: 1.2,
+                  anim_var_neck_twitch_rate: 0.8,
+                  aggression_curve: 1.15,
+                  recovery_window_sec: 1.7,
+                  amb_id: 'amb_042',
+                  trigger_anchor: 'nearest_doorway',
+                  grimoire_hint: 'Watch the shadow.',
+                }),
+              },
+            }));
+          }
+        });
+        return;
+      }
+      res.writeHead(404);
+      res.end();
+    });
   });
   await new Promise((r) => server.listen(0, '127.0.0.1', r));
   const { port } = server.address();
@@ -1015,7 +1088,7 @@ test('skipBreather during slow SLM aborts model run and emits deterministic R2 p
   process.env.HAUNT_HIVE_OLLAMA_URL = `http://127.0.0.1:${port}`;
   process.env.HAUNT_HIVE_SKIP_GPU_PROBE = '1';
   t.after(async () => {
-    releaseTags();
+    releaseChat();
     if (prevOllama === undefined) delete process.env.HAUNT_HIVE_OLLAMA_URL;
     else process.env.HAUNT_HIVE_OLLAMA_URL = prevOllama;
     if (prevSkipGpu === undefined) delete process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
@@ -1032,17 +1105,29 @@ test('skipBreather during slow SLM aborts model run and emits deterministic R2 p
   const host = await room.join('Host');
   const phones = [host];
   await startRun(room, phones);
+  // Seed mastery >= 0.70 so the intermission genuinely enters the SLM /api/chat path.
+  host.ws.send('42' + JSON.stringify(['hiveTelemetry', {
+    round_number: 1,
+    rapid_camera_turn_away: 10,
+    anchor_doorway_crossings: 2,
+    head_severed_count: 1,
+    flashlight_on_ratio: 0.9,
+    final: true,
+  }]));
   await walk(host, 'mouth');
 
   const mark = host.events.length;
   await until(room, phones, () => host.last.haunt.phase === 'BREATHER_1', 'BREATHER_1', () => AWAY);
-  await tagsSeen;
+  await chatSeen;
 
   await host.command('skipBreather', {}, (f) => f.haunt.phase === 'R2');
-  releaseTags();
+  releaseChat();
 
   const patchEvt = await host.wait('deterministic R2 patch', () =>
     host.events.slice(mark).find((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2));
+  await new Promise((r) => setTimeout(r, 100));
+  const r2Patches = host.events.slice(mark).filter((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2);
+  assert.equal(r2Patches.length, 1, 'late SLM response must not emit a duplicate R2 patch');
   assert.equal(patchEvt.body.source, 'deterministic');
 });
 
