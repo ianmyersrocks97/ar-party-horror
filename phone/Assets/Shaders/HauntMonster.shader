@@ -7,6 +7,7 @@ Shader "Hidden/Haunt/Monster"
         _Skin ("Skin", 2D) = "grey" {}
         _Tint ("Tint", Color) = (1,1,1,1)
         _Eye ("Eye glow", Color) = (1,0.15,0.03,1)
+        _SkinDye ("Clean skin colour for KidMode", Color) = (0.85,0.78,0.68,1)
     }
     SubShader
     {
@@ -49,7 +50,9 @@ Shader "Hidden/Haunt/Monster"
             float _Veiled;   // 1: only visible through the warding lens
             float4 _Posture; // x: headSnap rad  y: crouch 0..1  z: cornerStiff 0..1  w: eyeShine boost
             HAUNT_WALL_VARS
+            float4 _SkinDye;   // rgb: a clean colour for the skin, used in KidMode (HauntStyle.cs)
             CBUFFER_END
+            float _HauntKidMode;   // 1 in KidMode (HauntStyle.cs)
 
             float _HauntLens;      // lens radius as a share of the screen's short side, set by RoomScares.cs
             float4 _HauntLensAt;   // xy: its centre as a share of the screen, bottom up
@@ -201,7 +204,15 @@ Shader "Hidden/Haunt/Monster"
                 float bh = i.os.y / _Height, bs = abs(i.os.x) / _Height;
                 half fed = saturate(1.0 - abs(bh - 0.74) * 5.0) * saturate(1.3 - bs * 6.0) + saturate(bs * 4.0 - 0.75);
                 half blood = saturate((0.16 + 0.30 * _Gore + 0.26 * fed * _Gore - stain) * 7.0) * saturate(_Gore * 1.5);
-                half3 albedo = base * _Tint.rgb * lerp(0.75, 1.25, i.c.g);
+                half3 tint = _Tint.rgb;
+                if (_HauntKidMode > 0.5)
+                {
+                    // KidMode: no blood, and a clean colour over the red stains that are painted into the skin photos.
+                    blood = 0.0;
+                    base = _SkinDye.rgb * saturate(0.45 + 0.75 * lum);
+                    tint = 1.0;
+                }
+                half3 albedo = base * tint * lerp(0.75, 1.25, i.c.g);
                 albedo = lerp(albedo, half3(0.34, 0.010, 0.006) * (0.35 + lum), blood * 0.92);
 
                 // The phone is the torch: light from beside the camera, a cold edge from behind, almost nothing else.

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using ARPartyHorror.Haunt.Bodycam;
 using UnityEngine;
 
 namespace ARPartyHorror.Haunt
@@ -116,6 +117,8 @@ namespace ARPartyHorror.Haunt
             .025f*Mathf.Sin((age+lampSeed)*.9f)*(1-slump));
         private GameObject contactShadow;
         private Material material, shadowMat;
+        private Material[] fuzz;   // the body first, then the loose fibres of a felt monster. Nearly always just the body
+        private float poseHeld;
         private MonsterSkeletonRig skeletonRig;
         private static Texture2D shadowTex;
         private float age, form, slump, headSnapRad, headSnapDecay, moveSpeed;
@@ -211,8 +214,11 @@ namespace ARPartyHorror.Haunt
         {
             Clear();
             if (key == null || !Looks.TryGetValue(key, out Look look)) return false;
-            var prefab = Resources.Load<GameObject>("Monsters/" + (Sculpts.TryGetValue(key, out string sculpt) ? sculpt : key));
-            Shader shader = Shader.Find(ShaderName);
+            if (!Sculpts.TryGetValue(key, out string sculpt)) sculpt = key;
+            var prefab = Resources.Load<GameObject>("Monsters/" + sculpt);
+            Shader shader = HauntStyle.MonsterShader();
+            if (shader == null) shader = Shader.Find(ShaderName);
+            Mesh proxy = HauntStyle.Proxy(sculpt);   // baked blocks or folded paper, on the same bones
             if (prefab == null || shader == null)
             {
                 Debug.LogWarning("[MonsterBody] missing sculpt or shader for " + key);
@@ -259,6 +265,7 @@ namespace ARPartyHorror.Haunt
                 // N10: Keep Unity's imported root-bone-space culling bounds and expand them rather than overwriting with mesh space.
                 Bounds cullBox = smr.localBounds;
                 cullBox.Expand(look.height * 0.65f);
+                if (proxy != null) smr.sharedMesh = proxy;   // after measuring: every look stands equally tall
                 smr.localBounds = cullBox;
             }
             foreach (var part in model.GetComponentsInChildren<MeshRenderer>())
@@ -273,6 +280,7 @@ namespace ARPartyHorror.Haunt
                     Bounds box = mf.sharedMesh.bounds;
                     sculptHeight = Mathf.Max(sculptHeight, box.max.y);
                     box.Expand(look.height * 0.5f); // the shader moves points past the mesh's own box
+                    if (proxy != null) mf.sharedMesh = proxy;
                     part.localBounds = box;
                 }
             }
@@ -290,6 +298,9 @@ namespace ARPartyHorror.Haunt
             hasLastModelPos = false;
             moveSpeed = 0f;
             LampParts = model.GetComponentsInChildren<Renderer>(true);
+            HauntStyle.Dress(material, key, look.skin, look.height, sculptHeight, proxy != null);
+            fuzz = HauntStyle.Fuzz(material);
+            if (fuzz.Length > 1) foreach (Renderer part in LampParts) part.sharedMaterials = fuzz;
             lampHeight = IsRigged ? 0 : sculptHeight;
             lampSeed = (GetInstanceID() & 1023) * (17f/1024f);
             BuildContactShadow(look.height);
@@ -433,7 +444,8 @@ namespace ARPartyHorror.Haunt
 
             if (IsRigged)
             {
-                skeletonRig.Apply(frozen ? 0 : dt, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad,
+                float pose = frozen ? 0f : HauntStyle.PoseStep(ref poseHeld, dt);   // stop motion: the limbs wait for the next step
+                if (frozen || pose > 0f) skeletonRig.Apply(pose, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad,
                     frozen ? null : StreamId, frozen ? null : Key, Reaction);
             }
             Apply();
@@ -449,6 +461,7 @@ namespace ARPartyHorror.Haunt
             float crouch = Posture == MonsterPosture.CrouchedPeek ? 1f : 0f;
             float stiff = Posture == MonsterPosture.FacingCorner || Posture == MonsterPosture.FrozenMidStride ? 1f : 0f;
             material.SetVector("_Posture", new Vector4(headSnapRad, crouch, stiff, EyeShine));
+            if (fuzz.Length > 1) HauntStyle.Follow(fuzz);
             UpdateShadowVisibility();
         }
 
@@ -512,15 +525,40 @@ namespace ARPartyHorror.Haunt
             ResetMotion();
             form = slump = 0f;
             if (model != null) Kill(model.gameObject);
-            if (material != null) Kill(material);
-            if (shadowMat != null) Kill(shadowMat);
+            KillMaterials();
             model = null;
             skeletonRig = null;
             contactShadow = null;
             material = null;
             shadowMat = null;
+            fuzz = null;
+            poseHeld = 0f;
             hasLastModelPos = false;
             moveSpeed = 0f;
+        }
+
+        private void KillMaterials()
+        {
+            if (material != null) Kill(material);
+            if (shadowMat != null) Kill(shadowMat);
+            for (int i = 1; fuzz != null && i < fuzz.Length; i++) Kill(fuzz[i]);
+        }
+
+        /// <summary>The look changed: every monster is built again where it stands, and forms up in its new look.</summary>
+        internal static void Restyle()
+        {
+            foreach (MonsterBody b in Active.ToArray())
+            {
+                if (b == null || b.model == null || b.embedded) continue;   // one that is halfway through a wall is gone in seconds
+                var (stream, wasVeiled, still, posture, stunned, alert) = (b.StreamId, b.veiled, b.Still, b.Posture, b.Stunned, b.Alert);
+                var (goal, stood, at, facing, age) = (b.goal, b.stood, b.model.position, b.model.rotation, b.age);
+                if (!b.Build(b.asked)) continue;
+                b.StreamId = stream; b.Veiled = wasVeiled; b.Still = still; b.Posture = posture; b.Stunned = stunned; b.Alert = alert;
+                b.goal = goal; b.stood = stood; b.age = age;
+                if (goal.HasValue) Standing.Add(b);
+                b.model.SetPositionAndRotation(at, facing);
+                b.Apply();
+            }
         }
 
         private static void Kill(UnityEngine.Object o)
@@ -528,6 +566,6 @@ namespace ARPartyHorror.Haunt
             if (Application.isPlaying) Destroy(o); else DestroyImmediate(o);
         }
 
-        private void OnDestroy() { if (material != null) Kill(material); if (shadowMat != null) Kill(shadowMat); }
+        private void OnDestroy() { KillMaterials(); }
     }
 }

@@ -1,4 +1,6 @@
 using System;
+using System.Collections.Generic;
+using ARPartyHorror.Haunt.Bodycam;
 using UnityEngine;
 using UnityEngine.EventSystems;
 using UnityEngine.UI;
@@ -33,6 +35,8 @@ namespace ARPartyHorror.Haunt
         float _nextBatteryAt;
         string _bannerKey = "";
         static Sprite _circle;
+        readonly List<Image> _plates = new List<Image>();   // behind the readings, only when a style has a panel colour
+        Color _ink = Color.white;
 
         public void Bind(MinotaurClient c) { Unbind(); client = c; Bindings(true); RefreshBanner(); }
 
@@ -46,10 +50,33 @@ namespace ARPartyHorror.Haunt
         {
             _startedAt = Time.realtimeSinceStartup;
             Bindings(true);
+            HauntStyle.Changed += Recolour;
+            Recolour();
+        }
+
+        void OnDisable() { Bindings(false); HauntStyle.Changed -= Recolour; }
+
+        /// <summary>The style's HUD skin. The safety controls keep their place, their words, their font and a solid plate.</summary>
+        void Recolour()
+        {
+            _ink = HauntStyle.Hud("text", Color.white);
+            Color plate = HauntStyle.Hud("panel", Color.clear);
+            foreach (Image p in _plates) p.color = plate;
+            _recText.color = _timecode.color = _ink;
+            Tint(_allStop, "danger", "onDanger", new Color(0.8f, 0.05f, 0.05f, 0.85f));
+            Tint(_resume, "accent", "onAccent", new Color(0.1f, 0.55f, 0.2f, 0.9f));
+            Tint(_leave, "panel", "text", new Color(.09f, .11f, .15f, .9f));
+            _nextBatteryAt = 0f;
             RefreshBanner();
         }
 
-        void OnDisable() { Bindings(false); }
+        static void Tint(Button b, string plate, string words, Color today)
+        {
+            Color c = HauntStyle.Hud(plate, today);
+            if (HauntStyle.Current != null) c.a = 1f;
+            b.targetGraphic.color = c;
+            b.GetComponentInChildren<Text>(true).color = HauntStyle.Hud(words, Color.white);
+        }
         void OnDestroy() { Unbind(); }
         void Unbind() { Bindings(false); }
 
@@ -112,6 +139,8 @@ namespace ARPartyHorror.Haunt
             bool on = ((int)(t * 2f) & 1) == 0 && !FormOpen;
             if (_recText.enabled == FormOpen) _recText.enabled = _mode.enabled = _battery.enabled = _timecode.enabled = !FormOpen;
             if (_recDot != null) _recDot.enabled = on;
+            foreach (Image p in _plates) p.enabled = !FormOpen;
+            _plates[1].enabled &= _mode.gameObject.activeSelf;
 
             int fps = Mathf.Max(1, timecodeFps);
             bool allowGlitch = GlitchActive && !FormOpen && (client == null || (!client.Stopped && !client.HostPaused));
@@ -123,7 +152,7 @@ namespace ARPartyHorror.Haunt
             {
                 string wantMode = allowGlitch && !string.IsNullOrEmpty(GlitchModeLabel) ? GlitchModeLabel : modeLabel;
                 if (_mode.text != wantMode) _mode.text = wantMode;
-                _mode.color = allowGlitch && !string.IsNullOrEmpty(GlitchModeLabel) ? new Color(1f, 0.35f, 0.3f) : new Color(0.8f, 1f, 0.85f);
+                _mode.color = allowGlitch && !string.IsNullOrEmpty(GlitchModeLabel) ? new Color(1f, 0.35f, 0.3f) : HauntStyle.Current != null ? _ink : new Color(0.8f, 1f, 0.85f);
             }
 
             bool fakeBatNow = allowGlitch && FakeZeroBattery;
@@ -141,7 +170,7 @@ namespace ARPartyHorror.Haunt
                     float b = SystemInfo.batteryLevel; // -1 when unsupported (editor)
                     string charge = SystemInfo.batteryStatus == BatteryStatus.Charging ? "+" : "";
                     _battery.text = b < 0f ? "BAT --" : "BAT " + Mathf.RoundToInt(b * 100f) + "%" + charge;
-                    _battery.color = (b >= 0f && b < 0.15f && charge.Length == 0) ? new Color(1f, 0.25f, 0.2f) : Color.white;
+                    _battery.color = (b >= 0f && b < 0.15f && charge.Length == 0) && HauntStyle.Current == null ? new Color(1f, 0.25f, 0.2f) : _ink;
                 }
             }
 
@@ -153,7 +182,7 @@ namespace ARPartyHorror.Haunt
             if (_banner == null || !_banner.gameObject.activeSelf) return;
             // slow breathing (0.5 Hz), never a strobe
             float a = 0.75f + 0.25f * Mathf.Sin(t * Mathf.PI);
-            var c = _bannerBg.color; c.a = 0.72f * a; _bannerBg.color = c;
+            if (HauntStyle.Current == null) { var c = _bannerBg.color; c.a = 0.72f * a; _bannerBg.color = c; }
 
             if (client.TrackingImmunityPending || client.TrackingImmune) RefreshBannerSub();
         }
@@ -196,7 +225,10 @@ namespace ARPartyHorror.Haunt
             if (visible)
             {
                 _banner.text = title;
-                bg.a = 0.72f; _bannerBg.color = bg;
+                bool stop = key == "stop", styled = HauntStyle.Current != null;
+                bg = HauntStyle.Hud(stop ? "danger" : "panel", bg);
+                bg.a = styled ? 1f : 0.72f; _bannerBg.color = bg;
+                _banner.color = _bannerSub.color = HauntStyle.Hud(stop ? "onDanger" : "text", Color.white);
                 RefreshBannerSub();
             }
             if (_resume != null) _resume.gameObject.SetActive(showResume);
@@ -249,6 +281,12 @@ namespace ARPartyHorror.Haunt
             safe.anchorMin = new Vector2(sa.xMin / Screen.width, sa.yMin / Screen.height);
             safe.anchorMax = new Vector2(sa.xMax / Screen.width, sa.yMax / Screen.height);
             safe.offsetMin = safe.offsetMax = Vector2.zero;
+
+            // plates behind the readings, clear without a style
+            Plate(safe, new Vector2(0, 1), new Vector2(28, -30), new Vector2(170, 54));
+            Plate(safe, new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(240, 54));
+            Plate(safe, new Vector2(1, 1), new Vector2(-28, -30), new Vector2(230, 54));
+            Plate(safe, new Vector2(0, 0), new Vector2(28, 38), new Vector2(300, 54));
 
             // top-left: REC dot + REC
             _recDot = NewImage("RecDot", safe, new Color(1f, 0.1f, 0.1f), CircleSprite());
@@ -322,6 +360,13 @@ namespace ARPartyHorror.Haunt
             rt.anchorMin = aMin; rt.anchorMax = aMax; rt.pivot = pivot;
             if (size == Vector2.zero) { rt.offsetMin = rt.offsetMax = Vector2.zero; }
             else { rt.anchoredPosition = pos; rt.sizeDelta = size; }
+        }
+
+        void Plate(Transform parent, Vector2 corner, Vector2 pos, Vector2 size)
+        {
+            Image p = NewImage("Plate", parent, Color.clear, null);
+            Place(p.rectTransform, corner, corner, corner, pos, size);
+            _plates.Add(p);
         }
 
         Text NewText(string name, Transform parent, string text, int size, TextAnchor anchor, Color color)

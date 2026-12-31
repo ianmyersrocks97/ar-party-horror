@@ -181,6 +181,7 @@ namespace ARPartyHorror.Haunt
         }
         void Play(MonsterBody body,string type,Vector3 point,Vector3 normal,float force,bool emit)
         {
+            if(HauntStyle.HitReaction!="gore_default") return;   // the style has its own hit effect
             if(Time.unscaledTime<nextImpact)return;
             nextImpact=Time.unscaledTime+.15f;
             if(!body && !emit) body=MonsterReactions.ImpactAt(point);

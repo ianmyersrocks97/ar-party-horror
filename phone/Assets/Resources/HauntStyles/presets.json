@@ -1,0 +1,1671 @@
+{
+  "schema": "../schema/haunt-style-manifest.schema.json",
+  "presets": [
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_storybook_knitted",
+      "displayName": "Storybook Knits",
+      "description": "A room washed in watercolour, full of hand-knitted monsters with sewn button eyes. A hit puffs out a cloud of loose yarn.",
+      "kidSafe": true,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "watercolor_storybook",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0.5,
+        "bodycam": {
+          "darknessStrength": 0.1,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0.15,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1.1,
+          "genreTint": "#FFF3E0",
+          "genreTintStrength": 0.2
+        },
+        "look": {
+          "cellPx": 1,
+          "levels": 5,
+          "edgeInk": 0.6,
+          "texture": 0.7
+        }
+      },
+      "monsterStyle": {
+        "engine": "knit_triplanar",
+        "eyeStyle": "button_stitch",
+        "eyeColor": "#1F2A44",
+        "eyeInflateM": 0.02,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "skinDye": {
+          "strength": 1,
+          "palette": ["#D98F86", "#E3B866", "#8FB58A", "#86AFC9", "#B59BC9", "#E8DCC4"]
+        },
+        "knit": {
+          "gaugeScale": 1,
+          "dampness": 0,
+          "exposedWire": false,
+          "bySkin": {
+            "fur": { "stitch": "stockinette", "gauge": 26, "loft": 1 },
+            "cloth": { "stitch": "stockinette", "gauge": 40, "loft": 0.35 },
+            "dead": { "stitch": "stockinette", "gauge": 36, "loft": 0.5 },
+            "slime": { "stitch": "ribbing", "gauge": 34, "loft": 0.3 },
+            "chitin": { "stitch": "ribbing", "gauge": 52, "loft": 0.2 },
+            "scales": { "stitch": "stockinette", "gauge": 56, "loft": 0.15 },
+            "stone": { "stitch": "cable", "gauge": 28, "loft": 0.55 },
+            "bandage": { "stitch": "ribbing", "gauge": 44, "loft": 0.35 },
+            "smoke": { "stitch": "stockinette", "gauge": 22, "loft": 1 },
+            "rust": { "stitch": "ribbing", "gauge": 46, "loft": 0.2 },
+            "flesh": { "stitch": "stockinette", "gauge": 44, "loft": 0.4 },
+            "char": { "stitch": "cable", "gauge": 30, "loft": 0.6 }
+          }
+        }
+      },
+      "propStyle": {
+        "engine": "knit_wrap",
+        "strength": 0.7
+      },
+      "hitReaction": "yarn_puff",
+      "hudTokens": {
+        "skinId": "tufte_print",
+        "panel": "#FFF8EA",
+        "panelOpacity": 0.94,
+        "text": "#33261D",
+        "accent": "#2F5D50",
+        "onAccent": "#FFFFFF",
+        "danger": "#A3211B",
+        "onDanger": "#FFFFFF",
+        "border": "#8A6F56",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 20,
+        "displayFont": "book_serif",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.55,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 13,
+        "roomCode": "FLD",
+        "layoutMode": "2.5D",
+        "trackA": "multi_gauge_knit",
+        "trackB": "tufte_print",
+        "morphEntity": "braided_cord"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_toybox_blocks",
+      "displayName": "Toybox Blocks",
+      "description": "A bright, clean toybox room with monsters built from chunky wooden blocks. A hit pops a few blocks loose and they tumble away.",
+      "kidSafe": true,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "cel_toybox",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0.35,
+        "bodycam": {
+          "darknessStrength": 0,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1.15,
+          "genreTint": "#FFFFFF",
+          "genreTintStrength": 0
+        },
+        "look": {
+          "cellPx": 1,
+          "levels": 5,
+          "edgeInk": 0.5,
+          "texture": 0
+        }
+      },
+      "monsterStyle": {
+        "engine": "toy_block",
+        "eyeStyle": "toy_peg",
+        "eyeColor": "#2B3A55",
+        "eyeInflateM": 0.025,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "toyBlock": {
+          "blockSizeM": 0.1,
+          "heightRatio": 1,
+          "chamferRatio": 0.12,
+          "pegStyle": "studless_chamfer",
+          "pegWidthRatio": 0,
+          "undersideTubes": false,
+          "finish": "painted_wood",
+          "palette": ["#E79AA6", "#F6DDB4", "#A9D1B2", "#9CC0DC", "#C8B1DC", "#EFE8D6", "#D29B76", "#7FA093"],
+          "maxBlocks": 800,
+          "debrisPieces": 18
+        }
+      },
+      "propStyle": {
+        "engine": "toy_block",
+        "strength": 0.6
+      },
+      "hitReaction": "block_pop",
+      "hudTokens": {
+        "skinId": "neobrutalism",
+        "panel": "#FFFDF7",
+        "panelOpacity": 1,
+        "text": "#1C1B22",
+        "accent": "#2B5C8A",
+        "onAccent": "#FFFFFF",
+        "danger": "#B3261E",
+        "onDanger": "#FFFFFF",
+        "border": "#1C1B22",
+        "borderWidthPx": 4,
+        "cornerRadiusPx": 16,
+        "displayFont": "rounded_toy",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.6,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 6,
+        "roomCode": "OPS",
+        "layoutMode": "2.5D",
+        "trackA": "toy_block_voxel",
+        "trackB": "neobrutalism",
+        "morphEntity": "snapping_block_swarm"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_papercraft_origami",
+      "displayName": "Papercraft Parade",
+      "description": "Folded-paper monsters and torn-paper props over the real room. A hit bursts into confetti.",
+      "kidSafe": true,
+      "rolloutPhase": 2,
+      "worldStyle": {
+        "engine": "torn_paper",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0.4,
+        "bodycam": {
+          "darknessStrength": 0.05,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0.1,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1.05,
+          "genreTint": "#FFF7E6",
+          "genreTintStrength": 0.15
+        },
+        "look": {
+          "cellPx": 1,
+          "levels": 5,
+          "edgeInk": 0,
+          "texture": 0.7
+        }
+      },
+      "monsterStyle": {
+        "engine": "origami_facet",
+        "eyeStyle": "painted_cartoon",
+        "eyeColor": "#3E7C59",
+        "eyeInflateM": 0.02,
+        "poseFps": 12,
+        "surfaceBoilHz": 0,
+        "origami": {
+          "facetSizeM": 0.1,
+          "fiberStrength": 0.4,
+          "palette": ["#FFF7D6", "#EDC47A", "#BF5B45", "#5A6478"]
+        }
+      },
+      "propStyle": {
+        "engine": "papercraft",
+        "strength": 0.8
+      },
+      "hitReaction": "paper_confetti",
+      "hudTokens": {
+        "skinId": "system_classic",
+        "panel": "#FBF6E8",
+        "panelOpacity": 0.95,
+        "text": "#24222B",
+        "accent": "#5A3E85",
+        "onAccent": "#FFFFFF",
+        "danger": "#A3211B",
+        "onDanger": "#FFFFFF",
+        "border": "#24222B",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 6,
+        "displayFont": "system_sans",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.55,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 4,
+        "roomCode": "BKP",
+        "layoutMode": "2D",
+        "trackA": "torn_paper",
+        "trackB": "system_classic",
+        "morphEntity": "origami_folder"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_stopmotion_felt_clay",
+      "displayName": "Clay & Felt Matinee",
+      "description": "The real room, crisp and bright, with thumb-printed clay and felt monsters whose limbs move like stop motion. A hit is a poof of sparkles.",
+      "kidSafe": true,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "real_room_clean",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0,
+        "bodycam": {
+          "darknessStrength": 0,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1,
+          "genreTint": "#FFFFFF",
+          "genreTintStrength": 0
+        }
+      },
+      "monsterStyle": {
+        "engine": "clay_felt",
+        "eyeStyle": "painted_cartoon",
+        "eyeColor": "#4A6FA5",
+        "eyeInflateM": 0.022,
+        "poseFps": 12,
+        "surfaceBoilHz": 2,
+        "skinDye": {
+          "strength": 1,
+          "palette": ["#E08A5B", "#6FA8A0", "#D9B44A", "#A98BC4", "#7FA5D6"]
+        },
+        "clayFelt": {
+          "feltShells": 4,
+          "shellHeightM": 0.012,
+          "thumbprintStrength": 0.6,
+          "wireSkin": 0
+        }
+      },
+      "propStyle": {
+        "engine": "clay",
+        "strength": 0.7
+      },
+      "hitReaction": "sparkle_poof",
+      "hudTokens": {
+        "skinId": "orbit_radial",
+        "panel": "#FFF4EC",
+        "panelOpacity": 1,
+        "text": "#2A2130",
+        "accent": "#6B3FA0",
+        "onAccent": "#FFFFFF",
+        "danger": "#A8201A",
+        "onDanger": "#FFFFFF",
+        "border": "#6B4A3A",
+        "borderWidthPx": 3,
+        "cornerRadiusPx": 32,
+        "displayFont": "rounded_toy",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.7,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 7,
+        "roomCode": "FAB",
+        "layoutMode": "3D",
+        "trackA": "stopmotion_miniature",
+        "trackB": "orbit_radial",
+        "morphEntity": "stepped_clay"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_ps1_bodycam",
+      "displayName": "Disc One",
+      "description": "Lost bodycam footage from a 1996 console: 15-bit colour, dithered dark and monsters whose edges never sit still.",
+      "kidSafe": false,
+      "rolloutPhase": 1,
+      "worldStyle": {
+        "engine": "ps1_bodycam",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 1,
+        "bodycam": {
+          "darknessStrength": 0.85,
+          "flashlightFlicker": 0.08,
+          "grainStrength": 0.02,
+          "vignetteStrength": 0.5,
+          "scanlineStrength": 0.04,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.8,
+          "genreTint": "#D6F2DC",
+          "genreTintStrength": 0.3
+        },
+        "look": {
+          "cellPx": 1,
+          "levels": 16,
+          "edgeInk": 0,
+          "texture": 0
+        },
+        "quantize": {
+          "colorBits": 5,
+          "ditherStrength": 1,
+          "pixelScale": 3
+        }
+      },
+      "monsterStyle": {
+        "engine": "ps1_retro",
+        "eyeStyle": "glow",
+        "eyeColor": "#FF2608",
+        "eyeInflateM": 0,
+        "poseFps": 15,
+        "surfaceBoilHz": 0,
+        "ps1": {
+          "snapWidth": 240,
+          "snapHeight": 534,
+          "texelsPerRepeat": 96,
+          "affineWarp": 0.6,
+          "ditherStrength": 0,
+          "ditherPixel": 3,
+          "colorBits": 5
+        }
+      },
+      "propStyle": {
+        "engine": "ps1_retro",
+        "strength": 1
+      },
+      "hitReaction": "pixel_shatter",
+      "hudTokens": {
+        "skinId": "nes_8bit",
+        "panel": "#101014",
+        "panelOpacity": 0.92,
+        "text": "#F4F4F0",
+        "accent": "#1E5B3A",
+        "onAccent": "#FFFFFF",
+        "danger": "#A11212",
+        "onDanger": "#FFFFFF",
+        "border": "#8C8C94",
+        "borderWidthPx": 4,
+        "cornerRadiusPx": 0,
+        "displayFont": "pixel_8bit",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.8,
+        "walkFloor": 0.24,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 5,
+        "roomCode": "ARC",
+        "layoutMode": "3D",
+        "trackA": "ps1_psx",
+        "trackB": "nes_8bit",
+        "morphEntity": "low_poly_glitch_blob"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_manga_crosshatch",
+      "displayName": "Ink Panel",
+      "description": "Your room as a horror manga page. The darker it gets, the more the pen crosses itself, and the thing in the corner is drawn by the same hand.",
+      "kidSafe": false,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "ink_crosshatch",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.8,
+        "bodycam": {
+          "darknessStrength": 0.7,
+          "flashlightFlicker": 0.05,
+          "grainStrength": 0,
+          "vignetteStrength": 0.4,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.05,
+          "genreTint": "#FFFFFF",
+          "genreTintStrength": 0
+        },
+        "look": {
+          "cellPx": 6,
+          "levels": 4,
+          "edgeInk": 0.9,
+          "texture": 0.6
+        }
+      },
+      "monsterStyle": {
+        "engine": "ink_crosshatch",
+        "eyeStyle": "glow",
+        "eyeColor": "#FF1A08",
+        "eyeInflateM": 0,
+        "poseFps": 12,
+        "surfaceBoilHz": 2,
+        "ink": {
+          "strokesPerMetre": 120,
+          "levels": 4,
+          "outlineM": 0.003,
+          "tone": 0,
+          "graphite": 0.5
+        }
+      },
+      "propStyle": {
+        "engine": "ink_crosshatch",
+        "strength": 0.9
+      },
+      "hitReaction": "ink_splash",
+      "hudTokens": {
+        "skinId": "tufte_print",
+        "panel": "#F7F5EF",
+        "panelOpacity": 0.95,
+        "text": "#141414",
+        "accent": "#141414",
+        "onAccent": "#FFFFFF",
+        "danger": "#9B1010",
+        "onDanger": "#FFFFFF",
+        "border": "#141414",
+        "borderWidthPx": 3,
+        "cornerRadiusPx": 0,
+        "displayFont": "typewriter",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.6,
+        "walkFloor": 0.3,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 11,
+        "roomCode": "FIN",
+        "layoutMode": "2D",
+        "trackA": "ink_crosshatch",
+        "trackB": "tufte_print",
+        "morphEntity": "graphite_dust"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_uncanny_knit_dark",
+      "displayName": "Nursery, Unlit",
+      "description": "Nothing about the dark room is stylised. That is what makes the damp, half-unravelled knitted thing in it so wrong.",
+      "kidSafe": false,
+      "rolloutPhase": 1,
+      "worldStyle": {
+        "engine": "bodycam_dark",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0,
+        "bodycam": {
+          "darknessStrength": 0.88,
+          "flashlightFlicker": 0.06,
+          "grainStrength": 0.036,
+          "vignetteStrength": 0.55,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.8,
+          "genreTint": "#D9FFE6",
+          "genreTintStrength": 0.25
+        }
+      },
+      "monsterStyle": {
+        "engine": "knit_triplanar",
+        "eyeStyle": "button_stitch",
+        "eyeColor": "#0D0B0A",
+        "eyeInflateM": 0.006,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "knit": {
+          "gaugeScale": 1.1,
+          "dampness": 1,
+          "exposedWire": true,
+          "bySkin": {
+            "fur": { "stitch": "stockinette", "gauge": 34, "loft": 0.8 },
+            "cloth": { "stitch": "stockinette", "gauge": 58, "loft": 0.2 },
+            "dead": { "stitch": "ribbing", "gauge": 48, "loft": 0.3 },
+            "slime": { "stitch": "ribbing", "gauge": 44, "loft": 0.15 },
+            "chitin": { "stitch": "ribbing", "gauge": 66, "loft": 0.1 },
+            "scales": { "stitch": "stockinette", "gauge": 72, "loft": 0.1 },
+            "stone": { "stitch": "cable", "gauge": 36, "loft": 0.4 },
+            "bandage": { "stitch": "ribbing", "gauge": 56, "loft": 0.2 },
+            "smoke": { "stitch": "stockinette", "gauge": 30, "loft": 0.9 },
+            "rust": { "stitch": "cable", "gauge": 42, "loft": 0.15 },
+            "flesh": { "stitch": "stockinette", "gauge": 60, "loft": 0.2 },
+            "char": { "stitch": "cable", "gauge": 38, "loft": 0.45 }
+          }
+        }
+      },
+      "propStyle": {
+        "engine": "haunt_default",
+        "strength": 0
+      },
+      "hitReaction": "wire_fray",
+      "hudTokens": {
+        "skinId": "haunt_rec",
+        "panel": "#0F1217",
+        "panelOpacity": 0.9,
+        "text": "#F2F5F3",
+        "accent": "#1F5F57",
+        "onAccent": "#FFFFFF",
+        "danger": "#A60D0D",
+        "onDanger": "#FFFFFF",
+        "border": "#5B6B66",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 8,
+        "displayFont": "typewriter",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.7,
+        "walkFloor": 0.22,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 13,
+        "roomCode": "FLD",
+        "layoutMode": "2.5D",
+        "trackA": "multi_gauge_knit",
+        "trackB": "dos_tui",
+        "morphEntity": "braided_cord"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_analog_ferro_ascii",
+      "displayName": "Dead Channel",
+      "description": "A dithered tube picture of your room. The monster is made of characters, and where it is hurt the characters melt into black magnetic oil.",
+      "kidSafe": false,
+      "rolloutPhase": 4,
+      "worldStyle": {
+        "engine": "bayer_crt",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.85,
+        "bodycam": {
+          "darknessStrength": 0.8,
+          "flashlightFlicker": 0.06,
+          "grainStrength": 0.03,
+          "vignetteStrength": 0.5,
+          "scanlineStrength": 0.12,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.35,
+          "genreTint": "#B8FFD0",
+          "genreTintStrength": 0.5
+        },
+        "look": {
+          "cellPx": 2,
+          "levels": 4,
+          "edgeInk": 0,
+          "texture": 0
+        },
+        "quantize": {
+          "colorBits": 5,
+          "ditherStrength": 1,
+          "pixelScale": 2
+        }
+      },
+      "monsterStyle": {
+        "engine": "ascii_ferrofluid",
+        "eyeStyle": "glow",
+        "eyeColor": "#8CFF26",
+        "eyeInflateM": 0.004,
+        "poseFps": 0,
+        "surfaceBoilHz": 1,
+        "asciiFerrofluid": {
+          "structuralMix": 0.7,
+          "cellWidthPx": 10,
+          "spikeHeightM": 0.04,
+          "inkLow": "#04120A",
+          "inkHigh": "#A8FFC4"
+        }
+      },
+      "propStyle": {
+        "engine": "ascii",
+        "strength": 0.6
+      },
+      "hitReaction": "glyph_scatter",
+      "hudTokens": {
+        "skinId": "dos_tui",
+        "panel": "#050A07",
+        "panelOpacity": 0.94,
+        "text": "#C9FFD9",
+        "accent": "#0F5A33",
+        "onAccent": "#FFFFFF",
+        "danger": "#8F0F0F",
+        "onDanger": "#FFFFFF",
+        "border": "#2E8B57",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 0,
+        "displayFont": "dos_bitmap",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.5,
+        "walkFloor": 0.26,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 3,
+        "roomCode": "SEC",
+        "layoutMode": "2.5D",
+        "trackA": "bayer_halftone",
+        "trackB": "dos_tui",
+        "morphEntity": "magnetic_ferrofluid"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_cel_ferrofluid",
+      "displayName": "Wet Ink",
+      "description": "Your room as a flat, hard-edged poster. The thing in it is painted by the same hand, until black magnetic oil stands up out of it in spikes.",
+      "kidSafe": false,
+      "rolloutPhase": 2,
+      "worldStyle": {
+        "engine": "cel_poster",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.85,
+        "bodycam": {
+          "darknessStrength": 0.72,
+          "flashlightFlicker": 0.05,
+          "grainStrength": 0,
+          "vignetteStrength": 0.35,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.9,
+          "genreTint": "#FFF1D6",
+          "genreTintStrength": 0.15
+        },
+        "look": {
+          "cellPx": 1,
+          "levels": 4,
+          "edgeInk": 0.9,
+          "texture": 0
+        }
+      },
+      "monsterStyle": {
+        "engine": "cel_ferrofluid",
+        "eyeStyle": "glow",
+        "eyeColor": "#FF2A10",
+        "eyeInflateM": 0.004,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "cel": {
+          "bands": 3,
+          "inkWidth": 0.26,
+          "ferroShare": 0.45,
+          "spikeHeightM": 0.06,
+          "spikesPerMetre": 14
+        }
+      },
+      "propStyle": {
+        "engine": "cel_matte",
+        "strength": 0.85
+      },
+      "hitReaction": "ferro_splat",
+      "hudTokens": {
+        "skinId": "neobrutalism",
+        "panel": "#FFFDF7",
+        "panelOpacity": 1,
+        "text": "#0F0F12",
+        "accent": "#1F3FA8",
+        "onAccent": "#FFFFFF",
+        "danger": "#A8160F",
+        "onDanger": "#FFFFFF",
+        "border": "#0F0F12",
+        "borderWidthPx": 4,
+        "cornerRadiusPx": 0,
+        "displayFont": "system_sans",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.6,
+        "walkFloor": 0.26,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 1,
+        "roomCode": "CRE",
+        "layoutMode": "2.5D",
+        "trackA": "cel_ink_outline",
+        "trackB": "neobrutalism",
+        "morphEntity": "magnetic_ferrofluid"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_crt_mercury",
+      "displayName": "Resonance",
+      "description": "The room glows on an old green tube. What moves in it is liquid metal, ringing like a struck bell.",
+      "kidSafe": false,
+      "rolloutPhase": 4,
+      "worldStyle": {
+        "engine": "crt_phosphor",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.7,
+        "bodycam": {
+          "darknessStrength": 0.78,
+          "flashlightFlicker": 0.05,
+          "grainStrength": 0.02,
+          "vignetteStrength": 0.5,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.7,
+          "genreTint": "#A6FFC2",
+          "genreTintStrength": 0.35
+        },
+        "look": {
+          "cellPx": 4,
+          "levels": 8,
+          "edgeInk": 0,
+          "texture": 0.6
+        }
+      },
+      "monsterStyle": {
+        "engine": "crt_mercury",
+        "eyeStyle": "glow",
+        "eyeColor": "#7CFFB0",
+        "eyeInflateM": 0.004,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "crtMercury": {
+          "flow": 0.8,
+          "rippleM": 0.012,
+          "phosphor": "#8CFFB4",
+          "phosphorStrength": 0.35,
+          "lineStrength": 0.18,
+          "linePitchPx": 5
+        }
+      },
+      "propStyle": {
+        "engine": "crt_glass",
+        "strength": 0.6
+      },
+      "hitReaction": "mercury_beads",
+      "hudTokens": {
+        "skinId": "orbit_radial",
+        "panel": "#07130D",
+        "panelOpacity": 0.94,
+        "text": "#D6FFE4",
+        "accent": "#14603C",
+        "onAccent": "#FFFFFF",
+        "danger": "#96100F",
+        "onDanger": "#FFFFFF",
+        "border": "#4FAF7C",
+        "borderWidthPx": 3,
+        "cornerRadiusPx": 40,
+        "displayFont": "system_sans",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.5,
+        "walkFloor": 0.26,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 2,
+        "roomCode": "AUD",
+        "layoutMode": "2.5D",
+        "trackA": "crt_phosphor",
+        "trackB": "orbit_radial",
+        "morphEntity": "oscilloscope_mercury"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_bayer_cipher",
+      "displayName": "Cipher Room",
+      "description": "Two inks and nothing between them. The monster is only printed dots, so you see it properly when it moves.",
+      "kidSafe": false,
+      "rolloutPhase": 2,
+      "worldStyle": {
+        "engine": "bayer_crt",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.75,
+        "bodycam": {
+          "darknessStrength": 0.72,
+          "flashlightFlicker": 0.04,
+          "grainStrength": 0,
+          "vignetteStrength": 0.4,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.4,
+          "genreTint": "#E6F2E8",
+          "genreTintStrength": 0.4
+        },
+        "look": {
+          "cellPx": 2,
+          "levels": 4,
+          "edgeInk": 0,
+          "texture": 0
+        },
+        "quantize": {
+          "colorBits": 5,
+          "ditherStrength": 1,
+          "pixelScale": 2
+        }
+      },
+      "monsterStyle": {
+        "engine": "bayer_halftone",
+        "eyeStyle": "glow",
+        "eyeColor": "#FF3A1A",
+        "eyeInflateM": 0.006,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "bayer": {
+          "dotPx": 3,
+          "inkLow": "#07100B",
+          "inkHigh": "#DDF5E2",
+          "hue": 0
+        }
+      },
+      "propStyle": {
+        "engine": "bayer_halftone",
+        "strength": 0.7
+      },
+      "hitReaction": "glyph_scatter",
+      "hudTokens": {
+        "skinId": "dos_tui",
+        "panel": "#0A0F0C",
+        "panelOpacity": 0.95,
+        "text": "#DDF5E2",
+        "accent": "#1C5236",
+        "onAccent": "#FFFFFF",
+        "danger": "#8F0F0F",
+        "onDanger": "#FFFFFF",
+        "border": "#6FA286",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 0,
+        "displayFont": "dos_bitmap",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.5,
+        "walkFloor": 0.28,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 3,
+        "roomCode": "SEC",
+        "layoutMode": "2D",
+        "trackA": "bayer_halftone",
+        "trackB": "dos_tui",
+        "morphEntity": "encrypted_ascii_swarm"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_broadcast_pixel",
+      "displayName": "Channel Eight, Live",
+      "description": "A studio feed that has lost most of its pixels. The monster has lost the same ones, and it is still on air.",
+      "kidSafe": false,
+      "rolloutPhase": 4,
+      "worldStyle": {
+        "engine": "depth_pixel_world",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.9,
+        "bodycam": {
+          "darknessStrength": 0.75,
+          "flashlightFlicker": 0.04,
+          "grainStrength": 0.01,
+          "vignetteStrength": 0.4,
+          "scanlineStrength": 0.03,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.9,
+          "genreTint": "#DCE6FF",
+          "genreTintStrength": 0.25
+        },
+        "look": {
+          "cellPx": 1,
+          "levels": 12,
+          "edgeInk": 0.8,
+          "texture": 0
+        },
+        "quantize": {
+          "colorBits": 5,
+          "ditherStrength": 0,
+          "pixelScale": 4
+        }
+      },
+      "monsterStyle": {
+        "engine": "depth_pixel",
+        "eyeStyle": "glow",
+        "eyeColor": "#FF3B2E",
+        "eyeInflateM": 0.004,
+        "poseFps": 15,
+        "surfaceBoilHz": 0,
+        "depthPixel": {
+          "blockM": 0.03,
+          "steps": 9,
+          "bevel": 0.6,
+          "fringe": 0.18
+        }
+      },
+      "propStyle": {
+        "engine": "depth_pixel",
+        "strength": 0.8
+      },
+      "hitReaction": "gel_burst",
+      "hudTokens": {
+        "skinId": "broadcast_tally",
+        "panel": "#0B0C10",
+        "panelOpacity": 0.96,
+        "text": "#F3F5FA",
+        "accent": "#1F4E9E",
+        "onAccent": "#FFFFFF",
+        "danger": "#B0120E",
+        "onDanger": "#FFFFFF",
+        "border": "#767C8C",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 4,
+        "displayFont": "system_sans",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.6,
+        "walkFloor": 0.26,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 8,
+        "roomCode": "VID",
+        "layoutMode": "2.5D",
+        "trackA": "depth_pixelization",
+        "trackB": "broadcast_tally",
+        "morphEntity": "chroma_key_gel"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_wireframe_matrix",
+      "displayName": "Stack Trace",
+      "description": "Faint characters drift over the real room. The monster is the debug view of something that should have been deleted.",
+      "kidSafe": false,
+      "rolloutPhase": 4,
+      "worldStyle": {
+        "engine": "ascii_matrix",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.45,
+        "bodycam": {
+          "darknessStrength": 0.78,
+          "flashlightFlicker": 0.04,
+          "grainStrength": 0.01,
+          "vignetteStrength": 0.45,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.6,
+          "genreTint": "#CFE8FF",
+          "genreTintStrength": 0.3
+        },
+        "look": {
+          "cellPx": 12,
+          "levels": 8,
+          "edgeInk": 0,
+          "texture": 0
+        }
+      },
+      "monsterStyle": {
+        "engine": "ascii_wireframe",
+        "eyeStyle": "glow",
+        "eyeColor": "#FFFFFF",
+        "eyeInflateM": 0.004,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "wireframe": {
+          "cellsPerMetre": 20,
+          "glyphHz": 0.7,
+          "inkLow": "#05080C",
+          "inkHigh": "#CFE8FF",
+          "hue": 0.15
+        }
+      },
+      "propStyle": {
+        "engine": "ascii",
+        "strength": 0.6
+      },
+      "hitReaction": "glyph_scatter",
+      "hudTokens": {
+        "skinId": "swiss_mono",
+        "panel": "#FFFFFF",
+        "panelOpacity": 0.97,
+        "text": "#111111",
+        "accent": "#111111",
+        "onAccent": "#FFFFFF",
+        "danger": "#B1140E",
+        "onDanger": "#FFFFFF",
+        "border": "#111111",
+        "borderWidthPx": 1,
+        "cornerRadiusPx": 0,
+        "displayFont": "system_mono",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.5,
+        "walkFloor": 0.26,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 9,
+        "roomCode": "DEV",
+        "layoutMode": "2D",
+        "trackA": "ascii",
+        "trackB": "swiss_mono",
+        "morphEntity": "cursor_wireframe"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_watercolor_meadow",
+      "displayName": "Paintbox Meadow",
+      "description": "The whole room is a fresh watercolour, and the monsters are still a little wet. A hit makes a flower of clean colour.",
+      "kidSafe": true,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "watercolor_storybook",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0.55,
+        "bodycam": {
+          "darknessStrength": 0.05,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0.1,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1.15,
+          "genreTint": "#F4FAFF",
+          "genreTintStrength": 0.15
+        },
+        "look": {
+          "cellPx": 2,
+          "levels": 5,
+          "edgeInk": 0.5,
+          "texture": 0.8
+        }
+      },
+      "monsterStyle": {
+        "engine": "watercolor_wash",
+        "eyeStyle": "painted_cartoon",
+        "eyeColor": "#3A6B8C",
+        "eyeInflateM": 0.02,
+        "poseFps": 12,
+        "surfaceBoilHz": 0,
+        "skinDye": {
+          "strength": 1,
+          "palette": ["#E58FA0", "#F0B860", "#7DB88A", "#74A9D8", "#A98BD0", "#5FB3B0"]
+        },
+        "watercolor": {
+          "washesPerMetre": 5,
+          "pooling": 0.7,
+          "granulation": 0.6,
+          "paper": 0.35
+        }
+      },
+      "propStyle": {
+        "engine": "watercolor",
+        "strength": 0.7
+      },
+      "hitReaction": "watercolor_bloom",
+      "hudTokens": {
+        "skinId": "tufte_print",
+        "panel": "#FFFEF8",
+        "panelOpacity": 0.96,
+        "text": "#2B2A33",
+        "accent": "#2C5A7D",
+        "onAccent": "#FFFFFF",
+        "danger": "#A3211B",
+        "onDanger": "#FFFFFF",
+        "border": "#7F8FA3",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 12,
+        "displayFont": "book_serif",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.6,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 10,
+        "roomCode": "DOC",
+        "layoutMode": "2D",
+        "trackA": "watercolor",
+        "trackB": "tufte_print",
+        "morphEntity": "bleeding_ink_wash"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_gouache_lore",
+      "displayName": "The Unfinished Portrait",
+      "description": "Thick dark paint covers the room in short strokes. One of the figures in the picture was not painted by anybody.",
+      "kidSafe": false,
+      "rolloutPhase": 4,
+      "worldStyle": {
+        "engine": "gouache_oil",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0.8,
+        "bodycam": {
+          "darknessStrength": 0.74,
+          "flashlightFlicker": 0.05,
+          "grainStrength": 0,
+          "vignetteStrength": 0.45,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1,
+          "genreTint": "#FFE2B8",
+          "genreTintStrength": 0.3
+        },
+        "look": {
+          "cellPx": 4,
+          "levels": 8,
+          "edgeInk": 0,
+          "texture": 0.6
+        }
+      },
+      "monsterStyle": {
+        "engine": "gouache_painterly",
+        "eyeStyle": "glow",
+        "eyeColor": "#FFB020",
+        "eyeInflateM": 0.004,
+        "poseFps": 12,
+        "surfaceBoilHz": 0,
+        "gouache": {
+          "dabsPerMetre": 13,
+          "reliefM": 0.008,
+          "hueShift": 0.35,
+          "satin": 0.5
+        }
+      },
+      "propStyle": {
+        "engine": "gouache",
+        "strength": 0.8
+      },
+      "hitReaction": "paint_dab",
+      "hudTokens": {
+        "skinId": "eink_parchment",
+        "panel": "#F3EAD6",
+        "panelOpacity": 0.96,
+        "text": "#2A2118",
+        "accent": "#5B3A1E",
+        "onAccent": "#FFFFFF",
+        "danger": "#8E1A12",
+        "onDanger": "#FFFFFF",
+        "border": "#7A6345",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 4,
+        "displayFont": "book_serif",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.7,
+        "walkFloor": 0.26,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 12,
+        "roomCode": "LOR",
+        "layoutMode": "2.5D",
+        "trackA": "gouache_oil",
+        "trackB": "eink_parchment",
+        "morphEntity": "living_paint_dab"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_comic_cel",
+      "displayName": "Saturday Comics",
+      "description": "A bright, clean room and monsters straight out of a comic, with a wobble of shiny jelly on them. A hit is a poof of sparkles.",
+      "kidSafe": true,
+      "rolloutPhase": 2,
+      "worldStyle": {
+        "engine": "toybox_clean",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0,
+        "bodycam": {
+          "darknessStrength": 0,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1.12,
+          "genreTint": "#FFFFFF",
+          "genreTintStrength": 0
+        }
+      },
+      "monsterStyle": {
+        "engine": "cel_ferrofluid",
+        "eyeStyle": "painted_cartoon",
+        "eyeColor": "#2D6A8E",
+        "eyeInflateM": 0.024,
+        "poseFps": 12,
+        "surfaceBoilHz": 0,
+        "skinDye": {
+          "strength": 1,
+          "palette": ["#F08A7A", "#F3C14F", "#79C08B", "#6FB1E0", "#B48BE0", "#F2A65A"]
+        },
+        "cel": {
+          "bands": 3,
+          "inkWidth": 0.24,
+          "ferroShare": 0.2,
+          "spikeHeightM": 0.02,
+          "spikesPerMetre": 9
+        }
+      },
+      "propStyle": {
+        "engine": "cel_matte",
+        "strength": 0.8
+      },
+      "hitReaction": "sparkle_poof",
+      "hudTokens": {
+        "skinId": "win98",
+        "panel": "#D4D0C8",
+        "panelOpacity": 1,
+        "text": "#141414",
+        "accent": "#0A246A",
+        "onAccent": "#FFFFFF",
+        "danger": "#A3160F",
+        "onDanger": "#FFFFFF",
+        "border": "#55524C",
+        "borderWidthPx": 3,
+        "cornerRadiusPx": 0,
+        "displayFont": "system_sans",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.65,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 1,
+        "roomCode": "CRE",
+        "layoutMode": "2.5D",
+        "trackA": "cel_ink_outline",
+        "trackB": "win98",
+        "morphEntity": "magnetic_ferrofluid"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "horror_workshop_wire",
+      "displayName": "The Animator's Shed",
+      "description": "The room is only a room. The clay thing on the bench moves twelve times a second, and its wire is showing.",
+      "kidSafe": false,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "stopmotion_clean",
+        "fallbackEngine": "bodycam_dark",
+        "stylizeStrength": 0,
+        "bodycam": {
+          "darknessStrength": 0.8,
+          "flashlightFlicker": 0.05,
+          "grainStrength": 0.02,
+          "vignetteStrength": 0.5,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 0.9,
+          "genreTint": "#FFE9CC",
+          "genreTintStrength": 0.3
+        }
+      },
+      "monsterStyle": {
+        "engine": "clay_felt",
+        "eyeStyle": "painted_cartoon",
+        "eyeColor": "#6B1D12",
+        "eyeInflateM": 0.01,
+        "poseFps": 12,
+        "surfaceBoilHz": 2,
+        "clayFelt": {
+          "feltShells": 3,
+          "shellHeightM": 0.01,
+          "thumbprintStrength": 0.8,
+          "wireSkin": 0.6
+        }
+      },
+      "propStyle": {
+        "engine": "clay",
+        "strength": 0.8
+      },
+      "hitReaction": "wire_fray",
+      "hudTokens": {
+        "skinId": "blueprint_tech",
+        "panel": "#0C2A4D",
+        "panelOpacity": 0.96,
+        "text": "#EAF3FF",
+        "accent": "#DCEBFF",
+        "onAccent": "#0C2A4D",
+        "danger": "#A81510",
+        "onDanger": "#FFFFFF",
+        "border": "#8FB4DC",
+        "borderWidthPx": 1,
+        "cornerRadiusPx": 0,
+        "displayFont": "system_mono",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0.7,
+        "walkFloor": 0.24,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 7,
+        "roomCode": "FAB",
+        "layoutMode": "3D",
+        "trackA": "stopmotion_miniature",
+        "trackB": "blueprint_tech",
+        "morphEntity": "stepped_clay"
+      }
+    },
+    {
+      "manifestVersion": "1.0.0",
+      "presetId": "kid_fieldtrip_knit",
+      "displayName": "Field Trip",
+      "description": "The room has the soft grain of a knitted map, and big woolly monsters are out exploring it. Buttons and signs are extra large and clear.",
+      "kidSafe": true,
+      "rolloutPhase": 3,
+      "worldStyle": {
+        "engine": "knit_tactile",
+        "fallbackEngine": "real_room_clean",
+        "stylizeStrength": 0.4,
+        "bodycam": {
+          "darknessStrength": 0,
+          "flashlightFlicker": 0,
+          "grainStrength": 0,
+          "vignetteStrength": 0,
+          "scanlineStrength": 0,
+          "macroblockStrength": 0,
+          "trackingBandStrength": 0,
+          "saturation": 1.08,
+          "genreTint": "#FFF8EC",
+          "genreTintStrength": 0.1
+        },
+        "look": {
+          "cellPx": 10,
+          "levels": 8,
+          "edgeInk": 0,
+          "texture": 0.7
+        }
+      },
+      "monsterStyle": {
+        "engine": "knit_triplanar",
+        "eyeStyle": "button_stitch",
+        "eyeColor": "#26324F",
+        "eyeInflateM": 0.02,
+        "poseFps": 0,
+        "surfaceBoilHz": 0,
+        "skinDye": {
+          "strength": 1,
+          "palette": ["#E39A4E", "#7FB069", "#5E9FC2", "#D97C82", "#9A86C6", "#D9C36A"]
+        },
+        "knit": {
+          "gaugeScale": 1,
+          "dampness": 0,
+          "exposedWire": false,
+          "bySkin": {
+            "fur": { "stitch": "stockinette", "gauge": 26, "loft": 1 },
+            "cloth": { "stitch": "stockinette", "gauge": 40, "loft": 0.35 },
+            "dead": { "stitch": "stockinette", "gauge": 36, "loft": 0.5 },
+            "slime": { "stitch": "ribbing", "gauge": 34, "loft": 0.3 },
+            "chitin": { "stitch": "ribbing", "gauge": 52, "loft": 0.2 },
+            "scales": { "stitch": "stockinette", "gauge": 56, "loft": 0.15 },
+            "stone": { "stitch": "cable", "gauge": 28, "loft": 0.55 },
+            "bandage": { "stitch": "ribbing", "gauge": 44, "loft": 0.35 },
+            "smoke": { "stitch": "stockinette", "gauge": 22, "loft": 1 },
+            "rust": { "stitch": "ribbing", "gauge": 46, "loft": 0.2 },
+            "flesh": { "stitch": "stockinette", "gauge": 44, "loft": 0.4 },
+            "char": { "stitch": "cable", "gauge": 30, "loft": 0.6 }
+          }
+        }
+      },
+      "propStyle": {
+        "engine": "knit_wrap",
+        "strength": 0.7
+      },
+      "hitReaction": "yarn_puff",
+      "hudTokens": {
+        "skinId": "highvis_industrial",
+        "panel": "#FFD400",
+        "panelOpacity": 1,
+        "text": "#111111",
+        "accent": "#1A1A1A",
+        "onAccent": "#FFD400",
+        "danger": "#A3140D",
+        "onDanger": "#FFFFFF",
+        "border": "#111111",
+        "borderWidthPx": 6,
+        "cornerRadiusPx": 10,
+        "displayFont": "system_sans",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      "safetyGuardrails": {
+        "goreScale": 0,
+        "walkFloor": 0.6,
+        "maxFlickerHz": 3,
+        "allowDepthOfField": false,
+        "allowMotionBlur": false,
+        "allowCameraShake": false,
+        "protectCameraFeed": true,
+        "freezeOnAllStop": true
+      },
+      "pantheonBridge": {
+        "room": 13,
+        "roomCode": "FLD",
+        "layoutMode": "2D",
+        "trackA": "multi_gauge_knit",
+        "trackB": "highvis_industrial",
+        "morphEntity": "braided_cord"
+      }
+    }
+  ],
+  "recipes": {
+    "note": "Engines that no preset leads with, so that every choice in the schema can be picked by name at run time.",
+    "monsterStyle": [
+      {
+        "engine": "haunt_default",
+        "eyeStyle": "glow",
+        "eyeColor": "#FF2608",
+        "eyeInflateM": 0,
+        "poseFps": 0,
+        "surfaceBoilHz": 0
+      }
+    ],
+    "hudTokens": [
+      {
+        "skinId": "aero_ledger",
+        "panel": "#F4F9FF",
+        "panelOpacity": 0.97,
+        "text": "#14202E",
+        "accent": "#1B4F8A",
+        "onAccent": "#FFFFFF",
+        "danger": "#A3160F",
+        "onDanger": "#FFFFFF",
+        "border": "#6D8FB3",
+        "borderWidthPx": 2,
+        "cornerRadiusPx": 10,
+        "displayFont": "system_sans",
+        "criticalFont": "system_mono",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      {
+        "skinId": "winxp",
+        "panel": "#ECE9D8",
+        "panelOpacity": 1,
+        "text": "#141414",
+        "accent": "#0A3D9C",
+        "onAccent": "#FFFFFF",
+        "danger": "#A81A10",
+        "onDanger": "#FFFFFF",
+        "border": "#0A3D9C",
+        "borderWidthPx": 3,
+        "cornerRadiusPx": 8,
+        "displayFont": "system_sans",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      },
+      {
+        "skinId": "win7",
+        "panel": "#EFF5FB",
+        "panelOpacity": 0.98,
+        "text": "#16202B",
+        "accent": "#1D4E7E",
+        "onAccent": "#FFFFFF",
+        "danger": "#A3160F",
+        "onDanger": "#FFFFFF",
+        "border": "#7A97B5",
+        "borderWidthPx": 1,
+        "cornerRadiusPx": 6,
+        "displayFont": "system_sans",
+        "criticalFont": "system_sans",
+        "criticalPlateOpacity": 1,
+        "minContrastRatio": 4.5
+      }
+    ]
+  }
+}

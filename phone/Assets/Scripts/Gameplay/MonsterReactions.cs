@@ -1,4 +1,5 @@
 using System;
+using ARPartyHorror.Haunt.Bodycam;
 using Newtonsoft.Json.Linq;
 using UnityEngine;
 
@@ -110,7 +111,15 @@ namespace ARPartyHorror.Haunt
             return closest;
         }
 
-        public static void Snapshot(JObject before, JObject now)
+        /// <summary>The style's own hit effect. what is HiveGoreBridge.Transition: "splatter" for a hit, "gib" when it is beaten.</summary>
+        internal static void Burst(MonsterBody body, string what, Vector3 eye)
+        {
+            if (what == null) return;
+            Vector3 feet = body.SculptPosition;
+            StyleDebris.Pop(feet + Vector3.up * (body.Height * .53f), feet.y, eye - feet, body.Height, what == "gib");
+        }
+
+        public static void Snapshot(JObject before, JObject now, Vector3? eye = null)
         {
             if (MonsterBody.Paused || now == null) return;
             var attacks = now["attacks"] as JArray;
@@ -122,6 +131,9 @@ namespace ARPartyHorror.Haunt
                 if (Health(current) < Health(old) ||
                     (Number(current?["stunnedMs"]) > 0 && (Number(old?["stunnedMs"]) ?? 0) <= 0 && old != null))
                     body.Flinch();
+                // Enemies burst in HauntMonsters, before a beaten one is hidden. A boss has no slot there, and no id in some rites.
+                if (body.StreamId == "boss" && eye.HasValue && Health(current) < Health(old))
+                    Burst(body, Health(current) <= 0 ? "gib" : "splatter", eye.Value);
 
                 float remaining = float.PositiveInfinity;
                 if (attacks != null)

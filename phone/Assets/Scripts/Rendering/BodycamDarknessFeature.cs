@@ -91,7 +91,7 @@ namespace ARPartyHorror.Haunt.Bodycam
 #if HAUNT_URP_14
             RTHandle _tmp;
 #endif
-            float _lastTickTime = -1f;
+            float _lastTickTime = -1f, _clock;
 
             public BodycamPass(Material mat)
             {
@@ -181,13 +181,14 @@ namespace ARPartyHorror.Haunt.Bodycam
                 // Advance the pulse/dropout decay once per rendered frame (not once per camera).
                 float now = Time.unscaledTime;
                 if (_lastTickTime >= 0f && now > _lastTickTime) BodycamDarknessSettings.Tick(now - _lastTickTime);
+                if (_lastTickTime >= 0f && now > _lastTickTime && !HauntStyle.Paused) _clock = (_clock + now - _lastTickTime) % 1000f; // ALL-STOP stops the grain too
                 _lastTickTime = now;
 
                 bool fxOn = BodycamDarknessSettings.GrainAndDistortionEnabled;
                 var tint = BodycamDarknessSettings.GenreTint;
 
                 _mat.SetVector(P0, new Vector4(
-                    now % 1000f,
+                    _clock,
                     Mathf.Clamp01(BodycamDarknessSettings.DarknessStrength),
                     Mathf.Max(0f, BodycamDarknessSettings.FlashlightIntensity),
                     fxOn ? BodycamDarknessSettings.EffectiveGrainStrength : 0f));
@@ -224,7 +225,7 @@ namespace ARPartyHorror.Haunt.Bodycam
                 // so the graph need not opt out of culling or change global shader state.
                 _mat.SetTexture(EnvDepthId, hasDepth ? depthTex : Texture2D.blackTexture);
                 _mat.SetMatrix(DisplayMatrixId, hasDepth ? BodycamDarknessSettings.DisplayMatrix : Matrix4x4.identity);
-                _mat.SetVector(DepthOnId, new Vector4(hasDepth ? 1f : 0f, BodycamDarknessSettings.KidMode ? 0.40f : 0.22f, 0f, 0f));
+                _mat.SetVector(DepthOnId, new Vector4(hasDepth ? 1f : 0f, Mathf.Max(BodycamDarknessSettings.KidMode ? 0.40f : 0.22f, HauntStyle.WalkFloor), 0f, 0f));
                 _mat.SetVector(P7, new Vector4(
                     hasDepth ? 1f : 0f,
                     BodycamDarknessSettings.KidMode ? BodycamDarknessSettings.DepthFogDensity * 0.45f : BodycamDarknessSettings.DepthFogDensity,

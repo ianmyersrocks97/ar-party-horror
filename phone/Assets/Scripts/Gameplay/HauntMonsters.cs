@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using ARPartyHorror.Spatial;
 using Newtonsoft.Json.Linq;
+using ARPartyHorror.Haunt.Bodycam;
 using UnityEngine;
 
 namespace ARPartyHorror.Haunt
@@ -132,6 +133,7 @@ namespace ARPartyHorror.Haunt
                 gore=new HiveGoreBridge(client);
                 client.ActionSent += NoticeAction;
             }
+            HauntStyle.Changed += MonsterBody.Restyle;
         }
 
         private void NoticeAction(string type, string target)
@@ -144,6 +146,8 @@ namespace ARPartyHorror.Haunt
         private void OnDisable()
         {
             if (client) client.ActionSent -= NoticeAction;
+            HauntStyle.Changed -= MonsterBody.Restyle;
+            StyleDebris.Clear();
             gore?.Dispose();
             gore=null;
             readFrom=null;
@@ -157,6 +161,8 @@ namespace ARPartyHorror.Haunt
             MinotaurView view = client != null ? client.View : null;
             var prior=readFrom as MinotaurView;
             MonsterBody.Paused = client != null && (client.Stopped || client.HostPaused);
+            HauntStyle.LowPower = tracker != null && tracker.DirectorTier < 2;
+            HauntStyle.Tick(Time.unscaledDeltaTime, MonsterBody.Paused);
             if (!ReferenceEquals(readFrom, view))
             {
                 readFrom = view;
@@ -184,6 +190,12 @@ namespace ARPartyHorror.Haunt
                     if(hit!=null) gore.Hit(s.body,hit);
                 }
             }
+            // A styled hit needs only the health the host confirmed, not a gore window. Before a beaten monster is hidden.
+            if (show && prior != null && view != null && !ReferenceEquals(prior, view) && prior.joinGeneration == view.joinGeneration &&
+                prior.raw?["haunt"]?["enemies"] is JArray hadHealth && view.raw?["haunt"]?["enemies"] is JArray hasHealth)
+                foreach (Slot s in slots)
+                    if (s.id != null && s.body && s.owner.activeSelf)
+                        MonsterReactions.Burst(s.body, HiveGoreBridge.Transition(FindEnemy(hadHealth, s.id), FindEnemy(hasHealth, s.id)), camera.transform.position);
             foreach (Slot slot in slots)
                 if (!show || !Seen(slot.id)) { Hide(slot); slot.id = null; }
             if (!show) { HideProps(); boxes.Hide(); PlaySpace.Hide(); return; }
@@ -217,7 +229,7 @@ namespace ARPartyHorror.Haunt
             {
                 var priorHaunt = prior != null && prior.joinGeneration == view.joinGeneration && prior.phase == view.phase
                     ? prior.raw?["haunt"] as JObject : null;
-                MonsterReactions.Snapshot(priorHaunt, view.raw?["haunt"] as JObject);
+                MonsterReactions.Snapshot(priorHaunt, view.raw?["haunt"] as JObject, camera.transform.position);
             }
         }
 

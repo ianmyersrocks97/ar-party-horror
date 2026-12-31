@@ -45,6 +45,8 @@ Shader "Hidden/Haunt/BodycamDarkness"
             float _HauntShadowOn;
             float4 _HauntRelight, _HauntBulbPosition; // active, settled, proxy-only, reserved
 
+            #include "HauntWorldRestyle.hlsl"
+
             float ShadowMatte(float3 world)
             {
                 if (_HauntShadowOn < .5) return 1;
@@ -100,9 +102,9 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     float barrelScale = 1.0 + barrelK * (r2 - 0.35);
                     sampleUV = saturate(0.5 + fromCenter * barrelScale);
 
-                    // macroblocks: a few 16px blocks re-sample from their centre ("stuck" block), ~8 Hz re-roll.
+                    // macroblocks: a few 16px blocks re-sample from their centre ("stuck" block), 3 Hz re-roll.
                     float2 block = floor(res * sampleUV / 16.0);
-                    float blockRoll = Hash13(float3(block, floor(t * 8.0)));
+                    float blockRoll = Hash13(float3(block, floor(t * 3.0)));
                     float blockHit = step(1.0 - _HP1.w * 0.02, blockRoll);
                     float2 blockCenter = (block + 0.5) * 16.0 / res;
                     sampleUV = lerp(sampleUV, blockCenter, blockHit);
@@ -113,7 +115,7 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     float bandActive = step(0.45, Hash12(float2(slot, 3.7))) * step(inSlot, 0.4);
                     float bandY = frac(Hash12(float2(slot, 9.1)) + inSlot * 0.8);
                     bandMask = bandActive * (1.0 - smoothstep(0.0, 0.035, abs(uv.y - bandY))) * _HP3.y;
-                    sampleUV.x = saturate(sampleUV.x + bandMask * (Hash12(float2(floor(uv.y * 90.0), floor(t * 30.0))) - 0.5) * 0.06);
+                    sampleUV.x = saturate(sampleUV.x + bandMask * (Hash12(float2(floor(uv.y * 90.0), floor(t * 3.0))) - 0.5) * 0.06);
                 }
 
                 // ---- chromatic aberration + subtle horizontal chroma bleed (<= 3 fetches; 1 when fx off) -
@@ -259,6 +261,9 @@ Shader "Hidden/Haunt/BodycamDarkness"
 
                 // ---- black lift last so grain lives above true black -----------------------------------------
                 col = col * (1.0 - _HP4.x) + _HP4.x;
+
+                // ---- the chosen style. It ends by holding the walking floor (Scripts/Rendering/Core/HauntStyle.cs) -------
+                col = HauntWorldRestyle(saturate(col), sampleUV, input.texcoord, 1.0 - _HP4.w);
 
                 return float4(saturate(col), 1.0);
             }

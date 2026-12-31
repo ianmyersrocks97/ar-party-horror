@@ -78,7 +78,8 @@ namespace ARPartyHorror.Editor
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntRoomSurface.shader", ARPartyHorror.Haunt.RoomHauntEffects.SurfaceShader);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntSpirit.shader", ARPartyHorror.Haunt.RoomHauntEffects.SpiritShader);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntLens.shader", ARPartyHorror.Haunt.RoomScares.LensShader);
-            EnsureAlwaysIncludedShader("Assets/Shaders/HauntMonster.shader", ARPartyHorror.Haunt.MonsterBody.ShaderName);
+            foreach (string name in new System.Collections.Generic.HashSet<string>(ARPartyHorror.Haunt.Bodycam.HauntStyle.MonsterShaders.Values) { ARPartyHorror.Haunt.Bodycam.StyleDebris.ShaderName })
+                EnsureAlwaysIncludedShader("Assets/Shaders/Haunt" + name.Substring("Hidden/Haunt/".Length) + ".shader", name);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntThing.shader", ARPartyHorror.Haunt.Things.ShaderName);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntCabinet.shader", ARPartyHorror.Haunt.WallCabinet.ShaderName);
             EnsureAlwaysIncludedShader("Assets/Shaders/HauntBadge.shader", ARPartyHorror.Haunt.BadgeStage.ShaderName);
