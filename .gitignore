@@ -49,3 +49,14 @@ npm-debug.log*
 
 __pycache__/
 *.pyc
+
+# Local builds, runtime DB, and 3D reconstruction caches
+/builds/
+/data/
+/gameplay-dev/**/scene.glb
+/gameplay-dev/**/scene.ply
+/gameplay-dev/**/native-unlit.glb
+/gameplay-dev/**/upstream-mesh.glb
+/gameplay-dev/**/data/media/
+/gameplay-dev/**/browser-temp/
+/gameplay-dev/content-round2-orchestration-20261118/grok-adapter-analysis-observed.json
