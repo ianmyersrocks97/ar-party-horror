@@ -17,7 +17,7 @@ namespace ARPartyHorror.Haunt
     {
         /// <summary>The player's body and an arm's length count as floor too.</summary>
         public const float Reach = 0.4f, EyeHeight = 1.4f, StepMeters = 0.25f;
-        public const int MostSteps = 256;   // what the PC takes: about 16 square metres, every quarter metre of them
+        public const int MostSteps = 1024;   // whole-house scan budget (up to ~64 m^2 across rooms)
 
         private readonly List<Vector2> path = new List<Vector2>();
         /// <summary>Where the player's body really was, in the room's own frame. The PC puts its places on these.</summary>
@@ -90,9 +90,250 @@ namespace ARPartyHorror.Haunt
             return space;
         }
 
-        private static float Cut(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -25f, 25f);
+        private static float Cut(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -40f, 40f);
 
         public Vector3 OnFloor(Vector2 p) => ArFromRoom.MultiplyPoint3x4(new Vector3(p.x, 0.02f, p.y));
+    }
+
+    /// <summary>
+    /// Accumulates walls, floors, openings, and furniture per RoomZones zone during multi-room walking
+    /// so earlier rooms survive RoomMemory's 10-second plane forget window.
+    /// </summary>
+    public sealed class HouseScanAccumulator
+    {
+        private struct SavedWall { public int roomId; public Vector3 a, b, inward; }
+        private struct SavedOpening { public string kind; public Vector3 centre; public float width, height; }
+        private struct SavedPoly { public int roomId; public Vector3[] pts; public bool isTable; public float topY; }
+
+        private readonly List<SavedWall> walls = new List<SavedWall>();
+        private readonly List<SavedOpening> openings = new List<SavedOpening>();
+        private readonly List<SavedPoly> polys = new List<SavedPoly>();
+        private readonly HashSet<int> seenRooms = new HashSet<int>();
+        private float ceiling = 2.6f;
+
+        public void Reset()
+        {
+            walls.Clear();
+            openings.Clear();
+            polys.Clear();
+            seenRooms.Clear();
+            ceiling = 2.6f;
+        }
+
+        public void Observe(RoomScan seen, int roomId)
+        {
+            if (seen == null) return;
+            seenRooms.Add(roomId);
+            if (seen.ceiling > 1.8f && seen.ceiling <= 5.0f) ceiling = seen.ceiling;
+
+            for (int i = 0; i < seen.walls.Count && walls.Count < 256; i++)
+            {
+                WallPanel w = seen.walls[i];
+                if (w.fresh || (w.b - w.a).sqrMagnitude < 0.09f) continue;
+                Vector3 mid = (w.a + w.b) * 0.5f;
+                bool dup = false;
+                for (int j = 0; j < walls.Count; j++)
+                {
+                    if (walls[j].roomId != roomId) continue;
+                    Vector3 omid = (walls[j].a + walls[j].b) * 0.5f;
+                    if ((mid - omid).sqrMagnitude < 0.20f * 0.20f)
+                    {
+                        if ((w.b - w.a).sqrMagnitude > (walls[j].b - walls[j].a).sqrMagnitude)
+                            walls[j] = new SavedWall { roomId = roomId, a = w.a, b = w.b, inward = w.inward };
+                        dup = true;
+                        break;
+                    }
+                }
+                if (!dup) walls.Add(new SavedWall { roomId = roomId, a = w.a, b = w.b, inward = w.inward });
+            }
+
+            for (int i = 0; i < seen.features.Count && openings.Count < 64; i++)
+            {
+                var f = seen.features[i];
+                if (!f.Sure) continue;
+                AddOpening(f.kind.ToString().ToLowerInvariant(), f.centre, f.width, f.height > 0.1f ? f.height : 1.2f);
+            }
+            for (int i = 0; i < seen.doors.Count && openings.Count < 64; i++)
+            {
+                var d = seen.doors[i];
+                AddOpening("doorway", d.centre, d.width, 2.1f);
+            }
+
+            for (int i = 0; i < seen.floors.Count && polys.Count < 128; i++)
+            {
+                if (seen.floors[i].Length >= 3) AddPoly(roomId, seen.floors[i], false, 0f);
+            }
+            for (int i = 0; i < seen.tops.Count && polys.Count < 128; i++)
+            {
+                if (seen.tops[i].Length >= 3) AddPoly(roomId, seen.tops[i], true, 0.75f);
+            }
+        }
+
+        private void AddOpening(string kind, Vector3 centre, float width, float height)
+        {
+            for (int i = 0; i < openings.Count; i++)
+                if ((openings[i].centre - centre).sqrMagnitude < 0.35f * 0.35f) return;
+            openings.Add(new SavedOpening { kind = NormalizeOpeningKind(kind), centre = centre, width = Mathf.Clamp(width, 0.2f, 6f), height = Mathf.Clamp(height, 0.2f, 4f) });
+        }
+
+        private void AddPoly(int roomId, Vector3[] pts, bool isTable, float topY)
+        {
+            Vector3 c = Vector3.zero;
+            for (int i = 0; i < pts.Length; i++) c += pts[i];
+            c /= pts.Length;
+            for (int i = 0; i < polys.Count; i++)
+            {
+                if (polys[i].roomId != roomId || polys[i].isTable != isTable) continue;
+                Vector3 oc = Vector3.zero;
+                for (int k = 0; k < polys[i].pts.Length; k++) oc += polys[i].pts[k];
+                oc /= polys[i].pts.Length;
+                if ((c - oc).sqrMagnitude < 0.45f * 0.45f) return;
+            }
+            var copy = new Vector3[pts.Length];
+            System.Array.Copy(pts, copy, pts.Length);
+            polys.Add(new SavedPoly { roomId = roomId, pts = copy, isTable = isTable, topY = topY });
+        }
+
+        private static string NormalizeOpeningKind(string raw)
+        {
+            switch (raw)
+            {
+                case "door": return "door";
+                case "doorway": return "doorway";
+                case "window": return "window";
+                case "mirror": return "mirror";
+                case "vent": return "vent";
+                case "shelf": return "shelf";
+                case "tv": return "tv";
+                case "cabinet": return "cabinet";
+                default: return "doorway";
+            }
+        }
+
+        public JObject ToHouseJson(Matrix4x4 toRoom, RoomZones zones)
+        {
+            float ClampCoord(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -40f, 40f);
+            JArray Pt(Vector3 w)
+            {
+                Vector3 p = toRoom.MultiplyPoint3x4(w);
+                return new JArray(ClampCoord(p.x), ClampCoord(-p.z));
+            }
+            JArray Dir(Vector3 w)
+            {
+                Vector3 d = toRoom.MultiplyVector(w);
+                Vector2 n = new Vector2(d.x, -d.z);
+                if (n.sqrMagnitude > 1e-4f) n.Normalize();
+                return new JArray(ClampCoord(n.x), ClampCoord(n.y));
+            }
+
+            var roomsArr = new JArray();
+            int roomCount = zones != null ? zones.Count : 1;
+            for (int r = 0; r < roomCount; r++)
+            {
+                var roomObj = new JObject
+                {
+                    ["id"] = r,
+                    ["tag"] = zones != null ? zones.GetRoomTag(r) : (r == 0 ? "living_room" : "custom"),
+                    ["floorY"] = 0f,
+                    ["ceilingY"] = Mathf.Clamp(ceiling, 1.8f, 5.0f),
+                };
+                SavedPoly bestFloor = default;
+                int bestLen = 0;
+                for (int i = 0; i < polys.Count; i++)
+                {
+                    if (!polys[i].isTable && polys[i].roomId == r && polys[i].pts.Length > bestLen)
+                    {
+                        bestFloor = polys[i];
+                        bestLen = polys[i].pts.Length;
+                    }
+                }
+                if (bestLen >= 3)
+                {
+                    var polyArr = new JArray();
+                    int step = Mathf.Max(1, (bestLen + 31) / 32);
+                    for (int k = 0; k < bestLen; k += step) polyArr.Add(Pt(bestFloor.pts[k]));
+                    if (polyArr.Count >= 3) roomObj["polygon"] = polyArr;
+                }
+                roomsArr.Add(roomObj);
+            }
+
+            var wallsArr = new JArray();
+            for (int i = 0; i < walls.Count; i++)
+            {
+                var w = walls[i];
+                wallsArr.Add(new JObject
+                {
+                    ["roomId"] = Mathf.Clamp(w.roomId, 0, Mathf.Max(0, roomCount - 1)),
+                    ["a"] = Pt(w.a),
+                    ["b"] = Pt(w.b),
+                    ["inward"] = Dir(w.inward),
+                    ["bottomY"] = 0f,
+                    ["topY"] = Mathf.Clamp(ceiling, 1.8f, 5.0f),
+                });
+            }
+
+            var portalsArr = new JArray();
+            if (zones != null)
+            {
+                var exported = zones.ExportPortals(toRoom);
+                for (int i = 0; i < exported.Count; i++)
+                {
+                    var p = exported[i];
+                    portalsArr.Add(new JObject
+                    {
+                        ["portalId"] = p.portalId,
+                        ["fromRoomId"] = p.fromRoomId,
+                        ["toRoomId"] = p.toRoomId,
+                        ["center"] = new JArray(ClampCoord(p.center.x), ClampCoord(p.center.y)),
+                        ["normal"] = new JArray(ClampCoord(p.normal.x), ClampCoord(p.normal.y)),
+                        ["width"] = p.width,
+                        ["height"] = p.height,
+                    });
+                }
+            }
+
+            var openArr = new JArray();
+            for (int i = 0; i < openings.Count; i++)
+            {
+                var op = openings[i];
+                openArr.Add(new JObject
+                {
+                    ["kind"] = op.kind,
+                    ["center"] = Pt(op.centre),
+                    ["width"] = op.width,
+                    ["bottomY"] = op.kind == "window" ? 0.9f : 0f,
+                    ["topY"] = op.kind == "window" ? 2.0f : op.height,
+                });
+            }
+
+            var furnArr = new JArray();
+            for (int i = 0; i < polys.Count && furnArr.Count < 64; i++)
+            {
+                if (!polys[i].isTable) continue;
+                var polyArr = new JArray();
+                int step = Mathf.Max(1, (polys[i].pts.Length + 15) / 16);
+                for (int k = 0; k < polys[i].pts.Length; k += step) polyArr.Add(Pt(polys[i].pts[k]));
+                if (polyArr.Count < 3) continue;
+                furnArr.Add(new JObject
+                {
+                    ["id"] = "furn-" + furnArr.Count,
+                    ["roomId"] = Mathf.Clamp(polys[i].roomId, 0, Mathf.Max(0, roomCount - 1)),
+                    ["kind"] = "table",
+                    ["polygon"] = polyArr,
+                    ["topY"] = polys[i].topY,
+                });
+            }
+
+            return new JObject
+            {
+                ["ceilingHeightMeters"] = Mathf.Clamp(ceiling, 1.8f, 5.0f),
+                ["rooms"] = roomsArr,
+                ["walls"] = wallsArr,
+                ["portals"] = portalsArr,
+                ["openings"] = openArr,
+                ["furniture"] = furnArr,
+            };
+        }
     }
 
     /// <summary>
@@ -110,12 +351,13 @@ namespace ARPartyHorror.Haunt
             Violet = new Color(0.36f, 0.22f, 0.56f), Green = new Color(0.1f, 0.45f, 0.25f), Faint = new Color(0.27f, 0.3f, 0.36f);
 
         private readonly RoomWalk walk = new RoomWalk();
+        private readonly HouseScanAccumulator houseAcc = new HouseScanAccumulator();
         // The host can decline a new scan. Keep edits separate until it accepts the floor.
         private readonly RoomZones draft = new RoomZones();
         private RoomZones Zones => step == Step.Walking ? draft : tracker.Zones;
         private GameObject zoneStrip;
-        private Button nextZone, addDoor, undoDoor;
-        private Text zoneLabel, zoneHint;
+        private Button nextZone, addDoor, undoDoor, tagRoom;
+        private Text zoneLabel, zoneHint, tagLabel;
         private float noticeUntil;
         private readonly RoomScan seen = new RoomScan();
         private readonly OthersAway others = new OthersAway();
@@ -569,6 +811,7 @@ namespace ARPartyHorror.Haunt
                 {
                     walk.Step(cam.transform.position);
                     draft.Tick(seen, cam.transform.position);
+                    houseAcc.Observe(seen, draft.Current);
                     if (seen.hasFloor) walk.Floor(seen.floorY);
                 }
             }
@@ -585,7 +828,9 @@ namespace ARPartyHorror.Haunt
                 bool editing = ready && !client.Stopped && !client.HostPaused && (step == Step.Walking || tracker.HasAlignment);
                 addDoor.interactable = editing && zones.Count < RoomZones.MaxRooms;
                 nextZone.interactable = undoDoor.interactable = editing && zones.Count > 1;
+                if (tagRoom != null) tagRoom.interactable = editing;
                 Set(zoneLabel, zones.Current == 0 ? "TV ROOM" : "ROOM " + zones.Current);
+                if (tagLabel != null) Set(tagLabel, RoomZones.ShortTagLabel(zones.GetRoomTag(zones.Current)));
                 if (Time.unscaledTime >= noticeUntil)
                     Set(zoneHint, zones.Count == 1 ? "More rooms? Stand in a doorway facing the next room." :
                         "Walk through a marked door or tap the room name to switch.");
@@ -637,7 +882,7 @@ namespace ARPartyHorror.Haunt
                 if (cam == null || !provider.Tracking) return;
                 walk.Begin(cam.transform.position, RoomWalk.Ahead(cam.transform), TutorialRoom.Floor(seen, cam.transform.position));
                 walkedWith = cam;
-                if (!joining) { draft.Reset(); noticeUntil = 0f; step = Step.Walking; return; }
+                if (!joining) { draft.Reset(); houseAcc.Reset(); noticeUntil = 0f; step = Step.Walking; return; }
                 LineUp(poses.ActivePackage?.frameId, null);
             }
             else if (step == Step.Walking)
@@ -651,7 +896,8 @@ namespace ARPartyHorror.Haunt
             if (step != Step.Walking) return;
             step = Step.Sending;
             (Vector2 min, Vector2 max) = walk.ForHost();
-            client.SendRoomScan(min, max, walk.PathForHost(), walk.SpaceForHost(seen, compact), LineUp);
+            JObject houseJson = houseAcc.ToHouseJson(walk.ArFromRoom.inverse, draft);
+            client.SendRoomScan(min, max, walk.PathForHost(), walk.SpaceForHost(seen, compact), LineUp, houseJson);
         }
 
         private void LineUp(string frame, string why, bool small = false)
@@ -704,6 +950,12 @@ namespace ARPartyHorror.Haunt
             noticeUntil = 0f;
             if (action == undoDoor) zones.Undo();
             else if (action == nextZone) zones.SetCurrentRoom((zones.Current + 1) % zones.Count);
+            else if (action == tagRoom)
+            {
+                string nextTag = zones.CycleCurrentRoomTag();
+                Set(zoneHint, "Room tag: " + RoomZones.ShortTagLabel(nextTag) + ".");
+                noticeUntil = Time.unscaledTime + 2.5f;
+            }
             else
             {
                 bool added = zones.AddDoor(seen, cam.transform.position, RoomWalk.Ahead(cam.transform));
@@ -889,10 +1141,12 @@ namespace ARPartyHorror.Haunt
             zoneHint = B4Ui.MakeText(strip.transform, "Door instructions", "", 31, plain, TextAnchor.MiddleLeft, Ink);
             PlayerCard.Fit(zoneHint, 18);
             B4Ui.Anchor(zoneHint.rectTransform, .04f, .60f, .96f, .97f);
-            nextZone = Press(strip.transform, "TV ROOM", bold, Ink, Color.white, .04f, .08f, .34f, .58f, () => EditZone(nextZone));
+            nextZone = Press(strip.transform, "TV ROOM", bold, Ink, Color.white, .04f, .08f, .28f, .58f, () => EditZone(nextZone));
             zoneLabel = nextZone.GetComponentInChildren<Text>();
-            addDoor = Press(strip.transform, "ADD DOOR", bold, Violet, Color.white, .36f, .08f, .72f, .58f, () => EditZone(addDoor));
-            undoDoor = Press(strip.transform, "UNDO", plain, Faint, Color.white, .74f, .08f, .96f, .58f, () => EditZone(undoDoor));
+            tagRoom = Press(strip.transform, "LIVING", plain, new Color(0.18f, 0.28f, 0.34f), Color.white, .30f, .08f, .50f, .58f, () => EditZone(tagRoom));
+            tagLabel = tagRoom.GetComponentInChildren<Text>();
+            addDoor = Press(strip.transform, "ADD DOOR", bold, Violet, Color.white, .52f, .08f, .78f, .58f, () => EditZone(addDoor));
+            undoDoor = Press(strip.transform, "UNDO", plain, Faint, Color.white, .80f, .08f, .96f, .58f, () => EditZone(undoDoor));
             Show(zoneStrip, false);
         }
 

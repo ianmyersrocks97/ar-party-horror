@@ -603,6 +603,8 @@ namespace ARPartyHorror.Haunt
         // Breather shop UI
         private GameObject _breatherPanel;
         private InvestigationPanel _casePanel;
+        private GrimoirePanel _grimoirePanel;
+        private HouseWorldRenderer _houseRenderer;
         private TvShopPanel _tv;
         public bool SpatialShopOpen => isActiveAndEnabled && _canvas != null && _canvas.enabled && _tv != null && _tv.Open;
         private bool _tvAvailable;
@@ -638,6 +640,12 @@ namespace ARPartyHorror.Haunt
             locationTracker = tracker;
             Wire();
             OnSnapshot(client?.View);
+        }
+
+        public void BindHouseRenderer(HouseWorldRenderer renderer)
+        {
+            _houseRenderer = renderer;
+            _grimoirePanel?.Bind(client, _houseRenderer);
         }
 
         /// <summary>The counter of a hacked or lance-opened shop. Shuts by itself on a hit, an attack, or when the host shuts it.</summary>
@@ -893,6 +901,7 @@ namespace ARPartyHorror.Haunt
         private void HideAllPanels()
         {
             _tv?.Close();
+            _grimoirePanel?.Hide();
             if (_breatherPanel != null && _breatherPanel.activeSelf) _breatherPanel.SetActive(false);
             if (_quickUseBar != null && _quickUseBar.activeSelf) _quickUseBar.SetActive(false);
             if (_spotterBadge != null && _spotterBadge.activeSelf) _spotterBadge.SetActive(false);
@@ -966,11 +975,20 @@ namespace ARPartyHorror.Haunt
             bool offer = _tvAvailable && !_readingCase && !_midRound && _tv.Available;
             _tv?.Show(_shopView, offer, IsEffectiveHost(), _busy);
             bool spatial = _tv != null && _tv.Open;
-            _breatherStatsText.gameObject.SetActive(!_readingCase && !spatial);
-            _breatherListRoot.gameObject.SetActive(!_readingCase && !spatial);
+            if (_grimoirePanel == null && _breatherPanel != null)
+            {
+                _grimoirePanel = new GrimoirePanel(_breatherPanel.transform, Resources.Load<Font>("Form/Typewriter") ?? _font, () => _uiDirty = true);
+                _grimoirePanel.Bind(client, _houseRenderer);
+            }
+            _grimoirePanel?.Bind(client, _houseRenderer);
+            bool showGrimoireToggle = !_readingCase && !_midRound && !spatial;
+            _grimoirePanel?.Sync(showGrimoireToggle, _shopView.phase);
+            bool readingGrimoire = showGrimoireToggle && _grimoirePanel != null && _grimoirePanel.IsOpen;
+            _breatherStatsText.gameObject.SetActive(!_readingCase && !spatial && !readingGrimoire);
+            _breatherListRoot.gameObject.SetActive(!_readingCase && !spatial && !readingGrimoire);
             if (_breatherTitleText != null)
                 _breatherTitleText.text = _midRound ? "THE SHOP, IN SECRET" : count == 0 ? "BREATHER" : "BREATHER SHOP";
-            bool sells = !_readingCase && !spatial && !string.IsNullOrEmpty(_shopView.merchant);
+            bool sells = !_readingCase && !spatial && !readingGrimoire && !string.IsNullOrEmpty(_shopView.merchant);
             if (_tv != null)
                 B4Ui.Anchor((RectTransform)_merchant.transform, .03f,.81f,offer ? .7f : .97f,.9f);
             if (_merchant.activeSelf != sells) _merchant.SetActive(sells);
@@ -1005,7 +1023,7 @@ namespace ARPartyHorror.Haunt
                 _breatherEmptyText.gameObject.SetActive(count == 0);
             }
 
-            if (_readingCase || spatial) count = 0;
+            if (_readingCase || spatial || readingGrimoire) count = 0;
             EnsureSlotPool(_catalogSlots, count, _breatherListRoot, "ShopBtn", OnBuyItemClicked, 28);
             LayoutVerticalSlots(_catalogSlots, count);
 
@@ -1123,7 +1141,7 @@ namespace ARPartyHorror.Haunt
             _breatherListRoot = (RectTransform)PlayerCard.Box(panel, "CatalogList", BadgeEditor.Clear, 0.03f, 0.12f, 0.97f, 0.835f);
             _breatherEmptyText = BadgeEditor.Words(_breatherListRoot, "Empty", "NO ITEMS AVAILABLE", 34, typed, BadgeEditor.Print, 0.05f, 0.40f, 0.95f, 0.60f);
 
-            _skipBreatherButton = BagController.Key(panel, "HOST: SKIP BREATHER", 0.14f, 0.02f, 0.86f, 0.105f, OnSkipBreatherClicked);
+            _skipBreatherButton = BagController.Key(panel, "HOST: SKIP BREATHER", 0.33f, 0.02f, 0.96f, 0.105f, OnSkipBreatherClicked);
             _skipBreatherButton.targetGraphic.color = _skipBreatherButton.GetComponentInChildren<Text>().color = BadgeEditor.Red;
             _skipBreatherButton.gameObject.SetActive(false);
             _closeButton = BagController.Key(panel, "CLOSE", 0.30f, 0.02f, 0.70f, 0.105f, CloseMidRound);

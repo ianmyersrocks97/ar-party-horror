@@ -1,0 +1,172 @@
+using System;
+using System.Text;
+using Newtonsoft.Json.Linq;
+using UnityEngine;
+using UnityEngine.UI;
+
+namespace ARPartyHorror.Haunt
+{
+    /// <summary>
+    /// Compact Living Grimoire tab integrated inside BreatherShopController's breather panel.
+    /// Shows active wall style/intensity/room count, current Nemesis mutation tell & counter-play,
+    /// and unlocked Grimoire entries from GET /api/hive/grimoire.
+    /// </summary>
+    internal sealed class GrimoirePanel
+    {
+        private readonly Button toggleButton;
+        private readonly GameObject overlay;
+        private readonly Text headerText;
+        private readonly Text bodyText;
+        private readonly Action onToggled;
+        private MinotaurClient client;
+        private HouseWorldRenderer worldRenderer;
+        private bool open;
+        private string fetchedEntriesText = "Loading Grimoire...";
+        private string lastPhase = "";
+
+        public bool IsOpen => open;
+
+        public GrimoirePanel(Transform breatherPanel, Font font, Action onToggled)
+        {
+            this.onToggled = onToggled;
+            toggleButton = BagController.Key(breatherPanel, "GRIMOIRE", 0.04f, 0.02f, 0.30f, 0.105f, Toggle);
+            toggleButton.targetGraphic.color = new Color(0.24f, 0.16f, 0.36f, 0.94f);
+            var toggleLabel = toggleButton.GetComponentInChildren<Text>(true);
+            if (toggleLabel != null)
+            {
+                toggleLabel.color = Color.white;
+                toggleLabel.fontSize = 24;
+            }
+
+            Transform card = PlayerCard.Box(breatherPanel, "GrimoireOverlay", new Color(0.08f, 0.07f, 0.11f, 0.96f), 0.03f, 0.12f, 0.97f, 0.89f);
+            overlay = card.gameObject;
+            headerText = BagController.Left(
+                BadgeEditor.Words(card, "Header", "LIVING GRIMOIRE", 30, font, new Color(0.95f, 0.83f, 0.56f), 0.04f, 0.86f, 0.96f, 0.98f),
+                TextAnchor.MiddleLeft);
+            bodyText = BagController.Left(
+                BadgeEditor.Words(card, "Body", "", 22, font, new Color(0.90f, 0.88f, 0.84f), 0.04f, 0.04f, 0.96f, 0.85f),
+                TextAnchor.UpperLeft);
+            bodyText.lineSpacing = 1.15f;
+            overlay.SetActive(false);
+            toggleButton.gameObject.SetActive(false);
+        }
+
+        public void Bind(MinotaurClient c, HouseWorldRenderer renderer)
+        {
+            client = c;
+            worldRenderer = renderer;
+        }
+
+        public void Sync(bool showToggle, string phase)
+        {
+            if (toggleButton.gameObject.activeSelf != showToggle) toggleButton.gameObject.SetActive(showToggle);
+            if (!showToggle)
+            {
+                open = false;
+                if (overlay.activeSelf) overlay.SetActive(false);
+                lastPhase = phase ?? "";
+                return;
+            }
+
+            if (phase != lastPhase && BreatherShopLogic.IsBreatherPhase(phase))
+            {
+                lastPhase = phase;
+                RefreshEntries();
+            }
+
+            if (overlay.activeSelf != open) overlay.SetActive(open);
+            var label = toggleButton.GetComponentInChildren<Text>(true);
+            if (label != null) label.text = open ? "SHOP" : "GRIMOIRE";
+            if (open) UpdateText();
+        }
+
+        public void Hide()
+        {
+            open = false;
+            if (overlay.activeSelf) overlay.SetActive(false);
+            if (toggleButton.gameObject.activeSelf) toggleButton.gameObject.SetActive(false);
+        }
+
+        private void Toggle()
+        {
+            open = !open;
+            if (open) RefreshEntries();
+            if (overlay.activeSelf != open) overlay.SetActive(open);
+            if (open) UpdateText();
+            onToggled?.Invoke();
+        }
+
+        private void RefreshEntries()
+        {
+            if (client == null || !client.IsJoined) return;
+            client.FetchHiveGrimoire((code, json) =>
+            {
+                if (code != 200 || string.IsNullOrWhiteSpace(json))
+                {
+                    fetchedEntriesText = "No Grimoire records yet.";
+                }
+                else
+                {
+                    fetchedEntriesText = FormatEntries(json);
+                }
+                if (open) UpdateText();
+            });
+        }
+
+        private void UpdateText()
+        {
+            string styleId = worldRenderer != null ? worldRenderer.CurrentStyleId : "FP_01_CLEAN_DRYWALL";
+            var meta = HouseStyleLoader.GetMeta(styleId);
+            float intensity = worldRenderer != null ? worldRenderer.CurrentIntensity : 0.15f;
+            int rooms = worldRenderer?.CurrentPlan?.rooms.Count ?? 1;
+            int walls = worldRenderer?.CurrentPlan?.walls.Count ?? 0;
+
+            headerText.text = $"GRIMOIRE  •  T{meta.tier} {meta.styleId}  •  {Mathf.RoundToInt(intensity * 100f)}%  •  {rooms}R/{walls}W";
+
+            var sb = new StringBuilder();
+            var patch = worldRenderer?.CurrentPatch;
+            if (patch != null)
+            {
+                sb.AppendLine($"ACTIVE MUTATION ({patch.adaptationBand.ToUpperInvariant()}):");
+                sb.AppendLine(patch.mutationSummary);
+                if (patch.fairnessContract != null)
+                {
+                    sb.AppendLine($"• Tell: {patch.fairnessContract.discoverableTell}");
+                    sb.AppendLine($"• Counter: {patch.fairnessContract.counterPlay}");
+                }
+                sb.AppendLine();
+            }
+            sb.AppendLine("UNLOCKED ENTRIES:");
+            sb.Append(fetchedEntriesText);
+            bodyText.text = sb.ToString();
+        }
+
+        private static string FormatEntries(string json)
+        {
+            try
+            {
+                var root = JObject.Parse(json);
+                if (!(root["entries"] is JArray arr) || arr.Count == 0) return "Survive mutations to record them here.";
+                var sb = new StringBuilder();
+                int limit = Mathf.Min(arr.Count, 5);
+                for (int i = 0; i < limit; i++)
+                {
+                    var e = arr[i] as JObject;
+                    if (e == null) continue;
+                    string key = e["mutation_key"]?.Value<string>() ?? "entry";
+                    string hint = e["grimoire_hint"]?.Value<string>() ?? "";
+                    string counter = e["counter_play"]?.Value<string>() ?? "";
+                    int count = e["survived_count"]?.Value<int>() ?? 1;
+                    sb.AppendLine($"[{count}x] {key}");
+                    if (!string.IsNullOrEmpty(hint)) sb.AppendLine($"  {hint}");
+                    if (!string.IsNullOrEmpty(counter)) sb.AppendLine($"  Counter: {counter}");
+                }
+                return sb.ToString().TrimEnd();
+            }
+            catch (Exception)
+            {
+                return "Unable to read Grimoire.";
+            }
+        }
+    }
+}

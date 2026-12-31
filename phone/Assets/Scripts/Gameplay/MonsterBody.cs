@@ -136,6 +136,38 @@ namespace ARPartyHorror.Haunt
         /// <summary>Extra retroreflective eye-shine boost (0..2) so eyes glint in deep darkness before the body resolves.</summary>
         public float EyeShine { get; set; } = 0.6f;
 
+        // HIVE v4 co-evolution mutation modulation
+        private float hivePostureHunch;
+        private float hiveSprintMult = 1f;
+        private float hiveNeckTwitchRate;
+        private float hiveTwitchTimer;
+        public bool PersistHeadless { get; private set; }
+        public bool ThrowSeveredHead { get; private set; }
+        public bool HasHiveMutation => hivePostureHunch > 0.01f || Mathf.Abs(hiveSprintMult - 1f) > 0.01f || hiveNeckTwitchRate > 0.01f || PersistHeadless || ThrowSeveredHead;
+
+        public void ApplyHiveMutation(float postureHunch, float sprintMultiplier, float neckTwitchRate, bool persistHeadless, bool throwSeveredHead)
+        {
+            hivePostureHunch = Mathf.Clamp(postureHunch, 0f, 1.5f);
+            hiveSprintMult = Mathf.Clamp(sprintMultiplier, 0.7f, 1.6f);
+            hiveNeckTwitchRate = Mathf.Clamp(neckTwitchRate, 0f, 1.5f);
+            PersistHeadless = persistHeadless;
+            ThrowSeveredHead = throwSeveredHead;
+            EyeShine = Mathf.Clamp(0.6f + hiveNeckTwitchRate * 0.9f, 0.6f, 2f);
+            if (hivePostureHunch >= 0.6f && Posture == MonsterPosture.Normal)
+                Posture = MonsterPosture.CrouchedPeek;
+        }
+
+        public void ClearHiveMutation()
+        {
+            hivePostureHunch = 0f;
+            hiveSprintMult = 1f;
+            hiveNeckTwitchRate = 0f;
+            hiveTwitchTimer = 0f;
+            PersistHeadless = false;
+            ThrowSeveredHead = false;
+            EyeShine = 0.6f;
+        }
+
         internal void Notice(float strength, Vector3? eye)
         {
             impulse.z = Mathf.Max(impulse.z, strength);
@@ -400,7 +432,16 @@ namespace ARPartyHorror.Haunt
             bool frozen = Still || Posture == MonsterPosture.FrozenMidStride;
             if (!frozen)
             {
-                age += dt * (Stunned ? 0.35f : 1f);
+                age += dt * (Stunned ? 0.35f : hiveSprintMult);
+                if (hiveNeckTwitchRate > 0.25f)
+                {
+                    hiveTwitchTimer += dt * hiveNeckTwitchRate;
+                    if (hiveTwitchTimer >= 2.2f)
+                    {
+                        hiveTwitchTimer = 0f;
+                        TriggerHeadSnap(glanceSign);
+                    }
+                }
                 if (Stunned) impulse.x = impulse.z = 0;
                 var cue = Reaction;
                 cue.x = Mathf.MoveTowards(cue.x, impulse.x, dt * 8);
@@ -446,7 +487,7 @@ namespace ARPartyHorror.Haunt
             material.SetFloat("_Form", form);
             material.SetFloat("_Slump", slump);
             material.SetFloat("_Alert", Alert ? 0.55f + 0.45f * Mathf.Sin(age * 3f) : 0f);
-            float crouch = Posture == MonsterPosture.CrouchedPeek ? 1f : 0f;
+            float crouch = Mathf.Clamp01((Posture == MonsterPosture.CrouchedPeek ? 1f : 0f) + hivePostureHunch * 0.45f);
             float stiff = Posture == MonsterPosture.FacingCorner || Posture == MonsterPosture.FrozenMidStride ? 1f : 0f;
             material.SetVector("_Posture", new Vector4(headSnapRad, crouch, stiff, EyeShine));
             UpdateShadowVisibility();
@@ -509,6 +550,7 @@ namespace ARPartyHorror.Haunt
             StreamId = null;
             Still = false;
             Posture = MonsterPosture.Normal;
+            ClearHiveMutation();
             ResetMotion();
             form = slump = 0f;
             if (model != null) Kill(model.gameObject);

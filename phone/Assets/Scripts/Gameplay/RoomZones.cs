@@ -10,6 +10,8 @@ namespace ARPartyHorror.Haunt
     {
         public const int MaxRooms = 12;
         public const float Margin = .22f;
+        public static readonly string[] RoomTags = { "living_room", "hallway", "wet_room", "bedroom", "kitchen", "basement", "dining_room", "custom" };
+        private static readonly string[] ShortTagLabels = { "LIVING", "HALL", "WET", "BED", "KITCHEN", "BASEMENT", "DINING", "CUSTOM" };
         struct Portal
         {
             public Vector2 centre, normal;
@@ -21,11 +23,93 @@ namespace ARPartyHorror.Haunt
 
         // Each door opens a child zone. Zone zero is always the starting (TV) room.
         readonly List<Portal> doors = new List<Portal>(MaxRooms - 1);
+        readonly Dictionary<int, string> roomTags = new Dictionary<int, string>();
         Vector2 previous;
         bool havePosition;
         int entering = -1;
         public int Current { get; private set; }
         public int Count => doors.Count + 1;
+
+        public string GetRoomTag(int roomId) =>
+            roomTags.TryGetValue(roomId, out string tag) && !string.IsNullOrEmpty(tag) ? tag : (roomId == 0 ? "living_room" : "custom");
+
+        public void SetRoomTag(int roomId, string tag)
+        {
+            if (roomId < 0 || roomId >= MaxRooms || string.IsNullOrEmpty(tag)) return;
+            roomTags[roomId] = tag;
+        }
+
+        public string CycleCurrentRoomTag()
+        {
+            string cur = GetRoomTag(Current);
+            int idx = System.Array.IndexOf(RoomTags, cur);
+            string next = RoomTags[(idx + 1) % RoomTags.Length];
+            SetRoomTag(Current, next);
+            return next;
+        }
+
+        public static string ShortTagLabel(string tag)
+        {
+            int idx = System.Array.IndexOf(RoomTags, tag);
+            return idx >= 0 ? ShortTagLabels[idx] : "CUSTOM";
+        }
+
+        public List<HousePortalDto> ExportPortals(Matrix4x4 toRoom)
+        {
+            var list = new List<HousePortalDto>(doors.Count);
+            for (int i = 0; i < doors.Count; i++)
+            {
+                Portal d = doors[i];
+                Vector3 cLh = toRoom.MultiplyPoint3x4(new Vector3(d.centre.x, 0f, d.centre.y));
+                Vector3 nLh = toRoom.MultiplyVector(new Vector3(d.normal.x, 0f, d.normal.y));
+                Vector2 cRh = HouseFloorPlan.UnityLhToRoomRhXZ(new Vector2(cLh.x, cLh.z));
+                Vector2 nRh = HouseFloorPlan.UnityLhToRoomRhXZ(new Vector2(nLh.x, nLh.z)).normalized;
+                list.Add(new HousePortalDto
+                {
+                    portalId = $"portal-{d.parent}-{i + 1}",
+                    fromRoomId = d.parent,
+                    toRoomId = i + 1,
+                    center = cRh,
+                    normal = nRh.sqrMagnitude > 1e-4f ? nRh : new Vector2(0f, -1f),
+                    width = Mathf.Clamp(d.halfWidth * 2f, 0.4f, 6f),
+                    height = 2.1f,
+                });
+            }
+            return list;
+        }
+
+        public void ImportFromHouse(HouseFloorPlanData plan)
+        {
+            if (plan == null) return;
+            doors.Clear();
+            roomTags.Clear();
+            if (plan.rooms != null)
+            {
+                for (int i = 0; i < plan.rooms.Count; i++)
+                {
+                    var r = plan.rooms[i];
+                    if (r != null) SetRoomTag(r.id, r.tag);
+                }
+            }
+            if (plan.portals != null)
+            {
+                for (int i = 0; i < plan.portals.Count && doors.Count < MaxRooms - 1; i++)
+                {
+                    var p = plan.portals[i];
+                    if (p == null) continue;
+                    Vector2 cLh = HouseFloorPlan.RoomRhToUnityLhXZ(p.center);
+                    Vector2 nLh = HouseFloorPlan.RoomRhToUnityLhXZ(p.normal);
+                    doors.Add(new Portal
+                    {
+                        centre = cLh,
+                        normal = nLh.sqrMagnitude > 1e-4f ? nLh.normalized : Vector2.up,
+                        halfWidth = Mathf.Clamp(p.width * 0.5f, 0.25f, 3f),
+                        parent = Mathf.Clamp(p.fromRoomId, 0, MaxRooms - 1),
+                    });
+                }
+            }
+            SetCurrentRoom(0);
+        }
 
         static Vector2 Flat(Vector3 p) => new Vector2(p.x, p.z);
 
@@ -40,6 +124,7 @@ namespace ARPartyHorror.Haunt
         public void Reset()
         {
             doors.Clear();
+            roomTags.Clear();
             SetCurrentRoom(0);
         }
 
@@ -48,6 +133,8 @@ namespace ARPartyHorror.Haunt
             if (source == this) return;
             doors.Clear();
             doors.AddRange(source.doors);
+            roomTags.Clear();
+            foreach (var kv in source.roomTags) roomTags[kv.Key] = kv.Value;
             SetCurrentRoom(source.Current);
             previous = source.previous;
             havePosition = source.havePosition;

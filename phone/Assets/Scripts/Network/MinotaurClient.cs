@@ -300,6 +300,7 @@ namespace ARPartyHorror.Haunt
                 _socket.Emit("gore_trigger",packet);
         }
         public event Action<AtmosphereMessage> AtmosphereReceived;
+        public event Action<string> HiveMutationReceived;
         public event Action<string, MinotaurPackageHeader, bool> RoomPackageReady; // json, header, fromCache(304)
         public event Action<string> RoomPackageFailed;
         /// <summary>The accepted package was cleared or its authoritative scope changed.</summary>
@@ -489,6 +490,17 @@ namespace ARPartyHorror.Haunt
             _socket.OnUnityThread("gore_trigger", r => { if(gen==_socketGeneration && !ActionsPaused)
                 GoreReceived?.Invoke(SafeGet<HiveGorePacket>(r)); });
             _socket.OnUnityThread("atmosphere", r => { if (gen == _socketGeneration) { var a = SafeGet<AtmosphereMessage>(r); if (a != null) AtmosphereReceived?.Invoke(a); } });
+            _socket.OnUnityThread("hiveMutationPatch", r =>
+            {
+                if (gen != _socketGeneration) return;
+                string json = SafeString(r);
+                if (string.IsNullOrEmpty(json))
+                {
+                    var tok = SafeGet<JToken>(r);
+                    if (tok != null) json = tok.ToString(Formatting.None);
+                }
+                if (!string.IsNullOrEmpty(json)) HiveMutationReceived?.Invoke(json);
+            });
             _socket.OnUnityThread("forbiddenZoneWarning", r => { if (gen == _socketGeneration) { var f = SafeGet<MinotaurForbiddenZone>(r); if (f != null) ForbiddenZoneWarning?.Invoke(f); } });
             _socket.OnUnityThread("poseError", r =>
             {
@@ -928,19 +940,23 @@ namespace ARPartyHorror.Haunt
         }
 
         /// <summary>The floor this phone walked, in the room frame of the doorway, and what it saw there. Answers the new frame id, or null, the reason, and whether the room is just too small.</summary>
-        public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done)
+        public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done) =>
+            SendRoomScan(min, max, path, space, done, null);
+
+        public void SendRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done, JObject house)
         {
             if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId)) { done(null, "Not connected to the PC.", false); return; }
-            StartCoroutine(PutRoomScan(min, max, path, space, done));
+            StartCoroutine(PutRoomScan(min, max, path, space, done, house));
         }
 
-        IEnumerator PutRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done)
+        IEnumerator PutRoomScan(Vector2 min, Vector2 max, IEnumerable<Vector2> path, JObject space, Action<string, string, bool> done, JObject house)
         {
             var body = new JObject { ["min"] = new JArray(min.x, min.y), ["max"] = new JArray(max.x, max.y) };
             var steps = new JArray();
             foreach (Vector2 step in path) steps.Add(new JArray(step.x, step.y));
             body["path"] = steps;
             if (space != null) body["space"] = space;
+            if (house != null) body["house"] = house;
             using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/scan", "PUT"))
             {
                 req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(body.ToString(Formatting.None))) { contentType = "application/json" };
@@ -965,6 +981,60 @@ namespace ARPartyHorror.Haunt
         public void GetPlaySpace(Action<long, string> done)
         {
             if (!string.IsNullOrEmpty(_roomId) && isActiveAndEnabled) StartCoroutine(FetchPlaySpace(done));
+        }
+
+        public void SendHiveTelemetry(JObject batch)
+        {
+            if (_link != HauntLinkState.Joined || _socket == null || batch == null) return;
+            _socket.Emit("hiveTelemetry", batch);
+        }
+
+        public void FetchHousePlan(Action<long, string> done)
+        {
+            if (!string.IsNullOrEmpty(_roomId) && !string.IsNullOrEmpty(_baseUrl) && isActiveAndEnabled)
+                StartCoroutine(GetAuthorizedText(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/house", done));
+        }
+
+        public void FetchHiveGrimoire(Action<long, string> done)
+        {
+            if (!string.IsNullOrEmpty(_baseUrl) && isActiveAndEnabled)
+                StartCoroutine(GetAuthorizedText(_baseUrl + "/api/hive/grimoire", done));
+        }
+
+        public void VoteHouseStyle(string styleId, Action<long, string> done)
+        {
+            if (!IsJoined || _seat == null || string.IsNullOrEmpty(_roomId) || string.IsNullOrEmpty(styleId) || !isActiveAndEnabled) return;
+            StartCoroutine(PostHouseStyleVote(styleId, done));
+        }
+
+        IEnumerator GetAuthorizedText(string url, Action<long, string> done)
+        {
+            using (var req = UnityWebRequest.Get(url))
+            {
+                if (_seat != null)
+                {
+                    req.SetRequestHeader("x-haunt-player-id", _seat.playerId);
+                    req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                }
+                req.timeout = 8;
+                yield return req.SendWebRequest();
+                done?.Invoke(req.responseCode, req.downloadHandler.text);
+            }
+        }
+
+        IEnumerator PostHouseStyleVote(string styleId, Action<long, string> done)
+        {
+            var payload = new JObject { ["styleId"] = styleId }.ToString(Formatting.None);
+            using (var req = new UnityWebRequest(_baseUrl + "/api/rooms/" + UnityWebRequest.EscapeURL(_roomId) + "/house/vote-style", "POST"))
+            {
+                req.uploadHandler = new UploadHandlerRaw(System.Text.Encoding.UTF8.GetBytes(payload)) { contentType = "application/json" };
+                req.downloadHandler = new DownloadHandlerBuffer();
+                req.SetRequestHeader("x-haunt-player-id", _seat.playerId);
+                req.SetRequestHeader("x-haunt-player-secret", _seat.secret);
+                req.timeout = 8;
+                yield return req.SendWebRequest();
+                done?.Invoke(req.responseCode, req.downloadHandler.text);
+            }
         }
 
         IEnumerator FetchPlaySpace(Action<long, string> done)

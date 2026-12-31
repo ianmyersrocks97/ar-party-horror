@@ -1,0 +1,109 @@
+using ARPartyHorror.Haunt;
+using Newtonsoft.Json.Linq;
+using NUnit.Framework;
+using UnityEngine;
+
+namespace ARPartyHorror.Tests
+{
+    public sealed class HouseMutationAndTelemetryTests
+    {
+        [Test]
+        public void StyleCatalogContainsAll30FallbackStyles()
+        {
+            Assert.AreEqual(30, HouseStyleLoader.Catalog.Length);
+            Assert.AreEqual("FP_01_CLEAN_DRYWALL", HouseStyleLoader.GetMeta("FP_01_CLEAN_DRYWALL").styleId);
+            Assert.AreEqual("fp30", HouseStyleLoader.GetMeta("FP_30_FALSE_DOORWAYS").packSlug);
+            Assert.AreEqual("FP_01_CLEAN_DRYWALL", HouseStyleLoader.GetMeta("UNKNOWN").styleId);
+        }
+
+        [Test]
+        public void MutationPatchParsingAndTelemetryAccumulatorWorkCorrectly()
+        {
+            const string json = @"{
+              ""round_target"": 3,
+              ""mutation_key"": ""decap_headless_throw"",
+              ""source"": ""deterministic"",
+              ""adaptation_band"": ""mastered"",
+              ""mutation_summary"": ""Throws severed head."",
+              ""fairness_contract"": { ""discoverable_tell"": ""neck glow"", ""counter_play"": ""shine light"" },
+              ""monster_patches"": [
+                {
+                  ""monster_id"": ""entity_minotaur_01"",
+                  ""behavior_flags_enable"": [""persist_headless"", ""throw_severed_head""],
+                  ""animation_overrides"": { ""anim_var_posture_hunch"": 0.85, ""anim_var_locomotion_sprint"": 1.15, ""anim_var_neck_twitch_rate"": 0.9 },
+                  ""stat_modifiers"": { ""aggression_curve"": 1.1, ""recovery_window_sec"": 1.8 }
+                }
+              ],
+              ""house_ambiance_patches"": [],
+              ""grimoire_hint"": ""Blind its eyes."",
+              ""wall_mutation"": {
+                ""round_number"": 3,
+                ""active_style_id"": ""FP_11_ASYLUM_TILE"",
+                ""style_pack_url"": ""http://127.0.0.1:3000/styles/fp11/"",
+                ""haunt_intensity"": 0.58,
+                ""amb_id"": ""amb_fluorescent_buzz_ward"",
+                ""triggered_rule_id"": ""RULE_CAMPING_CORNER"",
+                ""vertex_breathe_multiplier"": 1.5,
+                ""wetness_bonus"": 0.1,
+                ""seal_false_doorway"": true,
+                ""permanent_scars"": [
+                  { ""scar_id"": ""scar_r3_01"", ""wall_index"": 0, ""local_pos"": [1, 1.2, 0], ""decal_type"": ""claw_marks_behind_player"", ""scale"": 1.1 }
+                ]
+              }
+            }";
+
+            var patch = HouseFloorPlan.ParseMutationPatch(json);
+            Assert.IsNotNull(patch);
+            Assert.AreEqual("FP_11_ASYLUM_TILE", patch.wallMutation.activeStyleId);
+            Assert.IsTrue(patch.wallMutation.sealFalseDoorway);
+            Assert.AreEqual(1, patch.wallMutation.permanentScars.Count);
+            Assert.AreEqual("claw_marks_behind_player", patch.wallMutation.permanentScars[0].decalType);
+            Assert.AreEqual(RoomScarKind.ClawMarksBehindPlayer, RoomScars.MapHiveScarKind("claw_marks_behind_player"));
+
+            var acc = new HiveTelemetryAccumulator();
+            acc.ObserveZone(0);
+            acc.ObserveFrame(0.2f, 0f, true, true);
+            acc.ObserveFrame(0.2f, 95f, false, false);
+            acc.ObserveZone(1);
+            acc.ObserveGore("slice");
+
+            Assert.AreEqual(1, acc.RapidCameraTurnAway);
+            Assert.AreEqual(1, acc.DoorwayCrossings);
+            Assert.AreEqual(1, acc.HeadSeveredCount);
+            Assert.AreEqual(1, acc.FlashlightToggles);
+
+            var batch = acc.BuildBatchAndReset(2);
+            Assert.AreEqual(2, batch["round_number"].Value<int>());
+            Assert.AreEqual(1, batch["head_severed_count"].Value<int>());
+            Assert.AreEqual(0, acc.DoorwayCrossings);
+        }
+
+        [Test]
+        public void RoomScarsDeduplicatesByIdAndMonsterBodyStoresHiveMutation()
+        {
+            var go = new GameObject("HiveTestRoot");
+            try
+            {
+                var scars = go.AddComponent<RoomScars>();
+                Assert.AreEqual(32, RoomScars.MaxScars);
+                Assert.IsTrue(scars.PlaceScarById("s1", Vector3.zero, Vector3.forward, RoomScarKind.ClawMarksBehindPlayer, 1.2f));
+                Assert.IsFalse(scars.PlaceScarById("s1", Vector3.zero, Vector3.forward, RoomScarKind.ClawMarksBehindPlayer, 1.2f));
+                Assert.AreEqual(1, scars.ActiveCount);
+                scars.ClearAll();
+                Assert.AreEqual(0, scars.ActiveCount);
+
+                var monster = go.AddComponent<MonsterBody>();
+                monster.ApplyHiveMutation(0.85f, 1.2f, 0.9f, true, true);
+                Assert.IsTrue(monster.HasHiveMutation);
+                Assert.IsTrue(monster.PersistHeadless);
+                Assert.IsTrue(monster.ThrowSeveredHead);
+                monster.ClearHiveMutation();
+                Assert.IsFalse(monster.HasHiveMutation);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+    }
+}
