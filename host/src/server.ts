@@ -342,7 +342,7 @@ async function shutdown(): Promise<void> {
   shuttingDown = true;
   console.log("\n[AR Party Horror] Shutting down...");
   
-  unifiedHaunt.close();
+  unifiedHaunt.close({ deferStorage: true });
   await stopPlanner?.();
   if (lanBeacon) {
     await lanBeacon.stop();
@@ -356,6 +356,7 @@ async function shutdown(): Promise<void> {
   
   // Socket.IO also closes its attached HTTP server. Drain callbacks before closing SQLite.
   await io.close();
+  unifiedHaunt.closeStorage();
   captureStore.close();
   try {
     await backupDatabase();

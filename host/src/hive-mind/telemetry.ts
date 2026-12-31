@@ -20,6 +20,8 @@ interface RingEvent {
 
 interface PlayerPoseState {
   lastPos: [number, number, number];
+  anchorPos: [number, number, number];
+  anchorT: number;
   lastYaw: number | null;
   lastT: number;
   lastRoomId: number;
@@ -53,9 +55,12 @@ export class HiveTelemetryCollector {
   private readonly poseState = new Map<string, PlayerPoseState>();
   private readonly roomDwellSec = new Map<RoomTag, number>();
 
+  private activeRound = 1;
   private monsterInFovDuration = 0;
-  private rapidCameraTurnAway = 0;
-  private doorwayCrossings = 0;
+  private phoneRapidTurns = 0;
+  private poseRapidTurns = 0;
+  private phoneDoorwayCrossings = 0;
+  private poseDoorwayCrossings = 0;
   private monsterPathResets = 0;
   private headSeveredCount = 0;
   private headshotTtkSum = 0;
@@ -68,18 +73,25 @@ export class HiveTelemetryCollector {
   private quietMoveSum = 0;
   private quietMoveSamples = 0;
 
+  getActiveRound(): number {
+    return this.activeRound;
+  }
+
   private push(playerId: string | null, type: string, value: number | string, t: number): void {
     this.events.push({ t, playerId, type, value });
     if (this.events.length > this.maxEvents) this.events.shift();
   }
 
-  resetRound(): void {
+  resetRound(nextRound = 1): void {
+    this.activeRound = Math.max(1, Math.floor(nextRound));
     this.events.length = 0;
     this.poseState.clear();
     this.roomDwellSec.clear();
     this.monsterInFovDuration = 0;
-    this.rapidCameraTurnAway = 0;
-    this.doorwayCrossings = 0;
+    this.phoneRapidTurns = 0;
+    this.poseRapidTurns = 0;
+    this.phoneDoorwayCrossings = 0;
+    this.poseDoorwayCrossings = 0;
     this.monsterPathResets = 0;
     this.headSeveredCount = 0;
     this.headshotTtkSum = 0;
@@ -94,16 +106,19 @@ export class HiveTelemetryCollector {
   }
 
   ingestBatch(playerId: string, batch: TelemetryBatch, t: number = Date.now()): void {
+    if (batch.round_number !== undefined && batch.round_number !== this.activeRound) {
+      return;
+    }
     if (batch.monster_in_fov_duration !== undefined) {
       this.monsterInFovDuration += batch.monster_in_fov_duration;
       this.push(playerId, 'monster_in_fov_duration', batch.monster_in_fov_duration, t);
     }
     if (batch.rapid_camera_turn_away !== undefined) {
-      this.rapidCameraTurnAway += batch.rapid_camera_turn_away;
+      this.phoneRapidTurns += batch.rapid_camera_turn_away;
       this.push(playerId, 'rapid_camera_turn_away', batch.rapid_camera_turn_away, t);
     }
     if (batch.anchor_doorway_crossings !== undefined) {
-      this.doorwayCrossings += batch.anchor_doorway_crossings;
+      this.phoneDoorwayCrossings += batch.anchor_doorway_crossings;
       this.push(playerId, 'anchor_doorway_crossings', batch.anchor_doorway_crossings, t);
     }
     if (batch.monster_path_reset_count !== undefined) {
@@ -158,6 +173,8 @@ export class HiveTelemetryCollector {
     if (!prev) {
       this.poseState.set(playerId, {
         lastPos: position,
+        anchorPos: position,
+        anchorT: timestampMs,
         lastYaw: yaw,
         lastT: timestampMs,
         lastRoomId: room.id,
@@ -171,17 +188,17 @@ export class HiveTelemetryCollector {
     }
 
     const dtSec = Math.max(0, Math.min(5, (timestampMs - prev.lastT) / 1000));
-    const moved = Math.hypot(position[0] - prev.lastPos[0], position[2] - prev.lastPos[2]);
     this.roomDwellSec.set(room.tag, (this.roomDwellSec.get(room.tag) ?? 0) + dtSec);
 
     if (room.id !== prev.lastRoomId) {
-      this.doorwayCrossings += 1;
+      this.poseDoorwayCrossings += 1;
       this.push(playerId, 'room_transition', `${prev.lastRoomId}->${room.id}`, timestampMs);
       prev.lastRoomId = room.id;
     }
 
-    if (moved < 0.2) {
-      prev.stationarySec += dtSec;
+    const driftFromAnchor = Math.hypot(position[0] - prev.anchorPos[0], position[2] - prev.anchorPos[2]);
+    if (driftFromAnchor < 0.45) {
+      prev.stationarySec = Math.max(0, (timestampMs - prev.anchorT) / 1000);
       if (prev.stationarySec > prev.peakStationarySec) {
         prev.peakStationarySec = prev.stationarySec;
         prev.closestWallDist = wall.distance;
@@ -189,13 +206,15 @@ export class HiveTelemetryCollector {
         prev.closestWallAlong = wall.along;
       }
     } else {
+      prev.anchorPos = position;
+      prev.anchorT = timestampMs;
       prev.stationarySec = 0;
     }
 
     if (prev.lastYaw !== null && yaw !== null && dtSec > 0.01) {
       const turnDeg = (deltaAngleAbs(prev.lastYaw, yaw) * 180) / Math.PI;
       if (turnDeg >= 75 && dtSec <= 1.2) {
-        this.rapidCameraTurnAway += 1;
+        this.poseRapidTurns += 1;
         this.push(playerId, 'rapid_turn', Math.round(turnDeg), timestampMs);
       }
     }
@@ -265,14 +284,14 @@ export class HiveTelemetryCollector {
         this.flashlightSamples > 0 ? Math.round((this.flashlightOnSum / this.flashlightSamples) * 1000) / 1000 : 0.5,
       flashlight_toggle_rate: Math.round(this.flashlightToggleRateMax * 100) / 100,
       darkness_stealth_duration: Math.round(this.darknessStealthDuration * 10) / 10,
-      doorway_crossings: this.doorwayCrossings,
+      doorway_crossings: Math.max(this.phoneDoorwayCrossings, this.poseDoorwayCrossings),
       monster_path_reset_count: this.monsterPathResets,
       mic_peak_events: this.micSpikeCount,
       quiet_movement_ratio:
         this.quietMoveSamples > 0 ? Math.round((this.quietMoveSum / this.quietMoveSamples) * 1000) / 1000 : 0.5,
       longest_room_tag: longestTag,
       monster_in_fov_duration: Math.round(this.monsterInFovDuration * 10) / 10,
-      rapid_camera_turn_away: this.rapidCameraTurnAway,
+      rapid_camera_turn_away: Math.max(this.phoneRapidTurns, this.poseRapidTurns),
       head_severed_count: this.headSeveredCount,
       time_to_kill_headshot:
         this.headshotTtkSamples > 0 ? Math.round((this.headshotTtkSum / this.headshotTtkSamples) * 10) / 10 : 0,

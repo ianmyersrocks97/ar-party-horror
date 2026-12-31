@@ -221,12 +221,15 @@ export function solveHousePlacements(
   const placements: HousePlacement[] = [];
   let seq = 1;
 
-  // Optional false doorway (RULE_DOORWAY_CHOKEPOINT / FP_30_FALSE_DOORWAYS)
+  // Optional false doorway (RULE_DOORWAY_CHOKEPOINT / FP_30_FALSE_DOORWAYS).
+  // Never seal the sole inter-room passage: prefer a secondary inter-room portal when >= 2 portals exist,
+  // otherwise pick a verified clear bare wall segment away from openings and wall ends.
   if (options.sealFalseDoorway) {
-    const secondary = plan.portals.find((p) => p.fromRoomId !== p.toRoomId) ?? plan.portals[0];
+    const interRoomPortals = plan.portals.filter((p) => p.fromRoomId !== p.toRoomId);
+    const secondary = interRoomPortals.length >= 2 ? interRoomPortals[1] : undefined;
     if (secondary) {
       const targetRoom = plan.rooms.find((r) => r.id === secondary.toRoomId) ?? plan.rooms[0]!;
-      placements.push({
+      const fd: HousePlacement = {
         id: `place-false-door-${seq++}`,
         propRole: 'false_doorway',
         ruleType: 'doorway_threshold',
@@ -239,32 +242,45 @@ export function solveHousePlacements(
         dimensions: [round3(secondary.width), round3(secondary.height), 0.14],
         score: 9.5,
         ruleTrace: ['doorway_threshold', 'seal_false_doorway', `portal:${secondary.portalId}`],
-      });
+      };
+      if (validatePlacement(plan, fd, placements).ok) placements.push(fd);
     } else {
-      // Single-room fallback: place a false doorway frame on the longest bare wall segment.
-      const longest = [...plan.walls].sort((a, b) => b.lengthMeters - a.lengthMeters)[0];
-      if (longest && longest.lengthMeters >= 1.5) {
-        const room = plan.rooms.find((r) => r.id === longest.roomId) ?? plan.rooms[0]!;
-        const dir = normalize2(longest.b[0] - longest.a[0], longest.b[1] - longest.a[1]);
-        const along = longest.lengthMeters * 0.5;
-        placements.push({
-          id: `place-false-door-${seq++}`,
-          propRole: 'false_doorway',
-          ruleType: 'wall_mounted',
-          roomId: room.id,
-          roomTag: room.tag,
-          wallIndex: longest.wallIndex,
-          portalId: null,
-          position: [
-            round3(longest.a[0] + dir[0] * along + longest.inward[0] * 0.04),
-            round3(room.floorY + 1.0),
-            round3(longest.a[1] + dir[1] * along + longest.inward[1] * 0.04),
-          ],
-          inward: [longest.inward[0], 0, longest.inward[1]],
-          dimensions: [0.9, 2.0, 0.1],
-          score: 9.0,
-          ruleTrace: ['wall_mounted', 'seal_false_doorway_single_room', `wall:${longest.wallIndex}`],
-        });
+      const candidates = [...plan.walls].sort((a, b) => b.lengthMeters - a.lengthMeters);
+      const fdWidth = 0.9;
+      let placedFalseDoor = false;
+      for (const wall of candidates) {
+        if (wall.lengthMeters < fdWidth + WALL_END_CLEARANCE * 2) continue;
+        const room = plan.rooms.find((r) => r.id === wall.roomId) ?? plan.rooms[0]!;
+        const dir = normalize2(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);
+        const steps = Math.max(1, Math.floor((wall.lengthMeters - WALL_END_CLEARANCE * 2) / 0.35));
+        for (let i = 0; i <= steps; i++) {
+          const along = WALL_END_CLEARANCE + fdWidth * 0.5 + (i / steps) * Math.max(0, wall.lengthMeters - WALL_END_CLEARANCE * 2 - fdWidth);
+          if (wall.openings.some((op) => Math.abs(along - op.offsetAlong) < op.width * 0.5 + fdWidth * 0.5 + WALL_OPENING_CLEARANCE)) continue;
+          const fd: HousePlacement = {
+            id: `place-false-door-${seq++}`,
+            propRole: 'false_doorway',
+            ruleType: 'wall_mounted',
+            roomId: room.id,
+            roomTag: room.tag,
+            wallIndex: wall.wallIndex,
+            portalId: null,
+            position: [
+              round3(wall.a[0] + dir[0] * along + wall.inward[0] * 0.04),
+              round3(room.floorY + 1.0),
+              round3(wall.a[1] + dir[1] * along + wall.inward[1] * 0.04),
+            ],
+            inward: [wall.inward[0], 0, wall.inward[1]],
+            dimensions: [fdWidth, 2.0, 0.1],
+            score: 9.0,
+            ruleTrace: ['wall_mounted', 'seal_false_doorway_clear_wall', `wall:${wall.wallIndex}`],
+          };
+          if (validatePlacement(plan, fd, placements).ok) {
+            placements.push(fd);
+            placedFalseDoor = true;
+            break;
+          }
+        }
+        if (placedFalseDoor) break;
       }
     }
   }

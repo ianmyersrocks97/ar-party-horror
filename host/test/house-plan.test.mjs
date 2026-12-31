@@ -120,4 +120,8 @@ test('scannedHouse and distributeAcrossHouse keep multi-room geometry navigable'
   const result = distributeAcrossHouse(plan, path, seen, { seed: 7 });
   assert.notEqual(result.area.state, 'INSUFFICIENT_SPACE');
   assert.ok(result.enemies.length >= 1);
+  // Every enemy spot across all rooms must respect the 1.2m player safe radius.
+  for (const e of result.enemies) {
+    assert.ok(Math.hypot(e.at[0] - 5, e.at[1] - 0) >= 1.2 - 1e-6);
+  }
 });

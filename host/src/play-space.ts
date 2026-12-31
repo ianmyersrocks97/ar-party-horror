@@ -517,12 +517,26 @@ export function distributeAcrossHouse(
   const space = distribute(provider, options);
   if (space.area.state === 'INSUFFICIENT_SPACE' || plan.rooms.length <= 1) return space;
 
-  // Check if any navigable room >= 2.5 m^2 lacks an enemy spot and borrow/assign one safely from its floor.
+  // Check if any navigable room >= 2.5 m^2 lacks an enemy spot and add one ONLY if it satisfies
+  // every original safety, separation, item, and occupancy rule. Otherwise leave the room empty.
   const cfg = options.cfg ?? SPATIAL_CONFIG;
   const f = space.area.floor;
+  const player = provider.player().at;
+  const clear = provider.keepClear();
+  const enemyArea = Math.PI * (cfg.enemyDiameterMeters / 2) ** 2;
+  const itemArea = Math.PI * (cfg.itemDiameterMeters / 2) ** 2;
+  const minEnemySep = Math.max(cfg.enemyDiameterMeters * 1.4, space.separation.enemy);
   const rand = dice((options.seed ?? 1) ^ 0x51f1);
+  const itemClear = (p: XZ) =>
+    space.items.slice(0, space.budget.items).every((s) =>
+      dist(s.at, p) >= (s.on === 'wall' ? cfg.enemyDiameterMeters : Math.max(cfg.enemyDiameterMeters, cfg.minSeparationEnemyItem)),
+    );
+  const occupancyWith = (enemyCount: number) =>
+    (enemyCount * enemyArea + Math.min(space.items.length, space.budget.items) * itemArea) / Math.max(0.01, space.area.areaSqM);
+
   for (const room of plan.rooms) {
     if (room.areaSqM < 2.5) continue;
+    if (occupancyWith(space.enemies.length + 1) > cfg.maxOccupancyRatio) break;
     const hasEnemy = space.enemies.some((e) => inPolygon(e.at, room.polygon));
     if (hasEnemy) continue;
     const candidates: XZ[] = [];
@@ -533,7 +547,10 @@ export function distributeAcrossHouse(
         if (
           inPolygon(p, room.polygon) &&
           f.edge[j * f.w + i]! >= cfg.wallMarginMeters &&
-          space.enemies.every((e) => dist(e.at, p) >= cfg.enemyDiameterMeters * 1.4) &&
+          dist(p, player) >= cfg.playerSafeRadiusEnemy &&
+          clear.every((c) => dist(c, p) >= cfg.playerSafeRadiusItem) &&
+          space.enemies.every((e) => dist(e.at, p) >= minEnemySep) &&
+          itemClear(p) &&
           plan.portals.every((pt) => dist(pt.center, p) >= 0.7)
         ) {
           candidates.push(p);
@@ -546,5 +563,6 @@ export function distributeAcrossHouse(
     }
   }
   space.budget.enemies = Math.min(space.enemies.length, Math.max(cfg.maxEnemies, plan.rooms.length * 2));
+  space.occupancy = occupancyWith(Math.min(space.enemies.length, space.budget.enemies));
   return space;
 }

@@ -3,7 +3,27 @@
  * Runs strictly during intermissions (0-LLM during active AR frames).
  */
 import { execFileSync } from 'node:child_process';
-import { SLM_MUTATION_JSON_SCHEMA, type RoundTelemetrySummary } from './schema.js';
+import { z } from 'zod';
+import { BEHAVIOR_FLAGS, SLM_MUTATION_JSON_SCHEMA, type RoundTelemetrySummary } from './schema.js';
+
+const SlmProposalSchema = z
+  .object({
+    mutation_summary: z.string().min(1).max(320),
+    discoverable_tell: z.string().min(1).max(200),
+    counter_play: z.string().min(1).max(240),
+    behavior_flags_enable: z.array(z.enum(BEHAVIOR_FLAGS)).min(1).max(6),
+    anim_var_posture_hunch: z.number().finite().min(0).max(1.5),
+    anim_var_locomotion_sprint: z.number().finite().min(0.7).max(1.6),
+    anim_var_neck_twitch_rate: z.number().finite().min(0).max(1.5),
+    aggression_curve: z.number().finite().min(0.7).max(1.6),
+    recovery_window_sec: z.number().finite().min(0.8).max(4.0),
+    amb_id: z.string().regex(/^(amb_[a-z0-9_]{1,60}|R\d{3})$/),
+    trigger_anchor: z.enum(['nearest_doorway', 'darkest_corner', 'behind_player', 'center_room', 'wet_room']),
+    grimoire_hint: z.string().min(1).max(320),
+  })
+  .strict();
+
+const INCOMPATIBLE_CHAT_MODEL_RE = /embed|nomic|bge|mxbai|llava|moondream|whisper|cloud/i;
 
 export type HardwareTier = 'high' | 'mid' | 'low';
 
@@ -41,11 +61,12 @@ const COMPRESSOR_PREFS = ['qwen3:2b', 'qwen3:1.7b', 'qwen3:0.8b'];
 const VISION_PREFS = ['qwen3:4b', 'qwen3-vl', 'gemma4:e4b'];
 
 function pickInstalled(installed: readonly string[], prefs: readonly string[]): string | null {
+  const chatEligible = installed.filter((name) => !INCOMPATIBLE_CHAT_MODEL_RE.test(name));
   for (const pref of prefs) {
-    const match = installed.find((name) => name.toLowerCase().includes(pref.toLowerCase()));
+    const match = chatEligible.find((name) => name.toLowerCase().includes(pref.toLowerCase()));
     if (match) return match;
   }
-  return installed[0] ?? null;
+  return null;
 }
 
 /**
@@ -152,10 +173,10 @@ export class SlmRunner {
     const explicitModel = process.env.HAUNT_DIRECTOR_MODEL?.trim();
     const directorPrefs = tier === 'high' ? HIGH_DIRECTOR_PREFS : tier === 'mid' ? MID_DIRECTOR_PREFS : LOW_DIRECTOR_PREFS;
     const directorModel = online
-      ? explicitModel && installed.some((n) => n === explicitModel)
+      ? explicitModel && installed.some((n) => n === explicitModel) && !INCOMPATIBLE_CHAT_MODEL_RE.test(explicitModel)
         ? explicitModel
         : pickInstalled(installed, directorPrefs)
-      : explicitModel && process.env.HAUNT_HIVE_OLLAMA_URL
+      : explicitModel && process.env.HAUNT_HIVE_OLLAMA_URL && !INCOMPATIBLE_CHAT_MODEL_RE.test(explicitModel)
         ? explicitModel
         : null;
     const compressorModel = online ? pickInstalled(installed, COMPRESSOR_PREFS) : null;
@@ -247,6 +268,7 @@ export class SlmRunner {
       haunt_type: string;
       mastered_node: string;
       mastery_score: number;
+      top_mastery_nodes?: Array<{ node_id: string; score: number }>;
       dossier: string;
       past_memories: string[];
       room_context: string;
@@ -281,16 +303,8 @@ export class SlmRunner {
       if (!res.ok) return null;
       const body = (await res.json()) as { message?: { content?: string } };
       if (!body.message?.content) return null;
-      const parsed = JSON.parse(body.message.content) as SlmMutationProposal;
-      if (
-        !parsed ||
-        typeof parsed.mutation_summary !== 'string' ||
-        typeof parsed.discoverable_tell !== 'string' ||
-        typeof parsed.counter_play !== 'string'
-      ) {
-        return null;
-      }
-      return parsed;
+      const parsed = SlmProposalSchema.safeParse(JSON.parse(body.message.content));
+      return parsed.success ? (parsed.data as SlmMutationProposal) : null;
     } catch {
       return null;
     }

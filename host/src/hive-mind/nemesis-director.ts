@@ -188,9 +188,11 @@ export interface NemesisRunOptions {
   plan: HouseFloorPlan;
   summary: RoundTelemetrySummary;
   hauntType: string;
-  baseOriginUrl: string;
+  baseOriginUrl?: string | undefined;
   kidMode?: boolean;
   votedStyleId?: string | undefined;
+  overrideStyleTier?: boolean | undefined;
+  deterministicOnly?: boolean | undefined;
   signal?: AbortSignal | undefined;
   isDisposed?: (() => boolean) | undefined;
 }
@@ -203,6 +205,7 @@ export class NemesisDirector {
   private activePatch: HiveMutationPatch | null = null;
   private pendingAbort: AbortController | null = null;
   private scarCounter = 0;
+  private pipelineSeq = 0;
 
   constructor(
     private readonly store: HiveStore,
@@ -210,6 +213,10 @@ export class NemesisDirector {
     profileKey = 'party-default',
   ) {
     this.profileKey = profileKey;
+  }
+
+  getProfileKey(): string {
+    return this.profileKey;
   }
 
   getRunRound(): number {
@@ -229,6 +236,7 @@ export class NemesisDirector {
   }
 
   abortPending(): void {
+    this.pipelineSeq += 1;
     if (this.pendingAbort) {
       this.pendingAbort.abort();
       this.pendingAbort = null;
@@ -237,15 +245,34 @@ export class NemesisDirector {
 
   resetForNewHouse(): void {
     this.abortPending();
+    this.runRound = 1;
+    this.activeStyleId = 'FP_01_CLEAN_DRYWALL';
+    this.activePatch = null;
     this.scars = [];
     this.scarCounter = 0;
   }
 
-  buildInitialRoundPatch(plan: HouseFloorPlan, baseOriginUrl: string, kidMode = false, votedStyleId?: string): HiveMutationPatch {
+  private resolvePackUrl(slug: string, baseOriginUrl?: string): string {
+    if (baseOriginUrl && /^https?:\/\//i.test(baseOriginUrl)) {
+      return `${baseOriginUrl.replace(/\/$/, '')}/styles/${slug}/`;
+    }
+    return `/styles/${slug}/`;
+  }
+
+  buildInitialRoundPatch(
+    plan: HouseFloorPlan,
+    baseOriginUrl: string | undefined,
+    hauntType: string,
+    kidMode = false,
+    votedStyleId?: string,
+    overrideStyleTier = false,
+  ): HiveMutationPatch {
+    this.abortPending();
     this.runRound = 1;
     const style = selectStyleForRound({
       roundNumber: 1,
       votedStyleId,
+      overrideTier: overrideStyleTier,
       kidMode,
       seed: plan.walls.length + plan.rooms.length + 1,
     });
@@ -265,81 +292,109 @@ export class NemesisDirector {
       wall_mutation: {
         round_number: 1,
         active_style_id: style.style_id,
-        style_pack_url: `${baseOriginUrl.replace(/\/$/, '')}/styles/${slug}/`,
+        style_pack_url: this.resolvePackUrl(slug, baseOriginUrl),
         haunt_intensity: kidMode ? 0.12 : baseIntensityForRound(1),
-        amb_id: style.audio_loop.replace(/\.ogg$/i, ''),
+        amb_id: hauntType === 'camazotz' ? 'amb_silence' : style.audio_loop.replace(/\.ogg$/i, ''),
         triggered_rule_id: null,
         vertex_breathe_multiplier: 1.0,
         wetness_bonus: 0,
         seal_false_doorway: false,
+        sealed_portal_id: null,
         permanent_scars: [...this.scars],
       },
       dossier_summary: 'Round 1 baseline: subtle domestic house state.',
       hardware_tier: this.slm.getStack().tier,
       model_used: this.slm.getStack().directorModel,
     };
-    const { patch: audited } = compileAndAuditPatch(patch, { hauntType: 'minotaur', kidMode });
+    const { patch: audited } = compileAndAuditPatch(patch, { hauntType, kidMode });
     this.activePatch = audited;
     this.store.saveHouseSession(plan);
     this.store.recordRoundMutation(plan.sessionId, 1, audited.wall_mutation.active_style_id, audited.wall_mutation.haunt_intensity, null, this.scars, audited);
     return audited;
   }
 
-  private addScarForRule(plan: HouseFloorPlan, roundNumber: number, scarType: ScarType, summary: RoundTelemetrySummary): PermanentScar | null {
+  private planScarForRule(
+    scars: readonly PermanentScar[],
+    counter: number,
+    plan: HouseFloorPlan,
+    roundNumber: number,
+    scarType: ScarType,
+    summary: RoundTelemetrySummary,
+  ): { scar: PermanentScar; nextCounter: number } | null {
     if (plan.walls.length === 0) return null;
     const cap = maxScarsForRound(roundNumber);
-    const currentRoundScars = this.scars.filter((s) => s.scar_id.startsWith(`scar_r${roundNumber}_`)).length;
-    if (currentRoundScars >= cap || this.scars.length >= 32) return null;
+    const currentRoundScars = scars.filter((s) => s.scar_id.startsWith(`scar_r${roundNumber}_`)).length;
+    if (currentRoundScars >= cap || scars.length >= 32) return null;
 
     const chosenWall =
       summary.camping_wall_index !== null && plan.walls[summary.camping_wall_index]
         ? plan.walls[summary.camping_wall_index]!
-        : plan.walls[(this.scarCounter + roundNumber) % plan.walls.length]!;
+        : plan.walls[(counter + roundNumber) % plan.walls.length]!;
     const along =
       summary.camping_wall_index === chosenWall.wallIndex && summary.camping_wall_along !== null
         ? Math.max(0.25, Math.min(Math.max(0.25, chosenWall.lengthMeters - 0.25), summary.camping_wall_along))
-        : Math.max(0.25, chosenWall.lengthMeters * (0.25 + ((this.scarCounter * 37) % 50) / 100));
-    const y = Math.min(chosenWall.topY - 0.4, Math.max(chosenWall.bottomY + 0.6, 1.2 + ((this.scarCounter % 3) * 0.22)));
-    this.scarCounter += 1;
-    const scar: PermanentScar = {
-      scar_id: `scar_r${roundNumber}_${String(this.scarCounter).padStart(2, '0')}`,
-      wall_index: chosenWall.wallIndex,
-      local_pos: [Math.round(along * 100) / 100, Math.round(y * 100) / 100, 0],
-      decal_type: scarType,
-      scale: Math.round((0.85 + Math.min(0.8, roundNumber * 0.12)) * 100) / 100,
+        : Math.max(0.25, chosenWall.lengthMeters * (0.25 + ((counter * 37) % 50) / 100));
+    const y = Math.min(chosenWall.topY - 0.4, Math.max(chosenWall.bottomY + 0.6, 1.2 + ((counter % 3) * 0.22)));
+    const nextCounter = counter + 1;
+    return {
+      scar: {
+        scar_id: `scar_r${roundNumber}_${String(nextCounter).padStart(2, '0')}`,
+        wall_index: chosenWall.wallIndex,
+        local_pos: [Math.round(along * 100) / 100, Math.round(y * 100) / 100, 0],
+        decal_type: scarType,
+        scale: Math.round((0.85 + Math.min(0.8, roundNumber * 0.12)) * 100) / 100,
+      },
+      nextCounter,
     };
-    this.scars.push(scar);
-    return scar;
   }
 
-  async runIntermissionPipeline(options: NemesisRunOptions): Promise<HiveMutationPatch> {
+  async runIntermissionPipeline(options: NemesisRunOptions): Promise<HiveMutationPatch | null> {
     this.abortPending();
+    const runToken = ++this.pipelineSeq;
     const localAbort = new AbortController();
     this.pendingAbort = localAbort;
     const signal = options.signal ? AbortSignal.any([localAbort.signal, options.signal]) : localAbort.signal;
+    const deterministicOnly = Boolean(options.deterministicOnly);
 
-    const { roundNumber, plan, summary, hauntType, baseOriginUrl, kidMode = false, votedStyleId } = options;
-    this.runRound = Math.max(1, roundNumber);
+    const {
+      roundNumber,
+      plan,
+      summary,
+      hauntType,
+      baseOriginUrl,
+      kidMode = false,
+      votedStyleId,
+      overrideStyleTier = false,
+    } = options;
+    const targetRound = Math.max(1, Math.min(99, Math.floor(roundNumber)));
+    const isStale = () => this.pipelineSeq !== runToken || Boolean(options.isDisposed?.()) || (!deterministicOnly && signal.aborted);
+
+    // Snapshot mutable director fields so a cancelled/stale run never corrupts live state.
+    const priorStyleId = this.activeStyleId;
+    const nextScars = this.scars.map((s) => ({ ...s }));
+    let nextScarCounter = this.scarCounter;
 
     try {
-      if (!signal.aborted) {
+      if (!deterministicOnly) {
         await this.slm.probe();
-      }
-      if (options.isDisposed?.()) {
-        throw new Error('NemesisDirector disposed during intermission probe');
-      }
-      // Step 1: Compress telemetry into ~300-token Round Dossier
-      const roomTags = [...new Set(plan.rooms.map((r) => r.tag))].join(',');
-      const roomContext = `${plan.rooms.length} room(s) [${roomTags}], ${plan.walls.length} walls, ${plan.portals.length} portals`;
-      const dossier = await this.slm.compressTelemetry(summary, roomContext, signal);
-      if (options.isDisposed?.()) {
-        throw new Error('NemesisDirector disposed during intermission compression');
+        if (isStale()) return null;
       }
 
-      // Step 2 & 3: Update Mastery Graph + retrieve similar House Memory records
+      const roomTags = [...new Set(plan.rooms.map((r) => r.tag))].join(',');
+      const roomContext = `${plan.rooms.length} room(s) [${roomTags}], ${plan.walls.length} walls, ${plan.portals.length} portals`;
+      const dossier = deterministicOnly
+        ? await this.slm.compressTelemetry(summary, roomContext, AbortSignal.abort())
+        : await this.slm.compressTelemetry(summary, roomContext, signal);
+      if (isStale()) return null;
+
       const masteryGraph = this.store.getMasteryGraph(this.profileKey);
-      const queryEmbedding = await this.slm.embedText(dossier, signal);
-      const memories = this.store.retrieveSimilarMemories(this.profileKey, queryEmbedding, 3);
+      const queryEmbedding = deterministicOnly
+        ? await this.slm.embedText(dossier, AbortSignal.abort())
+        : await this.slm.embedText(dossier, signal);
+      if (isStale()) return null;
+
+      const embedModel = !deterministicOnly && this.slm.getStack().embedModel ? this.slm.getStack().embedModel! : 'trigram-64';
+      const memories = this.store.retrieveSimilarMemories(this.profileKey, queryEmbedding, 3, embedModel);
 
       const triggeredRules = evaluateBehavioralRules(summary);
       const primaryRule = triggeredRules[0] ?? null;
@@ -347,35 +402,40 @@ export class NemesisDirector {
       const wetnessBonus = Math.min(0.6, triggeredRules.reduce((a, r) => a + r.wetness_bonus, 0));
       const breatheMult = Math.max(1.0, ...triggeredRules.map((r) => r.vertex_breathe_multiplier));
       const intensityDelta = triggeredRules.reduce((a, r) => a + r.haunt_intensity_delta, 0);
-      const sealFalseDoorway = triggeredRules.some((r) => r.seal_false_doorway) || this.runRound >= 6;
+      const sealFalseDoorway = triggeredRules.some((r) => r.seal_false_doorway) || targetRound >= 6;
+      const interRoomPortals = plan.portals.filter((p) => p.fromRoomId !== p.toRoomId);
+      const sealedPortalId = sealFalseDoorway && interRoomPortals.length >= 2 ? interRoomPortals[1]!.portalId : null;
 
-      // Select top Mastery Node
       const rankedNodes = MASTERY_NODES.map((id) => masteryGraph[id]).sort((a, b) => b.score - a.score);
       const topNode = rankedNodes[0]!;
+      const topThreeNodes = rankedNodes.slice(0, 3).map((n) => ({ node_id: n.node_id, score: n.score }));
       const band = masteryBand(topNode.score);
 
       const style = selectStyleForRound({
-        roundNumber: this.runRound,
+        roundNumber: targetRound,
         preferTags,
-        excludeStyleId: this.activeStyleId,
+        excludeStyleId: priorStyleId,
         votedStyleId,
+        overrideTier: overrideStyleTier,
         kidMode,
-        seed: this.runRound * 97 + Math.round(topNode.score * 100),
+        seed: targetRound * 97 + Math.round(topNode.score * 100),
       });
-      this.activeStyleId = style.style_id;
       const slug = stylePackSlug(style);
 
-      // Add permanent wall scars for triggered rules (capped by round escalation table)
       const scarPool: ScarType[] =
         triggeredRules.length > 0 ? triggeredRules.map((r) => r.scar_type) : ['black_mold_bloom', 'claw_marks_behind_player'];
-      const scarsToAdd = Math.min(maxScarsForRound(this.runRound), Math.max(1, triggeredRules.length));
+      const scarsToAdd = Math.min(maxScarsForRound(targetRound), Math.max(1, triggeredRules.length));
       for (let i = 0; i < scarsToAdd; i++) {
-        this.addScarForRule(plan, this.runRound, scarPool[i % scarPool.length]!, summary);
+        const planned = this.planScarForRule(nextScars, nextScarCounter, plan, targetRound, scarPool[i % scarPool.length]!, summary);
+        if (planned) {
+          nextScars.push(planned.scar);
+          nextScarCounter = planned.nextCounter;
+        }
       }
 
-      const rawIntensity = Math.min(1.0, baseIntensityForRound(this.runRound) + intensityDelta);
+      const rawIntensity = Math.min(1.0, baseIntensityForRound(targetRound) + intensityDelta);
       const archetypes = ARCHETYPES[topNode.node_id];
-      const archetype = archetypes[this.runRound % archetypes.length]!;
+      const archetype = archetypes[targetRound % archetypes.length]!;
       const monsterId = hauntType === 'minotaur' ? 'entity_minotaur_01' : `entity_${hauntType}_01`;
 
       let source: 'slm' | 'deterministic' = 'deterministic';
@@ -399,13 +459,14 @@ export class NemesisDirector {
         ];
         mutationSummary = `House shifts toward ${style.name} with environmental friction targeting ${topNode.node_id}.`;
       } else if (band === 'mastered') {
-        const slmProposal = !signal.aborted
+        const slmProposal = !deterministicOnly && !isStale()
           ? await this.slm.generateNemesisMutation(
               {
-                round_target: this.runRound,
+                round_target: targetRound,
                 haunt_type: hauntType,
                 mastered_node: topNode.node_id,
                 mastery_score: topNode.score,
+                top_mastery_nodes: topThreeNodes,
                 dossier,
                 past_memories: memories.map((m) => m.dossier_text),
                 room_context: roomContext,
@@ -413,10 +474,11 @@ export class NemesisDirector {
               signal,
             )
           : null;
+        if (isStale()) return null;
 
         if (slmProposal) {
           source = 'slm';
-          mutationKey = `slm_${topNode.node_id}_r${this.runRound}`;
+          mutationKey = `slm_${topNode.node_id}_r${targetRound}`;
           mutationSummary = slmProposal.mutation_summary.slice(0, 300);
           fairness = {
             discoverable_tell: slmProposal.discoverable_tell.slice(0, 180),
@@ -441,7 +503,7 @@ export class NemesisDirector {
           ambiancePatches = [
             {
               amb_id: slmProposal.amb_id,
-              intensity: Math.min(1, 0.65 + (this.runRound - 1) * 0.06),
+              intensity: Math.min(1, 0.65 + (targetRound - 1) * 0.06),
               trigger_anchor: slmProposal.trigger_anchor,
             },
           ];
@@ -460,7 +522,7 @@ export class NemesisDirector {
               behavior_flags_enable: [...archetype.flags],
               animation_overrides: { ...archetype.anim },
               stat_modifiers: {
-                aggression_curve: Math.min(1.5, archetype.aggression + Math.max(0, this.runRound - 2) * 0.04),
+                aggression_curve: Math.min(1.5, archetype.aggression + Math.max(0, targetRound - 2) * 0.04),
                 recovery_window_sec: archetype.recovery,
               },
             },
@@ -468,16 +530,17 @@ export class NemesisDirector {
           ambiancePatches = [
             {
               amb_id: archetype.ambId,
-              intensity: Math.min(0.95, 0.55 + Math.min(0.35, this.runRound * 0.05)),
+              intensity: Math.min(0.95, 0.55 + Math.min(0.35, targetRound * 0.05)),
               trigger_anchor: archetype.anchor,
             },
           ];
         }
       }
 
-      // Step 4: Schema & Fairness Compiler + SQLite persistence
+      if (isStale()) return null;
+
       const candidate: HiveMutationPatch = {
-        round_target: this.runRound,
+        round_target: targetRound,
         mutation_key: mutationKey,
         source,
         triggered_by_mastery:
@@ -489,16 +552,17 @@ export class NemesisDirector {
         house_ambiance_patches: ambiancePatches,
         grimoire_hint: grimoireHint,
         wall_mutation: {
-          round_number: this.runRound,
+          round_number: targetRound,
           active_style_id: style.style_id,
-          style_pack_url: `${baseOriginUrl.replace(/\/$/, '')}/styles/${slug}/`,
+          style_pack_url: this.resolvePackUrl(slug, baseOriginUrl),
           haunt_intensity: Math.round(rawIntensity * 1000) / 1000,
-          amb_id: style.audio_loop.replace(/\.ogg$/i, ''),
+          amb_id: hauntType === 'camazotz' ? 'amb_silence' : style.audio_loop.replace(/\.ogg$/i, ''),
           triggered_rule_id: primaryRule?.rule_id ?? null,
           vertex_breathe_multiplier: breatheMult,
           wetness_bonus: wetnessBonus,
           seal_false_doorway: sealFalseDoorway,
-          permanent_scars: this.scars.map((s) => ({ ...s })),
+          sealed_portal_id: sealedPortalId,
+          permanent_scars: nextScars.map((s) => ({ ...s })),
         },
         dossier_summary: dossier,
         hardware_tier: this.slm.getStack().tier,
@@ -512,14 +576,18 @@ export class NemesisDirector {
         fallbackHint: archetype.hint,
       });
 
-      if (options.isDisposed?.()) {
-        throw new Error('NemesisDirector disposed before persisting mutation');
-      }
+      if (isStale()) return null;
+
+      this.runRound = targetRound;
+      this.activeStyleId = audited.wall_mutation.active_style_id;
+      this.scars = nextScars;
+      this.scarCounter = nextScarCounter;
       this.activePatch = audited;
       this.store.saveHouseSession(plan);
+      this.store.appendTelemetryEvent(plan.sessionId, summary.round_number, null, 'round_summary', summary);
       this.store.recordRoundMutation(
         plan.sessionId,
-        this.runRound,
+        targetRound,
         audited.wall_mutation.active_style_id,
         audited.wall_mutation.haunt_intensity,
         audited.wall_mutation.triggered_rule_id,
@@ -529,11 +597,13 @@ export class NemesisDirector {
       this.store.addHouseMemory(
         plan.sessionId,
         this.profileKey,
-        this.runRound,
+        targetRound,
         dossier,
         queryEmbedding,
         preferTags,
-        band,
+        'pending',
+        Date.now(),
+        embedModel,
       );
       return audited;
     } finally {
@@ -543,12 +613,15 @@ export class NemesisDirector {
 
   recordRoundSurvival(survived: boolean): boolean {
     if (!survived) {
+      this.store.updateLatestMemoryOutcome(this.profileKey, 'failed');
       this.store.resetRunPreserveImprint(this.profileKey);
       this.runRound = 1;
+      this.activePatch = null;
       this.scars = [];
       this.scarCounter = 0;
       return false;
     }
+    this.store.updateLatestMemoryOutcome(this.profileKey, 'survived');
     const patch = this.activePatch;
     if (patch && patch.fairness_contract && patch.grimoire_hint) {
       this.store.unlockGrimoireEntry(this.profileKey, {

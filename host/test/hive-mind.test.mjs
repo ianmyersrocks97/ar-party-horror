@@ -106,8 +106,37 @@ test('compileAndAuditPatch enforces Fairness Contract, Camazotz silence, and Kid
   });
   assert.equal(kidRes.patch.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
   assert.ok(kidRes.patch.wall_mutation.haunt_intensity <= 0.35);
+  assert.equal(kidRes.patch.wall_mutation.amb_id, 'amb_silence');
   assert.equal(kidRes.patch.monster_patches.length, 0);
   assert.equal(kidRes.patch.house_ambiance_patches.length, 0);
+  assert.equal(kidRes.patch.fairness_contract, null);
+
+  const kidAmbiance = compileAndAuditPatch({
+    ...basePatch,
+    mutation_summary: 'Headless horror',
+    grimoire_hint: 'Watch the severed head.',
+    monster_patches: [],
+    house_ambiance_patches: [{ amb_id: 'amb_042', intensity: 0.9, trigger_anchor: 'behind_player' }],
+  }, { hauntType: 'minotaur', kidMode: true });
+  assert.ok(kidAmbiance.patch.house_ambiance_patches[0].intensity <= 0.35);
+  assert.doesNotMatch(kidAmbiance.patch.mutation_summary, /headless|severed/i);
+  assert.doesNotMatch(kidAmbiance.patch.grimoire_hint, /headless|severed/i);
+
+  const camazotzRes = compileAndAuditPatch({
+    ...basePatch,
+    monster_patches: [{
+      monster_id: 'entity_camazotz_01',
+      behavior_flags_enable: ['false_footstep_echo', 'stalk_behind_gaze'],
+      animation_overrides: { anim_var_posture_hunch: 0.8 },
+      stat_modifiers: { aggression_curve: 1.1, recovery_window_sec: 1.8 },
+    }],
+    fairness_contract: { discoverable_tell: 'soft whisper behind you', counter_play: 'listen for knocks' },
+    grimoire_hint: 'Do not follow the whisper.',
+  }, { hauntType: 'camazotz', kidMode: false });
+  assert.equal(camazotzRes.patch.wall_mutation.amb_id, 'amb_silence');
+  assert.ok(!camazotzRes.patch.monster_patches[0].behavior_flags_enable.includes('false_footstep_echo'));
+  assert.doesNotMatch(camazotzRes.patch.fairness_contract.discoverable_tell, /whisper/i);
+  assert.doesNotMatch(camazotzRes.patch.grimoire_hint, /whisper/i);
 
   const fairRes = compileAndAuditPatch(basePatch, {
     hauntType: 'minotaur',
@@ -133,10 +162,13 @@ test('SQLite store persists sessions, mutations, cosine memories, and imprint ac
   const e2 = deterministicEmbed('wet_room camping corner flashlight dark');
   const e3 = deterministicEmbed('completely unrelated banjo recipe');
   assert.ok(cosineSimilarity(e1, e2) > cosineSimilarity(e1, e3));
-  store.addHouseMemory(plan.sessionId, 'prof-1', 1, 'wet_room camping corner', e1, ['mold'], 'proficient');
-  store.addHouseMemory(plan.sessionId, 'prof-1', 2, 'banjo recipe', e3, ['dry'], 'learning');
-  const found = store.retrieveSimilarMemories('prof-1', e2, 1);
+  store.addHouseMemory(plan.sessionId, 'prof-1', 1, 'wet_room camping corner', e1, ['mold'], 'pending');
+  store.addHouseMemory(plan.sessionId, 'prof-1', 2, 'banjo recipe', e3, ['dry'], 'pending');
+  store.addHouseMemory(plan.sessionId, 'prof-1', 3, 'wrong dim vec', [1, 0, 0], ['bad'], 'pending', Date.now(), 'other-embed');
+  const found = store.retrieveSimilarMemories('prof-1', e2, 3);
+  assert.equal(found.length, 2);
   assert.equal(found[0].dossier_text, 'wet_room camping corner');
+  store.updateLatestMemoryOutcome('prof-1', 'survived');
 
   store.upsertMasteryNode('prof-1', 'tactic_decapitation_finish', 0.88, 5, 0.25);
   store.unlockGrimoireEntry('prof-1', {
@@ -201,10 +233,9 @@ test('NemesisDirector integrates mock Ollama GBNF JSON pipeline and respects Abo
   const store = new HiveStore(':memory:');
   const slm = new SlmRunner(`http://127.0.0.1:${port}`);
   const director = new NemesisDirector(store, slm, 'mock-prof');
-  const plan = samplePlan();
-  store.upsertMasteryNode('mock-prof', 'tactic_decapitation_finish', 0.92, 4, 0.3);
-
   try {
+    const plan = samplePlan();
+    store.upsertMasteryNode('mock-prof', 'tactic_decapitation_finish', 0.92, 4, 0.3);
     const patch = await director.runIntermissionPipeline({
       roundNumber: 4,
       plan,
@@ -236,7 +267,37 @@ test('NemesisDirector integrates mock Ollama GBNF JSON pipeline and respects Abo
     assert.ok(seenPaths.includes('/api/tags'));
     assert.ok(seenPaths.includes('/api/chat'));
 
-    // Pre-aborted signal must skip SLM and fall back cleanly to deterministic patch
+    // Cancelled signal must abort cleanly and return null without persisting stale mutations
+    const cancelledPatch = await director.runIntermissionPipeline({
+      roundNumber: 5,
+      plan,
+      summary: {
+        round_number: 4,
+        room_count: 2,
+        player_stationary_seconds: 5,
+        distance_to_wall: 2,
+        flashlight_on_ratio: 0.4,
+        flashlight_toggle_rate: 0,
+        darkness_stealth_duration: 0,
+        doorway_crossings: 3,
+        monster_path_reset_count: 0,
+        mic_peak_events: 0,
+        quiet_movement_ratio: 0.5,
+        longest_room_tag: 'living_room',
+        monster_in_fov_duration: 4,
+        rapid_camera_turn_away: 0,
+        head_severed_count: 3,
+        time_to_kill_headshot: 6,
+        camping_wall_index: null,
+        camping_wall_along: null,
+      },
+      hauntType: 'minotaur',
+      signal: AbortSignal.abort(),
+    });
+    assert.equal(cancelledPatch, null);
+    assert.equal(director.getRunRound(), 4);
+
+    // Explicit deterministic fallback commits without SLM
     const fallbackPatch = await director.runIntermissionPipeline({
       roundNumber: 5,
       plan,
@@ -261,10 +322,10 @@ test('NemesisDirector integrates mock Ollama GBNF JSON pipeline and respects Abo
         camping_wall_along: null,
       },
       hauntType: 'minotaur',
-      baseOriginUrl: 'http://127.0.0.1:3000',
-      signal: AbortSignal.abort(),
+      deterministicOnly: true,
     });
     assert.equal(fallbackPatch.source, 'deterministic');
+    assert.match(fallbackPatch.wall_mutation.style_pack_url, /^\/styles\/fp\d{2}\/$/);
   } finally {
     if (prevSkipGpu === undefined) delete process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
     else process.env.HAUNT_HIVE_SKIP_GPU_PROBE = prevSkipGpu;
@@ -291,29 +352,44 @@ test('end-to-end unified LAN server emits hiveMutationPatch and exposes house & 
   const headers = { Authorization: 'Bearer test-admin-token', 'Content-Type': 'application/json' };
   const phone = await room.join('Tester');
 
-  const houseRes = await fetch(`${base}/api/rooms/minotaur-room-a/house`);
+  const unauthHouseRes = await fetch(`${base}/api/rooms/minotaur-room-a/house`);
+  assert.equal(unauthHouseRes.status, 401);
+  const houseRes = await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers });
   assert.equal(houseRes.status, 200);
   const house = await houseRes.json();
   assert.ok(house.plan.rooms.length >= 1);
 
-  const svgRes = await fetch(`${base}/api/rooms/minotaur-room-a/house.svg`);
+  const unauthSvgRes = await fetch(`${base}/api/rooms/minotaur-room-a/house.svg`);
+  assert.equal(unauthSvgRes.status, 401);
+  const svgRes = await fetch(`${base}/api/rooms/minotaur-room-a/house.svg`, { headers });
   assert.equal(svgRes.status, 200);
   assert.match(await svgRes.text(), /^<svg /);
+
+  // Ordinary vote cannot unlock tier 6 in Round 1 without overrideTier
+  const lockedVoteRes = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ styleId: 'FP_30_FALSE_DOORWAYS' }),
+  });
+  assert.equal(lockedVoteRes.status, 400);
 
   const voteRes = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
     method: 'POST',
     headers,
-    body: JSON.stringify({ styleId: 'FP_07_CENTURY_BRICK' }),
+    body: JSON.stringify({ styleId: 'FP_07_CENTURY_BRICK', overrideTier: true }),
   });
   assert.equal(voteRes.status, 200);
 
   phone.ws.send('42' + JSON.stringify(['hiveTelemetry', {
     round_number: 1,
-    rapid_camera_turn_away: 3,
+    rapid_camera_turn_away: 6,
     anchor_doorway_crossings: 4,
     head_severed_count: 2,
     flashlight_on_ratio: 0.9,
   }]));
+
+  // Give WebSocket frame a moment to be ingested before advancing.
+  await new Promise((r) => setTimeout(r, 40));
 
   const mark = phone.events.length;
   const advRes = await fetch(`${base}/api/hive/endless/advance`, { method: 'POST', headers, body: '{}' });
@@ -321,6 +397,7 @@ test('end-to-end unified LAN server emits hiveMutationPatch and exposes house & 
   const adv = await advRes.json();
   assert.equal(adv.roundNumber, 2);
   assert.equal(adv.patch.wall_mutation.active_style_id, 'FP_07_CENTURY_BRICK');
+  assert.match(adv.patch.wall_mutation.style_pack_url, /^\/styles\/fp07\/$/);
 
   const evt = await phone.wait('hiveMutationPatch', () =>
     phone.events.slice(mark).find((e) => e.event === 'hiveMutationPatch'));
@@ -331,6 +408,20 @@ test('end-to-end unified LAN server emits hiveMutationPatch and exposes house & 
   const st = await statusRes.json();
   assert.equal(st.runRound, 2);
   assert.equal(st.activeStyleId, 'FP_07_CENTURY_BRICK');
+  // Director and Grimoire must share the exact same profile key (mastery > 0!).
+  assert.ok(st.mastery.tactic_gaze_aversion.score > 0.7, 'expected mastery synced to director profile key');
+  assert.equal(st.activePatch.adaptation_band, 'mastered');
+
+  // Re-joining / joining a second phone must replay activePatch immediately.
+  const phone2 = await room.join('LateJoiner');
+  const replayed = await phone2.wait('replayed hiveMutationPatch', () =>
+    phone2.events.find((e) => e.event === 'hiveMutationPatch'));
+  assert.equal(replayed.body.wall_mutation.round_number, 2);
+
+  // Manual endless advance must be rejected (409) during active prep/play phases (PREP).
+  await phone.phase('begin', 'PREP');
+  const blockedPrep = await fetch(`${base}/api/hive/endless/advance`, { method: 'POST', headers, body: '{}' });
+  assert.equal(blockedPrep.status, 409);
 
   const grimRes = await fetch(`${base}/api/hive/grimoire`, { headers });
   assert.equal(grimRes.status, 200);

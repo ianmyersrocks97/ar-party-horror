@@ -71,11 +71,14 @@ test('style texture HTTP server serves 256x256 PNGs with ETag/304 and .ktx2 404 
 
     const cachedRes = await fetch(`${base}/styles/fp07/albedo.png`, { headers: { 'If-None-Match': etag } });
     assert.equal(cachedRes.status, 304);
+    assert.equal(cachedRes.headers.get('etag'), etag);
+    assert.ok(cachedRes.headers.get('cache-control'));
 
     const ktxRes = await fetch(`${base}/styles/fp07/albedo.ktx2`);
     assert.equal(ktxRes.status, 404);
     assert.equal(ktxRes.headers.get('x-fallback-png'), '/styles/fp07/albedo.png');
   } finally {
+    server.closeAllConnections?.();
     await new Promise((resolve) => server.close(resolve));
     rmSync(cacheDir, { recursive: true, force: true });
   }

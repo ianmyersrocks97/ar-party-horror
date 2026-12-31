@@ -416,8 +416,28 @@ export function buildHouseFloorPlan(params: BuildHousePlanParams): HouseFloorPla
       const floorY = r.floorY ?? 0;
       const ceilingY = Math.max(floorY + 1.8, Math.min(floorY + 5.0, r.ceilingY ?? ceilingHeight));
       const tag: RoomTag = r.tag ?? (r.id === 0 ? 'living_room' : 'custom');
-      const fallbackPoly = rectPoly(min[0], min[1], max[0], max[1]);
-      const poly = r.polygon?.length && r.polygon.length >= 3 ? r.polygon.map((p) => [round3(p[0]), round3(p[1])] as XZ) : fallbackPoly;
+      const poly =
+        r.polygon?.length && r.polygon.length >= 3
+          ? r.polygon.map((p) => [round3(p[0]), round3(p[1])] as XZ)
+          : (() => {
+              const roomWallPts: XZ[] = [];
+              for (const w of house.walls ?? []) {
+                if ((w.roomId ?? 0) === r.id) {
+                  roomWallPts.push(w.a, w.b);
+                }
+              }
+              if (roomWallPts.length >= 2) {
+                const rx0 = Math.min(...roomWallPts.map((p) => p[0]));
+                const rx1 = Math.max(...roomWallPts.map((p) => p[0]));
+                const rz0 = Math.min(...roomWallPts.map((p) => p[1]));
+                const rz1 = Math.max(...roomWallPts.map((p) => p[1]));
+                if (rx1 - rx0 >= 0.4 && rz1 - rz0 >= 0.4) return rectPoly(rx0, rz0, rx1, rz1);
+              }
+              if (house.rooms!.length > 1) {
+                throw new Error(`Room ${r.id} is missing a polygon and has insufficient wall geometry to infer bounds.`);
+              }
+              return rectPoly(min[0], min[1], max[0], max[1]);
+            })();
       rooms.push({
         id: r.id,
         name: r.name?.trim() || defaultRoomName(r.id, tag),
@@ -508,7 +528,11 @@ export function buildHouseFloorPlan(params: BuildHousePlanParams): HouseFloorPla
   }
 
   const mergedWalls = mergeWalls(rawWalls);
-  // Stable ordering by roomId then wall start coordinates.
+  // Stable ordering by roomId then wall start coordinates; enforce schema cap of 256 walls by keeping longest walls.
+  if (mergedWalls.length > 256) {
+    mergedWalls.sort((a, b) => dist(b.a, b.b) - dist(a.a, a.b));
+    mergedWalls.length = 256;
+  }
   mergedWalls.sort((a, b) => a.roomId - b.roomId || a.a[0] - b.a[0] || a.a[1] - b.a[1]);
 
   const walls: HouseWall[] = mergedWalls.map((w, idx) => ({

@@ -308,12 +308,12 @@ export function createStyleRoutes(options: StyleTextureRoutesOptions = {}): Rout
       if (existsSync(customPath)) {
         const buf = readFileSync(customPath);
         const etag = `"${createHash('sha1').update(buf).digest('hex').slice(0, 16)}"`;
+        res.setHeader('ETag', etag);
+        res.setHeader('Cache-Control', 'public, max-age=86400');
         if (req.headers['if-none-match'] === etag) {
           res.status(304).end();
           return;
         }
-        res.setHeader('ETag', etag);
-        res.setHeader('Cache-Control', 'public, max-age=86400');
         res.type(ext === 'ktx2' ? 'image/ktx2' : 'image/png').send(buf);
         return;
       }
@@ -343,12 +343,12 @@ export function createStyleRoutes(options: StyleTextureRoutesOptions = {}): Rout
       memCache.set(key, entry);
     }
 
+    res.setHeader('ETag', entry.etag);
+    res.setHeader('Cache-Control', 'public, max-age=86400');
     if (req.headers['if-none-match'] === entry.etag) {
       res.status(304).end();
       return;
     }
-    res.setHeader('ETag', entry.etag);
-    res.setHeader('Cache-Control', 'public, max-age=86400');
     res.type('image/png').send(entry.buf);
   });
 

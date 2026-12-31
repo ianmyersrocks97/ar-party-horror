@@ -95,6 +95,7 @@ export const WallMutationPatchSchema = z
     vertex_breathe_multiplier: z.number().finite().min(0.5).max(3.0),
     wetness_bonus: z.number().finite().min(0).max(0.6),
     seal_false_doorway: z.boolean(),
+    sealed_portal_id: z.string().min(1).max(64).nullable().optional(),
     permanent_scars: z.array(PermanentScarSchema).max(32),
   })
   .strict();
@@ -292,6 +293,8 @@ export const SLM_MUTATION_JSON_SCHEMA = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
 const ALLOWED_AMB_RE = /^(amb_[a-z0-9_]{1,60}|R\d{3})$/;
+const ADULT_COPY_RE = /\b(headless|severed|decapitat\w*|flesh|gore|blood\w*)\b/i;
+const ACOUSTIC_COPY_RE = /\b(whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*)\b/i;
 
 export interface AuditOptions {
   hauntType: string;
@@ -319,7 +322,9 @@ export function compileAndAuditPatch(
   wall.haunt_intensity = Math.round(clamp(wall.haunt_intensity, 0, options.kidMode ? 0.35 : 1.0) * 1000) / 1000;
   wall.vertex_breathe_multiplier = Math.round(clamp(wall.vertex_breathe_multiplier, 0.5, options.kidMode ? 1.0 : 3.0) * 100) / 100;
   wall.wetness_bonus = Math.round(clamp(wall.wetness_bonus, 0, 0.6) * 100) / 100;
-  if (!ALLOWED_AMB_RE.test(wall.amb_id)) {
+  if (options.hauntType === 'camazotz') {
+    wall.amb_id = 'amb_silence';
+  } else if (!ALLOWED_AMB_RE.test(wall.amb_id)) {
     warnings.push(`Invalid wall amb_id ${wall.amb_id}; reset to amb_house_settle_quiet`);
     wall.amb_id = 'amb_house_settle_quiet';
   }
@@ -339,7 +344,7 @@ export function compileAndAuditPatch(
         warnings.push(`Stripped adult flag ${f} in kid mode`);
         return false;
       }
-      if (options.hauntType === 'camazotz' && (f === 'whisper_bait' || f === 'mimic_door_close')) {
+      if (options.hauntType === 'camazotz' && (f === 'whisper_bait' || f === 'mimic_door_close' || f === 'false_footstep_echo')) {
         warnings.push(`Stripped acoustic flag ${f} in Camazotz`);
         return false;
       }
@@ -359,37 +364,67 @@ export function compileAndAuditPatch(
   if (options.kidMode && monsterPatches.some((m) => m.behavior_flags_enable.length === 0)) {
     monsterPatches = [];
   }
+  if (options.hauntType === 'camazotz') {
+    monsterPatches = monsterPatches.filter((m) => m.behavior_flags_enable.length > 0);
+  }
 
+  let mutationSummary = rawPatch.mutation_summary;
   let fairness = rawPatch.fairness_contract;
   let grimoireHint = rawPatch.grimoire_hint.trim();
-  if (monsterPatches.length > 0) {
+  if (monsterPatches.length === 0) {
+    fairness = null;
+    if (options.kidMode && ADULT_COPY_RE.test(grimoireHint)) grimoireHint = '';
+    if (options.kidMode && ADULT_COPY_RE.test(mutationSummary)) {
+      mutationSummary = 'The house shifts gently in Kid Mode.';
+    }
+  } else {
     const tell = fairness?.discoverable_tell?.trim() ?? '';
     const counter = fairness?.counter_play?.trim() ?? '';
     if (!tell || !counter) {
       warnings.push('Fairness contract incomplete; enforcing fallback or rejecting monster mutation');
       if (options.fallbackContract) {
-        fairness = options.fallbackContract;
+        fairness = { ...options.fallbackContract };
       } else {
         monsterPatches = [];
         fairness = null;
       }
     }
-    if (monsterPatches.length > 0 && !grimoireHint) {
-      grimoireHint = options.fallbackHint ?? fairness!.counter_play;
-      warnings.push('Missing grimoire_hint populated from counter_play');
+    if (monsterPatches.length > 0 && fairness) {
+      if (options.kidMode && ADULT_COPY_RE.test(fairness.discoverable_tell + ' ' + fairness.counter_play)) {
+        fairness = { discoverable_tell: 'Amber eye glint', counter_play: 'Step back and shine your flashlight.' };
+      }
+      if (options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(fairness.discoverable_tell + ' ' + fairness.counter_play)) {
+        fairness = { discoverable_tell: 'eye glint and low crouch', counter_play: 'watch its silhouette and keep clear before it lunges' };
+      }
+      if (!grimoireHint) {
+        grimoireHint = options.fallbackHint ?? fairness.counter_play;
+        warnings.push('Missing grimoire_hint populated from counter_play');
+      }
     }
+  }
+  if (options.kidMode && ADULT_COPY_RE.test(grimoireHint)) {
+    grimoireHint = 'Keep your light steady and watch the corners.';
+  }
+  if (options.kidMode && ADULT_COPY_RE.test(mutationSummary)) {
+    mutationSummary = 'The house shifts gently in Kid Mode.';
+  }
+  if (options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(grimoireHint)) {
+    grimoireHint = 'Watch for the silhouette crouch and amber eye glint before it lunges.';
+  }
+  if (options.hauntType === 'camazotz' && ACOUSTIC_COPY_RE.test(mutationSummary)) {
+    mutationSummary = 'The entity stalks visually through the dark without making a sound.';
   }
 
   const ambiancePatches = (options.hauntType === 'camazotz' ? [] : rawPatch.house_ambiance_patches)
     .filter((a) => ALLOWED_AMB_RE.test(a.amb_id))
-    .filter((a) => !(options.hauntType === 'camazotz' && /whisper|knock|voice|mimic/i.test(a.amb_id)))
     .map((a) => ({
       ...a,
-      intensity: Math.round(clamp(a.intensity, 0, options.kidMode ? 0.45 : 1.0) * 100) / 100,
+      intensity: Math.round(clamp(a.intensity, 0, options.kidMode ? 0.35 : 1.0) * 100) / 100,
     }));
 
   const validated = HiveMutationPatchSchema.parse({
     ...rawPatch,
+    mutation_summary: mutationSummary,
     fairness_contract: fairness,
     monster_patches: monsterPatches,
     house_ambiance_patches: ambiancePatches,

@@ -959,7 +959,8 @@ export interface UnifiedHauntHandle {
   /** Phones currently joined; the only party fact the public lobby endpoint gives out. */
   getPlayerCount: () => number;
   triggerUnifiedAllStop: (by: string, reason?: string, options?: { propagate?: boolean }) => { ok: boolean; stopGeneration: number };
-  close: () => void;
+  close: (opts?: { deferStorage?: boolean }) => void;
+  closeStorage: () => void;
 }
 
 interface SessionEntry {
@@ -1099,18 +1100,21 @@ export function registerUnifiedHaunt(
 
   // Whole-house floor plan, architectural placement rules, 30-style packs & HIVE v4 Mind.
   const hiveEnabled = options.hiveEnabled ?? process.env.HAUNT_HIVE_MIND !== '0';
+  const hiveProfileKey = `room:${activePackage.roomId}`;
   const hiveStore = new HiveStore(options.hiveDbPath ?? ':memory:');
   const hiveTelemetry = new HiveTelemetryCollector();
   const slmRunner = new SlmRunner();
-  const nemesisDirector = new NemesisDirector(hiveStore, slmRunner);
-  const hiveProfileKey = `room:${activePackage.roomId}`;
+  const nemesisDirector = new NemesisDirector(hiveStore, slmRunner, hiveProfileKey);
   let houseSessionId = `house-${activePackage.roomId}-${crypto.randomBytes(6).toString('hex')}`;
   let votedStyleId: string | undefined;
-  let lastOriginUrl = 'http://127.0.0.1:3000';
+  let votedOverrideTier = false;
   let hiveIntermissionSeq = 0;
   let hiveIntermissionInFlight = false;
   let hiveDisposed = false;
+  let hiveStorageClosed = false;
   let lastIntermissionSummary: RoundTelemetrySummary | null = null;
+  let lastRecordedSurvivalPhase: string | null = null;
+  let lastManualHiveAt = 0;
 
   const initialBoundsMin: XZ = [activePackage.bounds.min[0], activePackage.bounds.min[2]];
   const initialBoundsMax: XZ = [activePackage.bounds.max[0], activePackage.bounds.max[2]];
@@ -1134,53 +1138,59 @@ export function registerUnifiedHaunt(
     }),
   );
 
-  function noteOrigin(req: Request): string {
-    const host = req.headers.host;
-    if (typeof host === 'string' && host.trim()) {
-      const proto = req.protocol || 'http';
-      lastOriginUrl = `${proto}://${host.trim()}`;
+  function emitToJoined(event: string, payload: unknown): void {
+    for (const c of clients.values()) {
+      if (c.joined && !c.superseded && c.socket.connected) {
+        c.socket.emit(event, payload);
+      }
     }
-    return lastOriginUrl;
+  }
+
+  function noteOrigin(_req: Request): string | undefined {
+    // Emit relative `/styles/<slug>/` URLs so unauthenticated or localhost requests never poison phone URLs.
+    return undefined;
   }
 
   function applyHousePatch(patch: ReturnType<NemesisDirector['buildInitialRoundPatch']>): void {
     const style = getWallStyleById(patch.wall_mutation.active_style_id);
-    if (patch.wall_mutation.seal_false_doorway && housePlan.portals.length > 0) {
-      const targetPortal = housePlan.portals.find((p) => p.fromRoomId !== p.toRoomId) ?? housePlan.portals[0];
-      if (targetPortal) {
-        housePlan = {
-          ...housePlan,
-          portals: housePlan.portals.map((p) =>
-            p.portalId === targetPortal.portalId ? { ...p, sealedFalseDoorway: true } : p,
-          ),
-        };
-      }
+    const sealedPortalId = patch.wall_mutation.sealed_portal_id ?? null;
+    if (patch.wall_mutation.seal_false_doorway && sealedPortalId && housePlan.portals.some((p) => p.portalId === sealedPortalId)) {
+      housePlan = {
+        ...housePlan,
+        portals: housePlan.portals.map((p) =>
+          p.portalId === sealedPortalId ? { ...p, sealedFalseDoorway: true } : p,
+        ),
+      };
     }
     housePlacements = solveHousePlacements(housePlan, {
       seed: (Number.isInteger(options.seed) ? (options.seed as number) : 42) + patch.wall_mutation.round_number,
       styleTags: style?.tags ?? [],
       sealFalseDoorway: patch.wall_mutation.seal_false_doorway,
     });
-    io.emit('hiveMutationPatch', patch);
+    emitToJoined('hiveMutationPatch', patch);
   }
 
   function runHiveIntermission(
     targetRound: number,
-    originUrl: string,
+    originUrl?: string,
     signal?: AbortSignal,
-    opts?: { reuseSummary?: RoundTelemetrySummary; skipMasteryUpdate?: boolean },
+    opts?: { reuseSummary?: RoundTelemetrySummary; skipMasteryUpdate?: boolean; deterministicOnly?: boolean },
   ): Promise<ReturnType<NemesisDirector['buildInitialRoundPatch']> | null> {
-    if (!hiveEnabled || hiveDisposed) return Promise.resolve(null);
+    if (!hiveEnabled || hiveDisposed || hiveStorageClosed) return Promise.resolve(null);
     const seq = ++hiveIntermissionSeq;
     hiveIntermissionInFlight = true;
     const summary = opts?.reuseSummary ?? hiveTelemetry.summarizeRoundTelemetry(nemesisDirector.getRunRound(), housePlan);
     if (!opts?.reuseSummary) {
       lastIntermissionSummary = summary;
-      hiveTelemetry.resetRound();
+      hiveTelemetry.resetRound(targetRound);
     }
     if (!opts?.skipMasteryUpdate) {
       hiveTelemetry.updateMasteryGraph(hiveStore, hiveProfileKey, summary, now());
     }
+    const chosenVote = votedStyleId;
+    const chosenOverride = votedOverrideTier;
+    votedStyleId = undefined;
+    votedOverrideTier = false;
     return nemesisDirector
       .runIntermissionPipeline({
         roundNumber: targetRound,
@@ -1189,12 +1199,14 @@ export function registerUnifiedHaunt(
         hauntType,
         baseOriginUrl: originUrl,
         kidMode: Boolean(night.kid),
-        votedStyleId,
+        votedStyleId: chosenVote,
+        overrideStyleTier: chosenOverride,
+        deterministicOnly: opts?.deterministicOnly,
         signal,
-        isDisposed: () => hiveDisposed,
+        isDisposed: () => hiveDisposed || hiveStorageClosed,
       })
       .then((patch) => {
-        if (!hiveDisposed && seq === hiveIntermissionSeq) {
+        if (patch && !hiveDisposed && !hiveStorageClosed && seq === hiveIntermissionSeq) {
           applyHousePatch(patch);
         }
         return patch;
@@ -1210,6 +1222,20 @@ export function registerUnifiedHaunt(
           hiveIntermissionInFlight = false;
         }
       });
+  }
+
+  function handleSkipBreather(): void {
+    director?.skip();
+    if (hiveEnabled && hiveIntermissionInFlight && !hiveDisposed) {
+      nemesisDirector.abortPending();
+      const prevPhase = lastHivePhase;
+      const target = prevPhase === 'BREATHER_1' ? 2 : prevPhase === 'BREATHER_2' ? 3 : nemesisDirector.getRunRound();
+      void runHiveIntermission(target, undefined, undefined, {
+        reuseSummary: lastIntermissionSummary ?? undefined,
+        skipMasteryUpdate: true,
+        deterministicOnly: true,
+      });
+    }
   }
 
   const hauntRoomId = contract.layouts.some((l: any) => l.roomId === activePackage.roomId)
@@ -1293,31 +1319,52 @@ export function registerUnifiedHaunt(
     if (phase === lastHivePhase) return;
     const prev = lastHivePhase;
     lastHivePhase = phase;
-    if (!hiveEnabled || hiveDisposed) return;
+    if (!hiveEnabled || hiveDisposed || hiveStorageClosed) return;
     if (prev === 'LOBBY' && phase === 'PREP') {
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
-      hiveTelemetry.resetRound();
-      const patch = nemesisDirector.buildInitialRoundPatch(housePlan, lastOriginUrl, Boolean(night.kid), votedStyleId);
+      lastRecordedSurvivalPhase = null;
+      hiveTelemetry.resetRound(1);
+      const chosenVote = votedStyleId;
+      const chosenOverride = votedOverrideTier;
+      votedStyleId = undefined;
+      votedOverrideTier = false;
+      const patch = nemesisDirector.buildInitialRoundPatch(housePlan, undefined, hauntType, Boolean(night.kid), chosenVote, chosenOverride);
       applyHousePatch(patch);
     } else if (phase === 'BREATHER_1' && prev === 'R1') {
       nemesisDirector.recordRoundSurvival(true);
-      void runHiveIntermission(2, lastOriginUrl);
+      lastRecordedSurvivalPhase = 'R1';
+      void runHiveIntermission(2);
     } else if (phase === 'BREATHER_2' && prev === 'R2') {
       nemesisDirector.recordRoundSurvival(true);
-      void runHiveIntermission(3, lastOriginUrl);
+      lastRecordedSurvivalPhase = 'R2';
+      void runHiveIntermission(3);
+    } else if ((phase === 'R1' || phase === 'R2' || phase === 'R3') && hiveIntermissionInFlight) {
+      // Active play resumed before slow SLM finished: abort and commit deterministic fallback immediately.
+      nemesisDirector.abortPending();
+      const target = phase === 'R2' ? 2 : phase === 'R3' ? 3 : 1;
+      void runHiveIntermission(target, undefined, undefined, {
+        reuseSummary: lastIntermissionSummary ?? undefined,
+        skipMasteryUpdate: true,
+        deterministicOnly: true,
+      });
     } else if (phase === 'COMPLETE' && prev !== 'COMPLETE') {
       nemesisDirector.recordRoundSurvival(true);
+      lastRecordedSurvivalPhase = 'R3';
     } else if (phase === 'FAILED' && prev !== 'FAILED') {
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
+      lastRecordedSurvivalPhase = null;
+      hiveTelemetry.resetRound(1);
       nemesisDirector.recordRoundSurvival(false);
     } else if (phase === 'LOBBY' && prev !== 'LOBBY') {
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
+      lastRecordedSurvivalPhase = null;
+      hiveTelemetry.resetRound(1);
     }
   }
   // Stop generations belong to one engine. A lobby switch may recreate even the same scenario at generation zero.
@@ -2051,6 +2098,23 @@ export function registerUnifiedHaunt(
     if (update !== 'landmarks') tv?.reset(update.scanLead);
     activePackage = pkg;
     space = update === 'landmarks' ? null : update.walked ?? null;
+    if (update !== 'landmarks' && housePlan.frameId !== pkg.frameId && !hiveDisposed && !hiveStorageClosed) {
+      houseSessionId = `house-${pkg.roomId}-${pkg.frameId.slice(0, 12)}`;
+      housePlan = buildHouseFloorPlan({
+        sessionId: houseSessionId,
+        roomId: pkg.roomId,
+        frameId: pkg.frameId,
+        min: [pkg.bounds.min[0], pkg.bounds.min[2]],
+        max: [pkg.bounds.max[0], pkg.bounds.max[2]],
+      });
+      nemesisDirector.resetForNewHouse();
+      hiveTelemetry.resetRound(1);
+      housePlacements = solveHousePlacements(housePlan, {
+        seed: Number.isInteger(options.seed) ? (options.seed as number) : 42,
+        styleTags: getWallStyleById(nemesisDirector.getActiveStyleId())?.tags ?? [],
+      });
+      hiveStore.saveHouseSession(housePlan);
+    }
     // Kit engines use logical hops. The host resolves their coordinates from activePackage.
     haunt.setPositions?.(positionsFromPackage(pkg));
     if (isWave13(hauntType)) {
@@ -2160,43 +2224,42 @@ export function registerUnifiedHaunt(
       house?: HouseScanInput;
     };
     const frameId = crypto.randomBytes(32).toString('hex');
-    const pack = (roomy?: (p: XZ) => boolean) => roomPackageV2FromScan(defaultLayout, scan.data as any, frameId, activePackage.mapRevision + 1, roomy);
+    const pack = (roomy?: (p: XZ) => boolean, allowAllZ = false) =>
+      roomPackageV2FromScan(defaultLayout, scan.data as any, frameId, activePackage.mapRevision + 1, roomy, allowAllZ);
     const rebuildHouse = (nextPlan: HouseFloorPlan) => {
       houseSessionId = nextPlan.sessionId;
       housePlan = nextPlan;
       nemesisDirector.resetForNewHouse();
-      hiveTelemetry.resetRound();
+      hiveTelemetry.resetRound(1);
       housePlacements = solveHousePlacements(housePlan, {
         seed: Number.isInteger(options.seed) ? (options.seed as number) : 42,
         styleTags: getWallStyleById(nemesisDirector.getActiveStyleId())?.tags ?? [],
       });
       hiveStore.saveHouseSession(housePlan);
     };
-    // A phone from before version 30 does not say what it saw: then the room is played as it is.
-    if (!seen || !path?.length) {
-      rebuildHouse(buildHouseFloorPlan({
+    let nextPlan: HouseFloorPlan;
+    try {
+      nextPlan = buildHouseFloorPlan({
         sessionId: `house-${activePackage.roomId}-${frameId.slice(0, 12)}`,
         roomId: activePackage.roomId,
         frameId,
         min: scan.data.min,
         max: scan.data.max,
         path,
+        ...(seen && path?.length ? { space: seen } : {}),
         house: houseInput,
-      }));
-      installRoomPackage(pack(), res, { scanLead });
+      });
+    } catch (err: any) {
+      res.status(400).json({ error: err?.message ?? 'Invalid house geometry' });
       return;
     }
-    const nextPlan = buildHouseFloorPlan({
-      sessionId: `house-${activePackage.roomId}-${frameId.slice(0, 12)}`,
-      roomId: activePackage.roomId,
-      frameId,
-      min: scan.data.min,
-      max: scan.data.max,
-      path,
-      space: seen,
-      house: houseInput,
-    });
     const isMultiRoom = nextPlan.rooms.length > 1;
+    // A phone from before version 30 does not say what it saw: then the room is played as it is.
+    if (!seen || !path?.length) {
+      rebuildHouse(nextPlan);
+      installRoomPackage(pack(undefined, isMultiRoom), res, { scanLead });
+      return;
+    }
     const seed = crypto.randomInt(1, 2 ** 31);
     const room = isMultiRoom ? scannedHouse(path, seen, nextPlan) : scannedRoom(path, seen);
     const found = isMultiRoom
@@ -2207,7 +2270,7 @@ export function registerUnifiedHaunt(
       return;
     }
     rebuildHouse(nextPlan);
-    const pkg = pack((p) => checkClearance(found.area.floor, p, SPATIAL_CONFIG.wallMarginMeters));
+    const pkg = pack((p) => checkClearance(found.area.floor, p, SPATIAL_CONFIG.wallMarginMeters), isMultiRoom);
     const open = pkg.nodeBindings.filter((n) => !n.forbidden);
     const nodeOf = (p: XZ) => open.reduce((a, b) => (dist(p, [a.position[0]!, a.position[2]!]) <= dist(p, [b.position[0]!, b.position[2]!]) ? a : b)).nodeId;
     const walked = { frameId, room, found, marks: seen.marks, budget: found.budget, items: found.items.map((s) => ({ ...s, nodeId: nodeOf(s.at) })) };
@@ -2215,7 +2278,10 @@ export function registerUnifiedHaunt(
   });
 
   app.get('/api/rooms/:roomId/house', (req: Request, res: Response) => {
-    noteOrigin(req);
+    if (!isAuthorizedEditor(req)) {
+      const by = seatOf(req, res);
+      if (by === null) return;
+    }
     if (!matchesRoomId(req, res)) return;
     res.json({
       plan: housePlan,
@@ -2224,16 +2290,20 @@ export function registerUnifiedHaunt(
       votedStyleId: votedStyleId ?? null,
       scars: nemesisDirector.getScars(),
       runRound: nemesisDirector.getRunRound(),
+      activePatch: nemesisDirector.getActivePatch(),
     });
   });
 
   app.get('/api/rooms/:roomId/house.svg', (req: Request, res: Response) => {
+    if (!isAuthorizedEditor(req)) {
+      const by = seatOf(req, res);
+      if (by === null) return;
+    }
     if (!matchesRoomId(req, res)) return;
     res.type('image/svg+xml').send(renderHouseSvg(housePlan, housePlacements, nemesisDirector.getScars()));
   });
 
   app.post('/api/rooms/:roomId/house/vote-style', (req: Request, res: Response) => {
-    noteOrigin(req);
     const authorized = isAuthorizedEditor(req);
     if (!authorized) {
       const by = seatOf(req, res);
@@ -2246,12 +2316,19 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Unknown styleId', available: allWallStyles().map((s) => s.style_id) });
       return;
     }
+    const wantOverride = Boolean(req.body?.overrideTier) && authorized;
+    const nextRound = nemesisDirector.getRunRound() + (haunt.getPhase() === 'LOBBY' ? 0 : 1);
+    const maxAllowedTier = Boolean(night.kid) ? 2 : nextRound <= 1 ? 1 : Math.min(6, nextRound);
+    if (!wantOverride && style.tier > maxAllowedTier) {
+      res.status(400).json({ error: `Style tier ${style.tier} is locked until Round ${style.tier}` });
+      return;
+    }
     votedStyleId = style.style_id;
-    res.json({ ok: true, votedStyleId, style });
+    votedOverrideTier = wantOverride;
+    res.json({ ok: true, votedStyleId, overrideTier: wantOverride, style });
   });
 
   app.get('/api/hive/status', (req: Request, res: Response) => {
-    noteOrigin(req);
     if (!isAuthorizedEditor(req)) {
       res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
       return;
@@ -2279,16 +2356,35 @@ export function registerUnifiedHaunt(
     });
   });
 
-  app.post('/api/hive/trigger-mutation', async (req: Request, res: Response) => {
-    const originUrl = noteOrigin(req);
+  const canTriggerManualHive = (req: Request, res: Response): boolean => {
     if (!isAuthorizedEditor(req)) {
       res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
-      return;
+      return false;
     }
-    if (!hiveEnabled) {
+    if (!hiveEnabled || hiveDisposed || hiveStorageClosed) {
       res.status(409).json({ error: 'HIVE Mind is disabled' });
-      return;
+      return false;
     }
+    const phase = haunt.getPhase();
+    if (phase === 'PREP' || phase === 'R1' || phase === 'R2' || phase === 'R3' || phase === 'STOPPED') {
+      res.status(409).json({ error: `Cannot mutate house during phase ${phase}` });
+      return false;
+    }
+    if (hiveIntermissionInFlight) {
+      res.status(409).json({ error: 'A HIVE intermission mutation is already in flight' });
+      return false;
+    }
+    const t = now();
+    if (t - lastManualHiveAt < 1000) {
+      res.status(429).json({ error: 'Rate limited: wait before triggering another mutation' });
+      return false;
+    }
+    lastManualHiveAt = t;
+    return true;
+  };
+
+  app.post('/api/hive/trigger-mutation', async (req: Request, res: Response) => {
+    if (!canTriggerManualHive(req, res)) return;
     if (typeof req.body?.styleId === 'string' && req.body.styleId.trim()) {
       const s = getWallStyleById(req.body.styleId.trim());
       if (!s) {
@@ -2296,10 +2392,11 @@ export function registerUnifiedHaunt(
         return;
       }
       votedStyleId = s.style_id;
+      votedOverrideTier = Boolean(req.body?.overrideTier);
     }
     const rawRound = Number(req.body?.roundNumber);
-    const targetRound = Number.isInteger(rawRound) && rawRound >= 1 ? rawRound : nemesisDirector.getRunRound() + 1;
-    const patch = await runHiveIntermission(targetRound, originUrl);
+    const targetRound = Number.isInteger(rawRound) && rawRound >= 1 && rawRound <= 99 ? rawRound : Math.min(99, nemesisDirector.getRunRound() + 1);
+    const patch = await runHiveIntermission(targetRound, noteOrigin(req));
     if (!patch) {
       res.status(409).json({ error: 'Mutation generation aborted or unavailable' });
       return;
@@ -2308,18 +2405,14 @@ export function registerUnifiedHaunt(
   });
 
   app.post('/api/hive/endless/advance', async (req: Request, res: Response) => {
-    const originUrl = noteOrigin(req);
-    if (!isAuthorizedEditor(req)) {
-      res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
-      return;
+    if (!canTriggerManualHive(req, res)) return;
+    const phase = haunt.getPhase();
+    if (phase === 'COMPLETE' && lastRecordedSurvivalPhase !== 'R3') {
+      nemesisDirector.recordRoundSurvival(true);
+      lastRecordedSurvivalPhase = 'R3';
     }
-    if (!hiveEnabled) {
-      res.status(409).json({ error: 'HIVE Mind is disabled' });
-      return;
-    }
-    nemesisDirector.recordRoundSurvival(true);
-    const nextRound = nemesisDirector.getRunRound() + 1;
-    const patch = await runHiveIntermission(nextRound, originUrl);
+    const nextRound = Math.min(99, nemesisDirector.getRunRound() + 1);
+    const patch = await runHiveIntermission(nextRound, noteOrigin(req));
     if (!patch) {
       res.status(409).json({ error: 'Endless advance aborted or unavailable' });
       return;
@@ -3038,18 +3131,7 @@ export function registerUnifiedHaunt(
       res.status(409).json({ error: result?.error?.message || 'Action rejected', code: result?.error?.code });
       return;
     }
-    if (action === 'skipBreather' && !result.replayed) {
-      director?.skip();
-      if (hiveEnabled && hiveIntermissionInFlight) {
-        nemesisDirector.abortPending();
-        const prevPhase = lastHivePhase;
-        const target = prevPhase === 'BREATHER_1' ? 2 : prevPhase === 'BREATHER_2' ? 3 : nemesisDirector.getRunRound();
-        void runHiveIntermission(target, lastOriginUrl, AbortSignal.abort(), {
-          reuseSummary: lastIntermissionSummary ?? undefined,
-          skipMasteryUpdate: true,
-        });
-      }
-    }
+    if (action === 'skipBreather' && !result.replayed) handleSkipBreather();
     if (action === 'begin' && !result.replayed) {
       rebuildGameTypeOverlay(t);
     } else {
@@ -3198,10 +3280,6 @@ export function registerUnifiedHaunt(
   }
 
   io.on('connection', (socket: Socket) => {
-    const hsHost = socket.handshake.headers.host;
-    if (typeof hsHost === 'string' && hsHost.trim()) {
-      lastOriginUrl = `http://${hsHost.trim()}`;
-    }
     let entry: SocketState | null = null;
     const handshakeTimer: NodeJS.Timeout = setTimeout(() => {
       if (!entry || !entry.joined) {
@@ -3291,6 +3369,10 @@ export function registerUnifiedHaunt(
           mapRevision: activePackage.mapRevision,
           rejoined: true,
         });
+        if (hiveEnabled) {
+          const activePatch = nemesisDirector.getActivePatch();
+          if (activePatch) socket.emit('hiveMutationPatch', activePatch);
+        }
         broadcastSnapshots(true);
         return;
       }
@@ -3348,6 +3430,10 @@ export function registerUnifiedHaunt(
           roomId: activePackage.roomId,
           mapRevision: activePackage.mapRevision,
         });
+        if (hiveEnabled) {
+          const activePatch = nemesisDirector.getActivePatch();
+          if (activePatch) socket.emit('hiveMutationPatch', activePatch);
+        }
         broadcastSnapshots(true);
         return;
       }
@@ -3506,17 +3592,12 @@ export function registerUnifiedHaunt(
         if (isWave13(hauntType)) return sendSnapshot(st, true);
       } else {
         const curGen = getHauntStopGeneration();
-        if (parsedCmd.data.type === 'skipBreather') {
-          director?.skip();
-          if (hiveEnabled && hiveIntermissionInFlight) {
-            nemesisDirector.abortPending();
-            const prevPhase = lastHivePhase;
-            const target = prevPhase === 'BREATHER_1' ? 2 : prevPhase === 'BREATHER_2' ? 3 : nemesisDirector.getRunRound();
-            void runHiveIntermission(target, lastOriginUrl, AbortSignal.abort());
-          }
-        }
+        if (parsedCmd.data.type === 'skipBreather') handleSkipBreather();
         if (parsedCmd.data.type === 'reportSound' && hiveEnabled) {
-          hiveTelemetry.observeSound((parsedCmd.data as { level: 0 | 1 }).level, t);
+          const ph = haunt.getPhase();
+          if (ph === 'R1' || ph === 'R2' || ph === 'R3') {
+            hiveTelemetry.observeSound((parsedCmd.data as { level: 0 | 1 }).level, t);
+          }
         }
         if (parsedCmd.data.type === 'trackingState') {
           const session = sessions.get(st.playerId);
@@ -3564,7 +3645,8 @@ export function registerUnifiedHaunt(
     if (gore) socket.on('gore_trigger', (raw: unknown) => {
       if (entry?.joined && !entry.superseded && sessions.get(entry.playerId)?.socket === socket &&
           entry.playerId === haunt.getHost()) {
-        if (hiveEnabled && raw && typeof raw === 'object' && typeof (raw as any).type === 'string') {
+        const ph = haunt.getPhase();
+        if (hiveEnabled && (ph === 'R1' || ph === 'R2' || ph === 'R3') && raw && typeof raw === 'object' && typeof (raw as any).type === 'string') {
           hiveTelemetry.observeGore((raw as any).type, now());
         }
         gore.phone(socket,raw);
@@ -3582,7 +3664,8 @@ export function registerUnifiedHaunt(
       if (entry?.joined && !entry.superseded && sample.success) {
         const t = now();
         atmosphere.report(entry.playerId, sample.data, t);
-        if (hiveEnabled) hiveTelemetry.observeLight(sample.data.level, t);
+        const ph = haunt.getPhase();
+        if (hiveEnabled && (ph === 'R1' || ph === 'R2' || ph === 'R3')) hiveTelemetry.observeLight(sample.data.level, t);
       }
     });
 
@@ -3732,7 +3815,8 @@ export function registerUnifiedHaunt(
       entry.posePending = true;
       poseDirty = true;
 
-      if (hiveEnabled) {
+      const currentPhaseForHive = haunt.getPhase();
+      if (hiveEnabled && (currentPhaseForHive === 'R1' || currentPhaseForHive === 'R2' || currentPhaseForHive === 'R3')) {
         hiveTelemetry.observePose(entry.playerId, sample.position, sample.rotation, t, housePlan);
       }
 
@@ -3979,7 +4063,7 @@ export function registerUnifiedHaunt(
     getRoomPackage: () => activePackage,
     getPlayerCount: joinedClientsCount,
     triggerUnifiedAllStop,
-    close: () => {
+    close: (closeOpts?: { deferStorage?: boolean }) => {
       clearInterval(tickTimer);
       if (poseBroadcastTimer) {
         clearTimeout(poseBroadcastTimer);
@@ -3989,9 +4073,20 @@ export function registerUnifiedHaunt(
       director?.dispose();
       hiveDisposed = true;
       nemesisDirector.abortPending();
-      hiveStore.close();
+      if (!closeOpts?.deferStorage && !hiveStorageClosed) {
+        hiveStorageClosed = true;
+        hiveStore.close();
+      }
       clients.clear();
       sessions.clear();
+    },
+    closeStorage: () => {
+      hiveDisposed = true;
+      nemesisDirector.abortPending();
+      if (!hiveStorageClosed) {
+        hiveStorageClosed = true;
+        hiveStore.close();
+      }
     },
   };
 }

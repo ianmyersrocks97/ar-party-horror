@@ -123,21 +123,22 @@ export interface SelectStyleOptions {
   preferTags?: readonly string[];
   excludeStyleId?: string | undefined;
   votedStyleId?: string | undefined;
+  overrideTier?: boolean | undefined;
   kidMode?: boolean;
   seed?: number;
 }
 
 export function selectStyleForRound(options: SelectStyleOptions): WallStyleEntry {
-  const { roundNumber, preferTags = [], excludeStyleId, votedStyleId, kidMode = false, seed = 1 } = options;
+  const { roundNumber, preferTags = [], excludeStyleId, votedStyleId, overrideTier = false, kidMode = false, seed = 1 } = options;
+  const [minTier, maxTier] = kidMode ? [1, 2] : allowedTiersForRound(roundNumber);
 
   if (votedStyleId) {
     const voted = getWallStyleById(votedStyleId);
-    if (voted && (!kidMode || (!voted.tags.includes('body_horror') && voted.tier <= 2))) {
+    const tierAllowed = voted ? (overrideTier || (voted.tier >= minTier && voted.tier <= maxTier)) : false;
+    if (voted && tierAllowed && (!kidMode || (!voted.tags.includes('body_horror') && voted.tier <= 2))) {
       return voted;
     }
   }
-
-  const [minTier, maxTier] = kidMode ? [1, 2] : allowedTiersForRound(roundNumber);
   let pool = RAW_CATALOG.styles.filter(
     (s) => s.tier >= minTier && s.tier <= maxTier && (!kidMode || !s.tags.includes('body_horror')),
   );

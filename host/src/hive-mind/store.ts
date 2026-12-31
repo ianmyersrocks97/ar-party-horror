@@ -121,6 +121,8 @@ export class HiveStore {
         round_number INTEGER NOT NULL,
         dossier_text TEXT NOT NULL,
         embedding_json TEXT NOT NULL,
+        embedding_model TEXT NOT NULL DEFAULT 'trigram-64',
+        embedding_dim INTEGER NOT NULL DEFAULT 64,
         tags_json TEXT NOT NULL,
         outcome TEXT NOT NULL,
         created_at INTEGER NOT NULL
@@ -290,11 +292,12 @@ export class HiveStore {
     tags: readonly string[],
     outcome: string,
     createdAt: number = Date.now(),
+    embeddingModel = 'trigram-64',
   ): void {
     this.db
       .prepare(
-        `INSERT INTO house_memory (session_id, profile_key, round_number, dossier_text, embedding_json, tags_json, outcome, created_at)
-         VALUES (?, ?, ?, ?, ?, ?, ?, ?)`,
+        `INSERT INTO house_memory (session_id, profile_key, round_number, dossier_text, embedding_json, embedding_model, embedding_dim, tags_json, outcome, created_at)
+         VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
       )
       .run(
         sessionId,
@@ -302,24 +305,45 @@ export class HiveStore {
         roundNumber,
         dossierText,
         JSON.stringify(embedding),
+        embeddingModel,
+        embedding.length,
         JSON.stringify(tags),
         outcome,
         createdAt,
       );
   }
 
-  retrieveSimilarMemories(profileKey: string, queryEmbedding: readonly number[], limit = 3): MemoryRow[] {
+  updateLatestMemoryOutcome(profileKey: string, outcome: string): void {
+    this.db
+      .prepare(
+        `UPDATE house_memory SET outcome = ?
+         WHERE id = (SELECT id FROM house_memory WHERE profile_key = ? ORDER BY id DESC LIMIT 1)`,
+      )
+      .run(outcome, profileKey);
+  }
+
+  retrieveSimilarMemories(
+    profileKey: string,
+    queryEmbedding: readonly number[],
+    limit = 3,
+    embeddingModel = 'trigram-64',
+  ): MemoryRow[] {
     const rows = this.db
       .prepare(
-        'SELECT id, session_id, profile_key, round_number, dossier_text, embedding_json, tags_json, outcome, created_at FROM house_memory WHERE profile_key = ? ORDER BY id DESC LIMIT 128',
+        `SELECT id, session_id, profile_key, round_number, dossier_text, embedding_json, embedding_model, embedding_dim, tags_json, outcome, created_at
+         FROM house_memory
+         WHERE profile_key = ? AND embedding_model = ? AND embedding_dim = ?
+         ORDER BY id DESC LIMIT 128`,
       )
-      .all(profileKey) as Array<{
+      .all(profileKey, embeddingModel, queryEmbedding.length) as Array<{
       id: number;
       session_id: string;
       profile_key: string;
       round_number: number;
       dossier_text: string;
       embedding_json: string;
+      embedding_model: string;
+      embedding_dim: number;
       tags_json: string;
       outcome: string;
       created_at: number;

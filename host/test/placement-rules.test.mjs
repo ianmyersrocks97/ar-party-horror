@@ -56,13 +56,13 @@ test('solveHousePlacements respects clearances, occupancy cap, and validates cle
   }
 });
 
-test('sealFalseDoorway places a false_doorway on the secondary portal', () => {
+test('sealFalseDoorway does not block the sole portal and passes validation on clear wall', () => {
   const plan = makePlan();
   const placements = solveHousePlacements(plan, { seed: 5, sealFalseDoorway: true });
   const fd = placements.find((p) => p.propRole === 'false_doorway');
   assert.ok(fd, 'expected a false_doorway placement');
-  assert.equal(fd.portalId, 'p01');
-  assert.ok(fd.ruleTrace.includes('seal_false_doorway'));
+  assert.equal(fd.portalId, null, 'sole inter-room portal must remain open');
+  assert.equal(validatePlacement(plan, fd, placements).ok, true);
 });
 
 test('validatePlacement rejects wall-mounted prop violating wall-end clearance', () => {
