@@ -149,7 +149,7 @@ Shader "Hidden/Haunt/Thing"
                 col = lerp(half3(0.035, 0.040, 0.045), col, exp(-_HauntRoom.w * inRoom * length(GetCameraPositionWS() - i.ws)));
             #ifndef HAUNT_FACE
                 // The chosen style. Never on a player's own face, nor on card and icon photos.
-                UNITY_BRANCH if (_HauntPropMode > 0.5 && inRoom > 0.5) col = HauntPropRestyle(col, base, i.os, i.nOS, i.ws, n, view, i.hcs.xy);
+                UNITY_BRANCH if (max(_HauntPropMode, _HauntRipple.y) > 0.5 && inRoom > 0.5) col = HauntPropRestyle(col, base, i.os, i.nOS, i.ws, n, view, i.hcs.xy);
             #endif
             #ifdef HAUNT_WALL
                 col += base * half3(0.42, 0.26, 0.12);   // the little light in the cabinet

@@ -11,6 +11,7 @@ namespace ARPartyHorror.Haunt.Bodycam
     ///
     /// <see cref="Current"/> is what is shown. In KidMode it is always the kid-safe version of what was chosen, whoever chose it and
     /// however it was put together. A monster takes its look when it is built, so whoever owns monsters rebuilds them on <see cref="Changed"/>.
+    /// A new look comes in behind a ring of characters that grows out of the middle of the screen: see <see cref="TriggerRipple"/>.
     /// </summary>
     public static class HauntStyle
     {
@@ -250,14 +251,139 @@ namespace ARPartyHorror.Haunt.Bodycam
             WorldQuantId = Shader.PropertyToID("_HauntWorldQuant"), PropModeId = Shader.PropertyToID("_HauntPropMode"),
             PropMixId = Shader.PropertyToID("_HauntPropMix");
 
+        // ---------------------------------------------------------------- the ring that brings a new look
+
+        private const float RippleSeconds = 1.45f, RingHalf = 0.055f;
+        private static readonly int RippleId = Shader.PropertyToID("_HauntRipple"), OlderRippleId = Shader.PropertyToID("_HauntRippleOlder"),
+            RippleColorId = Shader.PropertyToID("_HauntRippleColor"), PrevWorldModeId = Shader.PropertyToID("_HauntPrevWorldMode"),
+            PrevWorldMixId = Shader.PropertyToID("_HauntPrevWorldMix"), PrevWorldLookId = Shader.PropertyToID("_HauntPrevWorldLook"),
+            PrevWorldQuantId = Shader.PropertyToID("_HauntPrevWorldQuant"), PrevPropModeId = Shader.PropertyToID("_HauntPrevPropMode"),
+            PrevPropMixId = Shader.PropertyToID("_HauntPrevPropMix"), PrevLightId = Shader.PropertyToID("_HauntPrevLight"),
+            PrevTintId = Shader.PropertyToID("_HauntPrevTint"), PrevGradeId = Shader.PropertyToID("_HauntPrevGrade"),
+            OlderWorldId = Shader.PropertyToID("_HauntOlderWorld"), OlderWorldLookId = Shader.PropertyToID("_HauntOlderWorldLook"),
+            OlderWorldQuantId = Shader.PropertyToID("_HauntOlderWorldQuant"), OlderPropId = Shader.PropertyToID("_HauntOlderProp"),
+            OlderLightId = Shader.PropertyToID("_HauntOlderLight"), OlderTintId = Shader.PropertyToID("_HauntOlderTint"),
+            OlderGradeId = Shader.PropertyToID("_HauntOlderGrade");
+
+        /// <summary>What the shaders need to draw one look of the room and the props.</summary>
+        private struct Shown { public float world, worldMix, prop, propMix; public Vector4 look, quant, light, grade; public Color tint; }
+
+        // shown is inside the ring, before is outside it. older: outside the ring before, while two are under way.
+        private static Shown shown, before, older;
+        private static float rippleTime = RippleSeconds, olderTime = RippleSeconds;
+        private static bool shownKid;
+
+        /// <summary>A new look is still spreading over the screen. It stands still at ALL-STOP.</summary>
+        public static bool IsRippling => rippleTime < RippleSeconds;
+        /// <summary>How far the ring has come, 0 in the middle to 1 when it is off the screen or there is none.</summary>
+        public static float RippleProgress => Eased(rippleTime);
+
+        private static float Eased(float seconds) => seconds >= RippleSeconds ? 1f : 1f - Mathf.Pow(1f - seconds / RippleSeconds, 2.2f);
+
+        // In short sides of the screen. It starts just under nothing, so the soft edge is not there yet, and ends when the last echo has left
+        // the farthest corner.
+        private static float RippleRadius(float seconds)
+        {
+            float longSide = Mathf.Max(Mathf.Max(Screen.width, Screen.height) / (float)Mathf.Max(1, Mathf.Min(Screen.width, Screen.height)), 2f);
+            return Mathf.Lerp(-0.035f, 0.5f * Mathf.Sqrt(1f + longSide * longSide) + 0.14f + RingHalf * 2f, Eased(seconds));
+        }
+
+        /// <summary>True when the ring has passed this place in the room, or there is no ring. Monsters change then.</summary>
+        public static bool RippleReached(Camera eye, Vector3 at)
+        {
+            if (!IsRippling || eye == null) return true;
+            Vector3 v = eye.WorldToViewportPoint(at);
+            if (v.z <= 0f) return true;   // behind the player
+            float w = eye.pixelWidth, h = eye.pixelHeight;
+            return new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h).magnitude <= RippleRadius(rippleTime) * Mathf.Min(w, h);
+        }
+
+        /// <summary>Sends a ring over the look that is shown now. A new look does this by itself.</summary>
+        public static void TriggerRipple() => Ripple(Lit(shown));
+
+        /// <summary>Ends the change at once: the new look is everywhere. For tests, and for people who want less motion.</summary>
+        public static void SnapRipple()
+        {
+            rippleTime = olderTime = RippleSeconds;
+            SendRipple();
+        }
+
+        // ponytail: two rings at once. A third change inside about half a second lets go of the outermost one, which has the least screen left.
+        private static void Ripple(Shown from)
+        {
+            olderTime = rippleTime;
+            older = before;
+            before = from;
+            rippleTime = 0f;
+            SendRipple();
+        }
+
+        // The bodycam as it is this moment: rooms and the tutorial change it too.
+        private static Shown Lit(Shown s)
+        {
+            s.light = new Vector4(Mathf.Clamp01(BodycamDarknessSettings.DarknessStrength), BodycamDarknessSettings.EffectiveGrainStrength, BodycamDarknessSettings.VignetteStrength, BodycamDarknessSettings.ScanlineStrength);
+            s.grade = new Vector4(BodycamDarknessSettings.Saturation, BodycamDarknessSettings.GenreTintStrength, WalkFloor);
+            s.tint = BodycamDarknessSettings.GenreTint;
+            return s;
+        }
+
+        // KidMode does not wait for the ring: grain and scan lines go everywhere at once. The shader holds the rest (style strength, big pixels).
+        private static Vector4 LightOf(Shown s) =>
+            Kid ? new Vector4(s.light.x, Mathf.Min(s.light.y, BodycamDarknessSettings.KidModeMaxGrainStrength), s.light.z, 0f) : s.light;
+
+        private static float LeastFloor => Kid ? 0.40f : 0.22f;
+        private static Vector4 GradeOf(Shown s) => new Vector4(s.grade.x, s.grade.y, Mathf.Max(s.grade.z, LeastFloor));
+
+        private static void SendRipple()
+        {
+            Shader.SetGlobalVector(RippleId, new Vector4(RippleRadius(rippleTime), IsRippling ? 1f : 0f, RingHalf, RippleProgress));
+            Shader.SetGlobalVector(OlderRippleId, new Vector4(RippleRadius(olderTime), IsRippling && olderTime < RippleSeconds ? 1f : 0f, RingHalf, Eased(olderTime)));
+            Shader.SetGlobalFloat(WorldFloorId, WalkFloor);
+            if (!IsRippling) return;
+            Shader.SetGlobalColor(RippleColorId, new Color(1f, 1f, 1f, Kid ? 0.6f : 0.95f));
+            Shader.SetGlobalFloat(PrevWorldModeId, before.world);
+            Shader.SetGlobalFloat(PrevWorldMixId, before.worldMix);
+            Shader.SetGlobalVector(PrevWorldLookId, before.look);
+            Shader.SetGlobalVector(PrevWorldQuantId, before.quant);
+            Shader.SetGlobalFloat(PrevPropModeId, before.prop);
+            Shader.SetGlobalFloat(PrevPropMixId, before.propMix);
+            Shader.SetGlobalVector(PrevLightId, LightOf(before));
+            Shader.SetGlobalColor(PrevTintId, before.tint);
+            Shader.SetGlobalVector(PrevGradeId, GradeOf(before));
+            Shader.SetGlobalVector(OlderWorldId, new Vector4(older.world, older.worldMix));
+            Shader.SetGlobalVector(OlderWorldLookId, older.look);
+            Shader.SetGlobalVector(OlderWorldQuantId, older.quant);
+            Shader.SetGlobalVector(OlderPropId, new Vector4(older.prop, older.propMix));
+            Shader.SetGlobalVector(OlderLightId, LightOf(older));
+            Shader.SetGlobalColor(OlderTintId, older.tint);
+            Shader.SetGlobalVector(OlderGradeId, GradeOf(older));
+        }
+
+        // World, monsters or props differ. The HUD and the hit reaction change without a ring.
+        private static bool LooksDifferent(JObject a, JObject b)
+        {
+            foreach (string part in new[] { "worldStyle", "monsterStyle", "propStyle" }) if (!JToken.DeepEquals(a?[part], b?[part])) return true;
+            return false;
+        }
+
         /// <summary>
         /// Every frame, before anything is drawn (HauntMonsters.LateUpdate). Puts KidMode in force the moment it is switched on, and stops
-        /// the style's own clock at ALL-STOP.
+        /// the style's own clock and the ring of a new look at ALL-STOP.
         /// </summary>
         public static void Tick(float unscaledDeltaTime, bool paused)
         {
             Paused = paused;
-            if (!paused) styleAge += unscaledDeltaTime;
+            if (!paused)
+            {
+                styleAge += unscaledDeltaTime;
+                if (IsRippling)
+                {
+                    float step = Mathf.Min(unscaledDeltaTime, 0.1f);   // building monsters can cost a long frame, and the ring must not jump over it
+                    rippleTime += step;
+                    olderTime += step;
+                    SendRipple();
+                }
+            }
             Shader.SetGlobalFloat(AgeId, styleAge);
             Shader.SetGlobalFloat(KidId, Kid ? 1f : 0f);
             if (kidWasSent && kidWas == Kid) return;
@@ -267,8 +393,18 @@ namespace ARPartyHorror.Haunt.Bodycam
             if (!first || chosen != null) Apply();   // monsters built before KidMode are bloody underneath: build them again
         }
 
-        /// <summary>Least share of the real picture's brightness. BodycamDarknessFeature takes the higher of this and its own floor.</summary>
-        public static float WalkFloor => Current == null ? 0f : Mathf.Max(Num(Current["safetyGuardrails"]["walkFloor"]), Kid ? 0.40f : 0.22f);
+        /// <summary>
+        /// Least share of the real picture's brightness. BodycamDarknessFeature takes the higher of this and its own floor. It is
+        /// never under 0.22, or 0.40 in KidMode. While a ring runs, the old look keeps its own floor outside it (_HauntPrevGrade.z).
+        /// </summary>
+        public static float WalkFloor
+        {
+            get
+            {
+                if (Current == null) return IsRippling ? LeastFloor : 0f;
+                return Mathf.Max(Num(Current["safetyGuardrails"]["walkFloor"]), LeastFloor);
+            }
+        }
 
         private static JObject Bodycam() => new JObject
         {
@@ -282,6 +418,8 @@ namespace ARPartyHorror.Haunt.Bodycam
         private static void Apply()
         {
             bool had = Current != null;
+            JObject was = Current;
+            Shown from = Lit(shown);
             Current = chosen == null ? null : Kid ? KidSafe(chosen) : chosen;
             if (!had && Current != null)
             {
@@ -306,14 +444,24 @@ namespace ARPartyHorror.Haunt.Bodycam
             string engine = (string)world?["engine"];
             JToken look = world?["look"], quant = world?["quantize"];
             Shader.SetGlobalFloat(KidId, Kid ? 1f : 0f);
-            Shader.SetGlobalFloat(WorldModeId, engine != null && WorldModes.TryGetValue(engine, out int mode) ? mode : 0);
-            Shader.SetGlobalFloat(WorldMixId, Num(world?["stylizeStrength"]));
-            Shader.SetGlobalFloat(WorldFloorId, WalkFloor);
-            Shader.SetGlobalVector(WorldLookId, new Vector4(Num(look?["cellPx"], 6), Num(look?["levels"], 5), Num(look?["edgeInk"], 0.5f), Num(look?["texture"], 0.5f)));
-            Shader.SetGlobalVector(WorldQuantId, new Vector4(Num(quant?["ditherStrength"]), Num(quant?["pixelScale"], 1)));
             JToken prop = Current?["propStyle"];
-            Shader.SetGlobalFloat(PropModeId, prop != null && PropModes.TryGetValue((string)prop["engine"], out int propMode) ? propMode : 0);
-            Shader.SetGlobalFloat(PropMixId, Num(prop?["strength"]));
+            shown = new Shown
+            {
+                world = engine != null && WorldModes.TryGetValue(engine, out int mode) ? mode : 0, worldMix = Num(world?["stylizeStrength"]),
+                look = new Vector4(Num(look?["cellPx"], 6), Num(look?["levels"], 5), Num(look?["edgeInk"], 0.5f), Num(look?["texture"], 0.5f)),
+                quant = new Vector4(Num(quant?["ditherStrength"]), Num(quant?["pixelScale"], 1)),
+                prop = prop != null && PropModes.TryGetValue((string)prop["engine"], out int propMode) ? propMode : 0, propMix = Num(prop?["strength"]),
+            };
+            Shader.SetGlobalFloat(WorldModeId, shown.world);
+            Shader.SetGlobalFloat(WorldMixId, shown.worldMix);
+            Shader.SetGlobalFloat(WorldFloorId, WalkFloor);
+            Shader.SetGlobalVector(WorldLookId, shown.look);
+            Shader.SetGlobalVector(WorldQuantId, shown.quant);
+            Shader.SetGlobalFloat(PropModeId, shown.prop);
+            Shader.SetGlobalFloat(PropMixId, shown.propMix);
+            // Before Changed, so that monsters know they need not vanish and form up again.
+            if (shownKid != Kid || LooksDifferent(was, Current)) Ripple(from);
+            shownKid = Kid;
             Changed?.Invoke();
         }
 

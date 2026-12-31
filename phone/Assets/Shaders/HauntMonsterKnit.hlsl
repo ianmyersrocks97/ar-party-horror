@@ -185,6 +185,6 @@ half4 frag(Varyings i, bool front : SV_IsFrontFace
     // A knitted monster in KidMode always has toy eyes. Without a chosen style they are buttons.
     float eye = _EyeStyle < 0.5 && _HauntKidMode > 0.5 ? 1.0 : _EyeStyle;
     if (i.c.b >= 0.95) col = HauntEye(n, view, eye);
-    return half4(col, 1.0);
+    return half4(HauntRippleOverlay(i.sp, col), 1.0);
 }
 #endif

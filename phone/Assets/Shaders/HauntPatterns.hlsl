@@ -1,5 +1,6 @@
-// Procedural patterns shared by the monster cartridges, the world pass and the props. Pure functions: no uniforms, no textures and
-// no clock, so nothing in this file can flicker. Everything is float arithmetic that GLES 3.0 runs without bit operations.
+// Procedural patterns shared by the monster cartridges, the world pass and the props. The Pat functions are pure: no uniforms, no
+// textures and no clock, so they cannot flicker. The Ripple functions at the end read the globals of HauntStyle.Tick, and their only
+// clock is _HauntStyleAge, which stops at ALL-STOP. Everything is float arithmetic that GLES 3.0 runs without bit operations.
 #ifndef HAUNT_PATTERNS_INCLUDED
 #define HAUNT_PATTERNS_INCLUDED
 
@@ -92,5 +93,77 @@ float PatStitch(float2 uv)
     float2 c = float2(abs(frac(uv.x) - 0.5), frac(uv.y));
     float d = abs(c.x - lerp(0.10, 0.38, frac(c.y + 0.15))) * 4.2;
     return sqrt(saturate(1.0 - d * d)) * (0.75 + 0.25 * sin(saturate(c.y) * PI));
+}
+
+// ------------------------------------------------------------------ from one style to the next
+// A ring of characters grows out of the middle of the screen. Inside it is the new style, outside it still the old one. The world pass,
+// the props and the monsters all ask here, so the ring is in one place on all of them. Lengths are in short sides of the screen: the
+// ring is a true circle in portrait and in landscape.
+float4 _HauntRipple;        // x: how far the ring is from the middle   y: 1 while it runs, 0 for no work at all   z: half its width   w: progress 0..1
+float4 _HauntRippleOlder;   // the ring before it, while that is still on its way out after a quick second change. Same numbers
+float4 _HauntRippleColor;   // rgb: the characters   a: how strong, less in KidMode
+float _HauntStyleAge;       // seconds, stopped by ALL-STOP
+
+// x: distance from the middle, with a slow uneven edge like water   y: angle in turns
+float2 HauntRipplePolar(float2 uv)
+{
+    float2 d = (uv - 0.5) * _ScreenParams.xy / min(_ScreenParams.x, _ScreenParams.y) + 1e-5;
+    float angle = atan2(d.y, d.x);
+    return float2(length(d) + sin(angle * 7.0 + _HauntStyleAge * 2.1) * 0.012, angle / 6.2831853);
+}
+
+// How much of each style a place on the screen shows. x: the new one   y: the one before   z: the one before that. Together 1.
+float3 HauntScreenRipple(float2 uv)
+{
+    if (_HauntRipple.y < 0.5) return float3(1.0, 0.0, 0.0);
+    const float feather = 0.022;
+    float dist = HauntRipplePolar(uv).x, r = _HauntRipple.x, q = _HauntRippleOlder.x;
+    float old = smoothstep(r - feather, r + feather, dist);
+    float older = _HauntRippleOlder.y < 0.5 ? 0.0 : smoothstep(q - feather, q + feather, dist);
+    return float3(1.0 - old, old * (1.0 - older), old * older);
+}
+
+// Characters that ride on a circle. off: distance from it   r: its radius   angle: in turns   tall: one character with its gap
+// Their number doubles as the circle grows, and new ones fade in halfway between two old ones, so none ever jumps.
+float HauntRippleGlyphs(float off, float r, float angle, float tall, float seed, float gaps)
+{
+    float way = fmod(seed, 2.0) < 0.5 ? 1.0 : -1.0;     // neighbouring rows go round in opposite directions
+    angle = frac(angle + way * (_HauntStyleAge * 0.05 + seed * 0.137));
+    float room = max(log2(6.2831853 * max(r, 0.001) / (12.0 * tall)), 0.0), level = floor(room) + 1.0, count = 12.0 * exp2(level);
+    float mark = 0.0;
+    for (int k = 0; k < 2; k++)
+    {
+        float slot = k == 0 ? 2.0 * floor(angle * count * 0.5 + 0.5) : 2.0 * floor(angle * count * 0.5) + 1.0;
+        float h = PatHash(float2(fmod(slot, count) * exp2(9.0 - level), seed));    // the same character whatever the count is now
+        float2 q = float2((slot / count - angle) * 6.2831853 * r, off) / tall + (float2(frac(h * 57.31), frac(h * 113.7)) - 0.5) * 0.16;
+        float lean = (h - 0.5) * 0.7;
+        q = float2(q.x - q.y * lean, q.y + q.x * lean) / 0.94 + 0.5;
+        if (min(q.x, q.y) <= 0.0 || max(q.x, q.y) >= 1.0 || frac(h * 31.7) < gaps) continue;
+        mark = max(mark, PatGlyph(q, 3.0 + floor(frac(h * 7.13) * 4.99)) * (0.62 + 0.38 * frac(h * 19.3)) * (k == 0 ? 1.0 : smoothstep(0.7, 1.0, frac(room))));
+    }
+    return mark;
+}
+
+// Paints the ring over a finished colour: three dense rows of characters, a soft light round them, and a faint echo on either side.
+float3 HauntRippleGlow(float3 col, float2 uv)
+{
+    if (_HauntRipple.y < 0.5) return col;
+    float2 at = HauntRipplePolar(uv);
+    float mark = 0.0, glow = 0.0;
+    for (int k = 0; k < 6; k++)
+    {
+        float4 wave = k < 3 ? _HauntRipple : _HauntRippleOlder;
+        float ring = k < 3 ? k : k - 3, r = wave.x + (ring < 0.5 ? 0.0 : ring < 1.5 ? -0.14 : 0.09), wide = max(wave.z, 0.01), tall = wide * 0.6667;
+        float part = wave.y * smoothstep(0.0, 0.05, min(r, wave.x)) * (ring < 0.5 ? 1.0 : 0.5), off = at.x - r;
+        if (part <= 0.0 || abs(off) > wide * 2.5) continue;
+        glow = max(glow, part * exp(-off * off / (wide * wide)));
+        float row = ring < 0.5 ? clamp(floor(off / tall + 0.5), -1.0, 1.0) : 0.0;
+        if (abs(off - row * tall) < tall * 0.6)
+            mark = max(mark, part * HauntRippleGlyphs(off - row * tall, max(r + row * tall, 0.0), at.y, tall, row + 1.0 + ring * 3.0, ring < 0.5 ? 0.08 : 0.3));
+    }
+    float3 halo = _HauntRippleColor.rgb * float3(0.80, 0.74, 1.0);     // white characters in a little lavender light
+    col = saturate(col);
+    col += (1.0 - col) * halo * (glow * 0.24 * _HauntRippleColor.a);
+    return lerp(col, _HauntRippleColor.rgb, saturate(mark * _HauntRippleColor.a));
 }
 #endif

@@ -147,6 +147,7 @@ namespace ARPartyHorror.Haunt
         {
             if (client) client.ActionSent -= NoticeAction;
             HauntStyle.Changed -= MonsterBody.Restyle;
+            HauntStyle.SnapRipple();   // nobody ticks it now, and half a change must not stay on the screen
             StyleDebris.Clear();
             gore?.Dispose();
             gore=null;

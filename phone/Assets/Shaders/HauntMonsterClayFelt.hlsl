@@ -84,6 +84,6 @@ half4 frag(Varyings i, bool front : SV_IsFrontFace
 
     col = HauntFinish(col, i.ws, n, view);
     if (i.c.b >= 0.95) col = HauntEyeStyled(n, view, 3.0);
-    return half4(col, 1.0);
+    return half4(HauntRippleOverlay(i.sp, col), 1.0);
 }
 #endif

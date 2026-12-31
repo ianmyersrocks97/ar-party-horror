@@ -119,6 +119,7 @@ namespace ARPartyHorror.Haunt
         private Material material, shadowMat;
         private Material[] fuzz;   // the body first, then the loose fibres of a felt monster. Nearly always just the body
         private float poseHeld;
+        private bool restyleDue;   // the look changed, and the ring that brings it is not here yet
         private MonsterSkeletonRig skeletonRig;
         private static Texture2D shadowTex;
         private float age, form, slump, headSnapRad, headSnapDecay, moveSpeed;
@@ -407,6 +408,7 @@ namespace ARPartyHorror.Haunt
 
         public void Advance(float dt)
         {
+            if (restyleDue && RippleHere()) Rebuild(true);
             if (material == null || Paused) return;
             bool frozen = Still || Posture == MonsterPosture.FrozenMidStride;
             if (!frozen)
@@ -445,8 +447,7 @@ namespace ARPartyHorror.Haunt
             if (IsRigged)
             {
                 float pose = frozen ? 0f : HauntStyle.PoseStep(ref poseHeld, dt);   // stop motion: the limbs wait for the next step
-                if (frozen || pose > 0f) skeletonRig.Apply(pose, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad,
-                    frozen ? null : StreamId, frozen ? null : Key, Reaction);
+                if (frozen || pose > 0f) Pose(pose);
             }
             Apply();
         }
@@ -533,6 +534,7 @@ namespace ARPartyHorror.Haunt
             shadowMat = null;
             fuzz = null;
             poseHeld = 0f;
+            restyleDue = false;
             hasLastModelPos = false;
             moveSpeed = 0f;
         }
@@ -544,21 +546,49 @@ namespace ARPartyHorror.Haunt
             for (int i = 1; fuzz != null && i < fuzz.Length; i++) Kill(fuzz[i]);
         }
 
-        /// <summary>The look changed: every monster is built again where it stands, and forms up in its new look.</summary>
+        /// <summary>
+        /// The look changed: every monster is built again where it stands. While a ring brings the new look (HauntStyle.IsRippling) each one
+        /// waits for it, stays solid and changes under it. KidMode never waits. Without a ring it forms up again, as it did when it came.
+        /// </summary>
         internal static void Restyle()
         {
             foreach (MonsterBody b in Active.ToArray())
             {
                 if (b == null || b.model == null || b.embedded) continue;   // one that is halfway through a wall is gone in seconds
-                var (stream, wasVeiled, still, posture, stunned, alert) = (b.StreamId, b.veiled, b.Still, b.Posture, b.Stunned, b.Alert);
-                var (goal, stood, at, facing, age) = (b.goal, b.stood, b.model.position, b.model.rotation, b.age);
-                if (!b.Build(b.asked)) continue;
-                b.StreamId = stream; b.Veiled = wasVeiled; b.Still = still; b.Posture = posture; b.Stunned = stunned; b.Alert = alert;
-                b.goal = goal; b.stood = stood; b.age = age;
-                if (goal.HasValue) Standing.Add(b);
-                b.model.SetPositionAndRotation(at, facing);
-                b.Apply();
+                if (BodycamDarknessSettings.KidMode || b.RippleHere()) b.Rebuild(HauntStyle.IsRippling);
+                else b.restyleDue = true;
             }
+        }
+
+        private bool RippleHere() => model == null || HauntStyle.RippleReached(Camera.main, model.position + Vector3.up * (Height * 0.5f));
+
+        // solid: it is in the room already, so it keeps its form, its slump and its stride instead of vanishing.
+        private void Rebuild(bool solid)
+        {
+            restyleDue = false;
+            if (model == null || embedded) return;
+            var (stream, wasVeiled, still, posture, stunned, alert) = (StreamId, veiled, Still, Posture, Stunned, Alert);
+            var (wasGoal, wasStood, at, facing, wasAge) = (goal, stood, model.position, model.rotation, age);
+            var (wasForm, wasSlump, speed) = (form, slump, moveSpeed);
+            if (!Build(asked)) return;
+            StreamId = stream; Veiled = wasVeiled; Still = still; Posture = posture; Stunned = stunned; Alert = alert;
+            goal = wasGoal; stood = wasStood; age = wasAge;
+            if (goal.HasValue) Standing.Add(this);
+            model.SetPositionAndRotation(at, facing);
+            if (solid)
+            {
+                form = wasForm; slump = wasSlump; moveSpeed = speed;
+                lastModelPos = at; hasLastModelPos = true;
+                Pose(0.3f);   // long enough to end its crossfades: it must not be seen in the pose it was modelled in, not even at ALL-STOP
+            }
+            Apply();
+        }
+
+        private void Pose(float dt)
+        {
+            if (!IsRigged) return;
+            bool frozen = Still || Posture == MonsterPosture.FrozenMidStride;
+            skeletonRig.Apply(dt, age, frozen ? 0f : moveSpeed, Posture, Stunned, Alert, headSnapRad, frozen ? null : StreamId, frozen ? null : Key, Reaction);
         }
 
         private static void Kill(UnityEngine.Object o)

@@ -118,6 +118,12 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     sampleUV.x = saturate(sampleUV.x + bandMask * (Hash12(float2(floor(uv.y * 90.0), floor(t * 3.0))) - 0.5) * 0.06);
                 }
 
+                // ---- while a new style spreads, every pixel keeps the grade of the style it still shows ----------------
+                float4 look = float4(_HP0.y, _HP0.w, _HP1.x, _HP1.z);   // darkness, grain, vignette, scan lines
+                float3 genreTint = _HTint.rgb;
+                float3 grade = float3(_HP4.y, _HP5.z, max(0.20, _HauntDepthOn.y));   // saturation, strength of the tint, walking floor
+                HauntRippleGrade(sampleUV, look, genreTint, grade);
+
                 // ---- chromatic aberration + subtle horizontal chroma bleed (<= 3 fetches; 1 when fx off) -
                 float bleed = _HP6.x;
                 float3 col;
@@ -206,10 +212,10 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     stationary=valid*_HauntRelight.y;
                 }
                 float lit = _HP5.x + bulb + _HP0.z * cone * flicker * depthReach * (1.0 - _HP5.x);
-                float walkFloor = max(0.20, _HauntDepthOn.y);
-                float gain = lerp(1.0, lit * depthFog, _HP0.y);
-                gain=lerp(gain,lerp(1,lit*depthFog,saturate(_HP0.y*1.135)),stationary);
-                gain *= 1.0 + 0.35 * cone * cone * _HP0.z * _HP0.y * depthReach; // slightly blown hot spot on nearby surfaces
+                float walkFloor = grade.z;
+                float gain = lerp(1.0, lit * depthFog, look.x);
+                gain=lerp(gain,lerp(1,lit*depthFog,saturate(look.x*1.135)),stationary);
+                gain *= 1.0 + 0.35 * cone * cone * _HP0.z * look.x * depthReach; // slightly blown hot spot on nearby surfaces
                 float totalGain = max(gain * max(0.20, 1.0 - _HP6.y), lerp(walkFloor,.115,stationary));
                 col *= totalGain;
 
@@ -217,14 +223,14 @@ Shader "Hidden/Haunt/BodycamDarkness"
                 float3 graded = AcesFilm(col * _HP3.z);
                 col = lerp(col, graded, _HP3.w);
                 float luma = dot(col, float3(0.299, 0.587, 0.114));
-                col = lerp(luma.xxx, col, _HP4.y*(1-.13*stationary*(1-cone)));
+                col = lerp(luma.xxx, col, grade.x*(1-.13*stationary*(1-cone)));
 
                 // ---- genre tint hook ----------------------------------------------------------------------
-                col *= lerp(float3(1.0, 1.0, 1.0), _HTint.rgb, _HP5.z);
+                col *= lerp(float3(1.0, 1.0, 1.0), genreTint, grade.y);
 
                 // ---- vignette -----------------------------------------------------------------------------
                 float vig = smoothstep(0.95, 0.25, length(fromCenter * float2(aspect * 0.75, 1.0) * 1.15));
-                col *= lerp(1.0, vig, _HP1.x);
+                col *= lerp(1.0, vig, look.z);
 
                 if (fx > 0.5)
                 {
@@ -235,13 +241,13 @@ Shader "Hidden/Haunt/BodycamDarkness"
                     float n2 = Hash13(float3(gp + 17.0, frameId + 5.0));
                     float luma2 = dot(col, float3(0.299, 0.587, 0.114));
                     float shadow = 1.0 - smoothstep(0.0, 0.55, luma2);
-                    float gStrength = _HP0.w * (0.30 + 0.70 * shadow);
+                    float gStrength = look.y * (0.30 + 0.70 * shadow);
                     float g = (n1 + n2 - 1.0);                     // triangular, gaussian-ish
                     col += g * gStrength * float3(1.0, 0.92, 0.96); // tiny chroma bias
 
                     // ---- scanlines ----------------------------------------------------------------------
                     float scan = 0.5 + 0.5 * cos(uv.y * 540.0 * 6.2831853);
-                    col *= 1.0 - _HP1.z * scan;
+                    col *= 1.0 - look.w * scan;
 
                     // band brightens + whitens slightly
                     col += bandMask * 0.08;

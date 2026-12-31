@@ -8,6 +8,7 @@
 
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 #include "HauntWall.hlsl"
+#include "HauntPatterns.hlsl"
 
 #ifndef HAUNT_STYLE_VARS
 #define HAUNT_STYLE_VARS
@@ -130,6 +131,15 @@ void HauntVeil(float4 sp)
 {
     if (_Veiled > 0.5)
         clip(_HauntLens - length((sp.xy / sp.w - _HauntLensAt.xy) * _ScaledScreenParams.xy) / min(_ScaledScreenParams.x, _ScaledScreenParams.y));
+}
+
+// The ring that brings a new style, over the monster too and in step with the world. The last thing every cartridge does, eyes included.
+// Not on card and icon photos, which a flat camera takes. (Written as "unity_OrthoParams.w < 0.5", this crashes the shader compiler
+// of Unity 2022.3.62, with an "internal error" and no line number.)
+half3 HauntRippleOverlay(float4 sp, half3 col)
+{
+    UNITY_BRANCH if (_HauntRipple.y > 0.5 && IsPerspectiveProjection()) col = HauntRippleGlow(col, sp.xy / sp.w);
+    return col;
 }
 
 // KidMode never shows blood, whatever the material was given.

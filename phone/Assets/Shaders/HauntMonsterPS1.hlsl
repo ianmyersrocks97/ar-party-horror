@@ -138,6 +138,6 @@ half4 frag(Varyings i, bool front : SV_IsFrontFace
     // Eyes keep their full per-pixel glow and are never dithered: a dither pattern over a few pixels would eat them.
     float dither = _Ps1Dither, eye = _EyeStyle < 0.5 && _HauntKidMode > 0.5 ? 3.0 : _EyeStyle;
     if (i.c.b >= 0.95) { col = HauntEye(n, view, eye); dither = 0.0; }
-    return half4(Rgb555(col, i.hcs.xy / max(_Ps1Pixel, 1.0), dither), 1.0);
+    return half4(HauntRippleOverlay(i.sp, Rgb555(col, i.hcs.xy / max(_Ps1Pixel, 1.0), dither)), 1.0);
 }
 #endif

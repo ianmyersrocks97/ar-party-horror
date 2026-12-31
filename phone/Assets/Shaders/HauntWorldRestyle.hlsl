@@ -5,6 +5,8 @@
 //   - the result is never darker than _HauntWorldFloor times the camera picture, and never below 0.22 (adult) or 0.40 (KidMode)
 //   - things within arm's reach keep more of the real picture (_HauntEnvDepth), and nothing is moved, blurred for effect or shaken
 //   - monsters and items have their own style, so this one is held back on them
+//   - a new style comes in behind a ring that grows out of the middle of the screen (HauntPatterns.hlsl). It costs nothing when idle,
+//     one style per pixel while it runs, two in the soft edge, and no pass and no copy
 //   - patterns stand still. The two that move read _HauntStyleAge, which stops at ALL-STOP, and change 1 time a second or less
 //   - KidMode has no scan lines, at most 60% style and picture pixels of 2
 //
@@ -35,8 +37,31 @@ float _HauntWorldMix;     // manifest stylizeStrength
 float _HauntWorldFloor;   // manifest walkFloor. Zero: the style runtime is not running
 float4 _HauntWorldLook;   // x: cell in real pixels   y: steps of tone   z: ink on edges   w: paper, canvas or wool texture
 float4 _HauntWorldQuant;  // x: Bayer dither   y: real pixels per picture pixel
-float _HauntStyleAge;     // seconds, stopped by ALL-STOP
 float _HauntKidMode;
+
+// The style before this one, outside the ring that brings the new one.
+float _HauntPrevWorldMode, _HauntPrevWorldMix;
+float4 _HauntPrevWorldLook, _HauntPrevWorldQuant;
+float4 _HauntPrevLight;   // its bodycam   x: darkness   y: grain   z: vignette   w: scan lines
+float4 _HauntPrevTint;    // rgb: its genre tint
+float4 _HauntPrevGrade;   // x: saturation   y: strength of the tint   z: its walking floor, at least the 0.22 or 0.40 of this moment
+// The one before that, while its ring is still on the way out after two quick changes.
+float4 _HauntOlderWorld;  // x: mode   y: mix
+float4 _HauntOlderWorldLook, _HauntOlderWorldQuant, _HauntOlderLight, _HauntOlderTint, _HauntOlderGrade;
+
+// Darkness, tint, grain and walking floor belong to a style as much as its pattern does. Without this the whole room would jump when the
+// ring starts. grade: saturation, strength of the tint, walking floor.
+// Called once by BodycamDarkness.shader, before it uses them.
+void HauntRippleGrade(float2 uv, inout float4 light, inout float3 tint, inout float3 grade)
+{
+    UNITY_BRANCH if (_HauntRipple.y > 0.5)
+    {
+        float3 share = HauntScreenRipple(uv);
+        light = light * share.x + _HauntPrevLight * share.y + _HauntOlderLight * share.z;
+        tint = tint * share.x + _HauntPrevTint.rgb * share.y + _HauntOlderTint.rgb * share.z;
+        grade = grade * share.x + _HauntPrevGrade.xyz * share.y + _HauntOlderGrade.xyz * share.z;
+    }
+}
 
 float WorldLum(float3 c) { return dot(c, float3(0.299, 0.587, 0.114)); }
 float3 WorldTap(float2 uv) { return SAMPLE_TEXTURE2D_X_LOD(_BlitTexture, sampler_LinearClamp, saturate(uv), 0).rgb; }
@@ -50,36 +75,25 @@ float WorldDepth(float2 uv)
     return d > 0.15 && d < 20.0 ? d : 0.0;
 }
 
-float WorldFloor() { return max(_HauntWorldFloor, _HauntKidMode > 0.5 ? 0.40 : 0.22); }
+// Every pixel has the floor of the style it shows (share: HauntScreenRipple), and none is ever under 0.22, or 0.40 in KidMode.
+float WorldFloor(float3 share)
+{
+    return max(share.x * _HauntWorldFloor + share.y * _HauntPrevGrade.z + share.z * _HauntOlderGrade.z, _HauntKidMode > 0.5 ? 0.40 : 0.22);
+}
 
 // Lifts what a style made too dark. Adding grey, not scaling, so a black pen line on a white door still reads as a line on a door.
 // hold: 1, or less while the signal drops out in a scare. KidMode always holds.
-float3 WorldKeepWalkable(float3 col, float3 feed, float hold)
+float3 WorldKeepWalkable(float3 col, float3 feed, float hold, float3 share)
 {
-    float least = WorldLum(feed) * WorldFloor() * (_HauntKidMode > 0.5 ? 1.0 : hold);
+    float least = WorldLum(feed) * WorldFloor(share) * (_HauntKidMode > 0.5 ? 1.0 : hold);
     return saturate(col) + max(0.0, least - WorldLum(saturate(col)));
 }
 
-// col: the finished bodycam picture   uv: where it was read   screen: 0..1 across the screen, before the lens bend   hold: see above
-float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
+// One style. Nothing in here may take a derivative: it runs inside a branch.
+// lum: brightness of col   lit: what darkness, torch and grade did to this pixel   edge: outlines of real things   metres: 0 when unknown
+float3 EvalWorldMode(int mode, float3 col, float3 feed, float2 uv, float2 pixel, float2 px, float metres, float lit, float lum, float edge, float4 look, float4 quant, bool kid, float3 tint)
 {
-    if (_HauntWorldFloor <= 0.0) return col;
-    float2 pixel = screen * _ScreenParams.xy, px = 1.0 / _ScreenParams.xy;
-    float3 feed = WorldTap(uv);
-    int mode = (int)round(_HauntWorldMode);
-    bool kid = _HauntKidMode > 0.5;
-
-    float metres = WorldDepth(uv), scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
-    float mixed = min(_HauntWorldMix, kid ? 0.6 : 1.0);
-    if (metres > 0.0) mixed *= lerp(0.60, 1.0, smoothstep(0.5, 1.6, metres));
-    // Virtual: nearer than the real surface, or anything at all in the depth picture when the phone has no depth of the room.
-    bool ours = metres > 0.0 ? scene < metres - 0.12 : scene < 15.0;
-    mixed *= ours ? 0.30 : 1.0;
-
-    float cell = clamp(_HauntWorldLook.x, 1.0, 24.0), steps = clamp(_HauntWorldLook.y, 2.0, 16.0);
-    float inkOn = _HauntWorldLook.z, tooth = _HauntWorldLook.w;
-    float lum = WorldLum(col), lit = (lum + 0.015) / (WorldLum(feed) + 0.015);   // what darkness, torch and grade did to this pixel
-    float edge = smoothstep(0.05, 0.16, fwidth(lum));      // outlines of real things, read before any branch
+    float cell = clamp(look.x, 1.0, 24.0), steps = clamp(look.y, 2.0, 16.0), inkOn = look.z, tooth = look.w;
     float3 made = col;
 
     if (mode == WORLD_CEL_POSTER || mode == WORLD_CEL_TOYBOX)
@@ -92,7 +106,7 @@ float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
     }
     else if (mode == WORLD_CRT_PHOSPHOR)
     {
-        float3 tube = _HTint.rgb * (0.10 + 1.15 * lum) + pow(lum, 3.0) * 0.35;
+        float3 tube = tint * (0.10 + 1.15 * lum) + pow(lum, 3.0) * 0.35;
         float stripe = fmod(floor(pixel.x / 2.0), 3.0);
         tube *= lerp(1.0, 0.82 + 0.54 * float3(stripe < 0.5 ? 1.0 : 0.0, stripe > 0.5 && stripe < 1.5 ? 1.0 : 0.0, stripe > 1.5 ? 1.0 : 0.0), tooth * 0.6);
         if (!kid) tube *= 1.0 - 0.14 * (0.5 + 0.5 * cos(pixel.y * 6.2831853 / max(cell, 3.0)));
@@ -102,7 +116,7 @@ float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
     {
         float cut = PatBayer4(pixel / max(cell, 1.0)) - 0.46875;
         float tone = floor(saturate(lum) * (steps - 1.0) + 0.5 + cut * 0.98) / (steps - 1.0);
-        made = lerp(_HTint.rgb * 0.05, _HTint.rgb, saturate(tone));
+        made = lerp(tint * 0.05, tint, saturate(tone));
     }
     else if (mode == WORLD_TORN_PAPER)
     {
@@ -118,11 +132,11 @@ float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
     else if (mode == WORLD_PS1_BODYCAM || mode == WORLD_DEPTH_PIXEL_WORLD)
     {
         // Bigger picture pixels. Four at most (two in KidMode), or a chair leg would vanish.
-        float big = min(max(_HauntWorldQuant.y, 1.0), kid ? 2.0 : 4.0);
+        float big = min(max(quant.y, 1.0), kid ? 2.0 : 4.0);
         float2 corner = floor(pixel / big);
         made = big > 1.5 ? WorldTap(uv + ((corner + 0.5) * big - pixel) * px) * lit : col;
         if (mode == WORLD_PS1_BODYCAM)
-            made = floor(saturate(made) * 31.0 + (PatBayer4(corner) - 0.46875) * _HauntWorldQuant.x + 0.5) / 31.0;
+            made = floor(saturate(made) * 31.0 + (PatBayer4(corner) - 0.46875) * quant.x + 0.5) / 31.0;
         else
         {
             // Steps of brightness, not of red, green and blue apart: those step in different places and leave coloured rings on a grey wall.
@@ -144,7 +158,7 @@ float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
         float tone = WorldLum(WorldTap(uv + ((at + 0.5) * size - pixel) * px)) * lit;
         float own = PatHash(at), roll = PatHash(at + floor(_HauntStyleAge * 0.5 + own * 13.0) * 1.7);   // each changes every 2 seconds, not together
         float mark = PatGlyph(q, clamp(floor(tone * 8.0 + roll * 2.0 - 0.6), 0.0, 7.0));
-        made = lerp(lum.xxx * _HTint.rgb, col, 0.35) * 0.80 + _HTint.rgb * mark * (0.10 + 0.55 * tone);
+        made = lerp(lum.xxx * tint, col, 0.35) * 0.80 + tint * mark * (0.10 + 0.55 * tone);
     }
     else if (mode == WORLD_WATERCOLOR_STORYBOOK)
     {
@@ -192,8 +206,46 @@ float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
         made = lerp(col, WorldTap(uv + (mid - pixel) * px) * lit, 0.55);        // one stitch, one colour of wool
         made *= lerp(1.0, 0.62 + 0.55 * stitch, tooth);
     }
+    return made;
+}
 
-    // Modes 0 and 1 are the real room and today's bodycam: only the walking floor applies.
-    return WorldKeepWalkable(lerp(col, made, mode < WORLD_CEL_POSTER ? 0.0 : mixed), feed, hold);
+// col: the finished bodycam picture   uv: where it was read   screen: 0..1 across the screen, before the lens bend   hold: see above
+float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
+{
+    if (_HauntWorldFloor <= 0.0) return col;
+    float2 pixel = screen * _ScreenParams.xy, px = 1.0 / _ScreenParams.xy;
+    float3 feed = WorldTap(uv);
+    bool kid = _HauntKidMode > 0.5;
+
+    float metres = WorldDepth(uv), scene = LinearEyeDepth(SampleSceneDepth(uv), _ZBufferParams);
+    float held = metres > 0.0 ? lerp(0.60, 1.0, smoothstep(0.5, 1.6, metres)) : 1.0;
+    // Virtual: nearer than the real surface, or anything at all in the depth picture when the phone has no depth of the room.
+    bool ours = metres > 0.0 ? scene < metres - 0.12 : scene < 15.0;
+    held *= ours ? 0.30 : 1.0;
+
+    float lum = WorldLum(col), lit = (lum + 0.015) / (WorldLum(feed) + 0.015);   // what darkness, torch and grade did to this pixel
+    float edge = smoothstep(0.05, 0.16, fwidth(lum));      // outlines of real things, read before any branch
+
+    // The ring is measured where the picture was read, like the monsters and props in it, so the lens bend moves all of them together.
+    // Idle: the chosen style once and nothing else. While a ring runs: again only for a style this pixel still shows.
+    float3 share = HauntScreenRipple(uv), shown = 0.0;
+    int layers = _HauntRipple.y < 0.5 ? 1 : 3;
+    UNITY_LOOP for (int k = 0; k < layers; k++)
+    {
+        float part = k == 0 ? share.x : k == 1 ? share.y : share.z;
+        if (part > 0.0)
+        {
+            int mode = (int)round(k == 0 ? _HauntWorldMode : k == 1 ? _HauntPrevWorldMode : _HauntOlderWorld.x);
+            float mixed = k == 0 ? min(_HauntWorldMix, kid ? 0.6 : 1.0) : k == 1 ? min(_HauntPrevWorldMix, kid ? 0.6 : 1.0) : min(_HauntOlderWorld.y, kid ? 0.6 : 1.0);
+            float4 look = k == 0 ? _HauntWorldLook : k == 1 ? _HauntPrevWorldLook : _HauntOlderWorldLook;
+            float4 quant = k == 0 ? _HauntWorldQuant : k == 1 ? _HauntPrevWorldQuant : _HauntOlderWorldQuant;
+            float3 tint = k == 0 ? _HTint.rgb : k == 1 ? _HauntPrevTint.rgb : _HauntOlderTint.rgb;
+            float3 made = EvalWorldMode(mode, col, feed, uv, pixel, px, metres, lit, lum, edge, look, quant, kid, tint);
+            // Modes 0 and 1 are the real room and today's bodycam: only the walking floor applies.
+            shown += part * lerp(col, made, mode < WORLD_CEL_POSTER ? 0.0 : mixed * held);
+        }
+    }
+
+    return WorldKeepWalkable(HauntRippleGlow(shown, uv), feed, hold, share);
 }
 #endif
