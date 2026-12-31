@@ -56,7 +56,6 @@ Shader "Hidden/Haunt/MasterTriplanarWall"
             float4 _HauntRoom;
             float4 _HauntLamp; // xyz: direction light travels, w: strength
             float _HauntKidMode;
-            float _HauntWorldFloor;
 
             CBUFFER_START(UnityPerMaterial)
             float _TilingMeters;
@@ -215,7 +214,6 @@ Shader "Hidden/Haunt/MasterTriplanarWall"
 
                 float pulse = 0.92 + 0.08 * sin(_Time.y * 2.0 + decay * 6.2831);
                 lit *= lerp(1.0, pulse, s3);
-                lit = max(lit, _HauntWorldFloor * 0.35);
 
                 float alpha0 = (1.0 - shadow) * 0.25 + trimMask * smoothstep(0.0, 0.25, h) * 0.08;
                 float stage1 = lerp(alpha0, 0.55, saturate(rotReach * s1));

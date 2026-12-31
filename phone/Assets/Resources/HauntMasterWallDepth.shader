@@ -28,6 +28,8 @@ Shader "Hidden/Haunt/MasterWallDepth"
             #pragma target 3.0
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            float _HauntKidMode;
+
             CBUFFER_START(UnityPerMaterial)
             float _HauntIntensity;
             float _VertexBreatheAmp;
@@ -44,7 +46,7 @@ Shader "Hidden/Haunt/MasterWallDepth"
                 float3 posWS = TransformObjectToWorld(i.positionOS.xyz);
                 float3 normalWS = normalize(TransformObjectToWorldNormal(i.normalOS));
                 float heightRatio = saturate(i.uv2.y);
-                float motionGate = step(0.01, _BreatheMultiplier);
+                float motionGate = step(0.01, _BreatheMultiplier) * step(_HauntKidMode, 0.5);
                 float breatheMask = smoothstep(0.50, 0.90, _HauntIntensity) * motionGate;
                 float wave = sin(_Time.y * 1.35 + posWS.x * 1.7 + posWS.z * 1.7);
                 posWS += normalWS * (wave * _VertexBreatheAmp * _BreatheMultiplier * breatheMask);
@@ -73,6 +75,8 @@ Shader "Hidden/Haunt/MasterWallDepth"
             #pragma target 3.0
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
 
+            float _HauntKidMode;
+
             CBUFFER_START(UnityPerMaterial)
             float _HauntIntensity;
             float _VertexBreatheAmp;
@@ -89,7 +93,7 @@ Shader "Hidden/Haunt/MasterWallDepth"
                 float3 posWS = TransformObjectToWorld(i.positionOS.xyz);
                 float3 normalWS = normalize(TransformObjectToWorldNormal(i.normalOS));
                 float heightRatio = saturate(i.uv2.y);
-                float motionGate = step(0.01, _BreatheMultiplier);
+                float motionGate = step(0.01, _BreatheMultiplier) * step(_HauntKidMode, 0.5);
                 float breatheMask = smoothstep(0.50, 0.90, _HauntIntensity) * motionGate;
                 float wave = sin(_Time.y * 1.35 + posWS.x * 1.7 + posWS.z * 1.7);
                 posWS += normalWS * (wave * _VertexBreatheAmp * _BreatheMultiplier * breatheMask);

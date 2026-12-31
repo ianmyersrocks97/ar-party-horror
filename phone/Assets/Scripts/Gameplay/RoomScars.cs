@@ -137,6 +137,30 @@ namespace ARPartyHorror.Haunt
             return true;
         }
 
+        public void ClearHiveScars()
+        {
+            int remaining = 0;
+            for (int i = 0; i < pool.Count; i++)
+            {
+                GameObject q = pool[i];
+                if (i < slotIds.Length && !string.IsNullOrEmpty(slotIds[i]))
+                {
+                    placedIds.Remove(slotIds[i]);
+                    slotIds[i] = null;
+                    if (q != null)
+                    {
+                        q.SetActive(false);
+                        if (q.transform.parent != transform) q.transform.SetParent(transform, false);
+                    }
+                }
+                else if (q != null && q.activeSelf)
+                {
+                    remaining++;
+                }
+            }
+            ActiveCount = remaining;
+        }
+
         public void ClearAll()
         {
             for (int i = 0; i < pool.Count; i++)

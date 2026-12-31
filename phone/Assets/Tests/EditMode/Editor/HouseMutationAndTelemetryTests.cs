@@ -191,9 +191,69 @@ namespace ARPartyHorror.Tests
                 Assert.AreNotEqual("step-wood", clip, $"Default footstep fallback used for {id}");
             }
             Assert.AreEqual("glass-tick", HouseWorldRenderer.ResolveAmbianceClip("amb_152"));
-            Assert.AreEqual("drip", HouseWorldRenderer.ResolveAmbianceClip("R046"));
+            Assert.AreEqual("glass-tick", HouseWorldRenderer.ResolveAmbianceClip("R046"));
+            Assert.AreEqual("glass-tick", HouseWorldRenderer.ResolveAmbianceClip("R040"));
+            Assert.AreEqual("step-heavy", HouseWorldRenderer.ResolveAmbianceClip("amb_077"));
             Assert.AreEqual("creak", HouseWorldRenderer.ResolveAmbianceClip("amb_104"));
             Assert.AreEqual("scrape", HouseWorldRenderer.ResolveAmbianceClip("R106"));
+        }
+
+        [Test]
+        public void RoomScarsClearHiveScarsPreservesAnonymousRuntimeScars()
+        {
+            var go = new GameObject("HiveScarSplitTest");
+            try
+            {
+                var scars = go.AddComponent<RoomScars>();
+                Assert.IsTrue(scars.PlaceAt(Vector3.zero, Vector3.forward, RoomScarKind.WetHandprints));
+                Assert.IsTrue(scars.PlaceScarById("hive_1", Vector3.right, Vector3.forward, RoomScarKind.ClawMarksBehindPlayer));
+                Assert.IsTrue(scars.PlaceAt(Vector3.left, Vector3.forward, RoomScarKind.TallyScratches));
+                Assert.AreEqual(3, scars.ActiveCount);
+                Assert.AreEqual(1, scars.PlacedIdCount);
+
+                scars.ClearHiveScars();
+                Assert.AreEqual(2, scars.ActiveCount);
+                Assert.AreEqual(0, scars.PlacedIdCount);
+                // After ClearHiveScars, the removed ID can be placed again.
+                Assert.IsTrue(scars.PlaceScarById("hive_1", Vector3.right, Vector3.forward, RoomScarKind.BlackMoldBloom));
+                Assert.AreEqual(3, scars.ActiveCount);
+            }
+            finally
+            {
+                Object.DestroyImmediate(go);
+            }
+        }
+
+        [Test]
+        public void MicArbiterGuardsReentrancyAndExceptions()
+        {
+            MicArbiter.Reset();
+            try
+            {
+                object dread = new object();
+                object scare = new object();
+                object haunt = new object();
+
+                // Re-entrant higher-priority acquisition during preempt callback must win.
+                Assert.IsTrue(MicArbiter.TryAcquire(dread, MicPriority.Dread, () =>
+                {
+                    MicArbiter.TryAcquire(haunt, MicPriority.HauntMechanic, null);
+                }));
+                Assert.IsFalse(MicArbiter.TryAcquire(scare, MicPriority.Scare, null));
+                Assert.IsTrue(MicArbiter.IsOwner(haunt));
+
+                // Throwing preempt callback must leave arbiter cleared rather than stuck.
+                MicArbiter.Reset();
+                Assert.IsTrue(MicArbiter.TryAcquire(dread, MicPriority.Dread, () => throw new System.InvalidOperationException("boom")));
+                Assert.Throws<System.InvalidOperationException>(() => MicArbiter.TryAcquire(scare, MicPriority.Scare, null));
+                Assert.IsFalse(MicArbiter.HasOwner);
+                Assert.IsTrue(MicArbiter.TryAcquire(scare, MicPriority.Scare, null));
+                Assert.IsTrue(MicArbiter.IsOwner(scare));
+            }
+            finally
+            {
+                MicArbiter.Reset();
+            }
         }
     }
 }

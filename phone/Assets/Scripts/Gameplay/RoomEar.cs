@@ -73,6 +73,7 @@ namespace ARPartyHorror.Haunt
         private static object activeOwner;
         private static MicPriority activePriority;
         private static Action activePreempt;
+        private static int leaseGen;
 
         public static bool HasOwner => activeOwner != null;
         public static MicPriority ActivePriority => activeOwner != null ? activePriority : MicPriority.Ambient;
@@ -86,6 +87,7 @@ namespace ARPartyHorror.Haunt
                 activeOwner = owner;
                 activePriority = priority;
                 activePreempt = onPreempted;
+                leaseGen++;
                 return true;
             }
             if (ReferenceEquals(activeOwner, owner))
@@ -100,7 +102,17 @@ namespace ARPartyHorror.Haunt
             activeOwner = null;
             activePriority = MicPriority.Ambient;
             activePreempt = null;
-            prevPreempt?.Invoke();
+            int myGen = ++leaseGen;
+            try
+            {
+                prevPreempt?.Invoke();
+            }
+            catch
+            {
+                // Keep arbiter consistent (already cleared) and rethrow so bugs aren't hidden.
+                throw;
+            }
+            if (leaseGen != myGen) return IsOwner(owner);
 
             activeOwner = owner;
             activePriority = priority;
@@ -114,6 +126,7 @@ namespace ARPartyHorror.Haunt
             activeOwner = null;
             activePriority = MicPriority.Ambient;
             activePreempt = null;
+            leaseGen++;
         }
 
         public static void Reset()
@@ -121,6 +134,7 @@ namespace ARPartyHorror.Haunt
             activeOwner = null;
             activePriority = MicPriority.Ambient;
             activePreempt = null;
+            leaseGen++;
         }
     }
 
@@ -139,6 +153,7 @@ namespace ARPartyHorror.Haunt
         {
             microphone = new CamazotzMicrophone(priority);
             meter = new VoiceMeter(IsVoice);
+            microphone.Preempted = () => meter.Clear();
             microphone.Block = (samples, rate, channels) => block = meter.Feed(samples, rate, channels);
         }
 
@@ -154,8 +169,7 @@ namespace ARPartyHorror.Haunt
 
         public void Stop()
         {
-            if (!microphone.Running) return;
-            microphone.Stop();
+            if (microphone.Running) microphone.Stop();
             meter.Clear();
         }
 

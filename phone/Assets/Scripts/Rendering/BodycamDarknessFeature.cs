@@ -55,7 +55,7 @@ namespace ARPartyHorror.Haunt.Bodycam
             var cd = renderingData.cameraData;
             if (cd.cameraType != CameraType.Game) return;                        // never SceneView/Preview/Reflection
             if (cd.renderType == CameraRenderType.Overlay) return;               // base camera only
-            if (cd.targetTexture != null) return;                                // never double-darken secondary RT cameras
+            if (cd.targetTexture != null && cd.camera != Camera.main) return;  // never double-darken secondary RT cameras; keep RoomScares.TakePhoto graded
             renderer.EnqueuePass(_pass);
         }
 

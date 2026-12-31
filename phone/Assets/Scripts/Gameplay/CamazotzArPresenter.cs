@@ -70,6 +70,8 @@ namespace ARPartyHorror.Haunt
         public bool Running => clip != null;
         /// <summary>Sees each fresh block (samples, rate, channels) before it is wiped. Must not keep it.</summary>
         public Action<float[], int, int> Block;
+        /// <summary>Invoked when a higher-priority owner preempts this microphone lease.</summary>
+        public Action Preempted;
         /// <summary>Loudest 50 ms RMS of the last block, for this phone's own level bar. Never sent or saved.</summary>
         public float Level { get; private set; }
 
@@ -97,7 +99,7 @@ namespace ARPartyHorror.Haunt
         /// <summary>1 loud, 0 quiet, -1 nothing heard (not proof of silence, so nothing is sent).</summary>
         public int Poll(float now)
         {
-            if (clip != null && !MicArbiter.IsOwner(this)) return -1;
+            if (clip != null && !MicArbiter.IsOwner(this)) StopForPreemption();
             if (clip != null && !Microphone.IsRecording(null)) Stop();
             if (clip == null)
             {
@@ -131,10 +133,14 @@ namespace ARPartyHorror.Haunt
         private void StopForPreemption()
         {
             Level = 0f;
-            if (clip == null) return;
-            Microphone.End(null);
-            UnityEngine.Object.Destroy(clip);
-            clip = null;
+            if (clip != null)
+            {
+                // Only end the device mic if no other owner has already acquired it (e.g. after Reset).
+                if (!MicArbiter.HasOwner) Microphone.End(null);
+                UnityEngine.Object.Destroy(clip);
+                clip = null;
+            }
+            Preempted?.Invoke();
         }
 
         public void Stop()

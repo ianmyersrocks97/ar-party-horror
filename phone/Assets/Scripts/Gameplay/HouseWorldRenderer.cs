@@ -352,7 +352,7 @@ namespace ARPartyHorror.Haunt
                 }
                 if (roomScars != null)
                 {
-                    roomScars.ClearAll();
+                    roomScars.ClearHiveScars();
                     ApplyScars(currentPatch?.wallMutation?.permanentScars);
                 }
                 ReapplyAllActiveMonsters();
@@ -793,13 +793,14 @@ namespace ARPartyHorror.Haunt
             if (string.IsNullOrEmpty(ambId)) return "step-wood";
             if (ambId.Contains("whisper") || ambId == "amb_042" || ambId == "R038") return "whisper";
             if (ambId.Contains("knock") || ambId == "R027") return "knock";
-            if (ambId.Contains("door") || ambId == "amb_077") return "door-slam";
-            if (ambId.Contains("creak") || ambId == "amb_104" || ambId == "R040") return "creak";
+            if (ambId == "amb_077") return "step-heavy";
+            if (ambId.Contains("door")) return "door-slam";
+            if (ambId.Contains("creak") || ambId == "amb_104") return "creak";
             if (ambId.Contains("scrape") || ambId == "amb_019" || ambId == "R106") return "scrape";
             if (ambId.Contains("frost") || ambId.Contains("breath") || ambId == "amb_133" || ambId == "R133") return "breath-scared";
-            if (ambId == "amb_152") return "glass-tick";
+            if (ambId == "amb_152" || ambId == "R040" || ambId == "R046") return "glass-tick";
             if (ambId.Contains("static") || ambId == "R042") return "mon-click";
-            if (ambId.Contains("drip") || ambId.Contains("pipe") || ambId.Contains("water") || ambId == "R046") return "drip";
+            if (ambId.Contains("drip") || ambId.Contains("pipe") || ambId.Contains("water")) return "drip";
             return "step-wood";
         }
 

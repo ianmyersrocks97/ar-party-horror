@@ -506,12 +506,11 @@ namespace ARPartyHorror.Haunt
             goal = to;
             if (Walls != null) to = WallGuard.Pull(Walls, node, to, 0.3f);
             float dt = Paused ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            bool inView = PlaySpace.InView(eye, look, stood);
             stood = turnsUp ? to : Vector3.MoveTowards(stood, to, PlaySpace.Pace(eye, look, stood, to) * HiveMoveMultiplier(eye, look, stood) * dt);
             stood.y = to.y;
             Stand(stood, eye, look);
             stood = model.position;   // the player walked into it: it goes on from where it was pushed
-            if (!turnsUp || Stunned || SilentApproach || Time.unscaledTime < nextCue || inView) return;
+            if (!turnsUp || Stunned || SilentApproach || Time.unscaledTime < nextCue || PlaySpace.InView(eye, look, stood)) return;
             nextCue = Time.unscaledTime + 2f;
             string voice = HauntSoundLogic.VoiceOf(Key);
             if (voice != null) HauntSounds.Play(voice, 0.8f, stood + Vector3.up * Height * 0.8f);
@@ -612,7 +611,10 @@ namespace ARPartyHorror.Haunt
             if (words == null || camera == null || !words.gameObject.activeSelf) return;
             MonsterBody body = Ensure(words.gameObject, key);
             if (body == null) return; // no sculpt: the words still say where it is
+            string prevStream = body.StreamId;
             body.StreamId = "boss";
+            if (prevStream != "boss" && !string.IsNullOrEmpty(body.Key) && !body.Key.StartsWith("s-", StringComparison.Ordinal))
+                OnApplyActiveHiveMutation?.Invoke(body);
             Vector3 floor = words.transform.position - Vector3.up * wordsHeight;
             body.Stunned = SaysStunned(words.text);
             words.GetComponent<MeshRenderer>().enabled = words.text != bareName;
@@ -704,9 +706,11 @@ namespace ARPartyHorror.Haunt
             bool wasForcedCrouch = hiveForcedCrouch;
             if (!Build(asked)) return;
             StreamId = stream; Veiled = wasVeiled; Still = still; Posture = posture; Stunned = stunned; Alert = alert;
+            if (!string.IsNullOrEmpty(Key) && !Key.StartsWith("s-", StringComparison.Ordinal))
+                OnApplyActiveHiveMutation?.Invoke(this);
             headlessSurgeUntil = wasSurgeUntil;
-            if (hiveForcedCrouch && Posture == MonsterPosture.Normal)
-                Posture = MonsterPosture.CrouchedPeek;
+            if (Posture != MonsterPosture.Normal && Posture != MonsterPosture.CrouchedPeek)
+                hiveForcedCrouch = false;
             else if (!hiveForcedCrouch && wasForcedCrouch && Posture == MonsterPosture.CrouchedPeek)
                 Posture = MonsterPosture.Normal;
             goal = wasGoal; stood = wasStood; age = wasAge;
