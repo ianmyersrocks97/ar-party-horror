@@ -140,19 +140,42 @@ namespace ARPartyHorror.Haunt
             float hw = Mathf.Max(0.35f, portal.width * 0.5f);
             float h = Mathf.Max(1.8f, portal.height);
             Vector3 normal = new Vector3(n.x, 0f, n.y);
+            Vector3 offset = normal * 0.01f;
 
             Vector3 p0 = new Vector3(center.x - t.x * hw, floorY, center.y - t.y * hw);
             Vector3 p1 = new Vector3(center.x + t.x * hw, floorY, center.y + t.y * hw);
             Vector3 p2 = new Vector3(center.x + t.x * hw, floorY + h, center.y + t.y * hw);
             Vector3 p3 = new Vector3(center.x - t.x * hw, floorY + h, center.y - t.y * hw);
 
-            mesh.SetVertices(new[] { p0, p1, p2, p3 });
-            mesh.SetNormals(new[] { normal, normal, normal, normal });
-            mesh.SetUVs(0, new[] { new Vector2(0f, 0f), new Vector2(portal.width, 0f), new Vector2(portal.width, h), new Vector2(0f, h) });
-            mesh.SetUVs(1, new[] { new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f) });
+            // Double-sided so the sealed false doorway renders cleanly from both adjacent rooms.
+            mesh.SetVertices(new[]
+            {
+                p0 + offset, p1 + offset, p2 + offset, p3 + offset,
+                p1 - offset, p0 - offset, p3 - offset, p2 - offset,
+            });
+            mesh.SetNormals(new[]
+            {
+                normal, normal, normal, normal,
+                -normal, -normal, -normal, -normal,
+            });
+            var quadUv0 = new[]
+            {
+                new Vector2(0f, 0f), new Vector2(portal.width, 0f), new Vector2(portal.width, h), new Vector2(0f, h),
+                new Vector2(0f, 0f), new Vector2(portal.width, 0f), new Vector2(portal.width, h), new Vector2(0f, h),
+            };
+            var quadUv1 = new[]
+            {
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+                new Vector2(0f, 0f), new Vector2(1f, 0f), new Vector2(1f, 1f), new Vector2(0f, 1f),
+            };
+            mesh.SetUVs(0, quadUv0);
+            mesh.SetUVs(1, quadUv1);
 
-            bool flip = Vector3.Dot(Vector3.Cross(p1 - p0, p3 - p0), normal) < 0f;
-            mesh.SetTriangles(flip ? new[] { 0, 3, 2, 0, 2, 1 } : new[] { 0, 2, 3, 0, 1, 2 }, 0);
+            bool flipFront = Vector3.Dot(Vector3.Cross(p1 - p0, p3 - p0), normal) < 0f;
+            var tris = new List<int>(12);
+            if (flipFront) tris.AddRange(new[] { 0, 3, 2, 0, 2, 1, 4, 7, 6, 4, 6, 5 });
+            else tris.AddRange(new[] { 0, 2, 3, 0, 1, 2, 4, 6, 7, 4, 5, 6 });
+            mesh.SetTriangles(tris, 0);
             mesh.RecalculateBounds();
             return mesh;
         }
@@ -167,12 +190,16 @@ namespace ARPartyHorror.Haunt
             for (int i = 0; i < room.polygon.Count; i++)
                 poly.Add(HouseFloorPlan.RoomRhToUnityLhXZ(room.polygon[i]));
 
-            // Remove duplicate closing vertex if present.
-            if (poly.Count > 3 && Vector2.Distance(poly[0], poly[poly.Count - 1]) < 0.001f)
-                poly.RemoveAt(poly.Count - 1);
+            // Remove consecutive duplicate vertices and collinear points before triangulation.
+            poly = CleanPolygon(poly);
+            if (poly.Count < 3) return mesh;
 
             if (SignedArea(poly) < 0f) poly.Reverse();
             List<int> indices = EarClip(poly);
+            if (indices.Count < (poly.Count - 2) * 3)
+            {
+                indices = FanTriangulate(poly.Count);
+            }
             if (indices.Count < 3) return mesh;
 
             var verts = new List<Vector3>(poly.Count);
@@ -210,6 +237,9 @@ namespace ARPartyHorror.Haunt
             return mesh;
         }
 
+        private static bool IsAperture(string kind) =>
+            kind == "doorway" || kind == "door" || kind == "window";
+
         private static List<float> BuildStops(float min, float max, int segments, List<WallOpeningDto> openings, bool isHorizontal, float bottomY, float topY)
         {
             var stops = new List<float>(segments + 10);
@@ -221,6 +251,7 @@ namespace ARPartyHorror.Haunt
                 for (int i = 0; i < openings.Count; i++)
                 {
                     var op = openings[i];
+                    if (op == null || !IsAperture(op.kind)) continue;
                     if (isHorizontal)
                     {
                         float a = Mathf.Clamp(op.offsetAlong - op.width * 0.5f, min, max);
@@ -250,6 +281,7 @@ namespace ARPartyHorror.Haunt
             for (int i = 0; i < openings.Count; i++)
             {
                 var op = openings[i];
+                if (op == null || !IsAperture(op.kind)) continue;
                 float halfW = op.width * 0.5f;
                 if (uMid > op.offsetAlong - halfW + 0.005f &&
                     uMid < op.offsetAlong + halfW - 0.005f &&
@@ -260,6 +292,50 @@ namespace ARPartyHorror.Haunt
                 }
             }
             return false;
+        }
+
+        private static List<Vector2> CleanPolygon(List<Vector2> input)
+        {
+            var dedup = new List<Vector2>(input.Count);
+            for (int i = 0; i < input.Count; i++)
+            {
+                Vector2 p = input[i];
+                if (dedup.Count == 0 || Vector2.Distance(p, dedup[dedup.Count - 1]) > 0.002f)
+                    dedup.Add(p);
+            }
+            if (dedup.Count > 1 && Vector2.Distance(dedup[0], dedup[dedup.Count - 1]) <= 0.002f)
+                dedup.RemoveAt(dedup.Count - 1);
+
+            bool changed = true;
+            while (changed && dedup.Count > 3)
+            {
+                changed = false;
+                for (int i = 0; i < dedup.Count; i++)
+                {
+                    Vector2 a = dedup[(i + dedup.Count - 1) % dedup.Count];
+                    Vector2 b = dedup[i];
+                    Vector2 c = dedup[(i + 1) % dedup.Count];
+                    if (Mathf.Abs(Cross2(b - a, c - b)) <= 1e-5f)
+                    {
+                        dedup.RemoveAt(i);
+                        changed = true;
+                        break;
+                    }
+                }
+            }
+            return dedup;
+        }
+
+        private static List<int> FanTriangulate(int count)
+        {
+            var outIdx = new List<int>(Mathf.Max(0, (count - 2) * 3));
+            for (int i = 1; i < count - 1; i++)
+            {
+                outIdx.Add(0);
+                outIdx.Add(i);
+                outIdx.Add(i + 1);
+            }
+            return outIdx;
         }
 
         private static float SignedArea(List<Vector2> poly)

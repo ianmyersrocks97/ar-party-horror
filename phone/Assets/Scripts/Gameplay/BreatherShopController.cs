@@ -995,7 +995,7 @@ namespace ARPartyHorror.Haunt
             if (sells && _merchantFace.texture == null) _merchantFace.texture = MerchantFace();
             if (sells) _merchantLine.text = _shopView.merchant + ": \"" + _shopView.merchantLine + "\"";
             B4Ui.Anchor(_breatherStatsText.rectTransform, 0.04f, sells ? 0.765f : 0.84f, offer && !sells ? .70f : .96f, sells ? 0.81f : 0.90f);
-            B4Ui.Anchor(_breatherListRoot, 0.03f, _midRound || IsEffectiveHost() ? 0.12f : 0.03f, 0.97f, sells ? 0.76f : offer ? .80f : .835f);
+            B4Ui.Anchor(_breatherListRoot, 0.03f, _midRound || IsEffectiveHost() || showGrimoireToggle ? 0.12f : 0.03f, 0.97f, sells ? 0.76f : offer ? .80f : .835f);
             if (_breatherStatsText != null)
             {
                 string stats = _shopView.coins + (_shopView.coins == 1 ? " coin" : " coins") + ",  " + ownedCount + " of " + cap + " places full";

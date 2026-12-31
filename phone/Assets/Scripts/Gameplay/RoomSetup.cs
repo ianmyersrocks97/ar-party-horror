@@ -90,7 +90,7 @@ namespace ARPartyHorror.Haunt
             return space;
         }
 
-        private static float Cut(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -40f, 40f);
+        private static float Cut(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -25f, 25f);
 
         public Vector3 OnFloor(Vector2 p) => ArFromRoom.MultiplyPoint3x4(new Vector3(p.x, 0.02f, p.y));
     }
@@ -120,10 +120,21 @@ namespace ARPartyHorror.Haunt
             ceiling = 2.6f;
         }
 
-        public void Observe(RoomScan seen, int roomId)
+        public void PruneRoomsAbove(int maxRoomId)
+        {
+            walls.RemoveAll(w => w.roomId > maxRoomId);
+            polys.RemoveAll(p => p.roomId > maxRoomId);
+            seenRooms.RemoveWhere(id => id > maxRoomId);
+        }
+
+        public void Observe(RoomScan seen, int roomId) => Observe(seen, null, roomId);
+
+        public void Observe(RoomScan seen, RoomZones zones, int fallbackRoomId = 0)
         {
             if (seen == null) return;
-            seenRooms.Add(roomId);
+            int ResolveRoom(Vector3 worldPos) =>
+                zones != null && zones.Count > 1 ? zones.At(worldPos) : fallbackRoomId;
+            seenRooms.Add(zones != null ? zones.Current : fallbackRoomId);
             if (seen.ceiling > 1.8f && seen.ceiling <= 5.0f) ceiling = seen.ceiling;
 
             for (int i = 0; i < seen.walls.Count && walls.Count < 256; i++)
@@ -131,27 +142,30 @@ namespace ARPartyHorror.Haunt
                 WallPanel w = seen.walls[i];
                 if (w.fresh || (w.b - w.a).sqrMagnitude < 0.09f) continue;
                 Vector3 mid = (w.a + w.b) * 0.5f;
+                int owner = ResolveRoom(mid);
                 bool dup = false;
                 for (int j = 0; j < walls.Count; j++)
                 {
-                    if (walls[j].roomId != roomId) continue;
+                    if (walls[j].roomId != owner) continue;
                     Vector3 omid = (walls[j].a + walls[j].b) * 0.5f;
-                    if ((mid - omid).sqrMagnitude < 0.20f * 0.20f)
+                    if ((mid - omid).sqrMagnitude < 0.25f * 0.25f)
                     {
                         if ((w.b - w.a).sqrMagnitude > (walls[j].b - walls[j].a).sqrMagnitude)
-                            walls[j] = new SavedWall { roomId = roomId, a = w.a, b = w.b, inward = w.inward };
+                            walls[j] = new SavedWall { roomId = owner, a = w.a, b = w.b, inward = w.inward };
                         dup = true;
                         break;
                     }
                 }
-                if (!dup) walls.Add(new SavedWall { roomId = roomId, a = w.a, b = w.b, inward = w.inward });
+                if (!dup) walls.Add(new SavedWall { roomId = owner, a = w.a, b = w.b, inward = w.inward });
             }
 
             for (int i = 0; i < seen.features.Count && openings.Count < 64; i++)
             {
                 var f = seen.features[i];
                 if (!f.Sure) continue;
-                AddOpening(f.kind.ToString().ToLowerInvariant(), f.centre, f.width, f.height > 0.1f ? f.height : 1.2f);
+                string kind = NormalizeOpeningKind(f.kind.ToString().ToLowerInvariant());
+                if (kind == null) continue;
+                AddOpening(kind, f.centre, f.width, f.height > 0.1f ? f.height : 1.2f);
             }
             for (int i = 0; i < seen.doors.Count && openings.Count < 64; i++)
             {
@@ -161,33 +175,58 @@ namespace ARPartyHorror.Haunt
 
             for (int i = 0; i < seen.floors.Count && polys.Count < 128; i++)
             {
-                if (seen.floors[i].Length >= 3) AddPoly(roomId, seen.floors[i], false, 0f);
+                if (seen.floors[i].Length >= 3)
+                    AddPoly(ResolveRoom(Centroid(seen.floors[i])), seen.floors[i], false, 0f);
             }
             for (int i = 0; i < seen.tops.Count && polys.Count < 128; i++)
             {
-                if (seen.tops[i].Length >= 3) AddPoly(roomId, seen.tops[i], true, 0.75f);
+                if (seen.tops[i].Length >= 3)
+                    AddPoly(ResolveRoom(Centroid(seen.tops[i])), seen.tops[i], true, 0.75f);
             }
+        }
+
+        private static Vector3 Centroid(Vector3[] pts)
+        {
+            Vector3 c = Vector3.zero;
+            for (int i = 0; i < pts.Length; i++) c += pts[i];
+            return pts.Length > 0 ? c / pts.Length : c;
         }
 
         private void AddOpening(string kind, Vector3 centre, float width, float height)
         {
+            if (string.IsNullOrEmpty(kind)) return;
             for (int i = 0; i < openings.Count; i++)
                 if ((openings[i].centre - centre).sqrMagnitude < 0.35f * 0.35f) return;
-            openings.Add(new SavedOpening { kind = NormalizeOpeningKind(kind), centre = centre, width = Mathf.Clamp(width, 0.2f, 6f), height = Mathf.Clamp(height, 0.2f, 4f) });
+            openings.Add(new SavedOpening { kind = kind, centre = centre, width = Mathf.Clamp(width, 0.2f, 6f), height = Mathf.Clamp(height, 0.2f, 4f) });
+        }
+
+        private static float PolyAreaApprox(Vector3[] pts)
+        {
+            float sum = 0f;
+            for (int i = 0, j = pts.Length - 1; i < pts.Length; j = i++)
+                sum += pts[j].x * pts[i].z - pts[i].x * pts[j].z;
+            return Mathf.Abs(sum * 0.5f);
         }
 
         private void AddPoly(int roomId, Vector3[] pts, bool isTable, float topY)
         {
-            Vector3 c = Vector3.zero;
-            for (int i = 0; i < pts.Length; i++) c += pts[i];
-            c /= pts.Length;
+            Vector3 c = Centroid(pts);
+            float area = PolyAreaApprox(pts);
             for (int i = 0; i < polys.Count; i++)
             {
                 if (polys[i].roomId != roomId || polys[i].isTable != isTable) continue;
-                Vector3 oc = Vector3.zero;
-                for (int k = 0; k < polys[i].pts.Length; k++) oc += polys[i].pts[k];
-                oc /= polys[i].pts.Length;
-                if ((c - oc).sqrMagnitude < 0.45f * 0.45f) return;
+                Vector3 oc = Centroid(polys[i].pts);
+                if ((c - oc).sqrMagnitude < 0.45f * 0.45f)
+                {
+                    // Update refined geometry when the new observation has more vertices or larger area.
+                    if (pts.Length > polys[i].pts.Length || area > PolyAreaApprox(polys[i].pts) * 1.05f)
+                    {
+                        var refined = new Vector3[pts.Length];
+                        System.Array.Copy(pts, refined, pts.Length);
+                        polys[i] = new SavedPoly { roomId = roomId, pts = refined, isTable = isTable, topY = topY };
+                    }
+                    return;
+                }
             }
             var copy = new Vector3[pts.Length];
             System.Array.Copy(pts, copy, pts.Length);
@@ -206,13 +245,13 @@ namespace ARPartyHorror.Haunt
                 case "shelf": return "shelf";
                 case "tv": return "tv";
                 case "cabinet": return "cabinet";
-                default: return "doorway";
+                default: return null; // Drop unsupported detections (picture, table, switch, curtain) instead of punching holes.
             }
         }
 
         public JObject ToHouseJson(Matrix4x4 toRoom, RoomZones zones)
         {
-            float ClampCoord(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -40f, 40f);
+            float ClampCoord(float v) => Mathf.Clamp(Mathf.Round(v * 1000f) / 1000f, -25f, 25f);
             JArray Pt(Vector3 w)
             {
                 Vector3 p = toRoom.MultiplyPoint3x4(w);
@@ -811,7 +850,7 @@ namespace ARPartyHorror.Haunt
                 {
                     walk.Step(cam.transform.position);
                     draft.Tick(seen, cam.transform.position);
-                    houseAcc.Observe(seen, draft.Current);
+                    houseAcc.Observe(seen, draft, draft.Current);
                     if (seen.hasFloor) walk.Floor(seen.floorY);
                 }
             }
@@ -948,7 +987,11 @@ namespace ARPartyHorror.Haunt
                 client.Stopped || client.HostPaused || (step != Step.Walking && step != Step.Ready)) return;
             RoomZones zones = Zones;
             noticeUntil = 0f;
-            if (action == undoDoor) zones.Undo();
+            if (action == undoDoor)
+            {
+                zones.Undo();
+                if (step == Step.Walking) houseAcc.PruneRoomsAbove(zones.Count - 1);
+            }
             else if (action == nextZone) zones.SetCurrentRoom((zones.Current + 1) % zones.Count);
             else if (action == tagRoom)
             {

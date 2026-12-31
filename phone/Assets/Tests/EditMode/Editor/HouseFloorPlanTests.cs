@@ -60,11 +60,14 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(1, resp.plan.portals.Count);
 
             var zones = new RoomZones();
-            zones.ImportFromHouse(resp.plan);
+            Matrix4x4 align = Matrix4x4.TRS(new Vector3(5f, 0f, -2f), Quaternion.Euler(0f, 90f, 0f), Vector3.one);
+            zones.ImportFromHouse(resp.plan, align);
             Assert.AreEqual(2, zones.Count);
             Assert.AreEqual("living_room", zones.GetRoomTag(0));
             Assert.AreEqual("wet_room", zones.GetRoomTag(1));
 
+            // Identity export matches room coordinates cleanly
+            zones.ImportFromHouse(resp.plan, Matrix4x4.identity);
             var exported = zones.ExportPortals(Matrix4x4.identity);
             Assert.AreEqual(1, exported.Count);
             Assert.AreEqual(3f, exported[0].center.x, 1e-3f);

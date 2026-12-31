@@ -61,9 +61,30 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    public sealed class StyleLoadSession
+    {
+        public Coroutine coroutine;
+        public bool cancelled;
+        public StyleTexturePack partialPack;
+
+        public void Cancel(MonoBehaviour runner)
+        {
+            if (cancelled) return;
+            cancelled = true;
+            if (coroutine != null && runner != null) runner.StopCoroutine(coroutine);
+            coroutine = null;
+            if (partialPack != null)
+            {
+                partialPack.Dispose();
+                partialPack = null;
+            }
+        }
+    }
+
     /// <summary>
     /// 30-style fallback metadata table (matching host/data/wall_styles_catalog.json),
-    /// persistent PNG disk cache, UnityWebRequestTexture loader (8s timeout), and procedural fallback packs.
+    /// persistent PNG disk cache with ETag revalidation, same-origin URL validation,
+    /// cancellation-safe UnityWebRequestTexture loader (8s timeout), and procedural fallback packs.
     /// </summary>
     public static class HouseStyleLoader
     {
@@ -120,45 +141,87 @@ namespace ARPartyHorror.Haunt
         public static string CacheDirectory(string styleId) =>
             Path.Combine(Application.persistentDataPath, "haunt-styles", GetMeta(styleId).styleId);
 
-        public static Coroutine LoadStylePack(MonoBehaviour runner, string styleId, string stylePackUrl, Action<StyleTexturePack> onReady)
+        public static string ResolvePackUrl(WallStyleMeta meta, string rawPackUrl, string serverBaseUrl)
+        {
+            if (meta == null) return null;
+            string expectedPath = "/styles/" + meta.packSlug + "/";
+            if (string.IsNullOrWhiteSpace(serverBaseUrl)) return null;
+            if (!Uri.TryCreate(serverBaseUrl.TrimEnd('/') + "/", UriKind.Absolute, out Uri serverUri)) return null;
+            if (string.IsNullOrWhiteSpace(rawPackUrl))
+                return new Uri(serverUri, expectedPath).AbsoluteUri;
+            if (rawPackUrl.StartsWith("/", StringComparison.Ordinal))
+            {
+                string norm = rawPackUrl.EndsWith("/") ? rawPackUrl : rawPackUrl + "/";
+                if (!norm.Equals(expectedPath, StringComparison.OrdinalIgnoreCase)) return null;
+                return new Uri(serverUri, norm).AbsoluteUri;
+            }
+            if (Uri.TryCreate(rawPackUrl.EndsWith("/") ? rawPackUrl : rawPackUrl + "/", UriKind.Absolute, out Uri abs) &&
+                string.Equals(abs.Host, serverUri.Host, StringComparison.OrdinalIgnoreCase) &&
+                abs.Port == serverUri.Port &&
+                abs.AbsolutePath.Equals(expectedPath, StringComparison.OrdinalIgnoreCase))
+            {
+                return abs.AbsoluteUri;
+            }
+            return null;
+        }
+
+        public static StyleLoadSession LoadStylePack(MonoBehaviour runner, string styleId, string stylePackUrl, string serverBaseUrl, Action<StyleTexturePack> onReady)
         {
             var meta = GetMeta(styleId);
+            var session = new StyleLoadSession();
             if (runner == null || !runner.isActiveAndEnabled)
             {
                 onReady?.Invoke(CreateProceduralFallback(meta));
-                return null;
+                return session;
             }
-            return runner.StartCoroutine(LoadRoutine(meta, stylePackUrl, onReady));
+            string resolved = ResolvePackUrl(meta, stylePackUrl, serverBaseUrl);
+            session.coroutine = runner.StartCoroutine(LoadRoutine(session, meta, resolved, onReady));
+            return session;
         }
 
-        private static IEnumerator LoadRoutine(WallStyleMeta meta, string stylePackUrl, Action<StyleTexturePack> onReady)
+        private static IEnumerator LoadRoutine(StyleLoadSession session, WallStyleMeta meta, string baseUrl, Action<StyleTexturePack> onReady)
         {
             var pack = new StyleTexturePack { meta = meta, ownsTextures = true };
+            session.partialPack = pack;
             string cacheDir = CacheDirectory(meta.styleId);
-            string baseUrl = string.IsNullOrWhiteSpace(stylePackUrl) ? null : stylePackUrl.TrimEnd('/') + "/";
             bool anyNetwork = false;
 
             for (int i = 0; i < MapNames.Length; i++)
             {
+                if (session.cancelled) { pack.Dispose(); yield break; }
                 string map = MapNames[i];
-                Texture2D loaded = TryLoadFromDisk(Path.Combine(cacheDir, map + ".png"), map != "albedo");
+                string diskPath = Path.Combine(cacheDir, map + ".png");
+                string etagPath = diskPath + ".etag";
+                Texture2D loaded = TryLoadFromDisk(diskPath, map != "albedo");
+                string savedEtag = TryReadText(etagPath);
 
-                if (loaded == null && !string.IsNullOrEmpty(baseUrl))
+                if (!string.IsNullOrEmpty(baseUrl))
                 {
                     string url = baseUrl + map + ".png";
                     using (var req = UnityWebRequestTexture.GetTexture(url, nonReadable: false))
                     {
                         req.timeout = 8;
+                        if (loaded != null && !string.IsNullOrEmpty(savedEtag))
+                            req.SetRequestHeader("If-None-Match", savedEtag);
                         yield return req.SendWebRequest();
-                        if (req.result == UnityWebRequest.Result.Success)
+                        if (session.cancelled) { if (loaded != null) DestroySingle(loaded); pack.Dispose(); yield break; }
+                        if (req.responseCode == 304 && loaded != null)
                         {
-                            loaded = DownloadHandlerTexture.GetContent(req);
-                            if (loaded != null)
+                            anyNetwork = true;
+                        }
+                        else if (req.result == UnityWebRequest.Result.Success && req.responseCode == 200)
+                        {
+                            Texture2D netTex = DownloadHandlerTexture.GetContent(req);
+                            if (netTex != null)
                             {
+                                if (loaded != null) DestroySingle(loaded);
+                                loaded = netTex;
                                 loaded.name = meta.styleId + "_" + map;
                                 loaded.wrapMode = map == "trim" ? TextureWrapMode.Clamp : TextureWrapMode.Repeat;
                                 anyNetwork = true;
                                 TrySaveToDisk(cacheDir, map + ".png", req.downloadHandler.data);
+                                string newEtag = req.GetResponseHeader("ETag");
+                                if (!string.IsNullOrEmpty(newEtag)) TrySaveText(etagPath, newEtag);
                             }
                         }
                     }
@@ -168,8 +231,29 @@ namespace ARPartyHorror.Haunt
                 Assign(pack, map, loaded);
             }
 
+            if (session.cancelled) { pack.Dispose(); yield break; }
+            session.partialPack = null;
             pack.fromNetwork = anyNetwork;
             onReady?.Invoke(pack);
+        }
+
+        private static string TryReadText(string path)
+        {
+            try { return File.Exists(path) ? File.ReadAllText(path).Trim() : null; }
+            catch (Exception) { return null; }
+        }
+
+        private static void TrySaveText(string path, string text)
+        {
+            try { File.WriteAllText(path, text); }
+            catch (Exception) { }
+        }
+
+        private static void DestroySingle(Texture2D t)
+        {
+            if (t == null) return;
+            if (Application.isPlaying) UnityEngine.Object.Destroy(t);
+            else UnityEngine.Object.DestroyImmediate(t);
         }
 
         public static StyleTexturePack CreateProceduralFallback(WallStyleMeta meta, int size = 64)
@@ -265,9 +349,10 @@ namespace ARPartyHorror.Haunt
                     }
                     else if (map == "rma")
                     {
+                        // Match host/src/style-textures.ts: R = roughness, G = metallic, B = ambient occlusion.
                         float rough = Mathf.Clamp01(1f - meta.wetnessSmoothness + (n - 0.5f) * 0.25f);
                         float ao = Mathf.Lerp(0.72f, 1f, n);
-                        c = new Color(0f, rough, ao, 1f);
+                        c = new Color(rough, 0f, ao, 1f);
                     }
                     else if (map == "decay")
                     {

@@ -60,10 +60,19 @@ namespace ARPartyHorror.Haunt
                         return false;
                     }
                 }
+                if (placement.position.y < room.floorY + 0.85f || placement.position.y > room.ceilingY - placement.dimensions.y * 0.4f)
+                {
+                    reason = "Wall-mounted prop height out of range.";
+                    return false;
+                }
             }
-
-            if (placement.propRole != "false_doorway" && placement.ruleType == "floor_against_wall")
+            else if (placement.propRole != "false_doorway" && placement.ruleType == "floor_against_wall")
             {
+                if (room.polygon != null && room.polygon.Count >= 3 && !PointInPolygon(ptXZ, room.polygon))
+                {
+                    reason = "Floor prop lies outside room polygon.";
+                    return false;
+                }
                 foreach (var portal in plan.portals)
                 {
                     if (Vector2.Distance(ptXZ, portal.center) < FloorPortalClearance - 0.02f)
@@ -72,9 +81,34 @@ namespace ARPartyHorror.Haunt
                         return false;
                     }
                 }
-
                 float radius = Mathf.Sqrt(width * width + depth * depth) * 0.5f;
+                if (plan.furniture != null)
+                {
+                    foreach (var f in plan.furniture)
+                    {
+                        if (f != null && f.roomId == room.id && f.polygon != null && f.polygon.Count >= 3 &&
+                            (PointInPolygon(ptXZ, f.polygon) || PolygonDistance(ptXZ, f.polygon) < 0.33f + radius * 0.3f))
+                        {
+                            reason = "Floor prop overlaps furniture clearance margin.";
+                            return false;
+                        }
+                    }
+                }
                 Vector2 centroid = PolygonCentroid(room.polygon);
+                if (plan.portals != null)
+                {
+                    foreach (var portal in plan.portals)
+                    {
+                        if (portal.fromRoomId == room.id || portal.toRoomId == room.id)
+                        {
+                            if (PointToSegmentDistance(ptXZ, portal.center, centroid) < WalkwayHalfWidth + radius * 0.35f)
+                            {
+                                reason = "Floor prop intrudes on the 0.85m room walkway spine.";
+                                return false;
+                            }
+                        }
+                    }
+                }
                 if (room.areaSqM >= 3.5f && Vector2.Distance(ptXZ, centroid) < WalkwayHalfWidth + radius * 0.35f)
                 {
                     reason = "Floor prop intrudes on the 0.85m room walkway spine.";
@@ -98,9 +132,66 @@ namespace ARPartyHorror.Haunt
                     return false;
                 }
             }
+            else if (placement.ruleType == "corner_anchored")
+            {
+                foreach (var portal in plan.portals)
+                {
+                    if (Vector2.Distance(ptXZ, portal.center) < 0.78f)
+                    {
+                        reason = "Corner prop too close to portal.";
+                        return false;
+                    }
+                }
+            }
+            else if (placement.ruleType == "doorway_threshold")
+            {
+                if (string.IsNullOrEmpty(placement.portalId) || !plan.portals.Exists(p => p.portalId == placement.portalId))
+                {
+                    reason = "Doorway threshold placement missing valid portalId.";
+                    return false;
+                }
+            }
+            else if (placement.ruleType == "ceiling_overhead")
+            {
+                if (room.ceilingY - room.floorY < 2.2f)
+                {
+                    reason = "Ceiling too low for overhead prop.";
+                    return false;
+                }
+            }
 
             reason = null;
             return true;
+        }
+
+        private static bool PointInPolygon(Vector2 p, List<Vector2> poly)
+        {
+            bool inside = false;
+            for (int i = 0, j = poly.Count - 1; i < poly.Count; j = i++)
+            {
+                Vector2 a = poly[i], b = poly[j];
+                if (((a.y > p.y) != (b.y > p.y)) &&
+                    (p.x < (b.x - a.x) * (p.y - a.y) / ((b.y - a.y) == 0f ? 1e-6f : (b.y - a.y)) + a.x))
+                    inside = !inside;
+            }
+            return inside;
+        }
+
+        private static float PolygonDistance(Vector2 p, List<Vector2> poly)
+        {
+            float best = float.MaxValue;
+            for (int i = 0; i < poly.Count; i++)
+                best = Mathf.Min(best, PointToSegmentDistance(p, poly[i], poly[(i + 1) % poly.Count]));
+            return best;
+        }
+
+        private static float PointToSegmentDistance(Vector2 p, Vector2 a, Vector2 b)
+        {
+            Vector2 d = b - a;
+            float lenSq = d.sqrMagnitude;
+            if (lenSq < 1e-6f) return Vector2.Distance(p, a);
+            float t = Mathf.Clamp01(Vector2.Dot(p - a, d) / lenSq);
+            return Vector2.Distance(p, a + d * t);
         }
 
         public static void ResolvePlacementWorldPose(

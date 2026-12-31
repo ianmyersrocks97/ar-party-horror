@@ -25,6 +25,7 @@ namespace ARPartyHorror.Haunt
         public const int MaxScars = 32;
 
         private readonly List<GameObject> pool = new List<GameObject>();
+        private readonly string[] slotIds = new string[MaxScars];
         private readonly Dictionary<RoomScarKind, Texture2D> textures = new Dictionary<RoomScarKind, Texture2D>();
         private readonly HashSet<string> placedIds = new HashSet<string>();
         private readonly System.Random rng = new System.Random();
@@ -85,20 +86,42 @@ namespace ARPartyHorror.Haunt
             return PlaceAt(bestAt, bestN, kind);
         }
 
-        public bool PlaceScarById(string scarId, Vector3 at, Vector3 inward, RoomScarKind kind, float scale = 1f)
+        public bool PlaceScarById(string scarId, Vector3 at, Vector3 inward, RoomScarKind kind, float scale = 1f, Transform anchorParent = null)
         {
-            if (string.IsNullOrEmpty(scarId)) return PlaceAt(at, inward, kind, scale);
-            if (!placedIds.Add(scarId)) return false;
-            return PlaceAt(at, inward, kind, scale);
+            if (string.IsNullOrEmpty(scarId)) return PlaceAt(at, inward, kind, scale, anchorParent, out _);
+            if (placedIds.Contains(scarId)) return false;
+            if (!PlaceAt(at, inward, kind, scale, anchorParent, out int slotIndex)) return false;
+            if (slotIndex >= 0 && slotIndex < slotIds.Length)
+            {
+                string evicted = slotIds[slotIndex];
+                if (!string.IsNullOrEmpty(evicted)) placedIds.Remove(evicted);
+                slotIds[slotIndex] = scarId;
+            }
+            placedIds.Add(scarId);
+            return true;
         }
 
-        public bool PlaceAt(Vector3 at, Vector3 inward, RoomScarKind kind, float scale = 1f)
+        public bool PlaceAt(Vector3 at, Vector3 inward, RoomScarKind kind, float scale = 1f) =>
+            PlaceAt(at, inward, kind, scale, null, out _);
+
+        private bool PlaceAt(Vector3 at, Vector3 inward, RoomScarKind kind, float scale, Transform anchorParent, out int slotIndex)
         {
+            slotIndex = -1;
             if (inward.sqrMagnitude < 0.01f) inward = Vector3.forward;
-            GameObject quad = Acquire();
+            GameObject quad = Acquire(out slotIndex);
             if (quad == null) return false;
+            Transform parent = anchorParent != null ? anchorParent : transform;
+            if (quad.transform.parent != parent) quad.transform.SetParent(parent, false);
             float s = 0.75f * Mathf.Clamp(scale, 0.4f, 2.5f);
-            quad.transform.SetPositionAndRotation(at + inward.normalized * 0.014f, Quaternion.LookRotation(-inward.normalized, Vector3.up));
+            if (anchorParent != null)
+            {
+                quad.transform.localPosition = at + inward.normalized * 0.014f;
+                quad.transform.localRotation = Quaternion.LookRotation(-inward.normalized, Vector3.up);
+            }
+            else
+            {
+                quad.transform.SetPositionAndRotation(at + inward.normalized * 0.014f, Quaternion.LookRotation(-inward.normalized, Vector3.up));
+            }
             quad.transform.localScale = new Vector3(s, s, 1f);
             var mr = quad.GetComponent<MeshRenderer>();
             var block = new MaterialPropertyBlock();
@@ -111,14 +134,23 @@ namespace ARPartyHorror.Haunt
 
         public void ClearAll()
         {
-            for (int i = 0; i < pool.Count; i++) if (pool[i] != null) pool[i].SetActive(false);
+            for (int i = 0; i < pool.Count; i++)
+            {
+                if (pool[i] != null)
+                {
+                    pool[i].SetActive(false);
+                    if (pool[i].transform.parent != transform) pool[i].transform.SetParent(transform, false);
+                }
+            }
+            System.Array.Clear(slotIds, 0, slotIds.Length);
             placedIds.Clear();
             cursor = 0;
             ActiveCount = 0;
         }
 
-        private GameObject Acquire()
+        private GameObject Acquire(out int slotIndex)
         {
+            slotIndex = -1;
             if (sharedMat == null)
             {
                 Shader s = Shader.Find("Sprites/Default");
@@ -127,8 +159,9 @@ namespace ARPartyHorror.Haunt
             }
             if (pool.Count < MaxScars)
             {
+                slotIndex = pool.Count;
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                q.name = "RoomScar_" + pool.Count;
+                q.name = "RoomScar_" + slotIndex;
                 q.layer = 2;
                 RoomHauntEffects.Release(q.GetComponent<Collider>());
                 RoomHauntEffects.Dress(q.GetComponent<MeshRenderer>(), sharedMat);
@@ -136,7 +169,8 @@ namespace ARPartyHorror.Haunt
                 pool.Add(q);
                 return q;
             }
-            return pool[cursor++ % MaxScars];
+            slotIndex = cursor++ % MaxScars;
+            return pool[slotIndex];
         }
 
         private Texture2D TextureOf(RoomScarKind kind)

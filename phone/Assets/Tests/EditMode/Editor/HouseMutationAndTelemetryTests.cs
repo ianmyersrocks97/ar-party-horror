@@ -65,12 +65,22 @@ namespace ARPartyHorror.Tests
             acc.ObserveFrame(0.2f, 0f, true, true);
             acc.ObserveFrame(0.2f, 95f, false, false);
             acc.ObserveZone(1);
+            acc.ObserveGore("gib");
+            Assert.AreEqual(0, acc.HeadSeveredCount, "only slice counts as a severed head");
             acc.ObserveGore("slice");
 
             Assert.AreEqual(1, acc.RapidCameraTurnAway);
             Assert.AreEqual(1, acc.DoorwayCrossings);
             Assert.AreEqual(1, acc.HeadSeveredCount);
             Assert.AreEqual(1, acc.FlashlightToggles);
+
+            // Style URL same-origin validation & RMA channel check (R = roughness)
+            var meta = HouseStyleLoader.GetMeta("FP_07_CENTURY_BRICK");
+            Assert.IsNotNull(HouseStyleLoader.ResolvePackUrl(meta, "/styles/fp07/", "http://192.168.1.10:3000"));
+            Assert.IsNull(HouseStyleLoader.ResolvePackUrl(meta, "http://evil.example/styles/fp07/", "http://192.168.1.10:3000"));
+            var proc = HouseStyleLoader.CreateProceduralFallback(meta, 16);
+            try { Assert.AreEqual(0f, proc.rma.GetPixel(0, 0).g, 1e-3f); }
+            finally { proc.Dispose(); }
 
             var batch = acc.BuildBatchAndReset(2);
             Assert.AreEqual(2, batch["round_number"].Value<int>());

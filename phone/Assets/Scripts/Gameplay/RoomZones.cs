@@ -78,7 +78,9 @@ namespace ARPartyHorror.Haunt
             return list;
         }
 
-        public void ImportFromHouse(HouseFloorPlanData plan)
+        public void ImportFromHouse(HouseFloorPlanData plan) => ImportFromHouse(plan, Matrix4x4.identity);
+
+        public void ImportFromHouse(HouseFloorPlanData plan, Matrix4x4 arFromRoom)
         {
             if (plan == null) return;
             doors.Clear();
@@ -99,10 +101,13 @@ namespace ARPartyHorror.Haunt
                     if (p == null) continue;
                     Vector2 cLh = HouseFloorPlan.RoomRhToUnityLhXZ(p.center);
                     Vector2 nLh = HouseFloorPlan.RoomRhToUnityLhXZ(p.normal);
+                    Vector3 cAr = arFromRoom.MultiplyPoint3x4(new Vector3(cLh.x, 0f, cLh.y));
+                    Vector3 nAr = arFromRoom.MultiplyVector(new Vector3(nLh.x, 0f, nLh.y));
+                    Vector2 nFlat = new Vector2(nAr.x, nAr.z);
                     doors.Add(new Portal
                     {
-                        centre = cLh,
-                        normal = nLh.sqrMagnitude > 1e-4f ? nLh.normalized : Vector2.up,
+                        centre = new Vector2(cAr.x, cAr.z),
+                        normal = nFlat.sqrMagnitude > 1e-4f ? nFlat.normalized : Vector2.up,
                         halfWidth = Mathf.Clamp(p.width * 0.5f, 0.25f, 3f),
                         parent = Mathf.Clamp(p.fromRoomId, 0, MaxRooms - 1),
                     });

@@ -43,10 +43,39 @@ namespace ARPartyHorror.Haunt
             headerText = BagController.Left(
                 BadgeEditor.Words(card, "Header", "LIVING GRIMOIRE", 30, font, new Color(0.95f, 0.83f, 0.56f), 0.04f, 0.86f, 0.96f, 0.98f),
                 TextAnchor.MiddleLeft);
-            bodyText = BagController.Left(
-                BadgeEditor.Words(card, "Body", "", 22, font, new Color(0.90f, 0.88f, 0.84f), 0.04f, 0.04f, 0.96f, 0.85f),
-                TextAnchor.UpperLeft);
+
+            var viewportGo = new GameObject("Viewport", typeof(RectTransform), typeof(RectMask2D));
+            viewportGo.transform.SetParent(card, false);
+            var vpRt = (RectTransform)viewportGo.transform;
+            B4Ui.Anchor(vpRt, 0.04f, 0.04f, 0.96f, 0.84f);
+
+            var contentGo = new GameObject("Content", typeof(RectTransform), typeof(ContentSizeFitter));
+            contentGo.transform.SetParent(vpRt, false);
+            var contentRt = (RectTransform)contentGo.transform;
+            contentRt.anchorMin = new Vector2(0f, 1f);
+            contentRt.anchorMax = new Vector2(1f, 1f);
+            contentRt.pivot = new Vector2(0.5f, 1f);
+            contentRt.offsetMin = Vector2.zero;
+            contentRt.offsetMax = Vector2.zero;
+            var fitter = contentGo.GetComponent<ContentSizeFitter>();
+            fitter.verticalFit = ContentSizeFitter.FitMode.PreferredSize;
+
+            bodyText = contentGo.AddComponent<Text>();
+            bodyText.font = font;
+            bodyText.fontSize = 22;
+            bodyText.color = new Color(0.90f, 0.88f, 0.84f);
+            bodyText.alignment = TextAnchor.UpperLeft;
+            bodyText.horizontalOverflow = HorizontalWrapMode.Wrap;
+            bodyText.verticalOverflow = VerticalWrapMode.Overflow;
             bodyText.lineSpacing = 1.15f;
+
+            var scroll = card.gameObject.AddComponent<ScrollRect>();
+            scroll.viewport = vpRt;
+            scroll.content = contentRt;
+            scroll.horizontal = false;
+            scroll.vertical = true;
+            scroll.movementType = ScrollRect.MovementType.Clamped;
+
             overlay.SetActive(false);
             toggleButton.gameObject.SetActive(false);
         }

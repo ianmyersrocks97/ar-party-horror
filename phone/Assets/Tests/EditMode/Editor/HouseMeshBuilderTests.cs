@@ -85,9 +85,22 @@ namespace ARPartyHorror.Tests
             {
                 Assert.AreEqual(6, floor.triangles.Length);
                 Assert.AreEqual(6, ceil.triangles.Length);
-                Assert.AreEqual(6, door.triangles.Length);
+                Assert.AreEqual(12, door.triangles.Length); // double-sided false doorway
                 Assert.Greater(floor.normals[0].y, 0.9f);
                 Assert.Less(ceil.normals[0].y, -0.9f);
+
+                // Degenerate consecutive duplicate vertex polygon must still produce full 4 m^2 floor
+                var dupRoom = new HouseRoomDto
+                {
+                    id = 1,
+                    polygon = new List<Vector2>
+                    {
+                        new Vector2(0f, 0f), new Vector2(2f, 0f), new Vector2(2f, 0f), new Vector2(2f, 2f), new Vector2(0f, 2f)
+                    },
+                };
+                Mesh dupFloor = HouseMeshBuilder.BuildFloorMesh(dupRoom);
+                try { Assert.AreEqual(6, dupFloor.triangles.Length); }
+                finally { Object.DestroyImmediate(dupFloor); }
 
                 var wall = new HouseWallDto
                 {

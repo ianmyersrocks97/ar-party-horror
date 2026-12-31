@@ -77,7 +77,7 @@ namespace ARPartyHorror.Haunt
 
         public void ObserveGore(string goreType)
         {
-            if (goreType == "slice" || goreType == "gib" || goreType == "tear")
+            if (goreType == "slice")
                 HeadSeveredCount += 1;
         }
 
@@ -153,16 +153,38 @@ namespace ARPartyHorror.Haunt
 
         private void Update()
         {
-            if (client == null || !client.IsJoined || client.View == null) return;
+            if (client == null || !client.IsJoined || client.View == null)
+            {
+                if (lastPhase != "")
+                {
+                    accumulator.ResetBatch();
+                    flushTimer = 0f;
+                    lastPhase = "";
+                }
+                return;
+            }
             string phase = client.View.phase ?? "";
             bool activeRound = phase == "R1" || phase == "R2" || phase == "R3";
-            bool enteredBreather = (phase == "BREATHER_1" || phase == "BREATHER_2") && phase != lastPhase;
+            bool phaseChanged = phase != lastPhase;
+            bool enteredBreather = (phase == "BREATHER_1" || phase == "BREATHER_2") && phaseChanged;
+            string prevPhase = lastPhase;
             lastPhase = phase;
 
             if (enteredBreather && accumulator.HasPendingData)
             {
-                Flush(ParseRound(phase));
+                Flush(ParseRound(prevPhase));
                 return;
+            }
+            if (phaseChanged && !activeRound)
+            {
+                accumulator.ResetBatch();
+                flushTimer = 0f;
+                return;
+            }
+            if (phaseChanged && activeRound)
+            {
+                accumulator.ResetBatch();
+                flushTimer = 0f;
             }
             if (!activeRound || client.Stopped || client.HostPaused) return;
 
@@ -186,7 +208,9 @@ namespace ARPartyHorror.Haunt
                     }
                 }
             }
-            bool lightOn = ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.FlashlightIntensity > 0.15f;
+            bool lightOn = ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.BodycamEnabled &&
+                           ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.RoomLight > 0.35f &&
+                           ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.FlashlightIntensity > 0.15f;
             accumulator.ObserveFrame(dt, yaw, inFov, lightOn);
             if (tracker != null) accumulator.ObserveZone(tracker.Zones.Current);
 

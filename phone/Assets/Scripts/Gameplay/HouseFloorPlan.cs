@@ -119,6 +119,7 @@ namespace ARPartyHorror.Haunt
         public float vertexBreatheMultiplier = 1f;
         public float wetnessBonus;
         public bool sealFalseDoorway;
+        public string sealedPortalId;
         public List<PermanentScarDto> permanentScars = new List<PermanentScarDto>();
     }
 
@@ -176,6 +177,7 @@ namespace ARPartyHorror.Haunt
         public string votedStyleId;
         public List<PermanentScarDto> scars = new List<PermanentScarDto>();
         public int runRound = 1;
+        public HiveMutationPatchDto activePatch;
     }
 
     /// <summary>
@@ -222,6 +224,10 @@ namespace ARPartyHorror.Haunt
                         if (sc != null) resp.scars.Add(sc);
                     }
                 }
+                if (root["activePatch"] is JObject apObj)
+                {
+                    resp.activePatch = ParseMutationPatch(apObj.ToString(Newtonsoft.Json.Formatting.None));
+                }
                 return resp;
             }
             catch (Exception)
@@ -261,6 +267,7 @@ namespace ARPartyHorror.Haunt
                         vertexBreatheMultiplier = Mathf.Clamp(Float(wmObj["vertex_breathe_multiplier"], 1f), 0.5f, 3f),
                         wetnessBonus = Mathf.Clamp(Float(wmObj["wetness_bonus"], 0f), 0f, 0.6f),
                         sealFalseDoorway = Bool(wmObj["seal_false_doorway"]),
+                        sealedPortalId = Str(wmObj["sealed_portal_id"], null),
                     },
                 };
 
