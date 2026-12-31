@@ -148,6 +148,7 @@ namespace ARPartyHorror.Haunt
         private float hiveTwitchTimer;
         public bool PersistHeadless { get; private set; }
         public bool ThrowSeveredHead { get; private set; }
+        public bool StalkBehindGaze { get; private set; }
         public bool SilentApproach { get; private set; }
         public bool HuntFlashlightBeam { get; private set; }
         public float HiveAggression => hiveAggression;
@@ -159,6 +160,7 @@ namespace ARPartyHorror.Haunt
             Mathf.Abs(hiveAggression - 1f) > 0.01f ||
             PersistHeadless ||
             ThrowSeveredHead ||
+            StalkBehindGaze ||
             SilentApproach ||
             HuntFlashlightBeam;
 
@@ -173,7 +175,8 @@ namespace ARPartyHorror.Haunt
             float headTilt = 0f,
             float limbReach = 0f,
             bool silentApproach = false,
-            bool huntFlashlightBeam = false)
+            bool huntFlashlightBeam = false,
+            bool stalkBehindGaze = false)
         {
             hivePostureHunch = Mathf.Clamp(postureHunch, 0f, 1.5f);
             hiveSprintMult = Mathf.Clamp(sprintMultiplier, 0.7f, 1.6f);
@@ -184,6 +187,7 @@ namespace ARPartyHorror.Haunt
             hiveLimbReach = Mathf.Clamp(limbReach, 0f, 1.5f);
             PersistHeadless = persistHeadless;
             ThrowSeveredHead = throwSeveredHead;
+            StalkBehindGaze = stalkBehindGaze;
             SilentApproach = silentApproach;
             HuntFlashlightBeam = huntFlashlightBeam;
             EyeShine = huntFlashlightBeam ? 2f : Mathf.Clamp(0.6f + hiveNeckTwitchRate * 0.9f, 0.6f, 2f);
@@ -203,6 +207,7 @@ namespace ARPartyHorror.Haunt
             hiveTwitchTimer = 0f;
             PersistHeadless = false;
             ThrowSeveredHead = false;
+            StalkBehindGaze = false;
             SilentApproach = false;
             HuntFlashlightBeam = false;
             EyeShine = 0.6f;
@@ -459,11 +464,15 @@ namespace ARPartyHorror.Haunt
             goal = to;
             if (Walls != null) to = WallGuard.Pull(Walls, node, to, 0.3f);
             float dt = Paused ? 0f : Mathf.Min(Time.unscaledDeltaTime, 0.1f);
-            stood = turnsUp ? to : Vector3.MoveTowards(stood, to, PlaySpace.Pace(eye, look, stood, to) * hiveSprintMult * hiveAggression * dt);
+            bool inView = PlaySpace.InView(eye, look, stood);
+            bool beamOn = ARPartyHorror.Haunt.Bodycam.BodycamDarknessSettings.FlashlightIntensity > 0.2f;
+            float gazeMult = StalkBehindGaze ? (inView ? 0.6f : 1.3f) : 1f;
+            float beamMult = HuntFlashlightBeam ? (beamOn && inView ? 1.25f : (!beamOn ? 0.75f : 1f)) : 1f;
+            stood = turnsUp ? to : Vector3.MoveTowards(stood, to, PlaySpace.Pace(eye, look, stood, to) * hiveSprintMult * hiveAggression * gazeMult * beamMult * dt);
             stood.y = to.y;
             Stand(stood, eye, look);
             stood = model.position;   // the player walked into it: it goes on from where it was pushed
-            if (!turnsUp || Stunned || SilentApproach || Time.unscaledTime < nextCue || PlaySpace.InView(eye, look, stood)) return;
+            if (!turnsUp || Stunned || SilentApproach || Time.unscaledTime < nextCue || inView) return;
             nextCue = Time.unscaledTime + 2f;
             string voice = HauntSoundLogic.VoiceOf(Key);
             if (voice != null) HauntSounds.Play(voice, 0.8f, stood + Vector3.up * Height * 0.8f);
@@ -481,9 +490,10 @@ namespace ARPartyHorror.Haunt
             if (!frozen)
             {
                 age += dt * (Stunned ? 0.35f : hiveSprintMult);
-                if (hiveNeckTwitchRate > 0.25f)
+                float twitchRate = PersistHeadless && Stunned ? Mathf.Max(hiveNeckTwitchRate, 0.7f) : hiveNeckTwitchRate;
+                if (twitchRate > 0.25f)
                 {
-                    hiveTwitchTimer += dt * hiveNeckTwitchRate;
+                    hiveTwitchTimer += dt * twitchRate;
                     if (hiveTwitchTimer >= 2.2f)
                     {
                         hiveTwitchTimer = 0f;
@@ -505,7 +515,8 @@ namespace ARPartyHorror.Haunt
             }
             form = Mathf.MoveTowards(form, 1f, dt / 0.9f);
             float recoverRate = 4.5f / Mathf.Max(0.8f, hiveRecoverySec);
-            slump = Mathf.MoveTowards(slump, Stunned ? 1f : 0f, dt * recoverRate);
+            float slumpTarget = Stunned ? (PersistHeadless ? 0.35f : 1f) : 0f;
+            slump = Mathf.MoveTowards(slump, slumpTarget, dt * recoverRate);
             if (Mathf.Abs(headSnapRad) > 0.001f) headSnapRad = Mathf.MoveTowards(headSnapRad, 0f, dt * headSnapDecay);
 
             if (model != null && dt > 0.0001f)

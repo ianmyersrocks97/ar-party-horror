@@ -31,6 +31,7 @@ namespace ARPartyHorror.Haunt
 
         private GameObject houseRoot;
         private Material wallMaterial;
+        private Material depthOcclusionMaterial;
         private Material propMaterial;
         private Material headHazardMaterial;
         private GameObject headHazardOrb;
@@ -39,6 +40,7 @@ namespace ARPartyHorror.Haunt
         private float headHazardTimer = 9f;
         private float headHazardBlindedSec;
         private float ambianceTimer = 6f;
+        private float mutationCueTimer = 7f;
         private float frostTimer = 5f;
 
         private StyleTexturePack activePack;
@@ -97,6 +99,7 @@ namespace ARPartyHorror.Haunt
             CancelStyleLoad();
             if (activePack != null) { activePack.Dispose(); activePack = null; }
             if (wallMaterial != null) DestroyObj(wallMaterial);
+            if (depthOcclusionMaterial != null) DestroyObj(depthOcclusionMaterial);
             if (propMaterial != null) DestroyObj(propMaterial);
             if (headHazardMaterial != null) DestroyObj(headHazardMaterial);
             if (headHazardOrb != null) DestroyObj(headHazardOrb);
@@ -150,6 +153,7 @@ namespace ARPartyHorror.Haunt
             if (!string.IsNullOrEmpty(expectedFrameId) && !string.IsNullOrEmpty(resp.plan.frameId) && resp.plan.frameId != expectedFrameId)
                 return false;
 
+            bool sameGeometry = currentPlan != null && resp.plan.frameId == currentPlan.frameId && wallObjects.Count > 0;
             currentPlan = resp.plan;
             currentPlacements.Clear();
             if (resp.placements != null) currentPlacements.AddRange(resp.placements);
@@ -171,8 +175,20 @@ namespace ARPartyHorror.Haunt
                 ApplyMutationPatch(resp.activePatch, refreshPlacements: false);
             }
 
-            RebuildGeometry();
-            RequestStylePack(currentStyleId, resp.activePatch?.wallMutation?.stylePackUrl);
+            if (sameGeometry)
+            {
+                RebuildFalseDoorways();
+                RebuildProps();
+                UpdateShaderParams();
+            }
+            else
+            {
+                RebuildGeometry();
+            }
+            if (resp.activePatch == null && (activePack == null || activePackIsProcedural))
+            {
+                RequestStylePack(currentStyleId, null);
+            }
             ApplyScars(resp.scars);
             return true;
         }
@@ -255,7 +271,8 @@ namespace ARPartyHorror.Haunt
             if (!visible) return;
 
             houseRoot.transform.SetPositionAndRotation(shown.GetColumn(3), shown.rotation);
-            if (zonesNeedImport || MatrixMovedSignificantly(shown, lastImportedPose))
+            bool zonesDropped = currentPlan.portals != null && currentPlan.portals.Count > 0 && tracker != null && tracker.Zones.Count <= 1;
+            if (zonesNeedImport || zonesDropped || MatrixMovedSignificantly(shown, lastImportedPose))
             {
                 tracker?.Zones.ImportFromHouse(currentPlan, shown);
                 lastImportedPose = shown;
@@ -328,6 +345,9 @@ namespace ARPartyHorror.Haunt
             // silent_approach visual tell: subtle frost pulse at corners
             bool hasSilent = false;
             bool hasHeadThrow = false;
+            bool hasMimicDoor = false;
+            bool hasWhisperBait = false;
+            bool hasFalseFootstep = false;
             if (currentPatch.monsterPatches != null)
             {
                 for (int i = 0; i < currentPatch.monsterPatches.Count; i++)
@@ -336,6 +356,27 @@ namespace ARPartyHorror.Haunt
                     if (mp == null) continue;
                     if (mp.behaviorFlagsEnable.Contains("silent_approach")) hasSilent = true;
                     if (!kid && mp.behaviorFlagsEnable.Contains("throw_severed_head")) hasHeadThrow = true;
+                    if (mp.behaviorFlagsEnable.Contains("mimic_door_close")) hasMimicDoor = true;
+                    if (mp.behaviorFlagsEnable.Contains("whisper_bait")) hasWhisperBait = true;
+                    if (mp.behaviorFlagsEnable.Contains("false_footstep_echo")) hasFalseFootstep = true;
+                }
+            }
+
+            if (!quiet && !kid && (hasMimicDoor || hasWhisperBait || hasFalseFootstep))
+            {
+                mutationCueTimer -= dt;
+                if (mutationCueTimer <= 0f)
+                {
+                    mutationCueTimer = 7.5f;
+                    if (hasMimicDoor)
+                    {
+                        HauntSounds.Play("knock", 0.55f, ResolveAmbianceAnchor("nearest_doorway", arFromRoom, cam));
+                        BodycamDarknessSettings.PulseChroma(0.25f, 1.5f);
+                    }
+                    if (hasWhisperBait)
+                        HauntSounds.Play("whisper", 0.5f, ResolveAmbianceAnchor("behind_player", arFromRoom, cam));
+                    if (hasFalseFootstep)
+                        HauntSounds.Play("footsteps", 0.5f, ResolveAmbianceAnchor("behind_player", arFromRoom, cam));
                 }
             }
 
@@ -450,6 +491,12 @@ namespace ARPartyHorror.Haunt
                 if (sh == null) sh = Shader.Find("Sprites/Default");
                 wallMaterial = new Material(sh) { name = "HouseMasterWallMat" };
             }
+            if (depthOcclusionMaterial == null)
+            {
+                Shader depthSh = Shader.Find("Hidden/Haunt/OcclusionDepthOnly");
+                if (depthSh != null)
+                    depthOcclusionMaterial = new Material(depthSh) { name = "HouseWallDepthOcclusionMat" };
+            }
             if (propMaterial == null)
             {
                 Shader sh = Shader.Find("Universal Render Pipeline/Lit") ?? Shader.Find("Sprites/Default");
@@ -494,7 +541,7 @@ namespace ARPartyHorror.Haunt
                 Mesh m = HouseMeshBuilder.BuildWallMesh(w, subdiv);
                 if (m.vertexCount == 0) { DestroyObj(m); continue; }
                 ownedMeshes.Add(m);
-                wallObjects.Add(CreateMeshChild("Wall_" + w.wallIndex, m, wallMaterial));
+                wallObjects.Add(CreateMeshChild("Wall_" + w.wallIndex, m, wallMaterial, addDepthOcclusion: true));
             }
 
             for (int i = 0; i < currentPlan.rooms.Count; i++)
@@ -535,7 +582,7 @@ namespace ARPartyHorror.Haunt
                 if (!shouldSeal) continue;
                 Mesh m = HouseMeshBuilder.BuildFalseDoorwayMesh(p, 0f);
                 falseDoorMeshes.Add(m);
-                falseDoorObjects.Add(CreateMeshChild("FalseDoor_" + p.portalId, m, wallMaterial));
+                falseDoorObjects.Add(CreateMeshChild("FalseDoor_" + p.portalId, m, wallMaterial, addDepthOcclusion: true));
             }
         }
 
@@ -585,7 +632,7 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private GameObject CreateMeshChild(string name, Mesh mesh, Material mat)
+        private GameObject CreateMeshChild(string name, Mesh mesh, Material mat, bool addDepthOcclusion = false)
         {
             var go = new GameObject(name);
             go.layer = 2;
@@ -596,6 +643,18 @@ namespace ARPartyHorror.Haunt
             mr.sharedMaterial = mat;
             mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
             mr.receiveShadows = false;
+            if (addDepthOcclusion && depthOcclusionMaterial != null)
+            {
+                var depthGo = new GameObject(name + "_Depth");
+                depthGo.layer = 2;
+                depthGo.transform.SetParent(go.transform, false);
+                var dmf = depthGo.AddComponent<MeshFilter>();
+                dmf.sharedMesh = mesh;
+                var dmr = depthGo.AddComponent<MeshRenderer>();
+                dmr.sharedMaterial = depthOcclusionMaterial;
+                dmr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+                dmr.receiveShadows = false;
+            }
             return go;
         }
 
@@ -720,7 +779,8 @@ namespace ARPartyHorror.Haunt
                 GetAnim(match, "anim_var_head_tilt", 0f),
                 GetAnim(match, "anim_var_limb_reach", 0f),
                 match.behaviorFlagsEnable.Contains("silent_approach"),
-                match.behaviorFlagsEnable.Contains("hunt_flashlight_beam"));
+                match.behaviorFlagsEnable.Contains("hunt_flashlight_beam"),
+                match.behaviorFlagsEnable.Contains("stalk_behind_gaze"));
         }
 
         private static bool MatrixMovedSignificantly(Matrix4x4 a, Matrix4x4 b) =>

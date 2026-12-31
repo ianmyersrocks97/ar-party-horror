@@ -265,6 +265,7 @@ namespace ARPartyHorror.Haunt
                 return new JArray(ClampCoord(n.x), ClampCoord(n.y));
             }
 
+            var exportedPortals = zones != null ? zones.ExportPortals(toRoom) : new List<HousePortalDto>();
             var roomsArr = new JArray();
             int roomCount = zones != null ? zones.Count : 1;
             for (int r = 0; r < roomCount; r++)
@@ -293,6 +294,26 @@ namespace ARPartyHorror.Haunt
                     for (int k = 0; k < bestLen; k += step) polyArr.Add(Pt(bestFloor.pts[k]));
                     if (polyArr.Count >= 3) roomObj["polygon"] = polyArr;
                 }
+                else if (r > 0)
+                {
+                    int roomWallCount = 0;
+                    for (int i = 0; i < walls.Count; i++) if (walls[i].roomId == r) roomWallCount++;
+                    if (roomWallCount < 2)
+                    {
+                        HousePortalDto portal = exportedPortals.Find(p => p.toRoomId == r);
+                        if (portal != null)
+                        {
+                            Vector2 dir = portal.normal.sqrMagnitude > 1e-4f ? portal.normal.normalized : new Vector2(0f, -1f);
+                            Vector2 center = portal.center + dir * 1.2f;
+                            roomObj["polygon"] = new JArray(
+                                new JArray(ClampCoord(center.x - 1f), ClampCoord(center.y - 1f)),
+                                new JArray(ClampCoord(center.x + 1f), ClampCoord(center.y - 1f)),
+                                new JArray(ClampCoord(center.x + 1f), ClampCoord(center.y + 1f)),
+                                new JArray(ClampCoord(center.x - 1f), ClampCoord(center.y + 1f))
+                            );
+                        }
+                    }
+                }
                 roomsArr.Add(roomObj);
             }
 
@@ -312,23 +333,19 @@ namespace ARPartyHorror.Haunt
             }
 
             var portalsArr = new JArray();
-            if (zones != null)
+            for (int i = 0; i < exportedPortals.Count; i++)
             {
-                var exported = zones.ExportPortals(toRoom);
-                for (int i = 0; i < exported.Count; i++)
+                var p = exportedPortals[i];
+                portalsArr.Add(new JObject
                 {
-                    var p = exported[i];
-                    portalsArr.Add(new JObject
-                    {
-                        ["portalId"] = p.portalId,
-                        ["fromRoomId"] = p.fromRoomId,
-                        ["toRoomId"] = p.toRoomId,
-                        ["center"] = new JArray(ClampCoord(p.center.x), ClampCoord(p.center.y)),
-                        ["normal"] = new JArray(ClampCoord(p.normal.x), ClampCoord(p.normal.y)),
-                        ["width"] = p.width,
-                        ["height"] = p.height,
-                    });
-                }
+                    ["portalId"] = p.portalId,
+                    ["fromRoomId"] = p.fromRoomId,
+                    ["toRoomId"] = p.toRoomId,
+                    ["center"] = new JArray(ClampCoord(p.center.x), ClampCoord(p.center.y)),
+                    ["normal"] = new JArray(ClampCoord(p.normal.x), ClampCoord(p.normal.y)),
+                    ["width"] = p.width,
+                    ["height"] = p.height,
+                });
             }
 
             var openArr = new JArray();

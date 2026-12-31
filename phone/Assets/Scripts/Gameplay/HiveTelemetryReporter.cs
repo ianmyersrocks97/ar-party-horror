@@ -81,7 +81,7 @@ namespace ARPartyHorror.Haunt
                 HeadSeveredCount += 1;
         }
 
-        public JObject BuildBatchAndReset(int roundNumber = 1)
+        public JObject BuildBatchAndReset(int roundNumber = 1, bool isFinal = false)
         {
             float elapsed = Mathf.Max(0.1f, ElapsedSeconds);
             var obj = new JObject
@@ -95,6 +95,7 @@ namespace ARPartyHorror.Haunt
                 ["flashlight_on_ratio"] = Mathf.Clamp01(Round2(FlashlightOnSeconds / elapsed)),
                 ["darkness_stealth_duration"] = Round2(DarknessStealthSeconds),
             };
+            if (isFinal) obj["final"] = true;
             ResetBatch();
             return obj;
         }
@@ -172,7 +173,7 @@ namespace ARPartyHorror.Haunt
 
             if (enteredBreather && accumulator.HasPendingData)
             {
-                Flush(ParseRound(prevPhase));
+                Flush(ParseRound(prevPhase), isFinal: true);
                 return;
             }
             if (phaseChanged && !activeRound)
@@ -221,10 +222,10 @@ namespace ARPartyHorror.Haunt
             }
         }
 
-        private void Flush(int roundNumber)
+        private void Flush(int roundNumber, bool isFinal = false)
         {
             flushTimer = 0f;
-            client.SendHiveTelemetry(accumulator.BuildBatchAndReset(roundNumber));
+            client.SendHiveTelemetry(accumulator.BuildBatchAndReset(roundNumber, isFinal));
         }
 
         private static int ParseRound(string phase)

@@ -1,9 +1,9 @@
 // HIVE v4 Master Triplanar Wall Shader (URP 14.0.12 Forward).
-// Pass 1: Depth-writing occlusion matte (ColorMask 0, ZWrite On) so walls occlude virtual objects behind them
-//         while leaving punched doorways/windows transparent to the AR camera feed.
-// Pass 2: 4-stage _HauntIntensity takeover (0-0.25 subtle ambient/shadow, 0.25-0.50 baseboard/crown decay,
-//         0.50-0.75 triplanar PBR + vertex breathing, 0.75-1.00 fully opaque surreal takeover + upper sagging),
-//         Whiteout axis-reoriented triplanar normals, R=roughness/G=metallic/B=AO RMA channels, and flashlight shadows.
+// Paired with a pre-opaque Geometry-10 occlusion matte child (Assets/Shaders/HauntOcclusionDepthOnly.shader)
+// so real walls occlude opaque virtual objects while leaving punched doorways/windows transparent to AR.
+// Pass: 4-stage _HauntIntensity takeover (0-0.25 subtle ambient/shadow, 0.25-0.50 baseboard/crown decay,
+//       0.50-0.75 triplanar PBR + vertex breathing, 0.75-1.00 fully opaque surreal takeover + upper sagging),
+//       Ben Golus Whiteout triplanar normals, R=roughness/G=metallic/B=AO RMA channels, and flashlight shadows.
 Shader "Hidden/Haunt/MasterTriplanarWall"
 {
     Properties
@@ -28,59 +28,12 @@ Shader "Hidden/Haunt/MasterTriplanarWall"
 
         Pass
         {
-            Name "HauntWallDepthOcclusion"
-            Tags { "LightMode" = "SRPDefaultUnlit" }
-            ColorMask 0
-            ZWrite On
-            ZTest LEqual
-            Cull Back
-
-            HLSLPROGRAM
-            #pragma vertex vertDepth
-            #pragma fragment fragDepth
-            #pragma target 3.0
-            #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
-
-            CBUFFER_START(UnityPerMaterial)
-            float _TilingMeters;
-            float _HauntIntensity;
-            float _Wetness;
-            float _VertexBreatheAmp;
-            float _BreatheMultiplier;
-            float4 _AmbientTint;
-            float _CeilingHeight;
-            CBUFFER_END
-
-            struct AttrDepth { float4 positionOS : POSITION; float3 normalOS : NORMAL; float2 uv2 : TEXCOORD1; };
-            struct VaryDepth { float4 positionHCS : SV_POSITION; };
-
-            VaryDepth vertDepth(AttrDepth i)
-            {
-                VaryDepth o;
-                float3 posWS = TransformObjectToWorld(i.positionOS.xyz);
-                float3 normalWS = normalize(TransformObjectToWorldNormal(i.normalOS));
-                float heightRatio = saturate(i.uv2.y);
-                float motionGate = step(0.01, _BreatheMultiplier);
-                float breatheMask = smoothstep(0.50, 0.90, _HauntIntensity) * motionGate;
-                float wave = sin(_Time.y * 1.35 + posWS.x * 1.7 + posWS.z * 1.7);
-                posWS += normalWS * (wave * _VertexBreatheAmp * _BreatheMultiplier * breatheMask);
-                float sag = smoothstep(0.75, 1.0, heightRatio) * smoothstep(0.75, 1.0, _HauntIntensity) * 0.06 * motionGate;
-                posWS.y -= sag * (0.65 + 0.35 * cos(_Time.y * 0.9 + posWS.x * 2.1 - posWS.z * 1.9));
-                o.positionHCS = TransformWorldToHClip(posWS);
-                return o;
-            }
-
-            half4 fragDepth(VaryDepth i) : SV_Target { return 0; }
-            ENDHLSL
-        }
-
-        Pass
-        {
             Name "HauntMasterTriplanarWall"
             Tags { "LightMode" = "UniversalForward" }
             Blend SrcAlpha OneMinusSrcAlpha
             ZWrite Off
             ZTest LEqual
+            Offset -1, -1
             Cull Back
 
             HLSLPROGRAM
@@ -155,16 +108,16 @@ Shader "Hidden/Haunt/MasterTriplanarWall"
                 return cx * blend.x + cy * blend.y + cz * blend.z;
             }
 
-            // Whiteout triplanar normal reorientation matching world axes.
+            // Ben Golus Whiteout triplanar normal reorientation matching world axes.
             float3 SampleTriplanarNormalWS(float3 posWS, float3 nWS, float3 blend, float invTile)
             {
                 float3 tX = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, posWS.zy * invTile).xyz * 2.0 - 1.0;
                 float3 tY = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, posWS.xz * invTile).xyz * 2.0 - 1.0;
                 float3 tZ = SAMPLE_TEXTURE2D(_NormalMap, sampler_NormalMap, posWS.xy * invTile).xyz * 2.0 - 1.0;
 
-                float3 nX = float3(nWS.x + tX.z * sign(nWS.x), nWS.y + tX.y, nWS.z + tX.x);
-                float3 nY = float3(nWS.x + tY.x, nWS.y + tY.z * sign(nWS.y), nWS.z + tY.y);
-                float3 nZ = float3(nWS.x + tZ.x, nWS.y + tZ.y, nWS.z + tZ.z * sign(nWS.z));
+                float3 nX = float3(abs(tX.z) * nWS.x, tX.y + nWS.y, tX.x + nWS.z);
+                float3 nY = float3(tY.x + nWS.x, abs(tY.z) * nWS.y, tY.y + nWS.z);
+                float3 nZ = float3(tZ.x + nWS.x, tZ.y + nWS.y, abs(tZ.z) * nWS.z);
                 return normalize(nX * blend.x + nY * blend.y + nZ * blend.z + float3(0.0, 0.0, 1e-4));
             }
 
@@ -261,12 +214,10 @@ Shader "Hidden/Haunt/MasterTriplanarWall"
                 float pulse = 0.92 + 0.08 * sin(_Time.y * 2.0 + decay * 6.2831);
                 lit *= lerp(1.0, pulse, s3);
 
-                float alpha0 = (1.0 - shadow) * 0.25 + trimMask * (h / 0.25) * 0.08;
-                float alpha1 = lerp(0.10, 0.55, saturate(rotReach * 0.78 + s1 * 0.22));
-                float alpha2 = lerp(0.55, 0.90, s2);
-                float alpha3 = lerp(0.90, 1.00, s3);
-
-                float alpha = h < 0.25 ? alpha0 : (h < 0.50 ? alpha1 : (h < 0.75 ? alpha2 : alpha3));
+                float alpha0 = (1.0 - shadow) * 0.25 + trimMask * smoothstep(0.0, 0.25, h) * 0.08;
+                float stage1 = lerp(alpha0, 0.55, saturate(rotReach * s1));
+                float stage2 = lerp(stage1, 0.90, s2);
+                float alpha = lerp(stage2, 1.00, s3);
                 return half4(saturate(lit), saturate(alpha));
             }
             ENDHLSL
