@@ -220,7 +220,10 @@ export class NemesisDirector {
   }
 
   reAuditActivePatch(hauntType: string, kidMode: boolean): HiveMutationPatch | null {
-    if (!this.activePatch) return null;
+    if (!this.activePatch) {
+      if (kidMode) this.activeStyleId = this.getActiveStyleId(true);
+      return null;
+    }
     const { patch: audited } = compileAndAuditPatch(this.activePatch, { hauntType, kidMode });
     this.activePatch = audited;
     this.activeStyleId = audited.wall_mutation.active_style_id;
@@ -243,8 +246,48 @@ export class NemesisDirector {
     return this.scars;
   }
 
-  getActiveStyleId(): string {
+  getActiveStyleId(kidMode = false): string {
+    if (!kidMode) return this.activeStyleId;
+    const style = getWallStyleById(this.activeStyleId);
+    const maxTier = this.runRound <= 1 ? 1 : 2;
+    if (!style || style.tags.includes('body_horror') || style.tier > maxTier) {
+      return 'FP_01_CLEAN_DRYWALL';
+    }
     return this.activeStyleId;
+  }
+
+  buildSafeResetPatch(hauntType: string, kidMode = false, baseOriginUrl?: string): HiveMutationPatch {
+    const style = getWallStyleById('FP_01_CLEAN_DRYWALL')!;
+    const slug = stylePackSlug(style);
+    const patch: HiveMutationPatch = {
+      round_target: 1,
+      mutation_key: 'safe_reset_round_1',
+      source: 'deterministic',
+      triggered_by_mastery: null,
+      adaptation_band: 'learning',
+      mutation_summary: `House reset: ${style.name}.`,
+      fairness_contract: null,
+      monster_patches: [],
+      house_ambiance_patches: [],
+      grimoire_hint: '',
+      wall_mutation: {
+        round_number: 1,
+        active_style_id: style.style_id,
+        style_pack_url: this.resolvePackUrl(slug, baseOriginUrl),
+        haunt_intensity: kidMode ? 0.12 : baseIntensityForRound(1),
+        amb_id: hauntType === 'camazotz' ? 'amb_silence' : style.audio_loop.replace(/\.ogg$/i, ''),
+        triggered_rule_id: null,
+        vertex_breathe_multiplier: 1.0,
+        wetness_bonus: 0,
+        seal_false_doorway: false,
+        sealed_portal_id: null,
+        permanent_scars: [],
+      },
+      dossier_summary: 'House reset to clean domestic baseline.',
+      hardware_tier: this.slm.getStack().tier,
+      model_used: this.slm.getStack().directorModel,
+    };
+    return compileAndAuditPatch(patch, { hauntType, kidMode }).patch;
   }
 
   abortPending(): void {
@@ -642,6 +685,7 @@ export class NemesisDirector {
       this.lastMemorySessionId = null;
       this.store.resetRunPreserveImprint(this.profileKey);
       this.runRound = 1;
+      this.activeStyleId = 'FP_01_CLEAN_DRYWALL';
       this.activePatch = null;
       this.scars = [];
       this.scarCounter = 0;
@@ -666,7 +710,7 @@ export class NemesisDirector {
     return false;
   }
 
-  status(plan: HouseFloorPlan, kidMode = false) {
+  status(plan: HouseFloorPlan, kidMode = false, hauntType = 'minotaur') {
     const rawGrimoire = this.store.getGrimoireEntries(this.profileKey);
     const grimoire = kidMode
       ? rawGrimoire.filter(
@@ -680,13 +724,13 @@ export class NemesisDirector {
       : rawGrimoire;
     const activePatch =
       kidMode && this.activePatch
-        ? compileAndAuditPatch(this.activePatch, { hauntType: 'minotaur', kidMode: true }).patch
+        ? compileAndAuditPatch(this.activePatch, { hauntType, kidMode: true }).patch
         : this.activePatch;
     return {
       enabled: true,
       runRound: this.runRound,
-      activeStyleId: activePatch?.wall_mutation.active_style_id ?? this.activeStyleId,
-      hauntIntensity: activePatch?.wall_mutation.haunt_intensity ?? baseIntensityForRound(this.runRound),
+      activeStyleId: activePatch?.wall_mutation.active_style_id ?? this.getActiveStyleId(kidMode),
+      hauntIntensity: activePatch?.wall_mutation.haunt_intensity ?? (kidMode ? Math.min(0.35, baseIntensityForRound(this.runRound)) : baseIntensityForRound(this.runRound)),
       scarCount: this.scars.length,
       roomCount: plan.rooms.length,
       wallCount: plan.walls.length,

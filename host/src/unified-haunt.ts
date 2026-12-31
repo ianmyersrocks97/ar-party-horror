@@ -1190,9 +1190,15 @@ export function registerUnifiedHaunt(
     if (patch.wall_mutation.seal_false_doorway && sealedPortalId && housePlan.portals.some((p) => p.portalId === sealedPortalId)) {
       housePlan = {
         ...housePlan,
-        portals: housePlan.portals.map((p) =>
-          p.portalId === sealedPortalId ? { ...p, sealedFalseDoorway: true } : p,
-        ),
+        portals: housePlan.portals.map((p) => ({
+          ...p,
+          sealedFalseDoorway: p.portalId === sealedPortalId,
+        })),
+      };
+    } else if (housePlan.portals.some((p) => p.sealedFalseDoorway)) {
+      housePlan = {
+        ...housePlan,
+        portals: housePlan.portals.map((p) => ({ ...p, sealedFalseDoorway: false })),
       };
     }
     housePlacements = solveHousePlacements(housePlan, {
@@ -1366,7 +1372,8 @@ export function registerUnifiedHaunt(
     if (!hiveEnabled || hiveDisposed || hiveStorageClosed || !kid) return;
     if (votedStyleId) {
       const vs = getWallStyleById(votedStyleId);
-      const maxKidTier = nemesisDirector.getRunRound() <= 1 && haunt.getPhase() === 'LOBBY' ? 1 : 2;
+      const phase = haunt.getPhase();
+      const maxKidTier = phase === 'LOBBY' || phase === 'FAILED' ? 1 : 2;
       if (vs && (vs.tier > maxKidTier || vs.tags.includes('body_horror'))) {
         votedStyleId = undefined;
         votedOverrideTier = false;
@@ -1380,7 +1387,11 @@ export function registerUnifiedHaunt(
       hiveInFlightDeterministicRound = null;
     }
     const sanitized = nemesisDirector.reAuditActivePatch(hauntType, true);
-    if (sanitized) applyHousePatch(sanitized);
+    if (sanitized) {
+      applyHousePatch(sanitized);
+    } else {
+      applyHousePatch(nemesisDirector.buildSafeResetPatch(hauntType, true));
+    }
   }
   function syncHivePhase(): void {
     syncHiveKidMode();
@@ -1471,6 +1482,7 @@ export function registerUnifiedHaunt(
       lastRecordedSurvivalPhase = null;
       hiveTelemetry.resetRound(1);
       nemesisDirector.recordRoundSurvival(false);
+      applyHousePatch(nemesisDirector.buildSafeResetPatch(hauntType, Boolean(night.kid)));
     } else if (phase === 'LOBBY' && prev !== 'LOBBY') {
       clearHiveFlushTimer();
       finalFlushUsedRounds.clear();
@@ -2429,16 +2441,17 @@ export function registerUnifiedHaunt(
       if (by === null) return;
     }
     if (!matchesRoomId(req, res)) return;
+    const activePatch = Boolean(night.kid)
+      ? nemesisDirector.reAuditActivePatch(hauntType, true)
+      : nemesisDirector.getActivePatch();
     res.json({
       plan: housePlan,
       placements: housePlacements,
-      activeStyleId: nemesisDirector.getActiveStyleId(),
+      activeStyleId: activePatch?.wall_mutation.active_style_id ?? nemesisDirector.getActiveStyleId(Boolean(night.kid)),
       votedStyleId: votedStyleId ?? null,
       scars: nemesisDirector.getScars(),
       runRound: nemesisDirector.getRunRound(),
-      activePatch: Boolean(night.kid)
-        ? nemesisDirector.reAuditActivePatch(hauntType, true)
-        : nemesisDirector.getActivePatch(),
+      activePatch,
     });
   });
 
@@ -2465,10 +2478,11 @@ export function registerUnifiedHaunt(
       return;
     }
     const wantOverride = req.body?.overrideTier === true && authorized;
-    const nextRound = nemesisDirector.getRunRound() + (haunt.getPhase() === 'LOBBY' ? 0 : 1);
+    const phase = haunt.getPhase();
+    const nextRound = phase === 'LOBBY' || phase === 'FAILED' ? 1 : nemesisDirector.getRunRound() + 1;
     const [rawMin, rawMax] = allowedTiersForRound(nextRound);
     const minAllowed = Boolean(night.kid) ? 1 : rawMin;
-    const maxAllowed = Boolean(night.kid) ? Math.min(2, rawMax) : rawMax;
+    const maxAllowed = Boolean(night.kid) ? (nextRound <= 1 ? 1 : Math.min(2, rawMax)) : rawMax;
     if (Boolean(night.kid) && (style.tier > maxAllowed || style.tags.includes('body_horror'))) {
       res.status(400).json({ error: `Style ${style.style_id} is not allowed in Kid Mode for Round ${nextRound} (max tier ${maxAllowed})` });
       return;
@@ -2489,7 +2503,7 @@ export function registerUnifiedHaunt(
       return;
     }
     res.json({
-      ...nemesisDirector.status(housePlan, Boolean(night.kid)),
+      ...nemesisDirector.status(housePlan, Boolean(night.kid), hauntType),
       enabled: hiveEnabled,
       votedStyleId: votedStyleId ?? null,
       placementsCount: housePlacements.length,
@@ -3178,7 +3192,18 @@ export function registerUnifiedHaunt(
   }
   /** After the end: a fresh lobby with the same players, coins and XP. */
   function nextHaunt(t: number): boolean {
+    syncHivePhase();
     if (!['COMPLETE', 'FAILED'].includes(haunt.getPhase()) || swapHaunt(hauntType, t) !== null) return false;
+    clearHiveFlushTimer();
+    finalFlushUsedRounds.clear();
+    pendingIntermissionRound = null;
+    hiveInFlightDeterministicRound = null;
+    nemesisDirector.abortPending();
+    hiveIntermissionSeq += 1;
+    hiveIntermissionInFlight = false;
+    lastRecordedSurvivalPhase = null;
+    hiveTelemetry.resetRound(1);
+    syncHiveKidMode();
     broadcastSnapshots(true);
     return true;
   }
@@ -3548,7 +3573,7 @@ export function registerUnifiedHaunt(
           const activePatch = Boolean(night.kid)
             ? nemesisDirector.reAuditActivePatch(hauntType, true)
             : nemesisDirector.getActivePatch();
-          if (activePatch) socket.emit('hiveMutationPatch', activePatch);
+          socket.emit('hiveMutationPatch', activePatch ?? nemesisDirector.buildSafeResetPatch(hauntType, Boolean(night.kid)));
         }
         broadcastSnapshots(true);
         return;
@@ -3611,7 +3636,11 @@ export function registerUnifiedHaunt(
           const activePatch = Boolean(night.kid)
             ? nemesisDirector.reAuditActivePatch(hauntType, true)
             : nemesisDirector.getActivePatch();
-          if (activePatch) socket.emit('hiveMutationPatch', activePatch);
+          if (activePatch) {
+            socket.emit('hiveMutationPatch', activePatch);
+          } else if (Boolean(night.kid)) {
+            socket.emit('hiveMutationPatch', nemesisDirector.buildSafeResetPatch(hauntType, true));
+          }
         }
         broadcastSnapshots(true);
         return;

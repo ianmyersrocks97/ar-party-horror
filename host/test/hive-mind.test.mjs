@@ -632,3 +632,122 @@ test('phone nightKid command sanitizes active adult style and broadcasts clean p
     late.events.find((e) => e.event === 'hiveMutationPatch'));
   assert.equal(replayed.body.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
 });
+
+test('defeat resets active adult style into Kid Mode and broadcasts clean patch', async (t) => {
+  // Unit check: recordRoundSurvival(false) clears activeStyleId back to FP_01_CLEAN_DRYWALL.
+  const store = new HiveStore(':memory:');
+  const slm = new SlmRunner('http://127.0.0.1:1');
+  const dir = new NemesisDirector(store, slm, 'prof-defeat');
+  const plan = samplePlan();
+  await dir.runIntermissionPipeline({
+    roundNumber: 6,
+    plan,
+    summary: {
+      round_number: 5, room_count: 2, player_stationary_seconds: 0, distance_to_wall: 2,
+      flashlight_on_ratio: 0.5, flashlight_toggle_rate: 0, darkness_stealth_duration: 0,
+      doorway_crossings: 2, monster_path_reset_count: 0, mic_peak_events: 0,
+      quiet_movement_ratio: 0.5, longest_room_tag: 'living_room', monster_in_fov_duration: 2,
+      rapid_camera_turn_away: 0, head_severed_count: 0, time_to_kill_headshot: 0,
+      camping_wall_index: null, camping_wall_along: null,
+    },
+    hauntType: 'minotaur',
+    votedStyleId: 'FP_26_ORGANIC_FLESH',
+    overrideStyleTier: true,
+    deterministicOnly: true,
+  });
+  assert.equal(dir.getActiveStyleId(), 'FP_26_ORGANIC_FLESH');
+  dir.recordRoundSurvival(false);
+  assert.equal(dir.getActiveStyleId(), 'FP_01_CLEAN_DRYWALL');
+  assert.equal(dir.status(plan, false).activeStyleId, 'FP_01_CLEAN_DRYWALL');
+  assert.equal(dir.status(plan, true).activeStyleId, 'FP_01_CLEAN_DRYWALL');
+  assert.equal(dir.buildSafeResetPatch('minotaur', true).wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
+  store.close();
+
+  // Loopback HTTP + WebSocket check: defeat after FP_26 -> enable Kid Mode -> enter next lobby.
+  const room = await openRoom(t, 'minotaur', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'defeat-token',
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer defeat-token', 'Content-Type': 'application/json' };
+  const host = await room.join('Host');
+  await host.phase('begin', 'PREP');
+  const live = room.engine._live || room.engine._core;
+  live().camp.phase = 'COMPLETE';
+  await host.wait('COMPLETE phase', () => host.last.haunt.phase === 'COMPLETE');
+
+  const advRes = await fetch(`${base}/api/hive/trigger-mutation`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ roundNumber: 6, styleId: 'FP_26_ORGANIC_FLESH', overrideTier: true }),
+  });
+  assert.equal(advRes.status, 200);
+  assert.equal((await advRes.json()).patch.wall_mutation.active_style_id, 'FP_26_ORGANIC_FLESH');
+
+  const failMark = host.events.length;
+  live().camp.phase = 'FAILED';
+  await host.wait('FAILED phase', () => host.last.haunt.phase === 'FAILED');
+  const defeatPatch = await host.wait('post-defeat reset patch', () =>
+    host.events.slice(failMark).find((e) => e.event === 'hiveMutationPatch'));
+  assert.equal(defeatPatch.body.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
+
+  const kidMark = host.events.length;
+  await host.command('nightKid', { on: true }, (f) => f.night?.kid === true);
+  const kidPatch = await host.wait('kid-mode safe reset patch', () =>
+    host.events.slice(kidMark).find((e) => e.event === 'hiveMutationPatch'));
+  assert.equal(kidPatch.body.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
+
+  await host.command('nightNext', {}, (f) => f.haunt.phase === 'LOBBY');
+
+  const statusRes = await fetch(`${base}/api/hive/status`, { headers });
+  assert.equal(statusRes.status, 200);
+  const status = await statusRes.json();
+  assert.equal(status.activeStyleId, 'FP_01_CLEAN_DRYWALL');
+
+  const houseRes = await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers });
+  assert.equal(houseRes.status, 200);
+  const house = await houseRes.json();
+  assert.equal(house.activeStyleId, 'FP_01_CLEAN_DRYWALL');
+
+  const late = await room.join('NextLobbyKid');
+  const replayed = await late.wait('late join safe patch', () =>
+    late.events.find((e) => e.event === 'hiveMutationPatch'));
+  assert.equal(replayed.body.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
+});
+
+test('stale manual lobby round does not allow Kid Mode Tier 2 votes', async (t) => {
+  const room = await openRoom(t, 'minotaur', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'lobby-kid-token',
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer lobby-kid-token', 'Content-Type': 'application/json' };
+  const host = await room.join('Host');
+
+  const r6Res = await fetch(`${base}/api/hive/trigger-mutation`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ roundNumber: 6 }),
+  });
+  assert.equal(r6Res.status, 200);
+
+  await host.command('nightKid', { on: true }, (f) => f.night?.kid === true);
+
+  const tier2Vote = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ styleId: 'FP_07_CENTURY_BRICK', overrideTier: true }),
+  });
+  assert.equal(tier2Vote.status, 400);
+
+  const tier1Vote = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ styleId: 'FP_01_CLEAN_DRYWALL' }),
+  });
+  assert.equal(tier1Vote.status, 200);
+});
