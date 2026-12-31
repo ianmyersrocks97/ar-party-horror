@@ -142,6 +142,16 @@ export class HiveStore {
         UNIQUE(profile_key, mutation_key)
       );
     `);
+
+    // Upgrade Round-1 house_memory tables that lack embedding provenance columns.
+    const memCols = this.db.prepare('PRAGMA table_info(house_memory)').all() as Array<{ name: string }>;
+    const colNames = new Set(memCols.map((c) => c.name));
+    if (!colNames.has('embedding_model')) {
+      this.db.exec(`ALTER TABLE house_memory ADD COLUMN embedding_model TEXT NOT NULL DEFAULT 'trigram-64'`);
+    }
+    if (!colNames.has('embedding_dim')) {
+      this.db.exec(`ALTER TABLE house_memory ADD COLUMN embedding_dim INTEGER NOT NULL DEFAULT 64`);
+    }
   }
 
   saveHouseSession(plan: HouseFloorPlan): void {
@@ -313,11 +323,20 @@ export class HiveStore {
       );
   }
 
-  updateLatestMemoryOutcome(profileKey: string, outcome: string): void {
+  updateLatestMemoryOutcome(profileKey: string, outcome: string, sessionId?: string): void {
+    if (sessionId) {
+      this.db
+        .prepare(
+          `UPDATE house_memory SET outcome = ?
+           WHERE id = (SELECT id FROM house_memory WHERE profile_key = ? AND session_id = ? AND outcome = 'pending' ORDER BY id DESC LIMIT 1)`,
+        )
+        .run(outcome, profileKey, sessionId);
+      return;
+    }
     this.db
       .prepare(
         `UPDATE house_memory SET outcome = ?
-         WHERE id = (SELECT id FROM house_memory WHERE profile_key = ? ORDER BY id DESC LIMIT 1)`,
+         WHERE id = (SELECT id FROM house_memory WHERE profile_key = ? AND outcome = 'pending' ORDER BY id DESC LIMIT 1)`,
       )
       .run(outcome, profileKey);
   }

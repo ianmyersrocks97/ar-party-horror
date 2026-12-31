@@ -62,7 +62,8 @@ export class HiveTelemetryCollector {
   private phoneDoorwayCrossings = 0;
   private poseDoorwayCrossings = 0;
   private monsterPathResets = 0;
-  private headSeveredCount = 0;
+  private hostHeadSeveredCount = 0;
+  private phoneHeadSeveredByPlayer = new Map<string, number>();
   private headshotTtkSum = 0;
   private headshotTtkSamples = 0;
   private flashlightToggleRateMax = 0;
@@ -93,7 +94,8 @@ export class HiveTelemetryCollector {
     this.phoneDoorwayCrossings = 0;
     this.poseDoorwayCrossings = 0;
     this.monsterPathResets = 0;
-    this.headSeveredCount = 0;
+    this.hostHeadSeveredCount = 0;
+    this.phoneHeadSeveredByPlayer.clear();
     this.headshotTtkSum = 0;
     this.headshotTtkSamples = 0;
     this.flashlightToggleRateMax = 0;
@@ -126,7 +128,10 @@ export class HiveTelemetryCollector {
       this.push(playerId, 'monster_path_reset_count', batch.monster_path_reset_count, t);
     }
     if (batch.head_severed_count !== undefined) {
-      this.headSeveredCount += batch.head_severed_count;
+      this.phoneHeadSeveredByPlayer.set(
+        playerId,
+        (this.phoneHeadSeveredByPlayer.get(playerId) ?? 0) + batch.head_severed_count,
+      );
       this.push(playerId, 'head_severed_count', batch.head_severed_count, t);
     }
     if (batch.time_to_kill_headshot !== undefined && batch.time_to_kill_headshot > 0) {
@@ -230,8 +235,8 @@ export class HiveTelemetryCollector {
   }
 
   observeGore(type: string, t: number = Date.now()): void {
-    if (type === 'slice' || type === 'gib' || type === 'tear') {
-      this.headSeveredCount += 1;
+    if (type === 'slice') {
+      this.hostHeadSeveredCount += 1;
       this.push(null, 'gore', type, t);
     }
   }
@@ -292,7 +297,11 @@ export class HiveTelemetryCollector {
       longest_room_tag: longestTag,
       monster_in_fov_duration: Math.round(this.monsterInFovDuration * 10) / 10,
       rapid_camera_turn_away: Math.max(this.phoneRapidTurns, this.poseRapidTurns),
-      head_severed_count: this.headSeveredCount,
+      head_severed_count: Math.max(
+        this.hostHeadSeveredCount,
+        ...this.phoneHeadSeveredByPlayer.values(),
+        0,
+      ),
       time_to_kill_headshot:
         this.headshotTtkSamples > 0 ? Math.round((this.headshotTtkSum / this.headshotTtkSamples) * 10) / 10 : 0,
       camping_wall_index: wallIdx,
@@ -310,25 +319,42 @@ export class HiveTelemetryCollector {
     summary: RoundTelemetrySummary,
     nowMs: number = Date.now(),
   ): Record<MasteryNodeId, MasteryRow> {
-    const prev = store.getMasteryGraph(profileKey);
-    const observations: Record<MasteryNodeId, number> = {
-      tactic_gaze_aversion: clamp01(summary.rapid_camera_turn_away / 4 + Math.max(0, 1 - summary.monster_in_fov_duration / 20) * 0.25),
-      tactic_doorway_kiting: clamp01(summary.doorway_crossings / 6 + summary.monster_path_reset_count / 3),
-      tactic_decapitation_finish: clamp01(
-        summary.head_severed_count / 3 + (summary.time_to_kill_headshot > 0 ? clamp01(1 - summary.time_to_kill_headshot / 15) * 0.35 : 0),
-      ),
-      tactic_flashlight_flicker: clamp01(summary.flashlight_toggle_rate / 4 + summary.darkness_stealth_duration / 30),
-      tactic_audio_discipline: clamp01(summary.quiet_movement_ratio * (summary.mic_peak_events <= 2 ? 1.0 : Math.max(0.15, 1 - summary.mic_peak_events / 10))),
-    };
-
+    const next = computeNextMasteryGraph(store.getMasteryGraph(profileKey), summary, nowMs);
     for (const id of MASTERY_NODES) {
-      const old = prev[id];
-      const obs = observations[id];
-      // Responsive exponential moving average: repeated mastery climbs past 0.70 quickly.
-      const blended = old.samples === 0 ? Math.max(old.imprint, obs) : Math.max(old.imprint, old.score * 0.4 + obs * 0.6);
-      const nextScore = Math.round(clamp01(blended) * 1000) / 1000;
-      store.upsertMasteryNode(profileKey, id, nextScore, old.samples + 1, old.imprint, nowMs);
+      const row = next[id];
+      store.upsertMasteryNode(profileKey, id, row.score, row.samples, row.imprint, nowMs);
     }
     return store.getMasteryGraph(profileKey);
   }
+}
+
+export function computeNextMasteryGraph(
+  prev: Record<MasteryNodeId, MasteryRow>,
+  summary: RoundTelemetrySummary,
+  nowMs: number = Date.now(),
+): Record<MasteryNodeId, MasteryRow> {
+  const observations: Record<MasteryNodeId, number> = {
+    tactic_gaze_aversion: clamp01(summary.rapid_camera_turn_away / 4 + Math.max(0, 1 - summary.monster_in_fov_duration / 20) * 0.25),
+    tactic_doorway_kiting: clamp01(summary.doorway_crossings / 6 + summary.monster_path_reset_count / 3),
+    tactic_decapitation_finish: clamp01(
+      summary.head_severed_count / 3 + (summary.time_to_kill_headshot > 0 ? clamp01(1 - summary.time_to_kill_headshot / 15) * 0.35 : 0),
+    ),
+    tactic_flashlight_flicker: clamp01(summary.flashlight_toggle_rate / 4 + summary.darkness_stealth_duration / 30),
+    tactic_audio_discipline: clamp01(summary.quiet_movement_ratio * (summary.mic_peak_events <= 2 ? 1.0 : Math.max(0.15, 1 - summary.mic_peak_events / 10))),
+  };
+  const next = {} as Record<MasteryNodeId, MasteryRow>;
+  for (const id of MASTERY_NODES) {
+    const old = prev[id];
+    const obs = observations[id];
+    // Responsive exponential moving average: repeated mastery climbs past 0.70 quickly.
+    const blended = old.samples === 0 ? Math.max(old.imprint, obs) : Math.max(old.imprint, old.score * 0.4 + obs * 0.6);
+    next[id] = {
+      node_id: id,
+      score: Math.round(clamp01(blended) * 1000) / 1000,
+      samples: old.samples + 1,
+      imprint: old.imprint,
+      updated_at: nowMs,
+    };
+  }
+  return next;
 }

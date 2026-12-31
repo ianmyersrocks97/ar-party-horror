@@ -120,8 +120,24 @@ test('scannedHouse and distributeAcrossHouse keep multi-room geometry navigable'
   const result = distributeAcrossHouse(plan, path, seen, { seed: 7 });
   assert.notEqual(result.area.state, 'INSUFFICIENT_SPACE');
   assert.ok(result.enemies.length >= 1);
+  assert.ok(result.occupancy <= 0.2 + 1e-6);
   // Every enemy spot across all rooms must respect the 1.2m player safe radius.
   for (const e of result.enemies) {
     assert.ok(Math.hypot(e.at[0] - 5, e.at[1] - 0) >= 1.2 - 1e-6);
   }
+});
+
+test('nested house coordinates outside +-25m are rejected cleanly', () => {
+  assert.throws(() =>
+    buildHouseFloorPlan({
+      sessionId: 'sess-oob',
+      roomId: 'room-a',
+      frameId: 'frame-oob',
+      min: [-3, -2],
+      max: [6, 2],
+      house: {
+        rooms: [{ id: 0, tag: 'living_room', polygon: [[-2, -2], [26, -2], [26, 2], [-2, 2]] }],
+      },
+    }),
+  );
 });

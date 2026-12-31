@@ -307,8 +307,8 @@ export const SLM_MUTATION_JSON_SCHEMA = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
 const ALLOWED_AMB_RE = /^(amb_[a-z0-9_]{1,60}|R\d{3})$/;
-const ADULT_COPY_RE = /\b(headless|severed|decapitat\w*|flesh|gore|blood\w*)\b/i;
-const ACOUSTIC_COPY_RE = /\b(whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*)\b/i;
+const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decapitat\w*|flesh|gore|blood\w*|blade|throat|neck|rolling\s+eyes|roll\s+across|corpse|skull)/i;
+const ACOUSTIC_COPY_RE = /(?:^|[^a-z])(amb_[a-z0-9_]*|whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*|breath\w*|stomp\w*|click\w*|whine\w*|echo\w*|listen\w*|loud|hear)/i;
 
 export interface AuditOptions {
   hauntType: string;
@@ -390,8 +390,8 @@ export function compileAndAuditPatch(
   let grimoireHint = rawPatch.grimoire_hint.trim();
   if (monsterPatches.length === 0) {
     fairness = null;
-    if (options.kidMode && ADULT_COPY_RE.test(grimoireHint)) grimoireHint = '';
-    if (options.kidMode && ADULT_COPY_RE.test(mutationSummary)) {
+    grimoireHint = '';
+    if (options.kidMode && (ADULT_COPY_RE.test(mutationSummary) || rawPatch.monster_patches.length > 0)) {
       mutationSummary = 'The house shifts gently in Kid Mode.';
     }
   } else {

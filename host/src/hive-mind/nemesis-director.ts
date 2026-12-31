@@ -3,7 +3,7 @@
  * Produces a Fairness-Contract-audited HiveMutationPatch combining wall style progression,
  * permanent scars, monster co-evolution, ambiance patches, and Living Grimoire hints.
  */
-import type { HouseFloorPlan } from '../house-plan.js';
+import { findRedundantInterRoomPortal, type HouseFloorPlan } from '../house-plan.js';
 import {
   baseIntensityForRound,
   getWallStyleById,
@@ -24,7 +24,8 @@ import {
   type ScarType,
 } from './schema.js';
 import type { HiveStore } from './store.js';
-import type { SlmRunner } from './slm-runner.js';
+import { deterministicEmbed, type SlmRunner } from './slm-runner.js';
+import { computeNextMasteryGraph } from './telemetry.js';
 
 interface ArchetypeTemplate {
   key: string;
@@ -193,6 +194,7 @@ export interface NemesisRunOptions {
   votedStyleId?: string | undefined;
   overrideStyleTier?: boolean | undefined;
   deterministicOnly?: boolean | undefined;
+  applyMasteryUpdate?: boolean | undefined;
   signal?: AbortSignal | undefined;
   isDisposed?: (() => boolean) | undefined;
 }
@@ -206,6 +208,7 @@ export class NemesisDirector {
   private pendingAbort: AbortController | null = null;
   private scarCounter = 0;
   private pipelineSeq = 0;
+  private lastMemorySessionId: string | null = null;
 
   constructor(
     private readonly store: HiveStore,
@@ -250,6 +253,7 @@ export class NemesisDirector {
     this.activePatch = null;
     this.scars = [];
     this.scarCounter = 0;
+    this.lastMemorySessionId = null;
   }
 
   private resolvePackUrl(slug: string, baseOriginUrl?: string): string {
@@ -387,13 +391,16 @@ export class NemesisDirector {
         : await this.slm.compressTelemetry(summary, roomContext, signal);
       if (isStale()) return null;
 
-      const masteryGraph = this.store.getMasteryGraph(this.profileKey);
-      const queryEmbedding = deterministicOnly
-        ? await this.slm.embedText(dossier, AbortSignal.abort())
-        : await this.slm.embedText(dossier, signal);
+      const baseGraph = this.store.getMasteryGraph(this.profileKey);
+      const masteryNow = Date.now();
+      const masteryGraph = options.applyMasteryUpdate
+        ? computeNextMasteryGraph(baseGraph, summary, masteryNow)
+        : baseGraph;
+      const { embedding: queryEmbedding, model: embedModel } = deterministicOnly
+        ? { embedding: deterministicEmbed(dossier), model: 'trigram-64' }
+        : await this.slm.embedTextWithModel(dossier, signal);
       if (isStale()) return null;
 
-      const embedModel = !deterministicOnly && this.slm.getStack().embedModel ? this.slm.getStack().embedModel! : 'trigram-64';
       const memories = this.store.retrieveSimilarMemories(this.profileKey, queryEmbedding, 3, embedModel);
 
       const triggeredRules = evaluateBehavioralRules(summary);
@@ -403,8 +410,7 @@ export class NemesisDirector {
       const breatheMult = Math.max(1.0, ...triggeredRules.map((r) => r.vertex_breathe_multiplier));
       const intensityDelta = triggeredRules.reduce((a, r) => a + r.haunt_intensity_delta, 0);
       const sealFalseDoorway = triggeredRules.some((r) => r.seal_false_doorway) || targetRound >= 6;
-      const interRoomPortals = plan.portals.filter((p) => p.fromRoomId !== p.toRoomId);
-      const sealedPortalId = sealFalseDoorway && interRoomPortals.length >= 2 ? interRoomPortals[1]!.portalId : null;
+      const sealedPortalId = sealFalseDoorway ? (findRedundantInterRoomPortal(plan)?.portalId ?? null) : null;
 
       const rankedNodes = MASTERY_NODES.map((id) => masteryGraph[id]).sort((a, b) => b.score - a.score);
       const topNode = rankedNodes[0]!;
@@ -583,6 +589,12 @@ export class NemesisDirector {
       this.scars = nextScars;
       this.scarCounter = nextScarCounter;
       this.activePatch = audited;
+      if (options.applyMasteryUpdate) {
+        for (const id of MASTERY_NODES) {
+          const row = masteryGraph[id];
+          this.store.upsertMasteryNode(this.profileKey, id, row.score, row.samples, row.imprint, masteryNow);
+        }
+      }
       this.store.saveHouseSession(plan);
       this.store.appendTelemetryEvent(plan.sessionId, summary.round_number, null, 'round_summary', summary);
       this.store.recordRoundMutation(
@@ -605,6 +617,7 @@ export class NemesisDirector {
         Date.now(),
         embedModel,
       );
+      this.lastMemorySessionId = plan.sessionId;
       return audited;
     } finally {
       if (this.pendingAbort === localAbort) this.pendingAbort = null;
@@ -613,7 +626,10 @@ export class NemesisDirector {
 
   recordRoundSurvival(survived: boolean): boolean {
     if (!survived) {
-      this.store.updateLatestMemoryOutcome(this.profileKey, 'failed');
+      if (this.lastMemorySessionId) {
+        this.store.updateLatestMemoryOutcome(this.profileKey, 'failed', this.lastMemorySessionId);
+      }
+      this.lastMemorySessionId = null;
       this.store.resetRunPreserveImprint(this.profileKey);
       this.runRound = 1;
       this.activePatch = null;
@@ -621,7 +637,10 @@ export class NemesisDirector {
       this.scarCounter = 0;
       return false;
     }
-    this.store.updateLatestMemoryOutcome(this.profileKey, 'survived');
+    if (this.lastMemorySessionId) {
+      this.store.updateLatestMemoryOutcome(this.profileKey, 'survived', this.lastMemorySessionId);
+      this.lastMemorySessionId = null;
+    }
     const patch = this.activePatch;
     if (patch && patch.fairness_contract && patch.grimoire_hint) {
       this.store.unlockGrimoireEntry(this.profileKey, {

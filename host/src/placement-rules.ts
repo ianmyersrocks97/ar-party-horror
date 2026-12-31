@@ -6,6 +6,7 @@
 import { z } from 'zod';
 import { dist, inPolygon, type XZ } from './play-space.js';
 import {
+  findRedundantInterRoomPortal,
   polygonCentroid,
   type HouseFloorPlan,
   type HouseRoom,
@@ -225,8 +226,7 @@ export function solveHousePlacements(
   // Never seal the sole inter-room passage: prefer a secondary inter-room portal when >= 2 portals exist,
   // otherwise pick a verified clear bare wall segment away from openings and wall ends.
   if (options.sealFalseDoorway) {
-    const interRoomPortals = plan.portals.filter((p) => p.fromRoomId !== p.toRoomId);
-    const secondary = interRoomPortals.length >= 2 ? interRoomPortals[1] : undefined;
+    const secondary = findRedundantInterRoomPortal(plan);
     if (secondary) {
       const targetRoom = plan.rooms.find((r) => r.id === secondary.toRoomId) ?? plan.rooms[0]!;
       const fd: HousePlacement = {

@@ -120,7 +120,20 @@ test('compileAndAuditPatch enforces Fairness Contract, Camazotz silence, and Kid
   }, { hauntType: 'minotaur', kidMode: true });
   assert.ok(kidAmbiance.patch.house_ambiance_patches[0].intensity <= 0.35);
   assert.doesNotMatch(kidAmbiance.patch.mutation_summary, /headless|severed/i);
-  assert.doesNotMatch(kidAmbiance.patch.grimoire_hint, /headless|severed/i);
+  assert.equal(kidAmbiance.patch.grimoire_hint, '');
+
+  const kidBlade = compileAndAuditPatch({
+    ...basePatch,
+    mutation_summary: 'Blade falls near neck',
+    grimoire_hint: 'Its blade falls. Keep your beam on the rolling eyes.',
+    monster_patches: [{
+      ...basePatch.monster_patches[0],
+      behavior_flags_enable: ['persist_headless', 'throw_severed_head'],
+    }],
+  }, { hauntType: 'minotaur', kidMode: true });
+  assert.equal(kidBlade.patch.monster_patches.length, 0);
+  assert.equal(kidBlade.patch.grimoire_hint, '');
+  assert.doesNotMatch(kidBlade.patch.mutation_summary, /blade|neck/i);
 
   const camazotzRes = compileAndAuditPatch({
     ...basePatch,
@@ -130,12 +143,12 @@ test('compileAndAuditPatch enforces Fairness Contract, Camazotz silence, and Kid
       animation_overrides: { anim_var_posture_hunch: 0.8 },
       stat_modifiers: { aggression_curve: 1.1, recovery_window_sec: 1.8 },
     }],
-    fairness_contract: { discoverable_tell: 'soft whisper behind you', counter_play: 'listen for knocks' },
+    fairness_contract: { discoverable_tell: 'amb_104_wood_groan', counter_play: 'listen for knocks' },
     grimoire_hint: 'Do not follow the whisper.',
   }, { hauntType: 'camazotz', kidMode: false });
   assert.equal(camazotzRes.patch.wall_mutation.amb_id, 'amb_silence');
   assert.ok(!camazotzRes.patch.monster_patches[0].behavior_flags_enable.includes('false_footstep_echo'));
-  assert.doesNotMatch(camazotzRes.patch.fairness_contract.discoverable_tell, /whisper/i);
+  assert.doesNotMatch(camazotzRes.patch.fairness_contract.discoverable_tell, /amb_|groan|whisper/i);
   assert.doesNotMatch(camazotzRes.patch.grimoire_hint, /whisper/i);
 
   const fairRes = compileAndAuditPatch({
@@ -171,11 +184,15 @@ test('SQLite store persists sessions, mutations, cosine memories, and imprint ac
   assert.ok(cosineSimilarity(e1, e2) > cosineSimilarity(e1, e3));
   store.addHouseMemory(plan.sessionId, 'prof-1', 1, 'wet_room camping corner', e1, ['mold'], 'pending');
   store.addHouseMemory(plan.sessionId, 'prof-1', 2, 'banjo recipe', e3, ['dry'], 'pending');
-  store.addHouseMemory(plan.sessionId, 'prof-1', 3, 'wrong dim vec', [1, 0, 0], ['bad'], 'pending', Date.now(), 'other-embed');
+  store.addHouseMemory('other-embed-session', 'prof-1', 3, 'wrong dim vec', [1, 0, 0], ['bad'], 'pending', Date.now(), 'other-embed');
   const found = store.retrieveSimilarMemories('prof-1', e2, 3);
   assert.equal(found.length, 2);
   assert.equal(found[0].dossier_text, 'wet_room camping corner');
-  store.updateLatestMemoryOutcome('prof-1', 'survived');
+  store.updateLatestMemoryOutcome('prof-1', 'survived', plan.sessionId);
+  // A defeat in a different session must NOT overwrite the survived historical record.
+  store.updateLatestMemoryOutcome('prof-1', 'failed', 'other-session-id');
+  const afterDefeat = store.retrieveSimilarMemories('prof-1', e2, 3);
+  assert.equal(afterDefeat.filter((m) => m.outcome === 'survived').length, 1);
 
   store.upsertMasteryNode('prof-1', 'tactic_decapitation_finish', 0.88, 5, 0.25);
   store.unlockGrimoireEntry('prof-1', {
@@ -372,13 +389,19 @@ test('end-to-end unified LAN server emits hiveMutationPatch and exposes house & 
   assert.equal(svgRes.status, 200);
   assert.match(await svgRes.text(), /^<svg /);
 
-  // Ordinary vote cannot unlock tier 6 in Round 1 without overrideTier
+  // Ordinary vote cannot unlock tier 6 in Round 1 without strict boolean overrideTier === true.
   const lockedVoteRes = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
     method: 'POST',
     headers,
     body: JSON.stringify({ styleId: 'FP_30_FALSE_DOORWAYS' }),
   });
   assert.equal(lockedVoteRes.status, 400);
+  const strFalseVoteRes = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ styleId: 'FP_30_FALSE_DOORWAYS', overrideTier: 'false' }),
+  });
+  assert.equal(strFalseVoteRes.status, 400);
 
   const voteRes = await fetch(`${base}/api/rooms/minotaur-room-a/house/vote-style`, {
     method: 'POST',
@@ -448,8 +471,63 @@ test('end-to-end unified LAN server emits hiveMutationPatch and exposes house & 
   const blockedPrep = await fetch(`${base}/api/hive/endless/advance`, { method: 'POST', headers, body: '{}' });
   assert.equal(blockedPrep.status, 409);
 
+  // Round-1 final bypass pattern (1, 2, 1) must reject the second round-1 final batch.
+  const finalBatchRes = (rn, turns) => JSON.stringify(['hiveTelemetry', { round_number: rn, rapid_camera_turn_away: turns, final: true }]);
+  phone.ws.send('42' + finalBatchRes(1, 0));
+  phone.ws.send('42' + finalBatchRes(2, 99)); // wrong round -> ignored without resetting bypass marker
+  phone.ws.send('42' + finalBatchRes(1, 99)); // duplicate final for round 1 -> rejected
+
   const grimRes = await fetch(`${base}/api/hive/grimoire`, { headers });
   assert.equal(grimRes.status, 200);
   const grim = await grimRes.json();
   assert.ok(Array.isArray(grim.entries));
+});
+
+test('multi-phone slice dedup and embedding provenance fallback stay honest', async () => {
+  const { HiveTelemetryCollector } = await import('../dist/hive-mind/telemetry.js');
+  const col = new HiveTelemetryCollector();
+  const plan = samplePlan();
+  col.ingestBatch('p1', { round_number: 1, head_severed_count: 1 });
+  col.ingestBatch('p2', { round_number: 1, head_severed_count: 1 });
+  col.ingestBatch('p3', { round_number: 1, head_severed_count: 1 });
+  const sum = col.summarizeRoundTelemetry(1, plan);
+  assert.equal(sum.head_severed_count, 1, '3 phones reporting the same slice must not triple-count');
+
+  const slm = new SlmRunner('http://127.0.0.1:1');
+  const emb = await slm.embedTextWithModel('test offline provenance');
+  assert.equal(emb.model, 'trigram-64');
+  assert.equal(emb.embedding.length, 64);
+});
+
+test('Round-1 SQLite house_memory tables migrate cleanly on open', async () => {
+  const Database = (await import('better-sqlite3')).default;
+  const { mkdtempSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { join } = await import('node:path');
+  const dir = mkdtempSync(join(tmpdir(), 'hive-mig-'));
+  const dbPath = join(dir, 'legacy.sqlite');
+  try {
+    const legacy = new Database(dbPath);
+    legacy.exec(`
+      CREATE TABLE house_memory (
+        id INTEGER PRIMARY KEY AUTOINCREMENT,
+        session_id TEXT NOT NULL,
+        profile_key TEXT NOT NULL,
+        round_number INTEGER NOT NULL,
+        dossier_text TEXT NOT NULL,
+        embedding_json TEXT NOT NULL,
+        tags_json TEXT NOT NULL,
+        outcome TEXT NOT NULL,
+        created_at INTEGER NOT NULL
+      );
+    `);
+    legacy.close();
+    const upgraded = new HiveStore(dbPath);
+    upgraded.addHouseMemory('s-old', 'p-old', 1, 'old dossier', deterministicEmbed('old dossier'), ['mold'], 'pending');
+    const found = upgraded.retrieveSimilarMemories('p-old', deterministicEmbed('old dossier'), 3);
+    assert.equal(found.length, 1);
+    upgraded.close();
+  } finally {
+    rmSync(dir, { recursive: true, force: true });
+  }
 });

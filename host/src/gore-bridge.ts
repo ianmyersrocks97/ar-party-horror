@@ -13,7 +13,12 @@ const packet=z.object({window:z.string().max(64),trigger:goreTrigger}).strict();
 
 // Separate namespace, no game seat, commands, snapshots or private player data.
 // The transport envelope is a round fence. The six-field event remains portable.
-export function createGoreBridge(io:Server, scope:()=>string|null, phones:()=>Socket[]) {
+export function createGoreBridge(
+  io:Server,
+  scope:()=>string|null,
+  phones:()=>Socket[],
+  onDesktopGore?:(type:string)=>void,
+) {
   const desktop=io.of('/gore');
   const code=process.env.HAUNT_GORE_PAIR || randomBytes(12).toString('hex');
   if (!process.env.HAUNT_GORE_PAIR) console.log('[HAUNT] Troll OS pairing code (local only) '+code);
@@ -48,7 +53,10 @@ export function createGoreBridge(io:Server, scope:()=>string|null, phones:()=>So
     s.emit('gore_window',sync());
     s.on('gore_trigger',raw=>{
       const msg=read(s,raw,'troll_os');
-      if(msg) for(const phone of phones()) phone.volatile.emit('gore_trigger',msg);
+      if(msg) {
+        onDesktopGore?.(msg.trigger.type);
+        for(const phone of phones()) phone.volatile.emit('gore_trigger',msg);
+      }
     });
   });
   return {sync,phone(socket:Socket,raw:unknown){

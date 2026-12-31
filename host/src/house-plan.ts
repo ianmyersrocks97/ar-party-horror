@@ -31,14 +31,14 @@ export const WALL_OPENING_KINDS = [
 ] as const;
 export type WallOpeningKind = (typeof WALL_OPENING_KINDS)[number];
 
-const finiteMeter = z.number().finite().min(-60).max(60);
+const finiteMeter = z.number().finite().min(-25).max(25);
 const xzSchema = z.tuple([finiteMeter, finiteMeter]);
 const vec3Schema = z.tuple([finiteMeter, finiteMeter, finiteMeter]);
 
 export const WallOpeningSchema = z
   .object({
     kind: z.enum(WALL_OPENING_KINDS),
-    offsetAlong: z.number().finite().min(0).max(60),
+    offsetAlong: z.number().finite().min(0).max(75),
     width: z.number().finite().positive().max(12),
     bottomY: z.number().finite().min(-5).max(10),
     topY: z.number().finite().min(-5).max(12),
@@ -386,6 +386,43 @@ function defaultRoomName(id: number, tag: RoomTag): string {
   return `${labels[tag]} ${id + 1}`;
 }
 
+/**
+ * Returns an unsealed inter-room portal that can be sealed as a false doorway without disconnecting
+ * either endpoint room from the remaining portal graph (never returns a graph bridge/sole passage).
+ */
+export function findRedundantInterRoomPortal(plan: HouseFloorPlan): HousePortal | null {
+  const unsealed = plan.portals.filter((p) => p.fromRoomId !== p.toRoomId && !p.sealedFalseDoorway);
+  if (unsealed.length < 2) return null;
+  for (const cand of unsealed) {
+    const adj = new Map<number, number[]>();
+    for (const p of unsealed) {
+      if (p.portalId === cand.portalId) continue;
+      if (!adj.has(p.fromRoomId)) adj.set(p.fromRoomId, []);
+      if (!adj.has(p.toRoomId)) adj.set(p.toRoomId, []);
+      adj.get(p.fromRoomId)!.push(p.toRoomId);
+      adj.get(p.toRoomId)!.push(p.fromRoomId);
+    }
+    const seen = new Set<number>([cand.fromRoomId]);
+    const queue = [cand.fromRoomId];
+    let connected = false;
+    while (queue.length > 0) {
+      const cur = queue.shift()!;
+      if (cur === cand.toRoomId) {
+        connected = true;
+        break;
+      }
+      for (const nxt of adj.get(cur) ?? []) {
+        if (!seen.has(nxt)) {
+          seen.add(nxt);
+          queue.push(nxt);
+        }
+      }
+    }
+    if (connected) return cand;
+  }
+  return null;
+}
+
 export interface BuildHousePlanParams {
   sessionId: string;
   roomId: string;
@@ -613,8 +650,10 @@ export function buildHouseFloorPlan(params: BuildHousePlanParams): HouseFloorPla
       attachOpening(k as WallOpeningKind, [t.x, t.z], Math.max(0.15, t.w), t.y - h * 0.5, t.y + h * 0.5);
     }
   }
-  for (const [ox, oz, ow] of space?.openings ?? []) {
-    if (ow > 0.1) attachOpening('doorway', [ox, oz], ow);
+  if (!(house?.openings?.length || house?.portals?.length)) {
+    for (const [ox, oz, ow] of space?.openings ?? []) {
+      if (ow > 0.1) attachOpening('doorway', [ox, oz], ow);
+    }
   }
   for (const portal of portals) {
     attachOpening('doorway', portal.center, portal.width, 0, portal.height, portal.fromRoomId);

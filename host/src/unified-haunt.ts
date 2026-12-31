@@ -28,7 +28,7 @@ import {
   type HouseScanInput,
 } from './house-plan.js';
 import { solveHousePlacements, type HousePlacement } from './placement-rules.js';
-import { allWallStyles, getWallStyleById } from './wall-styles.js';
+import { allWallStyles, allowedTiersForRound, getWallStyleById } from './wall-styles.js';
 import { createStyleRoutes } from './style-textures.js';
 import { TelemetryBatchSchema, type RoundTelemetrySummary } from './hive-mind/schema.js';
 import { HiveStore } from './hive-mind/store.js';
@@ -1117,7 +1117,9 @@ export function registerUnifiedHaunt(
   let lastManualHiveAt = 0;
   let hiveFlushTimer: ReturnType<typeof setTimeout> | null = null;
   let hiveFlushTargetRound: number | null = null;
-  const finalFlushRoundByPlayer = new Map<string, number>();
+  let pendingIntermissionRound: number | null = null;
+  let hiveInFlightDeterministicRound: number | null = null;
+  const finalFlushUsedRounds = new Map<string, Set<number>>();
   const clearHiveFlushTimer = (): void => {
     if (hiveFlushTimer) {
       clearTimeout(hiveFlushTimer);
@@ -1189,18 +1191,13 @@ export function registerUnifiedHaunt(
     if (!hiveEnabled || hiveDisposed || hiveStorageClosed) return Promise.resolve(null);
     const seq = ++hiveIntermissionSeq;
     hiveIntermissionInFlight = true;
+    hiveInFlightDeterministicRound = opts?.deterministicOnly ? targetRound : null;
     const summary = opts?.reuseSummary ?? hiveTelemetry.summarizeRoundTelemetry(nemesisDirector.getRunRound(), housePlan);
     if (!opts?.reuseSummary) {
       lastIntermissionSummary = summary;
-      hiveTelemetry.resetRound(targetRound);
-    }
-    if (!opts?.skipMasteryUpdate) {
-      hiveTelemetry.updateMasteryGraph(hiveStore, hiveProfileKey, summary, now());
     }
     const chosenVote = votedStyleId;
     const chosenOverride = votedOverrideTier;
-    votedStyleId = undefined;
-    votedOverrideTier = false;
     return nemesisDirector
       .runIntermissionPipeline({
         roundNumber: targetRound,
@@ -1212,11 +1209,20 @@ export function registerUnifiedHaunt(
         votedStyleId: chosenVote,
         overrideStyleTier: chosenOverride,
         deterministicOnly: opts?.deterministicOnly,
+        applyMasteryUpdate: !opts?.skipMasteryUpdate,
         signal,
         isDisposed: () => hiveDisposed || hiveStorageClosed,
       })
       .then((patch) => {
         if (patch && !hiveDisposed && !hiveStorageClosed && seq === hiveIntermissionSeq) {
+          votedStyleId = undefined;
+          votedOverrideTier = false;
+          if (!opts?.reuseSummary) {
+            hiveTelemetry.resetRound(targetRound);
+          }
+          if (pendingIntermissionRound !== null && patch.wall_mutation.round_number >= pendingIntermissionRound) {
+            pendingIntermissionRound = null;
+          }
           applyHousePatch(patch);
         }
         return patch;
@@ -1230,6 +1236,7 @@ export function registerUnifiedHaunt(
       .finally(() => {
         if (seq === hiveIntermissionSeq) {
           hiveIntermissionInFlight = false;
+          hiveInFlightDeterministicRound = null;
         }
       });
   }
@@ -1237,21 +1244,14 @@ export function registerUnifiedHaunt(
   function handleSkipBreather(): void {
     director?.skip();
     if (!hiveEnabled || hiveDisposed) return;
-    if (hiveFlushTimer && hiveFlushTargetRound !== null) {
-      const target = hiveFlushTargetRound;
+    const target =
+      hiveFlushTargetRound ??
+      pendingIntermissionRound ??
+      (lastHivePhase === 'BREATHER_1' ? 2 : lastHivePhase === 'BREATHER_2' ? 3 : null);
+    if (target !== null && nemesisDirector.getRunRound() < target && hiveInFlightDeterministicRound !== target) {
       clearHiveFlushTimer();
-      void runHiveIntermission(target, undefined, undefined, { deterministicOnly: true });
-      return;
-    }
-    if (hiveIntermissionInFlight) {
       nemesisDirector.abortPending();
-      const prevPhase = lastHivePhase;
-      const target = prevPhase === 'BREATHER_1' ? 2 : prevPhase === 'BREATHER_2' ? 3 : nemesisDirector.getRunRound();
-      void runHiveIntermission(target, undefined, undefined, {
-        reuseSummary: lastIntermissionSummary ?? undefined,
-        skipMasteryUpdate: true,
-        deterministicOnly: true,
-      });
+      void runHiveIntermission(target, undefined, undefined, { deterministicOnly: true });
     }
   }
 
@@ -1339,7 +1339,9 @@ export function registerUnifiedHaunt(
     if (!hiveEnabled || hiveDisposed || hiveStorageClosed) return;
     if (prev === 'LOBBY' && phase === 'PREP') {
       clearHiveFlushTimer();
-      finalFlushRoundByPlayer.clear();
+      finalFlushUsedRounds.clear();
+      pendingIntermissionRound = null;
+      hiveInFlightDeterministicRound = null;
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
@@ -1354,6 +1356,7 @@ export function registerUnifiedHaunt(
     } else if (phase === 'BREATHER_1' && prev === 'R1') {
       nemesisDirector.recordRoundSurvival(true);
       lastRecordedSurvivalPhase = 'R1';
+      pendingIntermissionRound = 2;
       clearHiveFlushTimer();
       hiveFlushTargetRound = 2;
       hiveFlushTimer = setTimeout(() => {
@@ -1364,6 +1367,7 @@ export function registerUnifiedHaunt(
     } else if (phase === 'BREATHER_2' && prev === 'R2') {
       nemesisDirector.recordRoundSurvival(true);
       lastRecordedSurvivalPhase = 'R2';
+      pendingIntermissionRound = 3;
       clearHiveFlushTimer();
       hiveFlushTargetRound = 3;
       hiveFlushTimer = setTimeout(() => {
@@ -1371,26 +1375,44 @@ export function registerUnifiedHaunt(
         hiveFlushTargetRound = null;
         void runHiveIntermission(3);
       }, 250);
-    } else if ((phase === 'R1' || phase === 'R2' || phase === 'R3') && (hiveFlushTimer !== null || hiveIntermissionInFlight)) {
-      // Active play resumed before flush timer or slow SLM finished: commit deterministic fallback immediately.
-      const hadPendingTimer = hiveFlushTimer !== null;
-      clearHiveFlushTimer();
-      nemesisDirector.abortPending();
-      const target = phase === 'R2' ? 2 : phase === 'R3' ? 3 : 1;
-      void runHiveIntermission(target, undefined, undefined, {
-        reuseSummary: hadPendingTimer ? undefined : (lastIntermissionSummary ?? undefined),
-        skipMasteryUpdate: !hadPendingTimer,
-        deterministicOnly: true,
-      });
+    } else if (
+      prev === 'STOPPED' &&
+      (phase === 'BREATHER_1' || phase === 'BREATHER_2') &&
+      pendingIntermissionRound !== null &&
+      nemesisDirector.getRunRound() < pendingIntermissionRound &&
+      !hiveIntermissionInFlight &&
+      !hiveFlushTimer
+    ) {
+      const target = pendingIntermissionRound;
+      hiveFlushTargetRound = target;
+      hiveFlushTimer = setTimeout(() => {
+        hiveFlushTimer = null;
+        hiveFlushTargetRound = null;
+        void runHiveIntermission(target);
+      }, 250);
+    } else if (phase === 'R1' || phase === 'R2' || phase === 'R3') {
+      const target = pendingIntermissionRound ?? (phase === 'R2' ? 2 : phase === 'R3' ? 3 : 1);
+      const needsCommit =
+        hiveFlushTimer !== null ||
+        hiveIntermissionInFlight ||
+        (pendingIntermissionRound !== null && nemesisDirector.getRunRound() < pendingIntermissionRound);
+      if (needsCommit && hiveInFlightDeterministicRound !== target) {
+        clearHiveFlushTimer();
+        nemesisDirector.abortPending();
+        void runHiveIntermission(target, undefined, undefined, { deterministicOnly: true });
+      }
     } else if (phase === 'COMPLETE' && prev !== 'COMPLETE') {
       clearHiveFlushTimer();
+      pendingIntermissionRound = null;
       if (lastRecordedSurvivalPhase !== 'R3') {
         nemesisDirector.recordRoundSurvival(true);
         lastRecordedSurvivalPhase = 'R3';
       }
     } else if (phase === 'FAILED' && prev !== 'FAILED') {
       clearHiveFlushTimer();
-      finalFlushRoundByPlayer.clear();
+      finalFlushUsedRounds.clear();
+      pendingIntermissionRound = null;
+      hiveInFlightDeterministicRound = null;
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
@@ -1399,7 +1421,9 @@ export function registerUnifiedHaunt(
       nemesisDirector.recordRoundSurvival(false);
     } else if (phase === 'LOBBY' && prev !== 'LOBBY') {
       clearHiveFlushTimer();
-      finalFlushRoundByPlayer.clear();
+      finalFlushUsedRounds.clear();
+      pendingIntermissionRound = null;
+      hiveInFlightDeterministicRound = null;
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
@@ -1443,7 +1467,13 @@ export function registerUnifiedHaunt(
   const gore = process.env.HAUNT_GORE === '1' ? createGoreBridge(io,
     () => !night.kid && !haunt.isHostPaused() && ['R1','R2','R3'].includes(haunt.getPhase()) && joinedClientsCount()>0
       ? poseScope() : null,
-    () => [...sessions.values()].flatMap(s=>s.socket?.connected ? [s.socket] : [])) : undefined;
+    () => [...sessions.values()].flatMap(s=>s.socket?.connected ? [s.socket] : []),
+    (type: string) => {
+      const ph = haunt.getPhase();
+      if (hiveEnabled && (ph === 'R1' || ph === 'R2' || ph === 'R3')) {
+        hiveTelemetry.observeGore(type, now());
+      }
+    }) : undefined;
 
   const motionBricks = new MotionBricksBridge({
     enabled: options.motionBricks,
@@ -2088,6 +2118,7 @@ export function registerUnifiedHaunt(
       nemesisDirector.abortPending();
       hiveIntermissionSeq += 1;
       hiveIntermissionInFlight = false;
+      hiveInFlightDeterministicRound = null;
       advanceOverlay(t);
       io.emit('unifiedAllStop', {
         triggeredBy: by,
@@ -2136,26 +2167,58 @@ export function registerUnifiedHaunt(
   });
 
   function installRoomPackage(pkg: RoomPackageV2, res: Response, update: 'landmarks' | { walked?: WalkedSpace; scanLead?: string } = {}): void {
+    let nextHouse: { sessionId: string; plan: HouseFloorPlan; placements: HousePlacement[] } | null = null;
+    if (update !== 'landmarks' && housePlan.frameId !== pkg.frameId && !hiveDisposed && !hiveStorageClosed) {
+      const clamp25 = (v: number) => Math.max(-25, Math.min(25, v));
+      let x0 = clamp25(pkg.bounds.min[0]);
+      let x1 = clamp25(pkg.bounds.max[0]);
+      let z0 = clamp25(pkg.bounds.min[2]);
+      let z1 = clamp25(pkg.bounds.max[2]);
+      if (x1 - x0 < 1.6) {
+        const mx = (x0 + x1) * 0.5;
+        x0 = clamp25(mx - 0.8);
+        x1 = clamp25(mx + 0.8);
+      }
+      if (z1 - z0 < 1.6) {
+        const mz = (z0 + z1) * 0.5;
+        z0 = clamp25(mz - 0.8);
+        z1 = clamp25(mz + 0.8);
+      }
+      if (x0 >= x1) { x0 = -2; x1 = 2; }
+      if (z0 >= z1) { z0 = -2; z1 = 2; }
+      const nextSessionId = `house-${pkg.roomId}-${pkg.frameId.slice(0, 12)}`;
+      try {
+        const nextPlan = buildHouseFloorPlan({
+          sessionId: nextSessionId,
+          roomId: pkg.roomId,
+          frameId: pkg.frameId,
+          min: [x0, z0],
+          max: [x1, z1],
+        });
+        const nextPlacements = solveHousePlacements(nextPlan, {
+          seed: Number.isInteger(options.seed) ? (options.seed as number) : 42,
+          styleTags: getWallStyleById('FP_01_CLEAN_DRYWALL')?.tags ?? [],
+        });
+        nextHouse = { sessionId: nextSessionId, plan: nextPlan, placements: nextPlacements };
+      } catch (err: any) {
+        res.status(400).json({ error: err?.message ?? 'Invalid house geometry for room package' });
+        return;
+      }
+    }
+
     if (update !== 'landmarks') tv?.reset(update.scanLead);
     activePackage = pkg;
     space = update === 'landmarks' ? null : update.walked ?? null;
-    if (update !== 'landmarks' && housePlan.frameId !== pkg.frameId && !hiveDisposed && !hiveStorageClosed) {
+    if (nextHouse) {
       clearHiveFlushTimer();
-      finalFlushRoundByPlayer.clear();
-      houseSessionId = `house-${pkg.roomId}-${pkg.frameId.slice(0, 12)}`;
-      housePlan = buildHouseFloorPlan({
-        sessionId: houseSessionId,
-        roomId: pkg.roomId,
-        frameId: pkg.frameId,
-        min: [pkg.bounds.min[0], pkg.bounds.min[2]],
-        max: [pkg.bounds.max[0], pkg.bounds.max[2]],
-      });
+      finalFlushUsedRounds.clear();
+      pendingIntermissionRound = null;
+      hiveInFlightDeterministicRound = null;
+      houseSessionId = nextHouse.sessionId;
+      housePlan = nextHouse.plan;
+      housePlacements = nextHouse.placements;
       nemesisDirector.resetForNewHouse();
       hiveTelemetry.resetRound(1);
-      housePlacements = solveHousePlacements(housePlan, {
-        seed: Number.isInteger(options.seed) ? (options.seed as number) : 42,
-        styleTags: getWallStyleById(nemesisDirector.getActiveStyleId())?.tags ?? [],
-      });
       hiveStore.saveHouseSession(housePlan);
     }
     // Kit engines use logical hops. The host resolves their coordinates from activePackage.
@@ -2271,7 +2334,9 @@ export function registerUnifiedHaunt(
       roomPackageV2FromScan(defaultLayout, scan.data as any, frameId, activePackage.mapRevision + 1, roomy, allowAllZ);
     const rebuildHouse = (nextPlan: HouseFloorPlan) => {
       clearHiveFlushTimer();
-      finalFlushRoundByPlayer.clear();
+      finalFlushUsedRounds.clear();
+      pendingIntermissionRound = null;
+      hiveInFlightDeterministicRound = null;
       houseSessionId = nextPlan.sessionId;
       housePlan = nextPlan;
       nemesisDirector.resetForNewHouse();
@@ -2361,11 +2426,13 @@ export function registerUnifiedHaunt(
       res.status(400).json({ error: 'Unknown styleId', available: allWallStyles().map((s) => s.style_id) });
       return;
     }
-    const wantOverride = Boolean(req.body?.overrideTier) && authorized;
+    const wantOverride = req.body?.overrideTier === true && authorized;
     const nextRound = nemesisDirector.getRunRound() + (haunt.getPhase() === 'LOBBY' ? 0 : 1);
-    const maxAllowedTier = Boolean(night.kid) ? 2 : nextRound <= 1 ? 1 : Math.min(6, nextRound);
-    if (!wantOverride && style.tier > maxAllowedTier) {
-      res.status(400).json({ error: `Style tier ${style.tier} is locked until Round ${style.tier}` });
+    const [rawMin, rawMax] = allowedTiersForRound(nextRound);
+    const minAllowed = Boolean(night.kid) ? 1 : rawMin;
+    const maxAllowed = Boolean(night.kid) ? Math.min(2, rawMax) : rawMax;
+    if (!wantOverride && (style.tier < minAllowed || style.tier > maxAllowed)) {
+      res.status(400).json({ error: `Style tier ${style.tier} is outside allowed tier range [${minAllowed}, ${maxAllowed}] for Round ${nextRound}` });
       return;
     }
     votedStyleId = style.style_id;
@@ -2415,7 +2482,7 @@ export function registerUnifiedHaunt(
       res.status(409).json({ error: `Cannot mutate house during phase ${phase}` });
       return false;
     }
-    if (hiveIntermissionInFlight) {
+    if (hiveIntermissionInFlight || hiveFlushTimer !== null) {
       res.status(409).json({ error: 'A HIVE intermission mutation is already in flight' });
       return false;
     }
@@ -2437,7 +2504,7 @@ export function registerUnifiedHaunt(
         return;
       }
       votedStyleId = s.style_id;
-      votedOverrideTier = Boolean(req.body?.overrideTier);
+      votedOverrideTier = req.body?.overrideTier === true;
     }
     const rawRound = Number(req.body?.roundNumber);
     const targetRound = Number.isInteger(rawRound) && rawRound >= 1 && rawRound <= 99 ? rawRound : Math.min(99, nemesisDirector.getRunRound() + 1);
@@ -3656,6 +3723,7 @@ export function registerUnifiedHaunt(
           nemesisDirector.abortPending();
           hiveIntermissionSeq += 1;
           hiveIntermissionInFlight = false;
+          hiveInFlightDeterministicRound = null;
           advanceOverlay(t);
           const event = {
             triggeredBy: st.playerId,
@@ -3721,12 +3789,21 @@ export function registerUnifiedHaunt(
       if (!session || session.socket !== socket) return;
       const parsed = TelemetryBatchSchema.safeParse(raw);
       if (!parsed.success) return;
+      const activeRound = hiveTelemetry.getActiveRound();
+      if (parsed.data.round_number !== undefined && parsed.data.round_number !== activeRound) return;
       const t = now();
-      const roundNum = parsed.data.round_number ?? hiveTelemetry.getActiveRound();
-      const allowFinalBypass = parsed.data.final === true && finalFlushRoundByPlayer.get(entry.playerId) !== roundNum;
+      const roundNum = parsed.data.round_number ?? activeRound;
+      let usedSet = finalFlushUsedRounds.get(entry.playerId);
+      const allowFinalBypass = parsed.data.final === true && !(usedSet?.has(roundNum));
       if (!allowFinalBypass && session.hiveTelemetryAt !== undefined && t - session.hiveTelemetryAt < 1000) return;
       session.hiveTelemetryAt = t;
-      if (allowFinalBypass) finalFlushRoundByPlayer.set(entry.playerId, roundNum);
+      if (allowFinalBypass) {
+        if (!usedSet) {
+          usedSet = new Set<number>();
+          finalFlushUsedRounds.set(entry.playerId, usedSet);
+        }
+        usedSet.add(roundNum);
+      }
       hiveTelemetry.ingestBatch(entry.playerId, parsed.data, t);
     });
 

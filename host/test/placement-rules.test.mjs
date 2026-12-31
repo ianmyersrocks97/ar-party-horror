@@ -65,6 +65,32 @@ test('sealFalseDoorway does not block the sole portal and passes validation on c
   assert.equal(validatePlacement(plan, fd, placements).ok, true);
 });
 
+test('sealFalseDoorway never seals a graph bridge in a linear A-B-C house', () => {
+  const linear = buildHouseFloorPlan({
+    sessionId: 'sess-linear',
+    roomId: 'room-a',
+    frameId: 'frame-lin',
+    min: [-3, -2],
+    max: [9, 2],
+    house: {
+      ceilingHeightMeters: 2.6,
+      rooms: [
+        { id: 0, name: 'A', tag: 'living_room', polygon: [[-3, -2], [1, -2], [1, 2], [-3, 2]], floorY: 0, ceilingY: 2.6 },
+        { id: 1, name: 'B', tag: 'hallway', polygon: [[1, -2], [5, -2], [5, 2], [1, 2]], floorY: 0, ceilingY: 2.6 },
+        { id: 2, name: 'C', tag: 'wet_room', polygon: [[5, -2], [9, -2], [9, 2], [5, 2]], floorY: 0, ceilingY: 2.6 },
+      ],
+      portals: [
+        { portalId: 'p-ab', fromRoomId: 0, toRoomId: 1, center: [1, 0], normal: [1, 0], width: 0.9, height: 2.1 },
+        { portalId: 'p-bc', fromRoomId: 1, toRoomId: 2, center: [5, 0], normal: [1, 0], width: 0.9, height: 2.1 },
+      ],
+    },
+  });
+  const placements = solveHousePlacements(linear, { seed: 3, sealFalseDoorway: true });
+  const fd = placements.find((p) => p.propRole === 'false_doorway');
+  assert.ok(fd);
+  assert.equal(fd.portalId, null, 'bridge portal B-C must never be sealed');
+});
+
 test('validatePlacement rejects wall-mounted prop violating wall-end clearance', () => {
   const plan = makePlan();
   const wall = plan.walls[0];

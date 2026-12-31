@@ -239,9 +239,9 @@ export class SlmRunner {
     }
   }
 
-  async embedText(text: string, signal?: AbortSignal): Promise<number[]> {
+  async embedTextWithModel(text: string, signal?: AbortSignal): Promise<{ embedding: number[]; model: string }> {
     if (!this.stack.ollamaOnline || !this.stack.embedModel || signal?.aborted) {
-      return deterministicEmbed(text);
+      return { embedding: deterministicEmbed(text), model: 'trigram-64' };
     }
     const deadline = signal ? AbortSignal.any([signal, AbortSignal.timeout(2500)]) : AbortSignal.timeout(2500);
     try {
@@ -251,15 +251,19 @@ export class SlmRunner {
         headers: { 'content-type': 'application/json' },
         body: JSON.stringify({ model: this.stack.embedModel, prompt: text }),
       });
-      if (!res.ok) return deterministicEmbed(text);
+      if (!res.ok) return { embedding: deterministicEmbed(text), model: 'trigram-64' };
       const body = (await res.json()) as { embedding?: number[] };
       if (Array.isArray(body.embedding) && body.embedding.length >= 16) {
-        return body.embedding;
+        return { embedding: body.embedding, model: this.stack.embedModel };
       }
-      return deterministicEmbed(text);
+      return { embedding: deterministicEmbed(text), model: 'trigram-64' };
     } catch {
-      return deterministicEmbed(text);
+      return { embedding: deterministicEmbed(text), model: 'trigram-64' };
     }
+  }
+
+  async embedText(text: string, signal?: AbortSignal): Promise<number[]> {
+    return (await this.embedTextWithModel(text, signal)).embedding;
   }
 
   async generateNemesisMutation(

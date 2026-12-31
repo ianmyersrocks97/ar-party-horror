@@ -376,8 +376,7 @@ export function distribute(room: RoomGeometryProvider, { seed = 1, compact = fal
   items = items.filter((s, n) => n < budget.items || enemies.every((e) => dist(e.at, s.at) >= cfg.enemyDiameterMeters));
 
   // Half of a monster at the edge is outside the floor; a cupboard is 0.48 wide and 0.3 deep, one in a wall takes nothing.
-  const disc = Math.PI * (cfg.enemyDiameterMeters / 2) ** 2;
-  const taken = () => (enemies.reduce((sum, e) => sum + (e.on === 'edge' ? disc / 2 : disc), 0) + items.filter((s) => s.on === 'floor').length * cfg.itemDiameterMeters * 0.3) / area.areaSqM;
+  const taken = () => computeOccupancy(enemies, items, area.areaSqM, cfg);
   while (taken() > cfg.maxOccupancyRatio && (items.length > cfg.minItems || enemies.length > 1)) (items.length > cfg.minItems ? items : enemies).pop();
   return { area, budget: { enemies: enemies.length, items: Math.min(items.length, budget.items) }, enemies, items, separation, occupancy: round(taken()) };
 }
@@ -503,6 +502,18 @@ export function scannedHouse(path: XZ[], seen: ScannedSpace, plan: HouseLikeForS
   };
 }
 
+function computeOccupancy(
+  enemies: readonly Spot[],
+  items: readonly Spot[],
+  areaSqM: number,
+  cfg: SpatialConfig,
+): number {
+  const disc = Math.PI * (cfg.enemyDiameterMeters / 2) ** 2;
+  const enemyArea = enemies.reduce((sum, e) => sum + (e.on === 'edge' ? disc / 2 : disc), 0);
+  const itemArea = items.filter((s) => s.on === 'floor').length * cfg.itemDiameterMeters * 0.3;
+  return (enemyArea + itemArea) / Math.max(0.01, areaSqM);
+}
+
 /**
  * Distributes enemies and items across a whole multi-room house, ensuring each navigable
  * room with area >= 2.5 m^2 receives balanced spot coverage when floor geometry allows.
@@ -523,20 +534,19 @@ export function distributeAcrossHouse(
   const f = space.area.floor;
   const player = provider.player().at;
   const clear = provider.keepClear();
-  const enemyArea = Math.PI * (cfg.enemyDiameterMeters / 2) ** 2;
-  const itemArea = Math.PI * (cfg.itemDiameterMeters / 2) ** 2;
   const minEnemySep = Math.max(cfg.enemyDiameterMeters * 1.4, space.separation.enemy);
   const rand = dice((options.seed ?? 1) ^ 0x51f1);
   const itemClear = (p: XZ) =>
     space.items.slice(0, space.budget.items).every((s) =>
       dist(s.at, p) >= (s.on === 'wall' ? cfg.enemyDiameterMeters : Math.max(cfg.enemyDiameterMeters, cfg.minSeparationEnemyItem)),
     );
-  const occupancyWith = (enemyCount: number) =>
-    (enemyCount * enemyArea + Math.min(space.items.length, space.budget.items) * itemArea) / Math.max(0.01, space.area.areaSqM);
+  const occupancyWith = (nextEnemies: readonly Spot[]) =>
+    computeOccupancy(nextEnemies, space.items, space.area.areaSqM, cfg);
 
   for (const room of plan.rooms) {
     if (room.areaSqM < 2.5) continue;
-    if (occupancyWith(space.enemies.length + 1) > cfg.maxOccupancyRatio) break;
+    const probeEnemy: Spot = { at: [0, 0], inward: [0, 0], on: 'floor', height: 0 };
+    if (occupancyWith([...space.enemies, probeEnemy]) > cfg.maxOccupancyRatio) break;
     const hasEnemy = space.enemies.some((e) => inPolygon(e.at, room.polygon));
     if (hasEnemy) continue;
     const candidates: XZ[] = [];
@@ -559,10 +569,13 @@ export function distributeAcrossHouse(
     }
     if (candidates.length > 0) {
       const pick = candidates[Math.floor(rand() * candidates.length)]!;
-      space.enemies.push({ at: pick, inward: slope(f, pick), on: 'floor', height: 0 });
+      const candidateEnemy: Spot = { at: pick, inward: slope(f, pick), on: 'floor', height: 0 };
+      if (occupancyWith([...space.enemies, candidateEnemy]) <= cfg.maxOccupancyRatio) {
+        space.enemies.push(candidateEnemy);
+      }
     }
   }
   space.budget.enemies = Math.min(space.enemies.length, Math.max(cfg.maxEnemies, plan.rooms.length * 2));
-  space.occupancy = occupancyWith(Math.min(space.enemies.length, space.budget.enemies));
+  space.occupancy = round(occupancyWith(space.enemies.slice(0, space.budget.enemies)));
   return space;
 }
