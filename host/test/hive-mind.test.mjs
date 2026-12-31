@@ -2,11 +2,13 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import http from 'node:http';
 import { buildHouseFloorPlan } from '../dist/house-plan.js';
-import { compileAndAuditPatch, evaluateBehavioralRules, masteryBand } from '../dist/hive-mind/schema.js';
+import { compileAndAuditPatch, evaluateBehavioralRules, masteryBand, SLM_MUTATION_JSON_SCHEMA } from '../dist/hive-mind/schema.js';
 import { HiveStore, cosineSimilarity } from '../dist/hive-mind/store.js';
 import { SlmRunner, deterministicEmbed } from '../dist/hive-mind/slm-runner.js';
-import { NemesisDirector } from '../dist/hive-mind/nemesis-director.js';
+import { ARCHETYPES, NemesisDirector } from '../dist/hive-mind/nemesis-director.js';
 import { openRoom } from './support/wave13-room.mjs';
+import { walk } from './support/wave14-room.mjs';
+import { AWAY, startRun, until } from './support/wave15d-room.mjs';
 
 function samplePlan() {
   return buildHouseFloorPlan({
@@ -876,4 +878,239 @@ test('Kid Mode Tier 2 vote during R1 is cleared on defeat and does not survive i
   house = await (await fetch(`${base}/api/rooms/minotaur-room-a/house`, { headers })).json();
   assert.equal(status.votedStyleId, null);
   assert.equal(house.votedStyleId, null);
+});
+
+test('consecutive haunts increment scar epoch so round 2 and 3 caps do not stall', async () => {
+  const store = new HiveStore(':memory:');
+  const slm = new SlmRunner('http://127.0.0.1:1');
+  const director = new NemesisDirector(store, slm, 'epoch-prof');
+  const plan = samplePlan();
+  const baseSummary = (round) => ({
+    round_number: round,
+    room_count: 2,
+    player_stationary_seconds: 60,
+    distance_to_wall: 0.7,
+    flashlight_on_ratio: 0.9,
+    flashlight_toggle_rate: 0.5,
+    darkness_stealth_duration: 0,
+    doorway_crossings: 1,
+    monster_path_reset_count: 0,
+    mic_peak_events: 2,
+    quiet_movement_ratio: 0.5,
+    longest_room_tag: 'living_room',
+    monster_in_fov_duration: 5,
+    rapid_camera_turn_away: 1,
+    head_severed_count: 0,
+    time_to_kill_headshot: 0,
+    camping_wall_index: 0,
+    camping_wall_along: 1.0,
+  });
+
+  try {
+    director.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    const h1r2 = await director.runIntermissionPipeline({
+      roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
+    });
+    const h1r3 = await director.runIntermissionPipeline({
+      roundNumber: 3, plan, summary: baseSummary(2), hauntType: 'minotaur', deterministicOnly: true,
+    });
+    assert.ok(h1r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e1_r2_')));
+    assert.ok(h1r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e1_r3_')));
+    const h1Count = h1r3.wall_mutation.permanent_scars.length;
+
+    // Start haunt #2 without resetForNewHouse (matches real PREP flow after COMPLETE).
+    director.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    const h2r2 = await director.runIntermissionPipeline({
+      roundNumber: 2, plan, summary: baseSummary(1), hauntType: 'minotaur', deterministicOnly: true,
+    });
+    const h2r3 = await director.runIntermissionPipeline({
+      roundNumber: 3, plan, summary: baseSummary(2), hauntType: 'minotaur', deterministicOnly: true,
+    });
+    assert.ok(h2r2.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e2_r2_')));
+    assert.ok(h2r3.wall_mutation.permanent_scars.some((s) => s.scar_id.startsWith('scar_e2_r3_')));
+    assert.ok(h2r3.wall_mutation.permanent_scars.length > h1Count);
+  } finally {
+    store.close();
+  }
+});
+
+test('Kid Mode expands adult copy filter and strips violent permanent scars', () => {
+  const res = compileAndAuditPatch({
+    round_target: 2,
+    mutation_key: 'kid_filter_test',
+    source: 'deterministic',
+    triggered_by_mastery: null,
+    adaptation_band: 'learning',
+    mutation_summary: 'Drywall Hemorrhage creeps behind the coffin.',
+    fairness_contract: null,
+    monster_patches: [],
+    house_ambiance_patches: [],
+    grimoire_hint: 'Avoid the bleeding seam and the undertaker limb.',
+    wall_mutation: {
+      round_number: 2,
+      active_style_id: 'FP_01_CLEAN_DRYWALL',
+      style_pack_url: '/styles/fp01/',
+      haunt_intensity: 0.3,
+      amb_id: 'amb_bleeding_seam',
+      triggered_rule_id: null,
+      vertex_breathe_multiplier: 1.0,
+      wetness_bonus: 0,
+      seal_false_doorway: false,
+      sealed_portal_id: null,
+      permanent_scars: [
+        { scar_id: 's_claw', wall_index: 0, local_pos: [1, 1.2, 0], decal_type: 'claw_marks_behind_player', scale: 1 },
+        { scar_id: 's_burn', wall_index: 0, local_pos: [1.5, 1.2, 0], decal_type: 'burned_silhouette_shadow', scale: 1 },
+        { scar_id: 's_mold', wall_index: 0, local_pos: [2, 1.2, 0], decal_type: 'black_mold_bloom', scale: 1 },
+      ],
+    },
+    dossier_summary: 'd',
+    hardware_tier: 'low',
+    model_used: null,
+  }, { hauntType: 'minotaur', kidMode: true });
+
+  assert.doesNotMatch(res.patch.mutation_summary, /hemorrhag|coffin/i);
+  assert.doesNotMatch(res.patch.grimoire_hint, /bleed|undertaker|limb/i);
+  assert.equal(res.patch.wall_mutation.amb_id, 'amb_house_settle_quiet');
+  assert.deepEqual(res.patch.wall_mutation.permanent_scars.map((s) => s.scar_id), ['s_mold']);
+});
+
+test('all ARCHETYPES and SLM enum amb_ids match the 13 phone-resolved clips', () => {
+  const phoneResolved = new Set([
+    'amb_042', 'amb_019', 'amb_077', 'amb_104', 'amb_133', 'amb_152',
+    'R027', 'R038', 'R040', 'R042', 'R046', 'R106', 'R133',
+  ]);
+  for (const id of SLM_MUTATION_JSON_SCHEMA.properties.amb_id.enum) {
+    assert.ok(phoneResolved.has(id), `SLM enum amb_id ${id} missing from phone clip map`);
+  }
+  for (const [nodeId, list] of Object.entries(ARCHETYPES)) {
+    for (const arch of list) {
+      assert.ok(phoneResolved.has(arch.ambId), `Archetype ${nodeId}/${arch.key} ambId ${arch.ambId} missing from phone clip map`);
+    }
+  }
+});
+
+test('skipBreather during slow SLM aborts model run and emits deterministic R2 patch', async (t) => {
+  let releaseTags;
+  let markTagsSeen;
+  const tagsSeen = new Promise((r) => { markTagsSeen = r; });
+  const tagsGate = new Promise((r) => { releaseTags = r; });
+  const server = http.createServer((req, res) => {
+    if (req.url === '/api/tags') {
+      markTagsSeen();
+      void tagsGate.then(() => {
+        if (!res.writableEnded) {
+          res.writeHead(200, { 'content-type': 'application/json' });
+          res.end(JSON.stringify({ models: [] }));
+        }
+      });
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const { port } = server.address();
+  const prevOllama = process.env.HAUNT_HIVE_OLLAMA_URL;
+  const prevSkipGpu = process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
+  process.env.HAUNT_HIVE_OLLAMA_URL = `http://127.0.0.1:${port}`;
+  process.env.HAUNT_HIVE_SKIP_GPU_PROBE = '1';
+  t.after(async () => {
+    releaseTags();
+    if (prevOllama === undefined) delete process.env.HAUNT_HIVE_OLLAMA_URL;
+    else process.env.HAUNT_HIVE_OLLAMA_URL = prevOllama;
+    if (prevSkipGpu === undefined) delete process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
+    else process.env.HAUNT_HIVE_SKIP_GPU_PROBE = prevSkipGpu;
+    await new Promise((r) => server.close(r));
+  });
+
+  const room = await openRoom(t, 'scarecrow', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'skip-slm-token',
+  });
+  const host = await room.join('Host');
+  const phones = [host];
+  await startRun(room, phones);
+  await walk(host, 'mouth');
+
+  const mark = host.events.length;
+  await until(room, phones, () => host.last.haunt.phase === 'BREATHER_1', 'BREATHER_1', () => AWAY);
+  await tagsSeen;
+
+  await host.command('skipBreather', {}, (f) => f.haunt.phase === 'R2');
+  releaseTags();
+
+  const patchEvt = await host.wait('deterministic R2 patch', () =>
+    host.events.slice(mark).find((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2));
+  assert.equal(patchEvt.body.source, 'deterministic');
+});
+
+test('allStop during slow SLM suppresses patch emission while STOPPED and recovers on resume', async (t) => {
+  let releaseTags;
+  let markTagsSeen;
+  const tagsSeen = new Promise((r) => { markTagsSeen = r; });
+  const tagsGate = new Promise((r) => { releaseTags = r; });
+  let hits = 0;
+  const server = http.createServer((req, res) => {
+    if (req.url === '/api/tags') {
+      hits += 1;
+      if (hits === 1) {
+        markTagsSeen();
+        void tagsGate.then(() => {
+          if (!res.writableEnded) {
+            res.writeHead(200, { 'content-type': 'application/json' });
+            res.end(JSON.stringify({ models: [] }));
+          }
+        });
+        return;
+      }
+      res.writeHead(200, { 'content-type': 'application/json' });
+      res.end(JSON.stringify({ models: [] }));
+      return;
+    }
+    res.writeHead(404);
+    res.end();
+  });
+  await new Promise((r) => server.listen(0, '127.0.0.1', r));
+  const { port } = server.address();
+  const prevOllama = process.env.HAUNT_HIVE_OLLAMA_URL;
+  const prevSkipGpu = process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
+  process.env.HAUNT_HIVE_OLLAMA_URL = `http://127.0.0.1:${port}`;
+  process.env.HAUNT_HIVE_SKIP_GPU_PROBE = '1';
+  t.after(async () => {
+    releaseTags();
+    if (prevOllama === undefined) delete process.env.HAUNT_HIVE_OLLAMA_URL;
+    else process.env.HAUNT_HIVE_OLLAMA_URL = prevOllama;
+    if (prevSkipGpu === undefined) delete process.env.HAUNT_HIVE_SKIP_GPU_PROBE;
+    else process.env.HAUNT_HIVE_SKIP_GPU_PROBE = prevSkipGpu;
+    await new Promise((r) => server.close(r));
+  });
+
+  const room = await openRoom(t, 'scarecrow', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'stop-slm-token',
+  });
+  const host = await room.join('Host');
+  const phones = [host];
+  await startRun(room, phones);
+  await walk(host, 'mouth');
+
+  const mark = host.events.length;
+  await until(room, phones, () => host.last.haunt.phase === 'BREATHER_1', 'BREATHER_1', () => AWAY);
+  await tagsSeen;
+
+  await host.command('allStop', {}, (f) => f.haunt.phase === 'STOPPED');
+  releaseTags();
+  await new Promise((r) => setTimeout(r, 120));
+
+  const whileStopped = host.events.slice(mark).filter((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2);
+  assert.equal(whileStopped.length, 0, 'no R2 patch may emit while STOPPED');
+
+  await host.command('resume', {}, (f) => f.haunt.phase === 'BREATHER_1');
+  const resumedPatch = await host.wait('resumed R2 patch', () =>
+    host.events.slice(mark).find((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2));
+  assert.equal(resumedPatch.body.wall_mutation.round_number, 2);
 });

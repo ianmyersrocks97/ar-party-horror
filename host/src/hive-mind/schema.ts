@@ -307,7 +307,7 @@ export const SLM_MUTATION_JSON_SCHEMA = {
 
 const clamp = (v: number, lo: number, hi: number) => Math.max(lo, Math.min(hi, Number.isFinite(v) ? v : lo));
 const ALLOWED_AMB_RE = /^(amb_[a-z0-9_]{1,60}|R\d{3})$/;
-const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decapitat\w*|flesh|gore|blood\w*|blade|throat|neck|rolling\s+eyes|roll\s+across|corpse|skull)/i;
+const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decapitat\w*|flesh|gore|blood\w*|bleed\w*|hemorrhag\w*|behead\w*|limb\w*|coffin\w*|undertaker|dismember\w*|blade|throat|neck|rolling\s+eyes|roll\s+across|corpse|skull)/i;
 const ACOUSTIC_COPY_RE = /(?:^|[^a-z])(amb_[a-z0-9_]*|whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*|breath\w*|stomp\w*|click\w*|whine\w*|echo\w*|listen\w*|loud|hear)/i;
 
 export function isAdultCopy(text: string): boolean {
@@ -349,6 +349,15 @@ export function compileAndAuditPatch(
         ? wall.style_pack_url.replace(/\/styles\/fp\d{2}\/?/i, '/styles/fp01/')
         : '/styles/fp01/';
       wall.amb_id = options.hauntType === 'camazotz' ? 'amb_silence' : 'amb_house_settle_quiet';
+    }
+  }
+  if (options.kidMode && wall.permanent_scars.length > 0) {
+    const filteredScars = wall.permanent_scars.filter(
+      (s) => s.decal_type !== 'claw_marks_behind_player' && s.decal_type !== 'burned_silhouette_shadow',
+    );
+    if (filteredScars.length !== wall.permanent_scars.length) {
+      warnings.push('Filtered violent scars in kid mode');
+      wall.permanent_scars = filteredScars;
     }
   }
   wall.haunt_intensity = Math.round(clamp(wall.haunt_intensity, 0, options.kidMode ? 0.35 : 1.0) * 1000) / 1000;

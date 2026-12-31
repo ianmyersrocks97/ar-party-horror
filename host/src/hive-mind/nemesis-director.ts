@@ -42,7 +42,7 @@ interface ArchetypeTemplate {
   anchor: 'nearest_doorway' | 'darkest_corner' | 'behind_player' | 'center_room' | 'wet_room';
 }
 
-const ARCHETYPES: Record<MasteryNodeId, ArchetypeTemplate[]> = {
+export const ARCHETYPES: Record<MasteryNodeId, ArchetypeTemplate[]> = {
   tactic_decapitation_finish: [
     {
       key: 'decap_headless_throw',
@@ -203,6 +203,7 @@ export interface NemesisRunOptions {
 export class NemesisDirector {
   private readonly profileKey: string;
   private runRound = 1;
+  private runEpoch = 0;
   private activeStyleId = 'FP_01_CLEAN_DRYWALL';
   private scars: PermanentScar[] = [];
   private activePatch: HiveMutationPatch | null = null;
@@ -301,6 +302,7 @@ export class NemesisDirector {
   resetForNewHouse(): void {
     this.abortPending();
     this.runRound = 1;
+    this.runEpoch = 0;
     this.activeStyleId = 'FP_01_CLEAN_DRYWALL';
     this.activePatch = null;
     this.scars = [];
@@ -326,6 +328,7 @@ export class NemesisDirector {
     this.abortPending();
     this.lastMemorySessionId = null;
     this.runRound = 1;
+    this.runEpoch += 1;
     const style = selectStyleForRound({
       roundNumber: 1,
       votedStyleId,
@@ -374,13 +377,15 @@ export class NemesisDirector {
     scars: readonly PermanentScar[],
     counter: number,
     plan: HouseFloorPlan,
+    runEpoch: number,
     roundNumber: number,
     scarType: ScarType,
     summary: RoundTelemetrySummary,
   ): { scar: PermanentScar; nextCounter: number } | null {
     if (plan.walls.length === 0) return null;
     const cap = maxScarsForRound(roundNumber);
-    const currentRoundScars = scars.filter((s) => s.scar_id.startsWith(`scar_r${roundNumber}_`)).length;
+    const epochPrefix = `scar_e${runEpoch}_r${roundNumber}_`;
+    const currentRoundScars = scars.filter((s) => s.scar_id.startsWith(epochPrefix)).length;
     if (currentRoundScars >= cap || scars.length >= 32) return null;
 
     const chosenWall =
@@ -395,7 +400,7 @@ export class NemesisDirector {
     const nextCounter = counter + 1;
     return {
       scar: {
-        scar_id: `scar_r${roundNumber}_${String(nextCounter).padStart(2, '0')}`,
+        scar_id: `${epochPrefix}${String(nextCounter).padStart(2, '0')}`,
         wall_index: chosenWall.wallIndex,
         local_pos: [Math.round(along * 100) / 100, Math.round(y * 100) / 100, 0],
         decal_type: scarType,
@@ -485,7 +490,7 @@ export class NemesisDirector {
         triggeredRules.length > 0 ? triggeredRules.map((r) => r.scar_type) : ['black_mold_bloom', 'claw_marks_behind_player'];
       const scarsToAdd = Math.min(maxScarsForRound(targetRound), Math.max(1, triggeredRules.length));
       for (let i = 0; i < scarsToAdd; i++) {
-        const planned = this.planScarForRule(nextScars, nextScarCounter, plan, targetRound, scarPool[i % scarPool.length]!, summary);
+        const planned = this.planScarForRule(nextScars, nextScarCounter, plan, this.runEpoch, targetRound, scarPool[i % scarPool.length]!, summary);
         if (planned) {
           nextScars.push(planned.scar);
           nextScarCounter = planned.nextCounter;
