@@ -312,6 +312,16 @@ namespace ARPartyHorror.Tests
             delay.Clear();
             Assert.AreEqual(0, delay.Count);
 
+            // 120 Hz sampling retains full 0.80 s history thanks to 25 ms recording throttle & 48 slots.
+            for (int i = 0; i < 96; i++)
+            {
+                float t = i / 120f;
+                delay.Record(t, i < 12 ? Vector3.forward : Vector3.right);
+            }
+            Assert.AreEqual(Vector3.forward, delay.Sample(0.80f, 0.75f, Vector3.left));
+            delay.Clear();
+            Assert.AreEqual(0, delay.Count);
+
             var lip = new AmplitudeLipSync();
             float open = lip.Step(0.1f, 0.25f);
             Assert.Greater(open, 0.1f);

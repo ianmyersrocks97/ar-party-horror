@@ -183,6 +183,8 @@ namespace ARPartyHorror.Haunt
         public void StopApparitions()
         {
             doppelUntil = ghostUntil = 0f;
+            doppelHead?.SetHollowFace(false);
+            ghostHead?.SetHollowFace(false);
             if (doppelHead != null) doppelHead.gameObject.SetActive(false);
             if (ghostHead != null) ghostHead.gameObject.SetActive(false);
         }

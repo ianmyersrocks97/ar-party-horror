@@ -56,11 +56,13 @@ namespace ARPartyHorror.Haunt
     /// <summary>Fixed-capacity, zero-allocation circular ring buffer delaying mirror head look vectors by 300-800ms.</summary>
     public sealed class MirrorPoseDelay
     {
-        public const int Capacity = 32;
+        public const int Capacity = 48;
+        public const float MinRecordIntervalSec = 0.025f;
         private readonly float[] times = new float[Capacity];
         private readonly Vector3[] looks = new Vector3[Capacity];
         private int head;
         private int count;
+        private float lastRecordTime = float.NegativeInfinity;
 
         public int Count => count;
 
@@ -68,11 +70,14 @@ namespace ARPartyHorror.Haunt
         {
             head = 0;
             count = 0;
+            lastRecordTime = float.NegativeInfinity;
         }
 
         public void Record(float now, Vector3 look)
         {
             if (look.sqrMagnitude < 0.0001f) return;
+            if (count > 0 && now - lastRecordTime < MinRecordIntervalSec) return;
+            lastRecordTime = now;
             times[head] = now;
             looks[head] = look.normalized;
             head = (head + 1) % Capacity;
@@ -168,8 +173,8 @@ namespace ARPartyHorror.Haunt
             Camera cam = tracker != null ? tracker.TrackedCamera : null;
             MinotaurView view = client != null ? client.View : null;
             bool paused = client != null && (client.Stopped || client.HostPaused || client.ActionsPaused);
-            if (cam == null || room == null || card == null || !RoomHauntLogic.Allowed(view, paused) ||
-                (mixer != null && mixer.KidMode))
+            bool kid = (mixer != null && mixer.KidMode) || Bodycam.BodycamDarknessSettings.KidMode;
+            if (cam == null || room == null || card == null || !RoomHauntLogic.Allowed(view, paused) || kid)
             {
                 Hide();
                 return;
@@ -203,7 +208,6 @@ namespace ARPartyHorror.Haunt
             if (!ReferenceEquals(view, cachedView)) { cachedView = view; cachedBag = view != null ? BagState.Read(view.raw) : null; }
             int sanity = cachedBag != null ? cachedBag.sanity : 100;
             int stage = WallLife.Stage(view?.phase);
-            bool kid = mixer != null && mixer.KidMode;
             MirrorHeadLogic.HorrorOf(sanity, stage, kid, out float turnSpeed, out float eyeDarken, out float desat, out float warp);
 
             // Embedded ~38cm behind the mirror glass at eye height clamped inside the mirror frame.

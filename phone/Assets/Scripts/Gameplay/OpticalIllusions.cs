@@ -110,7 +110,7 @@ namespace ARPartyHorror.Haunt
                 return;
             }
 
-            bool kid = mixer != null && mixer.KidMode;
+            bool kid = (mixer != null && mixer.KidMode) || Bodycam.BodycamDarknessSettings.KidMode;
             Vector3 eye = cam.transform.position;
             Vector3 forward = cam.transform.forward;
             float dt = Mathf.Min(Time.unscaledDeltaTime, 0.1f);
@@ -229,19 +229,10 @@ namespace ARPartyHorror.Haunt
         private void EnsureGhost()
         {
             if (ghostQuad != null) return;
-            Shader sh = Shader.Find("Universal Render Pipeline/Unlit") ?? Shader.Find("Sprites/Default");
+            Shader sh = Shader.Find("Sprites/Default");
             if (sh == null) return;
             ghostTex = BuildGhostSilhouetteTexture();
             ghostMat = new Material(sh) { name = "PeppersGhostMat", mainTexture = ghostTex };
-            if (ghostMat.HasProperty("_BaseMap")) ghostMat.SetTexture("_BaseMap", ghostTex);
-            if (ghostMat.HasProperty("_Surface")) ghostMat.SetFloat("_Surface", 1f);
-            if (ghostMat.HasProperty("_Blend")) ghostMat.SetFloat("_Blend", 2f);
-            if (ghostMat.HasProperty("_Cull")) ghostMat.SetInt("_Cull", (int)UnityEngine.Rendering.CullMode.Off);
-            ghostMat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
-            ghostMat.SetOverrideTag("RenderType", "Transparent");
-            ghostMat.SetInt("_SrcBlend", (int)UnityEngine.Rendering.BlendMode.SrcAlpha);
-            ghostMat.SetInt("_DstBlend", (int)UnityEngine.Rendering.BlendMode.One);
-            ghostMat.SetInt("_ZWrite", 0);
             ghostMat.renderQueue = (int)UnityEngine.Rendering.RenderQueue.Transparent + 15;
             ghostQuad = GameObject.CreatePrimitive(PrimitiveType.Quad);
             ghostQuad.name = "PeppersGhostPlane";
@@ -258,8 +249,9 @@ namespace ARPartyHorror.Haunt
             Shader sh = Shader.Find("Hidden/Haunt/Thing") ?? Shader.Find("Universal Render Pipeline/Unlit");
             if (sh == null) return;
             portalMat = new Material(sh) { name = "OpeningPortalChamberMat" };
+            portalMat.SetTexture("_Skin", Texture2D.whiteTexture);
             portalMat.SetColor("_Tone", new Color(0.08f, 0.09f, 0.12f, 1f));
-            portalMat.SetColor("_ToneWas", Color.grey);
+            portalMat.SetColor("_ToneWas", Color.white);
             portalRoot = new GameObject("NonEuclideanPortal");
             portalRoot.layer = 2;
             portalRoot.transform.SetParent(transform, false);

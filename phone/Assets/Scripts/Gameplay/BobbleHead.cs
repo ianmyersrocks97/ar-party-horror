@@ -147,7 +147,7 @@ namespace ARPartyHorror.Haunt
         /// <summary>Updates head scale without rebuilding meshes (used for forced-perspective Ames head scaling).</summary>
         public void SetDynamicScale(float scaleMultiplier)
         {
-            transform.localScale = Vector3.one * (BaseHeadMeters * Mathf.Clamp(scaleMultiplier, 0.5f, 2.5f));
+            transform.localScale = Vector3.one * (BaseHeadMeters * Mathf.Clamp(scaleMultiplier, 0.5f, 3.2f));
         }
 
         /// <summary>Applies all face slots in one call while enforcing KidMode safety.</summary>

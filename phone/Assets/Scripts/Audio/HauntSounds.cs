@@ -165,7 +165,7 @@ namespace ARPartyHorror.Haunt
             if (clip == null) return;
             if (at.HasValue) one.mixer.PlayFrom(clip, at.Value, volume); else one.mixer.PlayFlat(clip, volume);
             if (at.HasValue || name == "whisper" || name.StartsWith("mon-", StringComparison.Ordinal)) SpokeAt = Time.unscaledTime;
-            if (name != null && name.StartsWith("mon-", StringComparison.Ordinal) && !(one.mixer != null && one.mixer.KidMode))
+            if (name != null && name.StartsWith("mon-", StringComparison.Ordinal) && !Off && !(one.mixer != null && one.mixer.KidMode))
                 MonsterVoiceEnvelope = Mathf.Max(MonsterVoiceEnvelope, Mathf.Clamp01(volume));
         }
 
