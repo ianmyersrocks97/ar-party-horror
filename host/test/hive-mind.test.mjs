@@ -1204,3 +1204,65 @@ test('allStop during slow SLM suppresses patch emission while STOPPED and recove
     host.events.slice(mark).find((e) => e.event === 'hiveMutationPatch' && e.body?.round_target === 2));
   assert.equal(resumedPatch.body.wall_mutation.round_number, 2);
 });
+
+test('buildInitialRoundPatch resets run-scoped roguelite state while preserving same-house scars', async () => {
+  const store = new HiveStore(':memory:');
+  const slm = new SlmRunner('http://127.0.0.1:1');
+  const dir = new NemesisDirector(store, slm, 'prof-new-run-reset');
+  const plan = samplePlan();
+  try {
+    const r1 = dir.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    const baseSummary = {
+      round_number: 1,
+      room_count: 2,
+      player_stationary_seconds: 50,
+      distance_to_wall: 0.7,
+      flashlight_on_ratio: 0.92,
+      flashlight_toggle_rate: 1.4,
+      darkness_stealth_duration: 1,
+      doorway_crossings: 8,
+      monster_path_reset_count: 4,
+      mic_peak_events: 1,
+      quiet_movement_ratio: 0.4,
+      longest_room_tag: 'wet_room',
+      monster_in_fov_duration: 10,
+      rapid_camera_turn_away: 6,
+      head_severed_count: 3,
+      time_to_kill_headshot: 4,
+      camping_wall_index: 0,
+      camping_wall_along: 1.0,
+    };
+    store.upsertMasteryNode('prof-new-run-reset', 'tactic_gaze_aversion', 0.85, 3, 0);
+    const r2 = await dir.runIntermissionPipeline({ roundNumber: 2, plan, summary: baseSummary, hauntType: 'minotaur', deterministicOnly: true });
+    store.upsertMasteryNode('prof-new-run-reset', 'tactic_doorway_kiting', 0.90, 3, 0);
+    const r3 = await dir.runIntermissionPipeline({ roundNumber: 3, plan, summary: { ...baseSummary, round_number: 2 }, hauntType: 'minotaur', deterministicOnly: true });
+    store.upsertMasteryNode('prof-new-run-reset', 'tactic_decapitation_finish', 0.95, 3, 0);
+    const r4 = await dir.runIntermissionPipeline({ roundNumber: 4, plan, summary: { ...baseSummary, round_number: 3 }, hauntType: 'minotaur', deterministicOnly: true });
+    assert.ok(r2 && r3 && r4);
+    assert.ok((r4.active_mechanics?.length ?? 0) > 0, 'expected active mechanics accumulated across rounds');
+    assert.ok((r4.compacted_traits?.length ?? 0) > 0, 'expected compacted traits after Rule-of-Two eviction');
+    assert.ok(Object.values(r4.tactic_repeat_counts ?? {}).some((c) => c > 0), 'expected repeat counts incremented');
+    const priorScars = r4.wall_mutation.permanent_scars.length;
+    assert.ok(priorScars > 0, 'expected scars placed on the house');
+
+    dir.recordRoundSurvival(true);
+    const nextRun = dir.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+    assert.equal(nextRun.run_epoch, r1.run_epoch + 1);
+    assert.deepEqual(nextRun.active_mechanics, []);
+    assert.deepEqual(nextRun.compacted_traits, []);
+    assert.equal(nextRun.active_hazard, null);
+    assert.ok(Object.values(nextRun.tactic_repeat_counts).every((c) => c === 0));
+    assert.equal(nextRun.wall_mutation.permanent_scars.length, priorScars);
+
+    const safeReset = dir.buildSafeResetPatch('minotaur', false);
+    assert.equal(safeReset.run_epoch, nextRun.run_epoch);
+    assert.deepEqual(safeReset.active_mechanics, []);
+    assert.deepEqual(safeReset.compacted_traits, []);
+    assert.equal(safeReset.active_hazard, null);
+    assert.equal(safeReset.next_round_preview, null);
+    assert.equal(safeReset.puzzle_chain, null);
+    assert.ok(Object.values(safeReset.tactic_repeat_counts).every((c) => c === 0));
+  } finally {
+    store.close();
+  }
+});

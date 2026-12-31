@@ -315,6 +315,13 @@ export class NemesisDirector {
       dossier_summary: 'House reset to clean domestic baseline.',
       hardware_tier: this.slm.getStack().tier,
       model_used: this.slm.getStack().directorModel,
+      run_epoch: this.runEpoch,
+      active_mechanics: [],
+      active_hazard: null,
+      compacted_traits: [],
+      tactic_repeat_counts: this.emptyRepeatCounts(),
+      next_round_preview: null,
+      puzzle_chain: null,
     };
     return compileAndAuditPatch(patch, { hauntType, kidMode }).patch;
   }
@@ -361,6 +368,10 @@ export class NemesisDirector {
     this.lastMemorySessionId = null;
     this.runRound = 1;
     this.runEpoch += 1;
+    this.activeMechanics = [];
+    this.activeHazard = null;
+    this.compactedTraits = [];
+    this.tacticRepeatCounts = this.emptyRepeatCounts();
     const style = selectStyleForRound({
       roundNumber: 1,
       votedStyleId,
