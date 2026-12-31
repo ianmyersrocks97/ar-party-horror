@@ -102,9 +102,41 @@ namespace ARPartyHorror.Haunt
     {
         public string scarId = "";
         public int wallIndex;
+        public int? roomId;
         public Vector3 localPos;
         public string decalType = "black_mold_bloom";
         public float scale = 1f;
+    }
+
+    [Serializable]
+    public sealed class CompactedTraitDto
+    {
+        public string traitId = "";
+        public string label = "";
+        public float sprintMultDelta;
+        public float recoveryDelta;
+        public float hauntIntensityDelta;
+    }
+
+    [Serializable]
+    public sealed class MidRoundPreviewDto
+    {
+        public string id = "";
+        public string name = "";
+        public string filterTag = "";
+        public string scarWritten = "";
+        public string summary = "";
+    }
+
+    [Serializable]
+    public sealed class PuzzleChainDto
+    {
+        public string puzzleId = "";
+        public List<string> inputTags = new List<string>();
+        public List<string> filterTags = new List<string>();
+        public string outputTag = "";
+        public string fallback2dPrompt = "";
+        public bool uniqueSolutionVerified;
     }
 
     [Serializable]
@@ -166,6 +198,12 @@ namespace ARPartyHorror.Haunt
         public string dossierSummary = "";
         public string hardwareTier = "low";
         public string modelUsed;
+        public int runEpoch = 1;
+        public List<string> activeMechanics = new List<string>();
+        public string activeHazard;
+        public List<CompactedTraitDto> compactedTraits = new List<CompactedTraitDto>();
+        public MidRoundPreviewDto nextRoundPreview;
+        public PuzzleChainDto puzzleChain;
     }
 
     [Serializable]
@@ -348,6 +386,68 @@ namespace ARPartyHorror.Haunt
                     }
                 }
 
+                patch.runEpoch = Math.Max(1, Int(root["run_epoch"], 1));
+                patch.activeHazard = Str(root["active_hazard"], null);
+                if (root["active_mechanics"] is JArray mechArr)
+                {
+                    foreach (var m in mechArr)
+                    {
+                        string s = Str(m, null);
+                        if (!string.IsNullOrEmpty(s) && patch.activeMechanics.Count < 2) patch.activeMechanics.Add(s);
+                    }
+                }
+                if (root["compacted_traits"] is JArray trArr)
+                {
+                    foreach (var tok in trArr)
+                    {
+                        if (!(tok is JObject to) || patch.compactedTraits.Count >= 6) continue;
+                        string tid = Str(to["trait_id"], null);
+                        if (string.IsNullOrEmpty(tid)) continue;
+                        patch.compactedTraits.Add(new CompactedTraitDto
+                        {
+                            traitId = tid,
+                            label = Str(to["label"], tid),
+                            sprintMultDelta = Mathf.Clamp(Float(to["sprint_mult_delta"], 0f), 0f, 0.12f),
+                            recoveryDelta = Mathf.Clamp(Float(to["recovery_delta"], 0f), -0.2f, 0f),
+                            hauntIntensityDelta = Mathf.Clamp(Float(to["haunt_intensity_delta"], 0f), 0f, 0.06f),
+                        });
+                    }
+                }
+                if (root["next_round_preview"] is JObject prevObj)
+                {
+                    string pid = Str(prevObj["id"], null);
+                    if (!string.IsNullOrEmpty(pid))
+                    {
+                        patch.nextRoundPreview = new MidRoundPreviewDto
+                        {
+                            id = pid,
+                            name = Str(prevObj["name"], pid),
+                            filterTag = Str(prevObj["filter_tag"], ""),
+                            scarWritten = Str(prevObj["scar_written"], ""),
+                            summary = Str(prevObj["summary"], ""),
+                        };
+                    }
+                }
+                if (root["puzzle_chain"] is JObject pzObj)
+                {
+                    string pzId = Str(pzObj["puzzle_id"], null);
+                    if (!string.IsNullOrEmpty(pzId))
+                    {
+                        var pz = new PuzzleChainDto
+                        {
+                            puzzleId = pzId,
+                            outputTag = Str(pzObj["output_tag"], ""),
+                            fallback2dPrompt = Str(pzObj["fallback_2d_prompt"], ""),
+                            uniqueSolutionVerified = Bool(pzObj["unique_solution_verified"]),
+                        };
+                        if (pzObj["input_tags"] is JArray inArr)
+                            foreach (var t in inArr) { string s = Str(t, null); if (!string.IsNullOrEmpty(s)) pz.inputTags.Add(s); }
+                        if (pzObj["filter_tags"] is JArray fiArr)
+                            foreach (var t in fiArr) { string s = Str(t, null); if (!string.IsNullOrEmpty(s)) pz.filterTags.Add(s); }
+                        patch.puzzleChain = pz;
+                    }
+                }
+
                 return patch;
             }
             catch (Exception)
@@ -499,6 +599,7 @@ namespace ARPartyHorror.Haunt
             {
                 scarId = id,
                 wallIndex = Math.Max(0, Int(o["wall_index"], 0)),
+                roomId = o["room_id"]?.Type == JTokenType.Integer ? (int?)o["room_id"].Value<int>() : null,
                 localPos = Vec3(o["local_pos"], Vector3.zero),
                 decalType = Str(o["decal_type"], "black_mold_bloom"),
                 scale = Mathf.Clamp(Float(o["scale"], 1f), 0.4f, 2.5f),

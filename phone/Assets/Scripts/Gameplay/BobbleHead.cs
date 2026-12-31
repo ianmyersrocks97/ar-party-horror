@@ -55,6 +55,18 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>Lightweight universal face-slot contract mapped onto existing HauntThing properties (no 52-blendshape rig).</summary>
+    public struct FaceSlotProfile
+    {
+        public Texture2D faceTex;
+        public float eyeDarken;
+        public float desat;
+        public float warp;
+        public float mouthOpen;
+        public bool hollowFace;
+        public float scaleMultiplier;
+    }
+
     /// <summary>
     /// Extra-large 3D player head painted with their aligned selfie face (via HauntThing HAUNT_FACE),
     /// bobbling smoothly on a spring-damper and looking in a tracked direction.
@@ -64,7 +76,8 @@ namespace ARPartyHorror.Haunt
     {
         public const float BaseHeadMeters = 0.22f; // real human temple width ~16-18 cm; base 0.22 m * extra-large scale
         public const float MirrorScale = 1.65f, PeerScale = 1.50f;
-        private static readonly int FaceHorrorId = Shader.PropertyToID("_FaceHorror"), FaceUvId = Shader.PropertyToID("_FaceUv"), FaceTexId = Shader.PropertyToID("_FaceTex"), CutId = Shader.PropertyToID("_Cut");
+        private static readonly int FaceHorrorId = Shader.PropertyToID("_FaceHorror"), FaceUvId = Shader.PropertyToID("_FaceUv"),
+            FaceTexId = Shader.PropertyToID("_FaceTex"), FaceMouthId = Shader.PropertyToID("_FaceMouth"), CutId = Shader.PropertyToID("_Cut");
 
         private readonly BobbleSpring spring = new BobbleSpring();
         private readonly List<Material> ownedMaterials = new List<Material>();
@@ -114,6 +127,46 @@ namespace ARPartyHorror.Haunt
         {
             if (faceMaterial != null)
                 faceMaterial.SetVector(FaceHorrorId, new Vector4(Mathf.Clamp01(eyeDarken), Mathf.Clamp01(desat), Mathf.Clamp01(warp), clock));
+        }
+
+        /// <summary>Drives amplitude lip-sync jaw shift (0..1) on the painted selfie face.</summary>
+        public void SetMouthOpen(float open01)
+        {
+            if (faceMaterial != null)
+                faceMaterial.SetFloat(FaceMouthId, Mathf.Clamp01(open01));
+        }
+
+        /// <summary>Toggles the single-pass concave Hollow-Face optical illusion (adults only).</summary>
+        public void SetHollowFace(bool enabled)
+        {
+            if (faceMaterial == null) return;
+            if (enabled) faceMaterial.EnableKeyword("HAUNT_HOLLOW");
+            else faceMaterial.DisableKeyword("HAUNT_HOLLOW");
+        }
+
+        /// <summary>Updates head scale without rebuilding meshes (used for forced-perspective Ames head scaling).</summary>
+        public void SetDynamicScale(float scaleMultiplier)
+        {
+            transform.localScale = Vector3.one * (BaseHeadMeters * Mathf.Clamp(scaleMultiplier, 0.5f, 2.5f));
+        }
+
+        /// <summary>Applies all face slots in one call while enforcing KidMode safety.</summary>
+        public void ApplyFaceSlots(FaceSlotProfile profile, bool kidMode)
+        {
+            SetFaceTexture(profile.faceTex);
+            if (kidMode)
+            {
+                SetHorror(0f, 0f, 0f);
+                SetMouthOpen(0f);
+                SetHollowFace(false);
+            }
+            else
+            {
+                SetHorror(profile.eyeDarken, profile.desat, profile.warp);
+                SetMouthOpen(profile.mouthOpen);
+                SetHollowFace(profile.hollowFace);
+            }
+            if (profile.scaleMultiplier > 0f) SetDynamicScale(profile.scaleMultiplier);
         }
 
         /// <summary>Clips the head cleanly behind a real mirror/window opening so it lives inside the glass (only affects this rig's cloned materials).</summary>

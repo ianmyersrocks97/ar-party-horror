@@ -540,6 +540,7 @@ namespace ARPartyHorror.Haunt
                     }
                 }
                 if (hiveLimbReach > 0.25f && !Stunned) impulse.x = Mathf.Max(impulse.x, hiveLimbReach * 0.55f);
+                if (HauntSounds.MonsterVoiceEnvelope > 0.05f && !Stunned) impulse.x = Mathf.Max(impulse.x, HauntSounds.MonsterVoiceEnvelope * 0.28f);
                 if (Stunned) impulse.x = impulse.z = 0;
                 var cue = Reaction;
                 cue.x = Mathf.MoveTowards(cue.x, impulse.x, dt * 8);

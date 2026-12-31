@@ -60,6 +60,9 @@ namespace ARPartyHorror.Haunt
         private WebCamTexture lens;
         private float lensSince;
         private bool asking, seen;
+        private readonly BadgePreviewDelay previewDelay = new BadgePreviewDelay(12);
+        private RenderTexture[] previewRing;
+        private float nextPreviewStamp;
 
         public bool IsOpen => panel != null && panel.activeSelf;
         public Part Editing { get; private set; }
@@ -394,6 +397,7 @@ namespace ARPartyHorror.Haunt
         {
             StopAllCoroutines(); // only the permission question
             asking = false;
+            ClearPreviewRing();
             if (lens == null) return;
             lens.Stop();
             Things.Kill(lens);
@@ -401,6 +405,31 @@ namespace ARPartyHorror.Haunt
             seen = false;
             frontOld = true;
             ShowFace(problem);
+        }
+
+        private void ClearPreviewRing()
+        {
+            previewDelay.Clear();
+            nextPreviewStamp = 0f;
+            if (previewRing == null) return;
+            for (int i = 0; i < previewRing.Length; i++)
+            {
+                if (previewRing[i] != null)
+                {
+                    previewRing[i].Release();
+                    Things.Kill(previewRing[i]);
+                    previewRing[i] = null;
+                }
+            }
+            previewRing = null;
+        }
+
+        private void EnsurePreviewRing()
+        {
+            if (previewRing != null) return;
+            previewRing = new RenderTexture[previewDelay.Capacity];
+            for (int i = 0; i < previewRing.Length; i++)
+                previewRing[i] = new RenderTexture(256, 182, 0) { name = "BadgePreviewRing_" + i };
         }
 
         /// <summary>Puts each new camera picture into the photo's place on the badge.</summary>
@@ -412,7 +441,22 @@ namespace ARPartyHorror.Haunt
             if (!lens.didUpdateThisFrame || lens.width <= 16) return; // 16 wide until the first real picture
             if (!seen) print.PrintFront(look, true); // the words may still be old
             seen = true;
-            print.PrintLive(lens);
+            if (Bodycam.BodycamDarknessSettings.KidMode)
+            {
+                ClearPreviewRing();
+                print.PrintLive(lens);
+                return;
+            }
+            float now = Time.unscaledTime;
+            if (now >= nextPreviewStamp)
+            {
+                nextPreviewStamp = now + 0.045f; // ~22 Hz capture -> ~0.5s total span across 12 RAM-only slots
+                EnsurePreviewRing();
+                int readSlot = previewDelay.PushAndPickDelayed(now, 0.40f, out int writeSlot);
+                Graphics.Blit(lens, previewRing[writeSlot]);
+                var crop = BadgeSelfie.CropOf(lens.width, lens.height, lens.videoRotationAngle, lens.videoVerticallyMirrored, true, BadgePrint.PhotoAspect);
+                print.PrintLive(previewRing[readSlot], crop);
+            }
         }
 
         private void Shoot()

@@ -100,6 +100,7 @@ namespace ARPartyHorror
         [SerializeField] private WallLife wallLife;
         [SerializeField] private AcousticWalls acousticWalls;
         [SerializeField] private MirrorSelfHead mirrorSelfHead;
+        [SerializeField] private OpticalIllusionsController opticalIllusions;
         [SerializeField] private PeerHeads peerHeads;
         [SerializeField] private PeripheralStalker peripheralStalker;
         [SerializeField] private RoomScars roomScars;
@@ -482,6 +483,7 @@ namespace ARPartyHorror
             if (wallLife == null) wallLife = GetOrAddChildComponent<WallLife>(nameof(WallLife));
             if (acousticWalls == null) acousticWalls = GetOrAddChildComponent<AcousticWalls>(nameof(AcousticWalls));
             if (mirrorSelfHead == null) mirrorSelfHead = GetOrAddChildComponent<MirrorSelfHead>(nameof(MirrorSelfHead));
+            if (opticalIllusions == null) opticalIllusions = GetOrAddChildComponent<OpticalIllusionsController>(nameof(OpticalIllusionsController));
             if (peerHeads == null) peerHeads = GetOrAddChildComponent<PeerHeads>(nameof(PeerHeads));
             if (peripheralStalker == null) peripheralStalker = GetOrAddChildComponent<PeripheralStalker>(nameof(PeripheralStalker));
             if (roomScars == null) roomScars = GetOrAddChildComponent<RoomScars>(nameof(RoomScars));
@@ -626,6 +628,7 @@ namespace ARPartyHorror
                 mirrorSelfHead.Bind(minotaurClient, locationTracker, roomEffects, ambientMixer, playerCard);
                 if (playerCard != null) { playerCard.SelfieUpdated -= mirrorSelfHead.ReloadSelfie; playerCard.SelfieUpdated += mirrorSelfHead.ReloadSelfie; }
             }
+            if (opticalIllusions != null) opticalIllusions.Bind(minotaurClient, locationTracker, roomEffects, ambientMixer);
             if (peerHeads != null) peerHeads.Bind(minotaurClient, locationTracker, poseSource);
             if (peripheralStalker != null) peripheralStalker.Bind(roomEffects);
             if (dreadDirector != null) dreadDirector.Bind(minotaurClient, locationTracker, poseSource, ambientMixer, roomLight, roomEffects, roomScares, wallLife, roomLabels, peerHeads, peripheralStalker, roomScars);

@@ -255,5 +255,86 @@ namespace ARPartyHorror.Tests
                 MicArbiter.Reset();
             }
         }
+
+        [Test]
+        public void HiveV41DtoParsesAndBackwardCompatibleWithV40()
+        {
+            const string v41 = @"{
+              ""round_target"": 3,
+              ""mutation_key"": ""gaze_door_mimic"",
+              ""source"": ""deterministic"",
+              ""adaptation_band"": ""mastered"",
+              ""mutation_summary"": ""Mimics door knocks."",
+              ""monster_patches"": [],
+              ""house_ambiance_patches"": [],
+              ""grimoire_hint"": ""Hold steady."",
+              ""run_epoch"": 4,
+              ""active_mechanics"": [""gaze_door_mimic"", ""light_beam_hunter""],
+              ""active_hazard"": ""RULE_CAMPING_CORNER"",
+              ""compacted_traits"": [
+                { ""trait_id"": ""TRAIT_RELENTLESS_PACE"", ""label"": ""Relentless Pace"", ""sprint_mult_delta"": 0.08, ""recovery_delta"": -0.1, ""haunt_intensity_delta"": 0.04 }
+              ],
+              ""next_round_preview"": {
+                ""id"": ""MID_08"", ""name"": ""Glyph Scramble"", ""filter_tag"": ""INVERTED_SYMBOL_DIAL"", ""scar_written"": ""SCAR_CHARRED_RUNE"", ""summary"": ""Mirrors one symbol.""
+              },
+              ""puzzle_chain"": {
+                ""puzzle_id"": ""puz_r3_test"", ""input_tags"": [""UV_WALL_CRACK""], ""filter_tags"": [""INVERTED_SYMBOL_DIAL""],
+                ""output_tag"": ""THREE_SYMBOL_DIAL"", ""fallback_2d_prompt"": ""Match clue"", ""unique_solution_verified"": true
+              },
+              ""wall_mutation"": {
+                ""round_number"": 3, ""active_style_id"": ""FP_01_CLEAN_DRYWALL"", ""style_pack_url"": ""/styles/fp01/"",
+                ""haunt_intensity"": 0.35, ""amb_id"": ""amb_house_settle_quiet"", ""triggered_rule_id"": null,
+                ""vertex_breathe_multiplier"": 1.0, ""wetness_bonus"": 0.0, ""seal_false_doorway"": false,
+                ""permanent_scars"": [{ ""scar_id"": ""scar_e4_r3_01"", ""wall_index"": 0, ""room_id"": 1, ""local_pos"": [1, 1.2, 0], ""decal_type"": ""black_mold_bloom"", ""scale"": 1.0 }]
+              }
+            }";
+            var p = HouseFloorPlan.ParseMutationPatch(v41);
+            Assert.IsNotNull(p);
+            Assert.AreEqual(4, p.runEpoch);
+            Assert.AreEqual(2, p.activeMechanics.Count);
+            Assert.AreEqual("RULE_CAMPING_CORNER", p.activeHazard);
+            Assert.AreEqual(1, p.compactedTraits.Count);
+            Assert.AreEqual("MID_08", p.nextRoundPreview.id);
+            Assert.IsTrue(p.puzzleChain.uniqueSolutionVerified);
+            Assert.AreEqual(1, p.wallMutation.permanentScars[0].roomId);
+        }
+
+        [Test]
+        public void Spec2IllusionAndDelayMathEnforceSafetyAndBounds()
+        {
+            var delay = new MirrorPoseDelay();
+            delay.Record(1.0f, Vector3.forward);
+            delay.Record(1.5f, Vector3.right);
+            Assert.AreEqual(Vector3.forward, delay.Sample(1.6f, 0.5f, Vector3.left));
+            Assert.AreEqual(0f, MirrorHeadLogic.DelaySecondsOf(10, 3, true));
+            Assert.IsTrue(MirrorHeadLogic.DelaySecondsOf(50, 2, false) >= 0.30f);
+            Assert.IsTrue(MirrorHeadLogic.DelaySecondsOf(10, 3, false) <= 0.80f);
+            delay.Clear();
+            Assert.AreEqual(0, delay.Count);
+
+            var lip = new AmplitudeLipSync();
+            float open = lip.Step(0.1f, 0.25f);
+            Assert.Greater(open, 0.1f);
+            lip.Reset();
+            Assert.AreEqual(0f, lip.Value);
+
+            Assert.AreEqual(1f, AmesHeadScale.Compute(3.0f, 3, true));
+            Assert.AreEqual(1f, AmesHeadScale.Compute(3.0f, 1, false));
+            Assert.Greater(AmesHeadScale.Compute(4.5f, 3, false), AmesHeadScale.Compute(1.2f, 3, false));
+
+            Assert.AreEqual(0f, OpticalIllusionLogic.PortalAlphaForDistance(PlaySpace.SafeRadius));
+            Assert.Greater(OpticalIllusionLogic.PortalAlphaForDistance(2.0f), 0.5f);
+            Assert.LessOrEqual(OpticalIllusionLogic.PeppersGhostAlpha(2.0f, 5.0f, true), 0.42f);
+
+            var badgeDelay = new BadgePreviewDelay(4);
+            int read0 = badgeDelay.PushAndPickDelayed(0.0f, 0.4f, out int write0);
+            Assert.AreEqual(0, write0);
+            Assert.AreEqual(0, read0);
+            badgeDelay.PushAndPickDelayed(0.25f, 0.4f, out _);
+            int read2 = badgeDelay.PushAndPickDelayed(0.5f, 0.4f, out _);
+            Assert.AreEqual(0, read2);
+            badgeDelay.Clear();
+            Assert.AreEqual(0, badgeDelay.Count);
+        }
     }
 }

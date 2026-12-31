@@ -164,6 +164,15 @@ namespace ARPartyHorror.Haunt
             Take(frontSheet, front);
         }
 
+        /// <summary>RAM-only delayed live preview frame drawn with the source WebCamTexture's upright/mirrored crop.</summary>
+        public void PrintLive(Texture preview, BadgeSelfie.Crop crop)
+        {
+            photo.texture = preview;
+            photo.Crop = crop;
+            faceGuide.enabled = faceGuidePrompt.enabled = true;
+            Take(frontSheet, front);
+        }
+
         /// <summary>Icons must be ready (<see cref="Things.Icon"/>), or this frame draws them all.</summary>
         public void PrintBack(CardLook look, ref int pageNumber)
         {

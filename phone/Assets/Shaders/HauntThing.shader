@@ -17,6 +17,7 @@ Shader "Hidden/Haunt/Thing"
         _FaceBounds ("x:eyeY y:chinY z:halfW w:frontZ", Vector) = (0, -0.5, 0.5, 0)
         _FaceUv ("x:eyeUvY y:chinUvY z:halfU w:blend", Vector) = (0.56, 0.22, 0.27, 0)
         _FaceHorror ("x:eyeDarken y:desat z:warp w:time", Vector) = (0, 0, 0, 0)
+        _FaceMouth ("Lip-sync mouth open 0..1", Range(0, 1)) = 0
     }
     SubShader
     {
@@ -32,6 +33,7 @@ Shader "Hidden/Haunt/Thing"
             #pragma target 3.5
             #pragma multi_compile_local _ HAUNT_WALL
             #pragma multi_compile_local _ HAUNT_FACE HAUNT_ITEM_WEAR
+            #pragma multi_compile_local _ HAUNT_HOLLOW
             #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
             #include "HauntWall.hlsl"
             #include "HauntPropRestyle.hlsl"
@@ -48,6 +50,7 @@ Shader "Hidden/Haunt/Thing"
             float4 _FaceBounds;
             float4 _FaceUv;
             float4 _FaceHorror;
+            float _FaceMouth;
             HAUNT_WALL_VARS
             CBUFFER_END
 
@@ -95,6 +98,13 @@ Shader "Hidden/Haunt/Thing"
             #ifdef HAUNT_WALL
                 wallDepth = HauntWallCut(i.ws, _WallAt, _WallN.xyz, _WallX, _WallY);
             #endif
+            #ifdef HAUNT_HOLLOW
+                // Hollow-Face optical illusion: keep only the front face shell's concave back side
+                // so paired with Cull Off + viewer-facing normal flip it appears convex and follows gaze.
+                float3 vHollow = normalize(GetCameraPositionWS() - i.ws);
+                clip(i.nOS.z - 0.05);
+                clip(-dot(normalize(i.n), vHollow));
+            #endif
                 half4 paint = SAMPLE_TEXTURE2D(_Skin, sampler_Skin, i.uv);
                 clip(min(paint.a - 0.4, _Cut - i.ws.y));
                 half3 base = paint.rgb;
@@ -115,9 +125,11 @@ Shader "Hidden/Haunt/Thing"
                     float nx = i.os.x / halfW;
                     float ny = (i.os.y - _FaceBounds.y) / spanY;
                     float2 fuv = float2(0.5 + nx * _FaceUv.z, lerp(_FaceUv.y, _FaceUv.x, ny));
-                    // Subtle horror distortion around the mouth/cheeks when _FaceHorror.z > 0.
+                    // Subtle horror distortion & amplitude lip-sync jaw shift around the mouth/cheeks.
                     float mouthDist = length((fuv - float2(0.5, _FaceUv.y + (_FaceUv.x - _FaceUv.y) * 0.35)) * float2(1.0, 1.8));
-                    fuv.y += _FaceHorror.z * 0.035 * exp(-mouthDist * mouthDist * 45.0) * (0.6 + 0.4 * sin(_FaceHorror.w * 2.3));
+                    float mouthMask = exp(-mouthDist * mouthDist * 45.0);
+                    fuv.y += _FaceHorror.z * 0.035 * mouthMask * (0.6 + 0.4 * sin(_FaceHorror.w * 2.3));
+                    fuv.y += saturate(_FaceMouth) * 0.045 * mouthMask * sign(fuv.y - (_FaceUv.y + (_FaceUv.x - _FaceUv.y) * 0.35));
                     float inBounds = step(0.02, fuv.x) * step(fuv.x, 0.98) * step(0.02, fuv.y) * step(fuv.y, 0.98);
                     float2 oval = float2(nx * 0.92, (ny - 0.62) * 0.95);
                     float ovalMask = 1.0 - smoothstep(0.72, 1.08, length(oval));

@@ -42,6 +42,74 @@ namespace ARPartyHorror.Haunt
             desat = Mathf.Clamp01(0.15f + k * 0.65f);
             warp = Mathf.Clamp01((k - 0.3f) * 1.1f);
         }
+
+        /// <summary>Delayed uncanny mirror ring-buffer lag in seconds (0 in KidMode, 0.30..0.80s in adult play).</summary>
+        public static float DelaySecondsOf(int sanity, int stage, bool kid)
+        {
+            if (kid) return 0f;
+            float dread = Mathf.Clamp01((90f - sanity) / 65f);
+            float stageBoost = Mathf.Clamp01((stage - 1) * 0.25f);
+            return Mathf.Lerp(0.30f, 0.80f, Mathf.Clamp01(dread * 0.75f + stageBoost * 0.35f));
+        }
+    }
+
+    /// <summary>Fixed-capacity, zero-allocation circular ring buffer delaying mirror head look vectors by 300-800ms.</summary>
+    public sealed class MirrorPoseDelay
+    {
+        public const int Capacity = 32;
+        private readonly float[] times = new float[Capacity];
+        private readonly Vector3[] looks = new Vector3[Capacity];
+        private int head;
+        private int count;
+
+        public int Count => count;
+
+        public void Clear()
+        {
+            head = 0;
+            count = 0;
+        }
+
+        public void Record(float now, Vector3 look)
+        {
+            if (look.sqrMagnitude < 0.0001f) return;
+            times[head] = now;
+            looks[head] = look.normalized;
+            head = (head + 1) % Capacity;
+            if (count < Capacity) count++;
+        }
+
+        public Vector3 Sample(float now, float delaySec, Vector3 fallback)
+        {
+            if (count == 0 || delaySec <= 0.001f) return fallback;
+            float target = now - delaySec;
+            int oldest = (head - count + Capacity) % Capacity;
+            Vector3 chosen = looks[oldest];
+            for (int i = 0; i < count; i++)
+            {
+                int idx = (oldest + i) % Capacity;
+                if (times[idx] <= target) chosen = looks[idx];
+                else break;
+            }
+            return chosen;
+        }
+    }
+
+    /// <summary>Smooth attack/release envelope converting RAM-only microphone or monster loudness into lip-sync openness (0..1).</summary>
+    public sealed class AmplitudeLipSync
+    {
+        private float current;
+        public float Value => current;
+
+        public void Reset() => current = 0f;
+
+        public float Step(float dt, float rawLevel, float floor = 0.015f, float gain = 6f)
+        {
+            float target = Mathf.Clamp01((Mathf.Max(0f, rawLevel) - floor) * gain);
+            float rate = target > current ? 18f : 7f;
+            current = Mathf.Lerp(current, target, 1f - Mathf.Exp(-rate * Mathf.Clamp(dt, 0.001f, 0.1f)));
+            return current;
+        }
     }
 
     /// <summary>
@@ -65,6 +133,8 @@ namespace ARPartyHorror.Haunt
         private float nextSelfieCheck, dwellSeconds, lurkerRise;
         private bool showing;
         private RoomFeature watching;
+        private readonly MirrorPoseDelay poseDelay = new MirrorPoseDelay();
+        private readonly AmplitudeLipSync lipSync = new AmplitudeLipSync();
 
         public bool Showing => showing;
 
@@ -139,8 +209,23 @@ namespace ARPartyHorror.Haunt
             // Embedded ~38cm behind the mirror glass at eye height clamped inside the mirror frame.
             float y = Mathf.Clamp(eye.y, mirror.centre.y - opening.y * 0.55f, mirror.centre.y + opening.y * 0.55f);
             Vector3 anchor = new Vector3(mirror.centre.x, y, mirror.centre.z) - mirror.inward * 0.38f;
-            Vector3 look = MirrorHeadLogic.ReflectedLook(forward, mirror.inward, mirror.centre, eye);
-            head.SetHorror(eyeDarken, desat, warp);
+            Vector3 liveLook = MirrorHeadLogic.ReflectedLook(forward, mirror.inward, mirror.centre, eye);
+            float now = Time.unscaledTime;
+            poseDelay.Record(now, liveLook);
+            float delaySec = MirrorHeadLogic.DelaySecondsOf(sanity, stage, kid);
+            Vector3 look = poseDelay.Sample(now, delaySec, liveLook);
+            float localVoice = (!kid && RoomScareLogic.MayListen(view)) ? CamazotzMicrophone.LocalVoiceLevel : 0f;
+            float mouthOpen = lipSync.Step(dt, localVoice);
+            head.ApplyFaceSlots(new FaceSlotProfile
+            {
+                faceTex = localSelfie,
+                eyeDarken = eyeDarken,
+                desat = desat,
+                warp = warp,
+                mouthOpen = mouthOpen,
+                hollowFace = !kid && stage >= 3 && sanity < 45,
+                scaleMultiplier = 1f
+            }, kid);
             head.Pose(anchor, look, dt, turnSpeed);
 
             // Nightmare beat: after staring for > 2.2s in a round with low Sanity or stage >= 2, a second figure rises behind your shoulder.
@@ -207,6 +292,8 @@ namespace ARPartyHorror.Haunt
             watching = null;
             dwellSeconds = 0f;
             lurkerRise = 0f;
+            poseDelay.Clear();
+            lipSync.Reset();
             if (head != null && head.gameObject.activeSelf) head.gameObject.SetActive(false);
             if (lurker != null && lurker.activeSelf) lurker.SetActive(false);
         }

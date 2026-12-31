@@ -167,6 +167,49 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>RAM-only circular ring index/timestamp scheduler delaying pre-AR badge preview frames (~400ms).</summary>
+    public sealed class BadgePreviewDelay
+    {
+        public const int DefaultCapacity = 12;
+        private readonly float[] times;
+        private int head;
+        private int count;
+
+        public int Capacity => times.Length;
+        public int Count => count;
+
+        public BadgePreviewDelay(int capacity = DefaultCapacity)
+        {
+            times = new float[Mathf.Max(2, capacity)];
+        }
+
+        public void Clear()
+        {
+            Array.Clear(times, 0, times.Length);
+            head = 0;
+            count = 0;
+        }
+
+        public int PushAndPickDelayed(float now, float delaySec, out int writeSlot)
+        {
+            writeSlot = head;
+            times[head] = now;
+            head = (head + 1) % times.Length;
+            if (count < times.Length) count++;
+
+            float target = now - Mathf.Max(0f, delaySec);
+            int oldest = (head - count + times.Length) % times.Length;
+            int chosen = oldest;
+            for (int i = 0; i < count; i++)
+            {
+                int idx = (oldest + i) % times.Length;
+                if (times[idx] <= target) chosen = idx;
+                else break;
+            }
+            return chosen;
+        }
+    }
+
     /// <summary>A picture that can show a turned or mirrored part of its texture.</summary>
     public sealed class TurnedImage : RawImage
     {

@@ -22,6 +22,17 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    /// <summary>Forced-perspective Ames Room head scaling (heads only; never skews real room walls).</summary>
+    public static class AmesHeadScale
+    {
+        public static float Compute(float distanceMeters, int stage, bool kidMode)
+        {
+            if (kidMode || stage < 2) return 1f;
+            float t = Mathf.InverseLerp(1.2f, 4.5f, distanceMeters);
+            return Mathf.Lerp(0.78f, 1.85f, t);
+        }
+    }
+
     /// <summary>
     /// Linked-phone peer tracker and 3D selfie-painted bobble-head renderer.
     /// Continuously ingests `peerHeads` (and `partyPoses`) in the shared room frame so every phone knows who is where
@@ -363,6 +374,10 @@ namespace ARPartyHorror.Haunt
                 HauntSounds.Pulse(90);
             }
             Vector3 look = doppelSnapped ? Quaternion.Euler(0f, 32f, 22f) * (eye - doppelAt) : (eye - doppelAt);
+            bool kid = Bodycam.BodycamDarknessSettings.KidMode;
+            int stage = WallLife.Stage(client?.View?.phase);
+            doppelHead.SetHollowFace(!kid && stage >= 3);
+            doppelHead.SetDynamicScale(BobbleHead.PeerScale * 1.12f * AmesHeadScale.Compute(dist, stage, kid));
             doppelHead.Pose(doppelAt, look, dt, doppelSnapped ? 18f : 1.5f);
             doppelLabel.transform.position = doppelAt + Vector3.up * 0.38f;
         }
@@ -372,6 +387,11 @@ namespace ARPartyHorror.Haunt
             if (ghostHead == null || !ghostHead.gameObject.activeSelf) return;
             if (now >= ghostUntil || !RoomVisibility.Clear(tracker.Zones, WallMounts.Room, eye, ghostAt))
             { ghostHead.gameObject.SetActive(false); return; }
+            bool kid = Bodycam.BodycamDarknessSettings.KidMode;
+            int stage = WallLife.Stage(client?.View?.phase);
+            float dist = Vector3.Distance(eye, ghostAt);
+            ghostHead.SetHollowFace(!kid && stage >= 3);
+            ghostHead.SetDynamicScale(BobbleHead.PeerScale * 1.05f * AmesHeadScale.Compute(dist, stage, kid));
             ghostHead.Pose(ghostAt, eye - ghostAt, dt, 2.2f);
         }
 

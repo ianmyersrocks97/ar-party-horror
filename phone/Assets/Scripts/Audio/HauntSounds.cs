@@ -98,6 +98,8 @@ namespace ARPartyHorror.Haunt
 
         /// <summary>When something last came out of the speaker that a microphone could take for a voice (unscaled time).</summary>
         public static float SpokeAt { get; private set; } = -100f;
+        /// <summary>RAM-only decaying envelope of monster vocal clips for subtle creature lip-sync/reaction (0..1).</summary>
+        public static float MonsterVoiceEnvelope { get; private set; }
         public static void MarkSpoke() { SpokeAt = Time.unscaledTime; }
 
         public static bool Off
@@ -163,6 +165,8 @@ namespace ARPartyHorror.Haunt
             if (clip == null) return;
             if (at.HasValue) one.mixer.PlayFrom(clip, at.Value, volume); else one.mixer.PlayFlat(clip, volume);
             if (at.HasValue || name == "whisper" || name.StartsWith("mon-", StringComparison.Ordinal)) SpokeAt = Time.unscaledTime;
+            if (name != null && name.StartsWith("mon-", StringComparison.Ordinal) && !(one.mixer != null && one.mixer.KidMode))
+                MonsterVoiceEnvelope = Mathf.Max(MonsterVoiceEnvelope, Mathf.Clamp01(volume));
         }
 
         /// <summary>For a sound that may have to stop halfway. Null while everything is silent.</summary>
@@ -179,7 +183,8 @@ namespace ARPartyHorror.Haunt
             // ALL-STOP, a lost room or a host that is away: everything holds its breath, and goes on where it was.
             AudioListener.pause = client != null && client.IsJoined && (client.Stopped || round && client.ActionsPaused);
             KeepAnEar();
-            if (AudioListener.pause) return;
+            if (AudioListener.pause || mixer.KidMode || quiet) { MonsterVoiceEnvelope = 0f; if (AudioListener.pause) return; }
+            else MonsterVoiceEnvelope = Mathf.MoveTowards(MonsterVoiceEnvelope, 0f, Time.unscaledDeltaTime * 1.4f);
             if (here && !ReferenceEquals(latest, view)) Read(latest);
             view = here ? latest : null;
             quiet = HauntSoundLogic.Quiet(view);
