@@ -14,6 +14,7 @@ import {
 import {
   compileAndAuditPatch,
   evaluateBehavioralRules,
+  isAdultCopy,
   masteryBand,
   MASTERY_NODES,
   type BehaviorFlag,
@@ -665,20 +666,35 @@ export class NemesisDirector {
     return false;
   }
 
-  status(plan: HouseFloorPlan) {
+  status(plan: HouseFloorPlan, kidMode = false) {
+    const rawGrimoire = this.store.getGrimoireEntries(this.profileKey);
+    const grimoire = kidMode
+      ? rawGrimoire.filter(
+          (e) =>
+            !isAdultCopy(e.summary) &&
+            !isAdultCopy(e.discoverable_tell) &&
+            !isAdultCopy(e.counter_play) &&
+            !isAdultCopy(e.grimoire_hint) &&
+            !isAdultCopy(e.mutation_key),
+        )
+      : rawGrimoire;
+    const activePatch =
+      kidMode && this.activePatch
+        ? compileAndAuditPatch(this.activePatch, { hauntType: 'minotaur', kidMode: true }).patch
+        : this.activePatch;
     return {
       enabled: true,
       runRound: this.runRound,
-      activeStyleId: this.activeStyleId,
-      hauntIntensity: this.activePatch?.wall_mutation.haunt_intensity ?? baseIntensityForRound(this.runRound),
+      activeStyleId: activePatch?.wall_mutation.active_style_id ?? this.activeStyleId,
+      hauntIntensity: activePatch?.wall_mutation.haunt_intensity ?? baseIntensityForRound(this.runRound),
       scarCount: this.scars.length,
       roomCount: plan.rooms.length,
       wallCount: plan.walls.length,
       portalCount: plan.portals.length,
       hardware: this.slm.getStack(),
       mastery: this.store.getMasteryGraph(this.profileKey),
-      activePatch: this.activePatch,
-      grimoire: this.store.getGrimoireEntries(this.profileKey),
+      activePatch,
+      grimoire,
     };
   }
 }

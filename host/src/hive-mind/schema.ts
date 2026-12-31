@@ -333,16 +333,30 @@ export function compileAndAuditPatch(
   const warnings: string[] = [];
   const wall = { ...rawPatch.wall_mutation };
 
-  if (!getWallStyleById(wall.active_style_id)) {
+  const st = getWallStyleById(wall.active_style_id);
+  if (!st) {
     warnings.push(`Unknown style_id ${wall.active_style_id}; clamped to FP_01_CLEAN_DRYWALL`);
     wall.active_style_id = 'FP_01_CLEAN_DRYWALL';
+    wall.style_pack_url = wall.style_pack_url.includes('/styles/')
+      ? wall.style_pack_url.replace(/\/styles\/fp\d{2}\/?/i, '/styles/fp01/')
+      : '/styles/fp01/';
+  } else if (options.kidMode) {
+    const maxKidTier = wall.round_number <= 1 ? 1 : 2;
+    if (st.tier > maxKidTier || st.tags.includes('body_horror')) {
+      warnings.push(`Replaced adult style ${wall.active_style_id} in kid mode`);
+      wall.active_style_id = 'FP_01_CLEAN_DRYWALL';
+      wall.style_pack_url = wall.style_pack_url.includes('/styles/')
+        ? wall.style_pack_url.replace(/\/styles\/fp\d{2}\/?/i, '/styles/fp01/')
+        : '/styles/fp01/';
+      wall.amb_id = options.hauntType === 'camazotz' ? 'amb_silence' : 'amb_house_settle_quiet';
+    }
   }
   wall.haunt_intensity = Math.round(clamp(wall.haunt_intensity, 0, options.kidMode ? 0.35 : 1.0) * 1000) / 1000;
   wall.vertex_breathe_multiplier = Math.round(clamp(wall.vertex_breathe_multiplier, 0.5, options.kidMode ? 1.0 : 3.0) * 100) / 100;
   wall.wetness_bonus = Math.round(clamp(wall.wetness_bonus, 0, 0.6) * 100) / 100;
   if (options.hauntType === 'camazotz') {
     wall.amb_id = 'amb_silence';
-  } else if (!ALLOWED_AMB_RE.test(wall.amb_id)) {
+  } else if (!ALLOWED_AMB_RE.test(wall.amb_id) || (options.kidMode && ADULT_COPY_RE.test(wall.amb_id))) {
     warnings.push(`Invalid wall amb_id ${wall.amb_id}; reset to amb_house_settle_quiet`);
     wall.amb_id = 'amb_house_settle_quiet';
   }

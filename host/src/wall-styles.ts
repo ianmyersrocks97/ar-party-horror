@@ -137,7 +137,7 @@ export function selectStyleForRound(options: SelectStyleOptions): WallStyleEntry
   if (votedStyleId) {
     const voted = getWallStyleById(votedStyleId);
     const tierAllowed = voted ? (overrideTier || (voted.tier >= minTier && voted.tier <= maxTier)) : false;
-    if (voted && tierAllowed && (!kidMode || (!voted.tags.includes('body_horror') && voted.tier <= 2))) {
+    if (voted && tierAllowed && (!kidMode || (!voted.tags.includes('body_horror') && voted.tier <= maxTier))) {
       return voted;
     }
   }

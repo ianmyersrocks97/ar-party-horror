@@ -130,10 +130,19 @@ test('compileAndAuditPatch enforces Fairness Contract, Camazotz silence, and Kid
       ...basePatch.monster_patches[0],
       behavior_flags_enable: ['persist_headless', 'throw_severed_head'],
     }],
+    wall_mutation: {
+      ...basePatch.wall_mutation,
+      active_style_id: 'FP_26_ORGANIC_FLESH',
+      style_pack_url: '/styles/fp26/',
+      amb_id: 'amb_flesh_squelch',
+    },
   }, { hauntType: 'minotaur', kidMode: true });
   assert.equal(kidBlade.patch.monster_patches.length, 0);
   assert.equal(kidBlade.patch.grimoire_hint, '');
   assert.doesNotMatch(kidBlade.patch.mutation_summary, /blade|neck/i);
+  assert.equal(kidBlade.patch.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
+  assert.equal(kidBlade.patch.wall_mutation.style_pack_url, '/styles/fp01/');
+  assert.equal(kidBlade.patch.wall_mutation.amb_id, 'amb_house_settle_quiet');
 
   const camazotzRes = compileAndAuditPatch({
     ...basePatch,
@@ -577,5 +586,49 @@ test('startup package spanning X=-10..70 clamps safely, Kid Mode filters Grimoir
   dir.recordRoundSurvival(true);
   const mems = store.retrieveSimilarMemories('prof-reset', deterministicEmbed('Round 5'), 5);
   assert.ok(mems.every((m) => m.outcome === 'pending'), 'fresh R1 must not mark prior R6 memory survived');
+  // status(plan, true) must hide adult Grimoire entries in Kid Mode.
+  store.unlockGrimoireEntry('prof-reset', {
+    mutation_key: 'decap_headless_throw',
+    node_id: 'tactic_decapitation_finish',
+    summary: 'Throws severed head',
+    discoverable_tell: 'neck glow',
+    counter_play: 'shine light',
+    grimoire_hint: 'Watch the rolling eyes.',
+  });
+  assert.equal(dir.status(plan, false).grimoire.length, 1);
+  assert.equal(dir.status(plan, true).grimoire.length, 0);
   store.close();
+});
+
+test('phone nightKid command sanitizes active adult style and broadcasts clean patch', async (t) => {
+  const room = await openRoom(t, 'minotaur', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'kid-token',
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer kid-token', 'Content-Type': 'application/json' };
+  const host = await room.join('Host');
+  const advRes = await fetch(`${base}/api/hive/trigger-mutation`, {
+    method: 'POST',
+    headers,
+    body: JSON.stringify({ roundNumber: 6, styleId: 'FP_26_ORGANIC_FLESH', overrideTier: true }),
+  });
+  assert.equal(advRes.status, 200);
+  const adv = await advRes.json();
+  assert.equal(adv.patch.wall_mutation.active_style_id, 'FP_26_ORGANIC_FLESH');
+
+  const mark = host.events.length;
+  await host.command('nightKid', { on: true }, (f) => f.night?.kid === true);
+  const cleanEvt = await host.wait('sanitized hiveMutationPatch', () =>
+    host.events.slice(mark).find((e) => e.event === 'hiveMutationPatch'));
+  assert.equal(cleanEvt.body.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
+  assert.match(cleanEvt.body.wall_mutation.style_pack_url, /\/styles\/fp01\/$/);
+  assert.ok(cleanEvt.body.wall_mutation.haunt_intensity <= 0.35);
+
+  const late = await room.join('LateKid');
+  const replayed = await late.wait('replayed clean patch', () =>
+    late.events.find((e) => e.event === 'hiveMutationPatch'));
+  assert.equal(replayed.body.wall_mutation.active_style_id, 'FP_01_CLEAN_DRYWALL');
 });

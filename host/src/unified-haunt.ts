@@ -1247,7 +1247,10 @@ export function registerUnifiedHaunt(
           if (pendingIntermissionRound !== null && patch.wall_mutation.round_number >= pendingIntermissionRound) {
             pendingIntermissionRound = null;
           }
-          applyHousePatch(patch);
+          const finalPatch = Boolean(night.kid)
+            ? (nemesisDirector.reAuditActivePatch(hauntType, true) ?? patch)
+            : patch;
+          applyHousePatch(finalPatch);
         }
         return patch;
       })
@@ -1355,7 +1358,32 @@ export function registerUnifiedHaunt(
   let lastPick: any = null;
   let haunt = createHauntInstance(hauntType);
   let lastHivePhase: string = haunt.getPhase();
+  let lastHiveKidMode = Boolean(night.kid);
+  function syncHiveKidMode(): void {
+    const kid = Boolean(night.kid);
+    if (kid === lastHiveKidMode) return;
+    lastHiveKidMode = kid;
+    if (!hiveEnabled || hiveDisposed || hiveStorageClosed || !kid) return;
+    if (votedStyleId) {
+      const vs = getWallStyleById(votedStyleId);
+      const maxKidTier = nemesisDirector.getRunRound() <= 1 && haunt.getPhase() === 'LOBBY' ? 1 : 2;
+      if (vs && (vs.tier > maxKidTier || vs.tags.includes('body_horror'))) {
+        votedStyleId = undefined;
+        votedOverrideTier = false;
+        voteSeq += 1;
+      }
+    }
+    if (hiveIntermissionInFlight) {
+      hiveIntermissionSeq += 1;
+      nemesisDirector.abortPending();
+      hiveIntermissionInFlight = false;
+      hiveInFlightDeterministicRound = null;
+    }
+    const sanitized = nemesisDirector.reAuditActivePatch(hauntType, true);
+    if (sanitized) applyHousePatch(sanitized);
+  }
   function syncHivePhase(): void {
+    syncHiveKidMode();
     const phase = haunt.getPhase();
     if (phase === lastHivePhase) return;
     const prev = lastHivePhase;
@@ -2441,6 +2469,10 @@ export function registerUnifiedHaunt(
     const [rawMin, rawMax] = allowedTiersForRound(nextRound);
     const minAllowed = Boolean(night.kid) ? 1 : rawMin;
     const maxAllowed = Boolean(night.kid) ? Math.min(2, rawMax) : rawMax;
+    if (Boolean(night.kid) && (style.tier > maxAllowed || style.tags.includes('body_horror'))) {
+      res.status(400).json({ error: `Style ${style.style_id} is not allowed in Kid Mode for Round ${nextRound} (max tier ${maxAllowed})` });
+      return;
+    }
     if (!wantOverride && (style.tier < minAllowed || style.tier > maxAllowed)) {
       res.status(400).json({ error: `Style tier ${style.tier} is outside allowed tier range [${minAllowed}, ${maxAllowed}] for Round ${nextRound}` });
       return;
@@ -2457,7 +2489,7 @@ export function registerUnifiedHaunt(
       return;
     }
     res.json({
-      ...nemesisDirector.status(housePlan),
+      ...nemesisDirector.status(housePlan, Boolean(night.kid)),
       enabled: hiveEnabled,
       votedStyleId: votedStyleId ?? null,
       placementsCount: housePlacements.length,
@@ -2490,7 +2522,7 @@ export function registerUnifiedHaunt(
     });
   });
 
-  const canTriggerManualHive = (req: Request, res: Response): boolean => {
+  const canTriggerManualHive = (req: Request, res: Response, kind: 'trigger' | 'advance'): boolean => {
     if (!isAuthorizedEditor(req)) {
       res.status(401).json({ error: 'Unauthorized: host secret or controller token required' });
       return false;
@@ -2502,6 +2534,14 @@ export function registerUnifiedHaunt(
     const phase = haunt.getPhase();
     if (phase === 'PREP' || phase === 'R1' || phase === 'R2' || phase === 'R3' || phase === 'STOPPED') {
       res.status(409).json({ error: `Cannot mutate house during phase ${phase}` });
+      return false;
+    }
+    if (kind === 'advance' && (phase === 'BREATHER_1' || phase === 'BREATHER_2')) {
+      res.status(409).json({ error: 'Endless advance is only available in LOBBY, COMPLETE, or FAILED phases' });
+      return false;
+    }
+    if (kind === 'trigger' && ((phase === 'BREATHER_1' && nemesisDirector.getRunRound() >= 2) || (phase === 'BREATHER_2' && nemesisDirector.getRunRound() >= 3))) {
+      res.status(409).json({ error: `Intermission mutation already generated for ${phase}` });
       return false;
     }
     if (hiveIntermissionInFlight || hiveFlushTimer !== null) {
@@ -2518,12 +2558,7 @@ export function registerUnifiedHaunt(
   };
 
   app.post('/api/hive/trigger-mutation', async (req: Request, res: Response) => {
-    if (!canTriggerManualHive(req, res)) return;
-    const phase = haunt.getPhase();
-    if ((phase === 'BREATHER_1' && nemesisDirector.getRunRound() >= 2) || (phase === 'BREATHER_2' && nemesisDirector.getRunRound() >= 3)) {
-      res.status(409).json({ error: `Intermission mutation already generated for ${phase}` });
-      return;
-    }
+    if (!canTriggerManualHive(req, res, 'trigger')) return;
     if (typeof req.body?.styleId === 'string' && req.body.styleId.trim()) {
       const s = getWallStyleById(req.body.styleId.trim());
       if (!s) {
@@ -2545,12 +2580,8 @@ export function registerUnifiedHaunt(
   });
 
   app.post('/api/hive/endless/advance', async (req: Request, res: Response) => {
-    if (!canTriggerManualHive(req, res)) return;
+    if (!canTriggerManualHive(req, res, 'advance')) return;
     const phase = haunt.getPhase();
-    if (phase === 'BREATHER_1' || phase === 'BREATHER_2') {
-      res.status(409).json({ error: 'Endless advance is only available in LOBBY, COMPLETE, or FAILED phases' });
-      return;
-    }
     if (phase === 'COMPLETE' && lastRecordedSurvivalPhase !== 'R3') {
       nemesisDirector.recordRoundSurvival(true);
       lastRecordedSurvivalPhase = 'R3';
@@ -3314,18 +3345,6 @@ export function registerUnifiedHaunt(
     if (!result.ok) {
       res.status(409).json({ error: result.error.message, code: result.error.code });
       return;
-    }
-    if (body.action === 'kid' && hiveEnabled && Boolean(night.kid)) {
-      if (votedStyleId) {
-        const vs = getWallStyleById(votedStyleId);
-        if (vs && (vs.tier > 2 || vs.tags.includes('body_horror'))) {
-          votedStyleId = undefined;
-          votedOverrideTier = false;
-          voteSeq += 1;
-        }
-      }
-      const sanitized = nemesisDirector.reAuditActivePatch(hauntType, true);
-      if (sanitized) applyHousePatch(sanitized);
     }
     syncHivePhase();
     broadcastSnapshots(true);

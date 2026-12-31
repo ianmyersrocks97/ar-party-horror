@@ -304,7 +304,7 @@ export function solveHousePlacements(
       let chosen: HousePlacement | null = null;
 
       if (rule.ruleType === 'wall_mounted') {
-        const y = Math.min(room.ceilingY - h * 0.5 - 0.12, Math.max(0.95, Math.min(2.0, room.floorY + rule.defaultHeightY)));
+        const y = Math.min(room.ceilingY - h * 0.5 - 0.12, Math.max(room.floorY + 0.95, Math.min(room.floorY + 2.0, room.floorY + rule.defaultHeightY)));
         for (const wall of roomWalls) {
           if (wall.lengthMeters < w + WALL_END_CLEARANCE * 2) continue;
           const dir = normalize2(wall.b[0] - wall.a[0], wall.b[1] - wall.a[1]);

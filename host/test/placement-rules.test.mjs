@@ -112,3 +112,26 @@ test('validatePlacement rejects wall-mounted prop violating wall-end clearance',
   const res = validatePlacement(plan, bad, []);
   assert.equal(res.ok, false);
 });
+
+test('solveHousePlacements places valid floor-relative wall props on elevated floors', () => {
+  const elevated = buildHouseFloorPlan({
+    sessionId: 'sess-elev',
+    roomId: 'room-a',
+    frameId: 'frame-elev',
+    min: [-3, -2],
+    max: [3, 2],
+    house: {
+      ceilingHeightMeters: 5.1,
+      rooms: [
+        { id: 0, name: 'Loft', tag: 'living_room', polygon: [[-3, -2], [3, -2], [3, 2], [-3, 2]], floorY: 2.5, ceilingY: 5.1 },
+      ],
+    },
+  });
+  const placements = solveHousePlacements(elevated, { seed: 7, maxPropsPerRoom: 6 });
+  const wallMounted = placements.filter((p) => p.ruleType === 'wall_mounted');
+  assert.ok(wallMounted.length >= 1);
+  for (const p of wallMounted) {
+    assert.ok(p.position[1] >= 2.5 + 0.85, `expected floor-relative Y on elevated floor, got ${p.position[1]}`);
+    assert.equal(validatePlacement(elevated, p, placements).ok, true);
+  }
+});

@@ -40,6 +40,14 @@ test('wall_styles_catalog defines exactly 30 styles and enforces round escalatio
   assert.ok(kidStyle.tier <= 2);
   const kidRound1 = selectStyleForRound({ roundNumber: 1, kidMode: true, seed: 9 });
   assert.equal(kidRound1.tier, 1, 'Kid Mode Round 1 must strictly stay in Tier 1');
+  const kidRound1Override = selectStyleForRound({
+    roundNumber: 1,
+    kidMode: true,
+    votedStyleId: 'FP_07_CENTURY_BRICK',
+    overrideTier: true,
+    seed: 9,
+  });
+  assert.equal(kidRound1Override.tier, 1, 'Kid Mode Round 1 must stay Tier 1 even with overrideTier');
   const organic = selectStyleForRound({ roundNumber: 6, preferTags: ['organic', 'body_horror'], seed: 1 });
   assert.equal(organic.style_id, 'FP_26_ORGANIC_FLESH');
 });
