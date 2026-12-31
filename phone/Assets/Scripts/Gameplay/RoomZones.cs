@@ -84,6 +84,10 @@ namespace ARPartyHorror.Haunt
         {
             if (plan == null) return;
             int prevRoom = Current;
+            int prevCount = doors.Count;
+            int prevEntering = entering;
+            bool prevHavePos = havePosition;
+            Vector2 prevPos = previous;
             doors.Clear();
             roomTags.Clear();
             if (plan.rooms != null)
@@ -121,8 +125,17 @@ namespace ARPartyHorror.Haunt
             else
             {
                 Current = Mathf.Clamp(prevRoom, 0, Count - 1);
-                entering = -1;
-                havePosition = false;
+                if (doors.Count == prevCount)
+                {
+                    havePosition = prevHavePos;
+                    previous = prevPos;
+                    entering = (prevEntering >= 0 && prevEntering < doors.Count) ? prevEntering : -1;
+                }
+                else
+                {
+                    entering = -1;
+                    havePosition = false;
+                }
             }
         }
 

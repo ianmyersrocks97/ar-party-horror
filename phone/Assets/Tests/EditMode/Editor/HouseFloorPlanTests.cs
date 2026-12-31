@@ -79,9 +79,16 @@ namespace ARPartyHorror.Tests
             Assert.AreEqual(0, zones.At(room0PointAr));
             Assert.AreEqual(1, zones.At(room1PointAr));
 
-            // Non-reset re-import preserves current room index; Undo clears undone child room tag.
+            // Non-reset re-import preserves current room index and mid-crossing doorway state; Undo clears undone child room tag.
             zones.SetCurrentRoom(1);
             zones.ImportFromHouse(resp.plan, align, resetCurrentRoom: false);
+            Assert.AreEqual(1, zones.Current);
+            zones.ImportFromHouse(resp.plan, Matrix4x4.identity, resetCurrentRoom: true);
+            Assert.AreEqual(0, zones.Current);
+            zones.Tick(null, new Vector3(2.8f, 0f, 0f));
+            zones.Tick(null, new Vector3(3.08f, 0f, 0f)); // crossed plane, not yet past 0.22m margin
+            zones.ImportFromHouse(resp.plan, Matrix4x4.identity, resetCurrentRoom: false);
+            zones.Tick(null, new Vector3(3.26f, 0f, 0f)); // past margin -> must complete crossing to room 1
             Assert.AreEqual(1, zones.Current);
             zones.Undo();
             Assert.AreEqual(1, zones.Count);

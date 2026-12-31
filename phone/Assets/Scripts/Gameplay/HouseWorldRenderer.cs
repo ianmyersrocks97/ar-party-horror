@@ -61,6 +61,7 @@ namespace ARPartyHorror.Haunt
         private Vector3 pendingHeadSpawnPos;
         private string activeRequestStyleId;
         private string activeRequestUrl;
+        private int styleLoadSeq;
         private string currentStyleId = "FP_01_CLEAN_DRYWALL";
         private float currentIntensity = 0.15f;
         private float targetIntensity = 0.15f;
@@ -169,6 +170,8 @@ namespace ARPartyHorror.Haunt
             if (currentPlan == null || tracker == null) return;
             if (TryGetAlignment(out Matrix4x4 arFromRoom))
             {
+                bool zonesDropped = currentPlan.portals != null && currentPlan.portals.Count > 0 && tracker.Zones.Count <= 1;
+                if (!zonesNeedImport && !zonesDropped && !MatrixMovedSignificantly(arFromRoom, lastImportedPose)) return;
                 tracker.Zones.ImportFromHouse(currentPlan, arFromRoom, resetCurrentRoom: false);
                 lastImportedPose = arFromRoom;
                 zonesNeedImport = false;
@@ -254,7 +257,7 @@ namespace ARPartyHorror.Haunt
             {
                 RebuildGeometry();
             }
-            if (resp.activePatch == null && !IsNetworkPackLoaded(currentStyleId))
+            if (resp.activePatch == null)
             {
                 RequestStylePack(currentStyleId, null);
             }
@@ -286,10 +289,7 @@ namespace ARPartyHorror.Haunt
             targetBreatheMult = kid ? 0f : wm.vertexBreatheMultiplier;
 
             if (!string.IsNullOrEmpty(wm.activeStyleId)) currentStyleId = wm.activeStyleId;
-            if (!IsNetworkPackLoaded(currentStyleId))
-            {
-                RequestStylePack(currentStyleId, wm.stylePackUrl);
-            }
+            RequestStylePack(currentStyleId, wm.stylePackUrl);
 
             if (wm.sealFalseDoorway != falseDoorSealed || wm.sealedPortalId != sealedPortalId)
             {
@@ -731,6 +731,7 @@ namespace ARPartyHorror.Haunt
 
         private void CancelStyleLoad()
         {
+            styleLoadSeq += 1;
             if (activeLoad != null)
             {
                 activeLoad.Cancel(this);
@@ -744,18 +745,28 @@ namespace ARPartyHorror.Haunt
         {
             var meta = HouseStyleLoader.GetMeta(styleId);
             string resolved = HouseStyleLoader.ResolvePackUrl(meta, stylePackUrl, client?.ServerBaseUrl);
+            if (IsNetworkPackLoaded(meta.styleId))
+            {
+                // Cancel any conflicting in-flight download (e.g. B) when reverting back to loaded pack A.
+                if (activeLoad != null) CancelStyleLoad();
+                return;
+            }
             if (activeLoad != null && activeRequestStyleId == meta.styleId && activeRequestUrl == resolved) return;
-            if (activeLoad == null && activePack != null && !activePackIsProcedural && activePack.meta != null && activePack.meta.styleId == meta.styleId) return;
 
             CancelStyleLoad();
+            int mySeq = ++styleLoadSeq;
             activeRequestStyleId = meta.styleId;
             activeRequestUrl = resolved;
             activeLoad = HouseStyleLoader.LoadStylePack(this, meta.styleId, stylePackUrl, client?.ServerBaseUrl, pack =>
             {
+                if (this == null || mySeq != styleLoadSeq || meta.styleId != currentStyleId)
+                {
+                    pack?.Dispose();
+                    return;
+                }
                 activeLoad = null;
                 activeRequestStyleId = null;
                 activeRequestUrl = null;
-                if (this == null) { pack?.Dispose(); return; }
                 if (activePack != null) activePack.Dispose();
                 activePack = pack;
                 activePackIsProcedural = !pack.fromNetwork;
