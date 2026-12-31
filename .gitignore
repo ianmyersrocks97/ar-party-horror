@@ -44,3 +44,5 @@ npm-debug.log*
 # P2 build outputs
 /builds/
 /phone/Assets/Resources/HauntBuildInfo.txt*
+/phone/Assets/XR/Temp/
+/tools/monster_originals_backup/
