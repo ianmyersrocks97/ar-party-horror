@@ -65,10 +65,69 @@ namespace ARPartyHorror.Haunt
         }
     }
 
+    public enum MicPriority { Ambient = 0, Dread = 10, Scare = 20, Tutorial = 30, HauntMechanic = 40 }
+
+    /// <summary>Single device-wide lease arbiter for Unity's shared Microphone API across all HAUNT owners.</summary>
+    public static class MicArbiter
+    {
+        private static object activeOwner;
+        private static MicPriority activePriority;
+        private static Action activePreempt;
+
+        public static bool HasOwner => activeOwner != null;
+        public static MicPriority ActivePriority => activeOwner != null ? activePriority : MicPriority.Ambient;
+        public static bool IsOwner(object owner) => owner != null && ReferenceEquals(activeOwner, owner);
+
+        public static bool TryAcquire(object owner, MicPriority priority, Action onPreempted)
+        {
+            if (owner == null) return false;
+            if (activeOwner == null)
+            {
+                activeOwner = owner;
+                activePriority = priority;
+                activePreempt = onPreempted;
+                return true;
+            }
+            if (ReferenceEquals(activeOwner, owner))
+            {
+                activePriority = priority;
+                activePreempt = onPreempted;
+                return true;
+            }
+            if (priority <= activePriority) return false;
+
+            var prevPreempt = activePreempt;
+            activeOwner = null;
+            activePriority = MicPriority.Ambient;
+            activePreempt = null;
+            prevPreempt?.Invoke();
+
+            activeOwner = owner;
+            activePriority = priority;
+            activePreempt = onPreempted;
+            return true;
+        }
+
+        public static void Release(object owner)
+        {
+            if (!IsOwner(owner)) return;
+            activeOwner = null;
+            activePriority = MicPriority.Ambient;
+            activePreempt = null;
+        }
+
+        public static void Reset()
+        {
+            activeOwner = null;
+            activePriority = MicPriority.Ambient;
+            activePreempt = null;
+        }
+    }
+
     /// <summary>The phone's microphone, only while a scare runs. The Android build uses the WebRTC speech detector.</summary>
     public sealed class RoomEar : IDisposable
     {
-        private readonly CamazotzMicrophone microphone = new CamazotzMicrophone();
+        private readonly CamazotzMicrophone microphone;
         private readonly VoiceMeter meter;
         private Heard block;
 
@@ -76,8 +135,9 @@ namespace ARPartyHorror.Haunt
         /// <summary>Loudness of the last block, 0..1.</summary>
         public float Level => microphone.Level;
 
-        public RoomEar()
+        public RoomEar(MicPriority priority = MicPriority.Ambient)
         {
+            microphone = new CamazotzMicrophone(priority);
             meter = new VoiceMeter(IsVoice);
             microphone.Block = (samples, rate, channels) => block = meter.Feed(samples, rate, channels);
         }

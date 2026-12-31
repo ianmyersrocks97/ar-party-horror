@@ -377,7 +377,18 @@ namespace ARPartyHorror.Haunt
             if (!visible) { SetShown(_minotaur, false); _minoInit = false; return; }
             _nodeRoom.TryGetValue(_minoNode, out var target);
             if (!_minoInit) { _minoRoom = target; _minoInit = true; }
-            else if (dt > 0f) _minoRoom = Vector3.MoveTowards(_minoRoom, target, minotaurSpeedMetersPerSecond * dt);
+            else if (dt > 0f)
+            {
+                float speed = minotaurSpeedMetersPerSecond;
+                if (_minotaur.root != null && _minotaur.root.TryGetComponent(out MonsterBody moveBody) &&
+                    tracker != null && tracker.TrackedCamera != null &&
+                    _location.TryRoomToWorldPosition(_minoRoom, out var curWorld))
+                {
+                    var c = tracker.TrackedCamera.transform;
+                    speed *= moveBody.HiveMoveMultiplier(c.position, c.forward, curWorld);
+                }
+                _minoRoom = Vector3.MoveTowards(_minoRoom, target, speed * dt);
+            }
             if (!Place(_minotaur, _minoRoom, now, out var world)) { SetShown(_minotaur, false); return; }
             if (_location.TryRoomToWorldPosition(target, out var targetWorld))
             {

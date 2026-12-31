@@ -111,6 +111,9 @@ public static class HorrorApkBuild
         string sha = Git(root, "rev-parse --short HEAD");
         string dirty = Git(root, "status --porcelain -- phone/Assets phone/Packages phone/ProjectSettings").Length > 0 ? "-dirty" : "";
         Configure(version, false);
+        // The playtest APK is a release player. HAUNT_DEV=1 brings back the development player.
+        bool development = Environment.GetEnvironmentVariable("HAUNT_DEV") == "1";
+        EditorUserBuildSettings.development = development;
         ExcludeMapperShaders();
         EnsureArCoreDepthOptional();
         var p3Defines = PlayerSettings.GetScriptingDefineSymbolsForGroup(BuildTargetGroup.Android)
@@ -127,12 +130,13 @@ public static class HorrorApkBuild
         Directory.CreateDirectory("Assets/Resources");
         File.WriteAllText(
             "Assets/Resources/HauntBuildInfo.txt",
-            "Haunt P3 v" + version + " " + sha + dirty + " urp-markerless dev " + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z\n");
+            "Haunt P3 v" + version + " " + sha + dirty + " urp-markerless " + (development ? "dev " : "release ") + DateTime.UtcNow.ToString("yyyy-MM-dd HH:mm") + "Z\n");
         AssetDatabase.ImportAsset("Assets/Resources/HauntBuildInfo.txt");
         AssetDatabase.SaveAssets();
         Directory.CreateDirectory(Path.GetDirectoryName(output));
-        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android, BuildOptions.Development);
-        Debug.Log("P3_BUILD_" + report.summary.result + " path=" + output + " errors=" + report.summary.totalErrors);
+        var report = BuildPipeline.BuildPlayer(EditorBuildSettings.scenes, output, BuildTarget.Android,
+            development ? BuildOptions.Development : BuildOptions.None);
+        Debug.Log("P3_BUILD_" + report.summary.result + " path=" + output + " development=" + development + " errors=" + report.summary.totalErrors);
         EditorApplication.Exit(report.summary.result == BuildResult.Succeeded && report.summary.totalErrors == 0 ? 0 : 1);
     }
 

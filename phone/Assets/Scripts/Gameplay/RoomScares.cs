@@ -203,7 +203,7 @@ namespace ARPartyHorror.Haunt
         private readonly System.Random random = new System.Random();
         private readonly SteadyHand hand = new SteadyHand();
         private readonly List<Doorway> doors = new List<Doorway>();
-        private readonly RoomEar ear = new RoomEar();
+        private readonly RoomEar ear = new RoomEar(MicPriority.Scare);
         private MinotaurClient client;
         private RoomLocationTracker tracker;
         private AmbientLaneMixer mixer;

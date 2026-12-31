@@ -27,6 +27,8 @@ public sealed class MonsterImport : AssetPostprocessor
         return RiggedMonsters.Contains(name);
     }
 
+    public override uint GetVersion() => 1;
+
     private void OnPreprocessModel()
     {
         if (!Ours) return;
@@ -55,14 +57,18 @@ public sealed class MonsterImport : AssetPostprocessor
     private void Badge(TextureImporter picture)
     {
         bool face = assetPath.EndsWith("/front.jpg") || assetPath.EndsWith("/back.jpg"), flat = assetPath.EndsWith(".png");
-        picture.npotScale = TextureImporterNPOTScale.None;
+        // A mipmapped card picture with odd sides ships uncompressed, so scale it up to powers of two. The faces get
+        // 4096 so that 1500x2200 does not shrink to 1024 wide. Flat art and Form art keep their exact pixels.
+        bool scaled = !flat && assetPath.StartsWith("Assets/Resources/Badge/");
+        int size = scaled && face ? 4096 : 2048;
+        picture.npotScale = scaled ? TextureImporterNPOTScale.ToLarger : TextureImporterNPOTScale.None;
         picture.wrapMode = TextureWrapMode.Clamp;
-        picture.maxTextureSize = 2048;
+        picture.maxTextureSize = size;
         picture.mipmapEnabled = !flat;
         picture.alphaIsTransparency = flat;
         picture.anisoLevel = 4;
         picture.SetPlatformTextureSettings(new TextureImporterPlatformSettings
-            { name = "Android", overridden = true, maxTextureSize = 2048, format = face || flat ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.ASTC_6x6 });
+            { name = "Android", overridden = true, maxTextureSize = size, format = face || flat ? TextureImporterFormat.ASTC_4x4 : TextureImporterFormat.ASTC_6x6 });
     }
 }
 #endif

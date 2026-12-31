@@ -60,9 +60,12 @@ namespace ARPartyHorror.Haunt
     /// </summary>
     public sealed class CamazotzMicrophone
     {
+        private readonly MicPriority priority;
         private AudioClip clip;
         private int last;
         private float lastPoll;
+
+        public CamazotzMicrophone(MicPriority priority = MicPriority.Ambient) { this.priority = priority; }
 
         public bool Running => clip != null;
         /// <summary>Sees each fresh block (samples, rate, channels) before it is wiped. Must not keep it.</summary>
@@ -94,12 +97,15 @@ namespace ARPartyHorror.Haunt
         /// <summary>1 loud, 0 quiet, -1 nothing heard (not proof of silence, so nothing is sent).</summary>
         public int Poll(float now)
         {
+            if (clip != null && !MicArbiter.IsOwner(this)) return -1;
             if (clip != null && !Microphone.IsRecording(null)) Stop();
             if (clip == null)
             {
                 if (Microphone.devices.Length == 0) return -1;
+                if (!MicArbiter.TryAcquire(this, priority, StopForPreemption)) return -1;
                 Microphone.GetDeviceCaps(null, out int min, out int max);
                 clip = Microphone.Start(null, true, 1, max == 0 ? 16000 : Mathf.Clamp(16000, min, max));
+                if (clip == null) { MicArbiter.Release(this); return -1; }
                 last = 0;
                 lastPoll = now;
                 return -1;
@@ -122,13 +128,26 @@ namespace ARPartyHorror.Haunt
             return level;
         }
 
-        public void Stop()
+        private void StopForPreemption()
         {
             Level = 0f;
             if (clip == null) return;
             Microphone.End(null);
             UnityEngine.Object.Destroy(clip);
             clip = null;
+        }
+
+        public void Stop()
+        {
+            Level = 0f;
+            bool owns = MicArbiter.IsOwner(this);
+            if (clip != null)
+            {
+                if (owns) Microphone.End(null);
+                UnityEngine.Object.Destroy(clip);
+                clip = null;
+            }
+            if (owns) MicArbiter.Release(this);
         }
     }
 
@@ -795,7 +814,7 @@ namespace ARPartyHorror.Haunt
         [SerializeField] private int sortingOrder = 475;
 
         private readonly CamazotzHoldPress hold = new CamazotzHoldPress();
-        private readonly CamazotzMicrophone microphone = new CamazotzMicrophone();
+        private readonly CamazotzMicrophone microphone = new CamazotzMicrophone(MicPriority.HauntMechanic);
         private readonly CamazotzMicCheck micCheck = new CamazotzMicCheck();
         private string micOwner;
         private float nextMicSend;

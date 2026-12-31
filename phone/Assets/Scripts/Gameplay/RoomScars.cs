@@ -3,25 +3,51 @@ using UnityEngine;
 
 namespace ARPartyHorror.Haunt
 {
-    public enum RoomScarKind { WetHandprints, TallyScratches, RotSeep }
+    public enum RoomScarKind
+    {
+        WetHandprints,
+        TallyScratches,
+        RotSeep,
+        ClawMarksBehindPlayer,
+        BurnedSilhouetteShadow,
+        BrickedOverFrame,
+        ShatteredPlasterSigil,
+        BlackMoldBloom
+    }
 
     /// <summary>
-    /// Persistent environmental decay anchored to real RoomMemory walls/doors across a round (max 8 quads).
+    /// Persistent environmental decay anchored to real RoomMemory walls/doors across a round (max 32 quads).
     /// Unlike RoomHauntEffects (which fades out after 9s), scars remain and silently multiply whenever the player
-    /// turns their back or during host-synchronized blackouts—so the room remembers and deteriorates.
+    /// turns their back, during host-synchronized blackouts, or from HIVE v4 permanent wall mutations.
     /// </summary>
     public sealed class RoomScars : MonoBehaviour
     {
-        public const int MaxScars = 8;
+        public const int MaxScars = 32;
 
         private readonly List<GameObject> pool = new List<GameObject>();
+        private readonly string[] slotIds = new string[MaxScars];
         private readonly Dictionary<RoomScarKind, Texture2D> textures = new Dictionary<RoomScarKind, Texture2D>();
+        private readonly HashSet<string> placedIds = new HashSet<string>();
         private readonly System.Random rng = new System.Random();
         private Material sharedMat;
         private int cursor;
         private bool visible = true;
 
         public int ActiveCount { get; private set; }
+        public int PlacedIdCount => placedIds.Count;
+
+        public static RoomScarKind MapHiveScarKind(string decalType)
+        {
+            switch (decalType)
+            {
+                case "claw_marks_behind_player": return RoomScarKind.ClawMarksBehindPlayer;
+                case "burned_silhouette_shadow": return RoomScarKind.BurnedSilhouetteShadow;
+                case "bricked_over_frame": return RoomScarKind.BrickedOverFrame;
+                case "shattered_plaster_sigil": return RoomScarKind.ShatteredPlasterSigil;
+                case "black_mold_bloom": return RoomScarKind.BlackMoldBloom;
+                default: return RoomScarKind.RotSeep;
+            }
+        }
 
         public void SetVisible(bool show)
         {
@@ -60,13 +86,48 @@ namespace ARPartyHorror.Haunt
             return PlaceAt(bestAt, bestN, kind);
         }
 
-        public bool PlaceAt(Vector3 at, Vector3 inward, RoomScarKind kind)
+        public bool PlaceScarById(string scarId, Vector3 at, Vector3 inward, RoomScarKind kind, float scale = 1f, Transform anchorParent = null)
         {
+            if (string.IsNullOrEmpty(scarId)) return PlaceAt(at, inward, kind, scale, anchorParent, out _);
+            if (placedIds.Contains(scarId)) return false;
+            if (!PlaceAt(at, inward, kind, scale, anchorParent, out int slotIndex)) return false;
+            if (slotIndex >= 0 && slotIndex < slotIds.Length)
+            {
+                string evicted = slotIds[slotIndex];
+                if (!string.IsNullOrEmpty(evicted)) placedIds.Remove(evicted);
+                slotIds[slotIndex] = scarId;
+            }
+            placedIds.Add(scarId);
+            return true;
+        }
+
+        public bool PlaceAt(Vector3 at, Vector3 inward, RoomScarKind kind, float scale = 1f) =>
+            PlaceAt(at, inward, kind, scale, null, out _);
+
+        private bool PlaceAt(Vector3 at, Vector3 inward, RoomScarKind kind, float scale, Transform anchorParent, out int slotIndex)
+        {
+            slotIndex = -1;
             if (inward.sqrMagnitude < 0.01f) inward = Vector3.forward;
-            GameObject quad = Acquire();
+            GameObject quad = Acquire(out slotIndex);
             if (quad == null) return false;
-            quad.transform.SetPositionAndRotation(at + inward.normalized * 0.014f, Quaternion.LookRotation(-inward.normalized, Vector3.up));
-            quad.transform.localScale = new Vector3(0.75f, 0.75f, 1f);
+            if (slotIndex >= 0 && slotIndex < slotIds.Length && !string.IsNullOrEmpty(slotIds[slotIndex]))
+            {
+                placedIds.Remove(slotIds[slotIndex]);
+                slotIds[slotIndex] = null;
+            }
+            Transform parent = anchorParent != null ? anchorParent : transform;
+            if (quad.transform.parent != parent) quad.transform.SetParent(parent, false);
+            float s = 0.75f * Mathf.Clamp(scale, 0.4f, 2.5f);
+            if (anchorParent != null)
+            {
+                quad.transform.localPosition = at + inward.normalized * 0.014f;
+                quad.transform.localRotation = Quaternion.LookRotation(-inward.normalized, Vector3.up);
+            }
+            else
+            {
+                quad.transform.SetPositionAndRotation(at + inward.normalized * 0.014f, Quaternion.LookRotation(-inward.normalized, Vector3.up));
+            }
+            quad.transform.localScale = new Vector3(s, s, 1f);
             var mr = quad.GetComponent<MeshRenderer>();
             var block = new MaterialPropertyBlock();
             block.SetTexture("_MainTex", TextureOf(kind));
@@ -78,13 +139,23 @@ namespace ARPartyHorror.Haunt
 
         public void ClearAll()
         {
-            for (int i = 0; i < pool.Count; i++) if (pool[i] != null) pool[i].SetActive(false);
+            for (int i = 0; i < pool.Count; i++)
+            {
+                if (pool[i] != null)
+                {
+                    pool[i].SetActive(false);
+                    if (pool[i].transform.parent != transform) pool[i].transform.SetParent(transform, false);
+                }
+            }
+            System.Array.Clear(slotIds, 0, slotIds.Length);
+            placedIds.Clear();
             cursor = 0;
             ActiveCount = 0;
         }
 
-        private GameObject Acquire()
+        private GameObject Acquire(out int slotIndex)
         {
+            slotIndex = -1;
             if (sharedMat == null)
             {
                 Shader s = Shader.Find("Sprites/Default");
@@ -93,8 +164,9 @@ namespace ARPartyHorror.Haunt
             }
             if (pool.Count < MaxScars)
             {
+                slotIndex = pool.Count;
                 var q = GameObject.CreatePrimitive(PrimitiveType.Quad);
-                q.name = "RoomScar_" + pool.Count;
+                q.name = "RoomScar_" + slotIndex;
                 q.layer = 2;
                 RoomHauntEffects.Release(q.GetComponent<Collider>());
                 RoomHauntEffects.Dress(q.GetComponent<MeshRenderer>(), sharedMat);
@@ -102,7 +174,8 @@ namespace ARPartyHorror.Haunt
                 pool.Add(q);
                 return q;
             }
-            return pool[cursor++ % MaxScars];
+            slotIndex = cursor++ % MaxScars;
+            return pool[slotIndex];
         }
 
         private Texture2D TextureOf(RoomScarKind kind)
@@ -116,17 +189,48 @@ namespace ARPartyHorror.Haunt
                 {
                     float u = (x + 0.5f) / n - 0.5f, v = (y + 0.5f) / n - 0.5f;
                     float a = 0f;
-                    if (kind == RoomScarKind.TallyScratches)
+                    if (kind == RoomScarKind.TallyScratches || kind == RoomScarKind.ClawMarksBehindPlayer)
                     {
                         // Five ragged vertical claw/tally gouges + diagonal slash.
                         for (int k = -2; k <= 2; k++)
                         {
-                            float dx = Mathf.Abs(u - k * 0.085f + Mathf.Sin(v * 14f + k) * 0.008f);
-                            float bar = Mathf.Clamp01(1f - dx / 0.014f) * Mathf.Clamp01(1f - Mathf.Abs(v) / 0.30f);
-                            a = Mathf.Max(a, bar * 0.78f);
+                            float spread = kind == RoomScarKind.ClawMarksBehindPlayer ? 0.068f : 0.085f;
+                            float dx = Mathf.Abs(u - k * spread + Mathf.Sin(v * 14f + k) * 0.008f);
+                            float bar = Mathf.Clamp01(1f - dx / 0.014f) * Mathf.Clamp01(1f - Mathf.Abs(v) / 0.34f);
+                            a = Mathf.Max(a, bar * 0.84f);
                         }
-                        float diag = Mathf.Clamp01(1f - Mathf.Abs(v - u * 0.85f) / 0.016f) * Mathf.Clamp01(1f - Mathf.Abs(u) / 0.28f);
-                        a = Mathf.Max(a, diag * 0.82f);
+                        if (kind == RoomScarKind.TallyScratches)
+                        {
+                            float diag = Mathf.Clamp01(1f - Mathf.Abs(v - u * 0.85f) / 0.016f) * Mathf.Clamp01(1f - Mathf.Abs(u) / 0.28f);
+                            a = Mathf.Max(a, diag * 0.82f);
+                        }
+                    }
+                    else if (kind == RoomScarKind.BurnedSilhouetteShadow)
+                    {
+                        float head = Mathf.Clamp01(1f - Mathf.Sqrt(u * u * 45f + (v - 0.16f) * (v - 0.16f) * 35f));
+                        float body = Mathf.Clamp01(1f - Mathf.Sqrt(u * u * 16f + (v + 0.12f) * (v + 0.12f) * 6f));
+                        a = Mathf.Max(head, body) * 0.78f;
+                    }
+                    else if (kind == RoomScarKind.BrickedOverFrame)
+                    {
+                        float brickY = Mathf.Repeat((v + 0.5f) * 8f, 1f);
+                        float brickX = Mathf.Repeat((u + 0.5f) * 4f + (Mathf.Floor((v + 0.5f) * 8f) % 2f) * 0.5f, 1f);
+                        float mortar = (brickY < 0.14f || brickX < 0.08f) ? 0.45f : 0.92f;
+                        a = Mathf.Clamp01(1f - Mathf.Max(Mathf.Abs(u), Mathf.Abs(v)) * 2f) * mortar;
+                    }
+                    else if (kind == RoomScarKind.ShatteredPlasterSigil)
+                    {
+                        float ring = Mathf.Clamp01(1f - Mathf.Abs(Mathf.Sqrt(u * u + v * v) - 0.28f) / 0.025f);
+                        float cross = Mathf.Max(
+                            Mathf.Clamp01(1f - Mathf.Abs(u) / 0.016f) * Mathf.Clamp01(1f - Mathf.Abs(v) / 0.34f),
+                            Mathf.Clamp01(1f - Mathf.Abs(v) / 0.016f) * Mathf.Clamp01(1f - Mathf.Abs(u) / 0.34f));
+                        a = Mathf.Max(ring, cross) * 0.85f;
+                    }
+                    else if (kind == RoomScarKind.BlackMoldBloom)
+                    {
+                        float r = Mathf.Sqrt(u * u + v * v);
+                        float bloom = Mathf.PerlinNoise(u * 12f + 11f, v * 12f + 3f);
+                        a = Mathf.Clamp01((0.42f - r + bloom * 0.24f) * 2.6f) * 0.78f;
                     }
                     else if (kind == RoomScarKind.WetHandprints)
                     {
@@ -146,7 +250,15 @@ namespace ARPartyHorror.Haunt
                         a = Mathf.Clamp01((0.38f - r + drip * 0.18f) * 2.4f) * 0.65f;
                     }
                     byte alpha = (byte)(Mathf.Clamp01(a) * 210f);
-                    px[y * n + x] = kind == RoomScarKind.TallyScratches ? new Color32(18, 12, 14, alpha) : new Color32(28, 10, 12, alpha);
+                    px[y * n + x] = kind == RoomScarKind.BrickedOverFrame
+                        ? new Color32(84, 46, 38, alpha)
+                        : kind == RoomScarKind.BlackMoldBloom
+                            ? new Color32(12, 18, 12, alpha)
+                            : kind == RoomScarKind.ShatteredPlasterSigil
+                                ? new Color32(210, 200, 185, alpha)
+                                : kind == RoomScarKind.TallyScratches || kind == RoomScarKind.ClawMarksBehindPlayer
+                                    ? new Color32(18, 12, 14, alpha)
+                                    : new Color32(28, 10, 12, alpha);
                 }
             tex.SetPixels32(px);
             tex.Apply(false, false);

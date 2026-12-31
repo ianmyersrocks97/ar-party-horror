@@ -130,7 +130,7 @@ namespace ARPartyHorror.Haunt
         private bool lastReady;
         private readonly CaseDirectorAssets caseAssets = new CaseDirectorAssets();
         private bool directedBeat;
-        private readonly RoomEar ear = new RoomEar();
+        private readonly RoomEar ear = new RoomEar(MicPriority.Dread);
         private readonly HashSet<int> handledCues = new HashSet<int>();
         private readonly System.Random rng = new System.Random();
 

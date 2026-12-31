@@ -15,7 +15,7 @@ namespace ARPartyHorror.Haunt.Tutorial
             Violet = new Color(0.36f, 0.22f, 0.56f), Lilac = new Color(0.82f, 0.74f, 1f), Faint = new Color(0.27f, 0.3f, 0.36f);
 
         private readonly OthersAway others = new OthersAway();
-        private readonly RoomEar ear = new RoomEar();
+        private readonly RoomEar ear = new RoomEar(MicPriority.Tutorial);
         private TutorialStateMachine machine;
         private MinotaurClient client;
         private AmbientLaneMixer mixer;

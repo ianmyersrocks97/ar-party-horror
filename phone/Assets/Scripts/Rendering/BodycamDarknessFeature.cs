@@ -9,7 +9,7 @@ namespace ARPartyHorror.Haunt.Bodycam
 {
     /// <summary>
     /// B2-19 bodycam: ONE fullscreen pass (see Shaders/BodycamDarkness.shader). Add to the URP Renderer asset.
-    /// URP 14 uses an RTHandle and Blitter. URP 17 uses Render Graph with a single colour swap.
+    /// URP 14 uses the renderer's colour buffer swap. URP 17 uses Render Graph with a single colour swap.
     ///
     /// The AR background and transparent geometry are complete before this pass. Run before post-processing
     /// so it sees the final composited colour (feed + virtual hands/weapon) and darkens/grades all of it together.
@@ -55,6 +55,7 @@ namespace ARPartyHorror.Haunt.Bodycam
             var cd = renderingData.cameraData;
             if (cd.cameraType != CameraType.Game) return;                        // never SceneView/Preview/Reflection
             if (cd.renderType == CameraRenderType.Overlay) return;               // base camera only
+            if (cd.targetTexture != null) return;                                // never double-darken secondary RT cameras
             renderer.EnqueuePass(_pass);
         }
 
@@ -65,7 +66,6 @@ namespace ARPartyHorror.Haunt.Bodycam
 
         void DisposeResources()
         {
-            _pass?.Dispose();
             _pass = null;
             CoreUtils.Destroy(_material);
             _material = null;
@@ -88,9 +88,6 @@ namespace ARPartyHorror.Haunt.Bodycam
             static readonly int DepthOnId = Shader.PropertyToID("_HauntDepthOn");
 
             readonly Material _mat;
-#if HAUNT_URP_14
-            RTHandle _tmp;
-#endif
             float _lastTickTime = -1f, _clock;
 
             public BodycamPass(Material mat)
@@ -151,25 +148,16 @@ namespace ARPartyHorror.Haunt.Bodycam
                 resources.cameraColor = destination;
             }
 #else
-            public override void OnCameraSetup(CommandBuffer cmd, ref RenderingData renderingData)
-            {
-                var desc = renderingData.cameraData.cameraTargetDescriptor;
-                desc.depthBufferBits = 0;
-                desc.msaaSamples = 1;
-                RenderingUtils.ReAllocateIfNeeded(ref _tmp, desc, FilterMode.Bilinear, TextureWrapMode.Clamp, name: "_HauntBodycamTmp");
-            }
-
             public override void Execute(ScriptableRenderContext context, ref RenderingData renderingData)
             {
-                if (_mat == null || _tmp == null) return;
+                if (_mat == null) return;
                 ApplySettings();
 
                 var cmd = CommandBufferPool.Get();
                 using (new ProfilingScope(cmd, Sampler))
                 {
-                    var source = renderingData.cameraData.renderer.cameraColorTargetHandle;
-                    Blitter.BlitCameraTexture(cmd, source, _tmp, _mat, 0); // camera colour -> tmp, filtered
-                    Blitter.BlitCameraTexture(cmd, _tmp, source);          // tmp -> camera colour
+                    // one draw: URP renders into its second colour buffer and swaps, so there is no copy back
+                    Blit(cmd, ref renderingData, _mat, 0);
                 }
                 context.ExecuteCommandBuffer(cmd);
                 cmd.Clear();
@@ -185,6 +173,7 @@ namespace ARPartyHorror.Haunt.Bodycam
                 _lastTickTime = now;
 
                 bool fxOn = BodycamDarknessSettings.GrainAndDistortionEnabled;
+                bool kid = BodycamDarknessSettings.KidMode;
                 var tint = BodycamDarknessSettings.GenreTint;
 
                 _mat.SetVector(P0, new Vector4(
@@ -195,15 +184,15 @@ namespace ARPartyHorror.Haunt.Bodycam
                 _mat.SetVector(P1, new Vector4(
                     BodycamDarknessSettings.VignetteStrength,
                     fxOn ? BodycamDarknessSettings.CurrentChroma : 0f,
-                    fxOn ? BodycamDarknessSettings.ScanlineStrength : 0f,
-                    fxOn ? BodycamDarknessSettings.MacroblockStrength : 0f));
+                    fxOn && !kid ? BodycamDarknessSettings.ScanlineStrength : 0f,
+                    fxOn && !kid ? BodycamDarknessSettings.MacroblockStrength : 0f));
                 var fc = BodycamDarknessSettings.FlashlightCenter;
                 _mat.SetVector(P2, new Vector4(fc.x, fc.y,
                     BodycamDarknessSettings.FlashlightInnerRadius,
                     BodycamDarknessSettings.FlashlightOuterRadius));
                 _mat.SetVector(P3, new Vector4(
-                    Mathf.Clamp01(BodycamDarknessSettings.FlashlightFlicker + (BodycamDarknessSettings.KidMode ? 0f : BodycamDarknessSettings.SputterFlicker)),
-                    fxOn ? BodycamDarknessSettings.TrackingBandStrength : 0f,
+                    Mathf.Clamp01(BodycamDarknessSettings.FlashlightFlicker + (kid ? 0f : BodycamDarknessSettings.SputterFlicker)),
+                    fxOn && !kid ? BodycamDarknessSettings.TrackingBandStrength : 0f,
                     BodycamDarknessSettings.Exposure,
                     BodycamDarknessSettings.AcesMix));
                 _mat.SetVector(P4, new Vector4(
@@ -232,14 +221,6 @@ namespace ARPartyHorror.Haunt.Bodycam
                     Mathf.Max(1.2f, BodycamDarknessSettings.FlashlightRangeMeters),
                     BodycamDarknessSettings.KidMode ? BodycamDarknessSettings.FrostIntensity * 0.4f : BodycamDarknessSettings.FrostIntensity));
                 _mat.SetColor(PTint, tint);
-            }
-
-            public void Dispose()
-            {
-#if HAUNT_URP_14
-                _tmp?.Release();
-                _tmp = null;
-#endif
             }
         }
     }

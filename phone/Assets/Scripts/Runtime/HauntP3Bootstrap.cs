@@ -50,6 +50,8 @@ namespace ARPartyHorror
         [SerializeField] private MinotaurClient minotaurClient;
         [SerializeField] private RoomLocationTracker locationTracker;
         [SerializeField] private RoomLocationPoseSource poseSource;
+        [SerializeField] private HouseWorldRenderer houseWorldRenderer;
+        [SerializeField] private HiveTelemetryReporter hiveTelemetryReporter;
         [SerializeField] private RecHudOverlay recHud;
         [SerializeField] private AmbientLaneMixer ambientMixer;
         [SerializeField] private LandmarkEditorController landmarkEditor;
@@ -163,6 +165,8 @@ namespace ARPartyHorror
         public CrimsonJackArPresenter CrimsonJackPresenter => crimsonJackPresenter;
         public ScarecrowArPresenter ScarecrowPresenter => scarecrowPresenter;
         public RoomOcclusionMeshLoader OcclusionMeshLoader => occlusionMeshLoader;
+        public HouseWorldRenderer HouseWorldRenderer => houseWorldRenderer;
+        public HiveTelemetryReporter HiveTelemetryReporter => hiveTelemetryReporter;
         public OfferingInteractionController InteractionController => interactionController;
         public BreatherShopController ShopController => breatherShop;
         public P3JoinFallbackController JoinFallback => joinFallback;
@@ -489,6 +493,8 @@ namespace ARPartyHorror
             if (roomSetup == null) roomSetup = GetOrAddChildComponent<RoomSetup>(nameof(RoomSetup));
             if (monsters == null) monsters = GetOrAddChildComponent<HauntMonsters>(nameof(HauntMonsters));
             if (occlusionMeshLoader == null) occlusionMeshLoader = GetOrAddChildComponent<RoomOcclusionMeshLoader>("RoomOcclusionMeshLoader");
+            if (houseWorldRenderer == null) houseWorldRenderer = GetOrAddChildComponent<HouseWorldRenderer>("HouseWorldRenderer");
+            if (hiveTelemetryReporter == null) hiveTelemetryReporter = GetOrAddChildComponent<HiveTelemetryReporter>("HiveTelemetryReporter");
             if (interactionController == null) interactionController = GetOrAddChildComponent<OfferingInteractionController>("OfferingInteractionController");
             if (breatherShop == null) breatherShop = GetOrAddChildComponent<BreatherShopController>("BreatherShopController");
             if (playerCard == null) playerCard = GetOrAddChildComponent<PlayerCard>(nameof(PlayerCard));
@@ -631,6 +637,14 @@ namespace ARPartyHorror
             {
                 occlusionMeshLoader.Bind(locationTracker);
             }
+            if (houseWorldRenderer != null && minotaurClient != null)
+            {
+                houseWorldRenderer.Bind(minotaurClient, locationTracker, roomScars, ambientMixer);
+            }
+            if (hiveTelemetryReporter != null && minotaurClient != null)
+            {
+                hiveTelemetryReporter.Bind(minotaurClient, locationTracker);
+            }
             if (interactionController != null && minotaurClient != null && locationTracker != null)
             {
                 interactionController.SetShowSafetyButtons(recHud == null);
@@ -639,6 +653,7 @@ namespace ARPartyHorror
             if (breatherShop != null && minotaurClient != null)
             {
                 breatherShop.Bind(minotaurClient, locationTracker);
+                breatherShop.BindHouseRenderer(houseWorldRenderer);
             }
             if (hostRoundControls != null && minotaurClient != null)
             {
@@ -941,6 +956,7 @@ namespace ARPartyHorror
         {
             poseSource?.ClearRoomPackage();
             occlusionMeshLoader?.ApplyRoomPackageOcclusion(null);
+            houseWorldRenderer?.ClearHouse();
             landmarkEditor?.ClearExplicitAlignment();
             locationTracker?.InvalidateAlignment();
             if (locationTracker != null && locationTracker.IsConfigured)
@@ -960,6 +976,7 @@ namespace ARPartyHorror
                 {
                     landmarkEditor.LoadPackage(poseSource.ActivePackage, out _);
                 }
+                houseWorldRenderer?.OnRoomPackageReady(poseSource.ActivePackage?.frameId);
             }
             else
             {
