@@ -30,7 +30,7 @@ import {
 import { solveHousePlacements, type HousePlacement } from './placement-rules.js';
 import { allWallStyles, allowedTiersForRound, getWallStyleById } from './wall-styles.js';
 import { createStyleRoutes } from './style-textures.js';
-import { TelemetryBatchSchema, type RoundTelemetrySummary } from './hive-mind/schema.js';
+import { isAdultCopy, TelemetryBatchSchema, type RoundTelemetrySummary } from './hive-mind/schema.js';
 import { HiveStore } from './hive-mind/store.js';
 import { HiveTelemetryCollector } from './hive-mind/telemetry.js';
 import { SlmRunner } from './hive-mind/slm-runner.js';
@@ -1108,6 +1108,7 @@ export function registerUnifiedHaunt(
   let houseSessionId = `house-${activePackage.roomId}-${crypto.randomBytes(6).toString('hex')}`;
   let votedStyleId: string | undefined;
   let votedOverrideTier = false;
+  let voteSeq = 0;
   let hiveIntermissionSeq = 0;
   let hiveIntermissionInFlight = false;
   let hiveDisposed = false;
@@ -1128,14 +1129,34 @@ export function registerUnifiedHaunt(
     }
   };
 
-  const initialBoundsMin: XZ = [activePackage.bounds.min[0], activePackage.bounds.min[2]];
-  const initialBoundsMax: XZ = [activePackage.bounds.max[0], activePackage.bounds.max[2]];
+  const clampedBoundsFromPackage = (pkg: RoomPackageV2): { min: XZ; max: XZ } => {
+    const clamp25 = (v: number) => Math.max(-25, Math.min(25, v));
+    let x0 = clamp25(pkg.bounds.min[0]);
+    let x1 = clamp25(pkg.bounds.max[0]);
+    let z0 = clamp25(pkg.bounds.min[2]);
+    let z1 = clamp25(pkg.bounds.max[2]);
+    if (x1 - x0 < 1.6) {
+      const mx = (x0 + x1) * 0.5;
+      x0 = clamp25(mx - 0.8);
+      x1 = clamp25(mx + 0.8);
+    }
+    if (z1 - z0 < 1.6) {
+      const mz = (z0 + z1) * 0.5;
+      z0 = clamp25(mz - 0.8);
+      z1 = clamp25(mz + 0.8);
+    }
+    if (x0 >= x1) { x0 = -2; x1 = 2; }
+    if (z0 >= z1) { z0 = -2; z1 = 2; }
+    return { min: [x0, z0], max: [x1, z1] };
+  };
+
+  const initialClamped = clampedBoundsFromPackage(activePackage);
   let housePlan: HouseFloorPlan = buildHouseFloorPlan({
     sessionId: houseSessionId,
     roomId: activePackage.roomId,
     frameId: activePackage.frameId,
-    min: initialBoundsMin,
-    max: initialBoundsMax,
+    min: initialClamped.min,
+    max: initialClamped.max,
   });
   let housePlacements: HousePlacement[] = solveHousePlacements(housePlan, {
     seed: Number.isInteger(options.seed) ? (options.seed as number) : 42,
@@ -1198,6 +1219,7 @@ export function registerUnifiedHaunt(
     }
     const chosenVote = votedStyleId;
     const chosenOverride = votedOverrideTier;
+    const capturedVoteSeq = voteSeq;
     return nemesisDirector
       .runIntermissionPipeline({
         roundNumber: targetRound,
@@ -1215,8 +1237,10 @@ export function registerUnifiedHaunt(
       })
       .then((patch) => {
         if (patch && !hiveDisposed && !hiveStorageClosed && seq === hiveIntermissionSeq) {
-          votedStyleId = undefined;
-          votedOverrideTier = false;
+          if (voteSeq === capturedVoteSeq) {
+            votedStyleId = undefined;
+            votedOverrideTier = false;
+          }
           if (!opts?.reuseSummary) {
             hiveTelemetry.resetRound(targetRound);
           }
@@ -2169,31 +2193,15 @@ export function registerUnifiedHaunt(
   function installRoomPackage(pkg: RoomPackageV2, res: Response, update: 'landmarks' | { walked?: WalkedSpace; scanLead?: string } = {}): void {
     let nextHouse: { sessionId: string; plan: HouseFloorPlan; placements: HousePlacement[] } | null = null;
     if (update !== 'landmarks' && housePlan.frameId !== pkg.frameId && !hiveDisposed && !hiveStorageClosed) {
-      const clamp25 = (v: number) => Math.max(-25, Math.min(25, v));
-      let x0 = clamp25(pkg.bounds.min[0]);
-      let x1 = clamp25(pkg.bounds.max[0]);
-      let z0 = clamp25(pkg.bounds.min[2]);
-      let z1 = clamp25(pkg.bounds.max[2]);
-      if (x1 - x0 < 1.6) {
-        const mx = (x0 + x1) * 0.5;
-        x0 = clamp25(mx - 0.8);
-        x1 = clamp25(mx + 0.8);
-      }
-      if (z1 - z0 < 1.6) {
-        const mz = (z0 + z1) * 0.5;
-        z0 = clamp25(mz - 0.8);
-        z1 = clamp25(mz + 0.8);
-      }
-      if (x0 >= x1) { x0 = -2; x1 = 2; }
-      if (z0 >= z1) { z0 = -2; z1 = 2; }
+      const clamped = clampedBoundsFromPackage(pkg);
       const nextSessionId = `house-${pkg.roomId}-${pkg.frameId.slice(0, 12)}`;
       try {
         const nextPlan = buildHouseFloorPlan({
           sessionId: nextSessionId,
           roomId: pkg.roomId,
           frameId: pkg.frameId,
-          min: [x0, z0],
-          max: [x1, z1],
+          min: clamped.min,
+          max: clamped.max,
         });
         const nextPlacements = solveHousePlacements(nextPlan, {
           seed: Number.isInteger(options.seed) ? (options.seed as number) : 42,
@@ -2400,7 +2408,9 @@ export function registerUnifiedHaunt(
       votedStyleId: votedStyleId ?? null,
       scars: nemesisDirector.getScars(),
       runRound: nemesisDirector.getRunRound(),
-      activePatch: nemesisDirector.getActivePatch(),
+      activePatch: Boolean(night.kid)
+        ? nemesisDirector.reAuditActivePatch(hauntType, true)
+        : nemesisDirector.getActivePatch(),
     });
   });
 
@@ -2437,6 +2447,7 @@ export function registerUnifiedHaunt(
     }
     votedStyleId = style.style_id;
     votedOverrideTier = wantOverride;
+    voteSeq += 1;
     res.json({ ok: true, votedStyleId, overrideTier: wantOverride, style });
   });
 
@@ -2462,8 +2473,19 @@ export function registerUnifiedHaunt(
       const by = seatOf(req, res);
       if (by === null) return;
     }
+    const rawEntries = hiveStore.getGrimoireEntries(hiveProfileKey);
+    const entries = Boolean(night.kid)
+      ? rawEntries.filter(
+          (e) =>
+            !isAdultCopy(e.summary) &&
+            !isAdultCopy(e.discoverable_tell) &&
+            !isAdultCopy(e.counter_play) &&
+            !isAdultCopy(e.grimoire_hint) &&
+            !isAdultCopy(e.mutation_key),
+        )
+      : rawEntries;
     res.json({
-      entries: hiveStore.getGrimoireEntries(hiveProfileKey),
+      entries,
       mastery: hiveStore.getMasteryGraph(hiveProfileKey),
     });
   });
@@ -2497,6 +2519,11 @@ export function registerUnifiedHaunt(
 
   app.post('/api/hive/trigger-mutation', async (req: Request, res: Response) => {
     if (!canTriggerManualHive(req, res)) return;
+    const phase = haunt.getPhase();
+    if ((phase === 'BREATHER_1' && nemesisDirector.getRunRound() >= 2) || (phase === 'BREATHER_2' && nemesisDirector.getRunRound() >= 3)) {
+      res.status(409).json({ error: `Intermission mutation already generated for ${phase}` });
+      return;
+    }
     if (typeof req.body?.styleId === 'string' && req.body.styleId.trim()) {
       const s = getWallStyleById(req.body.styleId.trim());
       if (!s) {
@@ -2505,6 +2532,7 @@ export function registerUnifiedHaunt(
       }
       votedStyleId = s.style_id;
       votedOverrideTier = req.body?.overrideTier === true;
+      voteSeq += 1;
     }
     const rawRound = Number(req.body?.roundNumber);
     const targetRound = Number.isInteger(rawRound) && rawRound >= 1 && rawRound <= 99 ? rawRound : Math.min(99, nemesisDirector.getRunRound() + 1);
@@ -2519,6 +2547,10 @@ export function registerUnifiedHaunt(
   app.post('/api/hive/endless/advance', async (req: Request, res: Response) => {
     if (!canTriggerManualHive(req, res)) return;
     const phase = haunt.getPhase();
+    if (phase === 'BREATHER_1' || phase === 'BREATHER_2') {
+      res.status(409).json({ error: 'Endless advance is only available in LOBBY, COMPLETE, or FAILED phases' });
+      return;
+    }
     if (phase === 'COMPLETE' && lastRecordedSurvivalPhase !== 'R3') {
       nemesisDirector.recordRoundSurvival(true);
       lastRecordedSurvivalPhase = 'R3';
@@ -3283,6 +3315,18 @@ export function registerUnifiedHaunt(
       res.status(409).json({ error: result.error.message, code: result.error.code });
       return;
     }
+    if (body.action === 'kid' && hiveEnabled && Boolean(night.kid)) {
+      if (votedStyleId) {
+        const vs = getWallStyleById(votedStyleId);
+        if (vs && (vs.tier > 2 || vs.tags.includes('body_horror'))) {
+          votedStyleId = undefined;
+          votedOverrideTier = false;
+          voteSeq += 1;
+        }
+      }
+      const sanitized = nemesisDirector.reAuditActivePatch(hauntType, true);
+      if (sanitized) applyHousePatch(sanitized);
+    }
     syncHivePhase();
     broadcastSnapshots(true);
     res.json({ ok: true, phase: haunt.getPhase(), pickMode, kid: night.kid });
@@ -3482,7 +3526,9 @@ export function registerUnifiedHaunt(
           rejoined: true,
         });
         if (hiveEnabled) {
-          const activePatch = nemesisDirector.getActivePatch();
+          const activePatch = Boolean(night.kid)
+            ? nemesisDirector.reAuditActivePatch(hauntType, true)
+            : nemesisDirector.getActivePatch();
           if (activePatch) socket.emit('hiveMutationPatch', activePatch);
         }
         broadcastSnapshots(true);
@@ -3543,7 +3589,9 @@ export function registerUnifiedHaunt(
           mapRevision: activePackage.mapRevision,
         });
         if (hiveEnabled) {
-          const activePatch = nemesisDirector.getActivePatch();
+          const activePatch = Boolean(night.kid)
+            ? nemesisDirector.reAuditActivePatch(hauntType, true)
+            : nemesisDirector.getActivePatch();
           if (activePatch) socket.emit('hiveMutationPatch', activePatch);
         }
         broadcastSnapshots(true);

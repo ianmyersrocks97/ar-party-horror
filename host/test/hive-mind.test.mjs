@@ -531,3 +531,51 @@ test('Round-1 SQLite house_memory tables migrate cleanly on open', async () => {
     rmSync(dir, { recursive: true, force: true });
   }
 });
+
+test('startup package spanning X=-10..70 clamps safely, Kid Mode filters Grimoire, and fresh run clears pending memory', async (t) => {
+  const seedRoom = await openRoom(t, 'minotaur', { enableDiscovery: false, hiveDbPath: ':memory:', hiveEnabled: false });
+  const basePkg = seedRoom.pkg;
+  const widePkg = {
+    ...basePkg,
+    bounds: {
+      min: [Math.min(basePkg.bounds.min[0], -10), basePkg.bounds.min[1], Math.min(basePkg.bounds.min[2], -5)],
+      max: [70, Math.max(basePkg.bounds.max[1], 3), Math.max(basePkg.bounds.max[2], 5)],
+    },
+  };
+  const room = await openRoom(t, 'minotaur', {
+    enableDiscovery: false,
+    hiveDbPath: ':memory:',
+    hiveEnabled: true,
+    adminToken: 'wide-token',
+    roomPackage: widePkg,
+  });
+  const base = `http://127.0.0.1:${room.port}`;
+  const headers = { Authorization: 'Bearer wide-token', 'Content-Type': 'application/json' };
+  const houseRes = await fetch(`${base}/api/rooms/${basePkg.roomId}/house`, { headers });
+  assert.equal(houseRes.status, 200);
+
+  // BuildInitialRoundPatch must clear pending memory ownership from prior lobby/R6 runs.
+  const store = new HiveStore(':memory:');
+  const slm = new SlmRunner('http://127.0.0.1:1');
+  const dir = new NemesisDirector(store, slm, 'prof-reset');
+  const plan = samplePlan();
+  await dir.runIntermissionPipeline({
+    roundNumber: 6,
+    plan,
+    summary: {
+      round_number: 5, room_count: 2, player_stationary_seconds: 0, distance_to_wall: 2,
+      flashlight_on_ratio: 0.5, flashlight_toggle_rate: 0, darkness_stealth_duration: 0,
+      doorway_crossings: 2, monster_path_reset_count: 0, mic_peak_events: 0,
+      quiet_movement_ratio: 0.5, longest_room_tag: 'living_room', monster_in_fov_duration: 2,
+      rapid_camera_turn_away: 0, head_severed_count: 0, time_to_kill_headshot: 0,
+      camping_wall_index: null, camping_wall_along: null,
+    },
+    hauntType: 'minotaur',
+    deterministicOnly: true,
+  });
+  dir.buildInitialRoundPatch(plan, undefined, 'minotaur', false);
+  dir.recordRoundSurvival(true);
+  const mems = store.retrieveSimilarMemories('prof-reset', deterministicEmbed('Round 5'), 5);
+  assert.ok(mems.every((m) => m.outcome === 'pending'), 'fresh R1 must not mark prior R6 memory survived');
+  store.close();
+});

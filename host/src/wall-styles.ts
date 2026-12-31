@@ -130,7 +130,9 @@ export interface SelectStyleOptions {
 
 export function selectStyleForRound(options: SelectStyleOptions): WallStyleEntry {
   const { roundNumber, preferTags = [], excludeStyleId, votedStyleId, overrideTier = false, kidMode = false, seed = 1 } = options;
-  const [minTier, maxTier] = kidMode ? [1, 2] : allowedTiersForRound(roundNumber);
+  const [rawMin, rawMax] = allowedTiersForRound(roundNumber);
+  const minTier = kidMode ? 1 : rawMin;
+  const maxTier = kidMode ? Math.min(2, rawMax) : rawMax;
 
   if (votedStyleId) {
     const voted = getWallStyleById(votedStyleId);

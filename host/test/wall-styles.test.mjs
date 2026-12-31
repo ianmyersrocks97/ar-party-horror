@@ -37,7 +37,9 @@ test('wall_styles_catalog defines exactly 30 styles and enforces round escalatio
   assert.equal(maxScarsForRound(7), 32);
 
   const kidStyle = selectStyleForRound({ roundNumber: 6, kidMode: true, seed: 3 });
-  assert.ok(kidStyle.tier <= 3);
+  assert.ok(kidStyle.tier <= 2);
+  const kidRound1 = selectStyleForRound({ roundNumber: 1, kidMode: true, seed: 9 });
+  assert.equal(kidRound1.tier, 1, 'Kid Mode Round 1 must strictly stay in Tier 1');
   const organic = selectStyleForRound({ roundNumber: 6, preferTags: ['organic', 'body_horror'], seed: 1 });
   assert.equal(organic.style_id, 'FP_26_ORGANIC_FLESH');
 });

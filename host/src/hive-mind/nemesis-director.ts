@@ -218,6 +218,14 @@ export class NemesisDirector {
     this.profileKey = profileKey;
   }
 
+  reAuditActivePatch(hauntType: string, kidMode: boolean): HiveMutationPatch | null {
+    if (!this.activePatch) return null;
+    const { patch: audited } = compileAndAuditPatch(this.activePatch, { hauntType, kidMode });
+    this.activePatch = audited;
+    this.activeStyleId = audited.wall_mutation.active_style_id;
+    return audited;
+  }
+
   getProfileKey(): string {
     return this.profileKey;
   }
@@ -272,6 +280,7 @@ export class NemesisDirector {
     overrideStyleTier = false,
   ): HiveMutationPatch {
     this.abortPending();
+    this.lastMemorySessionId = null;
     this.runRound = 1;
     const style = selectStyleForRound({
       roundNumber: 1,

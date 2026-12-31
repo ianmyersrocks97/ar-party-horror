@@ -484,7 +484,7 @@ export function validatePlacement(
       if (wall.openings.some((op) => Math.abs(along - op.offsetAlong) < op.width * 0.5 + w * 0.5 + WALL_OPENING_CLEARANCE - 0.02)) {
         errors.push('Wall mount overlaps opening clearance');
       }
-      if (placement.position[1] < 0.85 || placement.position[1] > room.ceilingY - h * 0.4) {
+      if (placement.position[1] < room.floorY + 0.85 || placement.position[1] > room.ceilingY - h * 0.4) {
         errors.push('Wall mount height out of range');
       }
     }

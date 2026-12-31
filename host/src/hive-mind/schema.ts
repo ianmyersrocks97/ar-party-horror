@@ -310,6 +310,10 @@ const ALLOWED_AMB_RE = /^(amb_[a-z0-9_]{1,60}|R\d{3})$/;
 const ADULT_COPY_RE = /(?:^|[^a-z])(headless|severed|decapitat\w*|flesh|gore|blood\w*|blade|throat|neck|rolling\s+eyes|roll\s+across|corpse|skull)/i;
 const ACOUSTIC_COPY_RE = /(?:^|[^a-z])(amb_[a-z0-9_]*|whisper\w*|knock\w*|footstep\w*|hum\w*|audio|sound\w*|groan\w*|voice\w*|scrape\w*|breath\w*|stomp\w*|click\w*|whine\w*|echo\w*|listen\w*|loud|hear)/i;
 
+export function isAdultCopy(text: string): boolean {
+  return ADULT_COPY_RE.test(text);
+}
+
 export interface AuditOptions {
   hauntType: string;
   kidMode: boolean;
