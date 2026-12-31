@@ -52,7 +52,6 @@ Shader "Hidden/Haunt/Monster"
             HAUNT_WALL_VARS
             float4 _SkinDye;   // rgb: a clean colour for the skin, used in KidMode (HauntStyle.cs)
             CBUFFER_END
-            float _HauntKidMode;   // 1 in KidMode (HauntStyle.cs)
             #include "HauntPatterns.hlsl"
 
             float _HauntLens;      // lens radius as a share of the screen's short side, set by RoomScares.cs
@@ -242,7 +241,7 @@ Shader "Hidden/Haunt/Monster"
                 half shine = pow(saturate(dot(n, view)), 6.0) * (0.9 + _Posture.w);
                 half3 eyeCol = (_Eye.rgb * (0.35 + 1.8 * core + shine) + 0.9 * pow(core, 6.0)) * flick * (1.0 - 0.75 * _Slump);
                 col = lerp(col, eyeCol, step(0.95, i.c.b));
-                // The ring that brings a new look, as in every restyled monster (HauntMonsterShared.hlsl).
+                // The two waves that bring a new look, as in every restyled monster (HauntMonsterShared.hlsl).
                 UNITY_BRANCH if (_HauntRipple.y > 0.5 && IsPerspectiveProjection()) col = HauntRippleGlow(col, i.sp.xy / i.sp.w);
                 return half4(col, 1.0);
             }

@@ -11,7 +11,8 @@ namespace ARPartyHorror.Haunt.Bodycam
     ///
     /// <see cref="Current"/> is what is shown. In KidMode it is always the kid-safe version of what was chosen, whoever chose it and
     /// however it was put together. A monster takes its look when it is built, so whoever owns monsters rebuilds them on <see cref="Changed"/>.
-    /// A new look comes in behind a ring of characters that grows out of the middle of the screen: see <see cref="TriggerRipple"/>.
+    /// A new look comes in behind two waves that grow out of the middle of the screen, the first drawn like the old style and the second like
+    /// the new one: see <see cref="TriggerRipple"/>.
     /// </summary>
     public static class HauntStyle
     {
@@ -48,6 +49,28 @@ namespace ARPartyHorror.Haunt.Bodycam
         {
             ["haunt_default"] = 0, ["cel_matte"] = 1, ["crt_glass"] = 2, ["bayer_halftone"] = 3, ["papercraft"] = 4, ["ps1_retro"] = 5, ["toy_block"] = 6,
             ["clay"] = 7, ["depth_pixel"] = 8, ["ascii"] = 9, ["watercolor"] = 10, ["ink_crosshatch"] = 11, ["gouache"] = 12, ["knit_wrap"] = 13,
+        };
+
+        /// <summary>
+        /// How the wave of each world, monster and prop engine is drawn: the MOTIF_ numbers of HauntPatterns.hlsl. The same one when the style
+        /// comes and when it leaves.
+        /// </summary>
+        public static readonly IReadOnlyDictionary<string, int> RippleMotifs = new Dictionary<string, int>(StringComparer.Ordinal)
+        {
+            ["real_room_clean"] = 0, ["bodycam_dark"] = 0, ["haunt_default"] = 0,
+            ["cel_poster"] = 1, ["cel_ferrofluid"] = 1, ["cel_matte"] = 1,
+            ["crt_phosphor"] = 2, ["crt_mercury"] = 2, ["crt_glass"] = 2,
+            ["bayer_crt"] = 3, ["bayer_halftone"] = 3,
+            ["torn_paper"] = 4, ["origami_facet"] = 4, ["papercraft"] = 4,
+            ["ps1_bodycam"] = 5, ["ps1_retro"] = 5,
+            ["cel_toybox"] = 6, ["toybox_clean"] = 6, ["toy_block"] = 6,
+            ["stopmotion_clean"] = 7, ["clay_felt"] = 7, ["clay"] = 7,
+            ["depth_pixel_world"] = 8, ["depth_pixel"] = 8,
+            ["ascii_matrix"] = 9, ["ascii_wireframe"] = 9, ["ascii_ferrofluid"] = 9, ["ascii"] = 9,
+            ["watercolor_storybook"] = 10, ["watercolor_wash"] = 10, ["watercolor"] = 10,
+            ["ink_crosshatch"] = 11,
+            ["gouache_oil"] = 12, ["gouache_painterly"] = 12, ["gouache"] = 12,
+            ["knit_tactile"] = 13, ["knit_triplanar"] = 13, ["knit_wrap"] = 13,
         };
 
         /// <summary>Hit reactions, and whether children may see them.</summary>
@@ -251,11 +274,12 @@ namespace ARPartyHorror.Haunt.Bodycam
             WorldQuantId = Shader.PropertyToID("_HauntWorldQuant"), PropModeId = Shader.PropertyToID("_HauntPropMode"),
             PropMixId = Shader.PropertyToID("_HauntPropMix");
 
-        // ---------------------------------------------------------------- the ring that brings a new look
+        // ---------------------------------------------------------------- the two waves that bring a new look
 
-        private const float RippleSeconds = 1.45f, RingHalf = 0.055f;
+        // WaveGap: how far the second wave is behind the first. Lengths are in short sides of the screen.
+        private const float RippleSeconds = 1.6f, RingHalf = 0.055f, WaveGap = 0.18f;
         private static readonly int RippleId = Shader.PropertyToID("_HauntRipple"), OlderRippleId = Shader.PropertyToID("_HauntRippleOlder"),
-            RippleColorId = Shader.PropertyToID("_HauntRippleColor"), PrevWorldModeId = Shader.PropertyToID("_HauntPrevWorldMode"),
+            RippleColorId = Shader.PropertyToID("_HauntRippleColor"), RippleMotifsId = Shader.PropertyToID("_HauntRippleMotifs"), PrevWorldModeId = Shader.PropertyToID("_HauntPrevWorldMode"),
             PrevWorldMixId = Shader.PropertyToID("_HauntPrevWorldMix"), PrevWorldLookId = Shader.PropertyToID("_HauntPrevWorldLook"),
             PrevWorldQuantId = Shader.PropertyToID("_HauntPrevWorldQuant"), PrevPropModeId = Shader.PropertyToID("_HauntPrevPropMode"),
             PrevPropMixId = Shader.PropertyToID("_HauntPrevPropMix"), PrevLightId = Shader.PropertyToID("_HauntPrevLight"),
@@ -268,38 +292,41 @@ namespace ARPartyHorror.Haunt.Bodycam
         /// <summary>What the shaders need to draw one look of the room and the props.</summary>
         private struct Shown { public float world, worldMix, prop, propMix; public Vector4 look, quant, light, grade; public Color tint; }
 
-        // shown is inside the ring, before is outside it. older: outside the ring before, while two are under way.
+        // shown is behind the second wave, before is outside the first one. older: outside the pair before, while two pairs are under way.
         private static Shown shown, before, older;
+        private static Vector4 motifs;   // _HauntRippleMotifs. x: new   y: old   z, w: old and new of the older pair
         private static float rippleTime = RippleSeconds, olderTime = RippleSeconds;
         private static bool shownKid;
 
         /// <summary>A new look is still spreading over the screen. It stands still at ALL-STOP.</summary>
         public static bool IsRippling => rippleTime < RippleSeconds;
-        /// <summary>How far the ring has come, 0 in the middle to 1 when it is off the screen or there is none.</summary>
+        /// <summary>How far the waves have come, 0 in the middle to 1 when they are off the screen or there are none.</summary>
         public static float RippleProgress => Eased(rippleTime);
 
         private static float Eased(float seconds) => seconds >= RippleSeconds ? 1f : 1f - Mathf.Pow(1f - seconds / RippleSeconds, 2.2f);
 
-        // In short sides of the screen. It starts just under nothing, so the soft edge is not there yet, and ends when the last echo has left
-        // the farthest corner.
-        private static float RippleRadius(float seconds)
+        // The first wave. It starts just under nothing, so the soft edge is not there yet, and ends when all of it has left the farthest corner.
+        private static float RippleOuter(float seconds)
         {
             float longSide = Mathf.Max(Mathf.Max(Screen.width, Screen.height) / (float)Mathf.Max(1, Mathf.Min(Screen.width, Screen.height)), 2f);
-            return Mathf.Lerp(-0.035f, 0.5f * Mathf.Sqrt(1f + longSide * longSide) + 0.14f + RingHalf * 2f, Eased(seconds));
+            return Mathf.Lerp(-0.035f, 0.5f * Mathf.Sqrt(1f + longSide * longSide) + RingHalf * 2.6f, Eased(seconds));
         }
 
-        /// <summary>True when the ring has passed this place in the room, or there is no ring. Monsters change then.</summary>
+        // The second wave. It keeps its distance across the screen and closes up at the very end, so both are gone at the same moment.
+        private static float RippleInner(float seconds) => RippleOuter(seconds) - WaveGap * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(0.8f, 1f, Eased(seconds))));
+
+        /// <summary>True when the second wave has passed this place in the room, or there is none. Monsters change then.</summary>
         public static bool RippleReached(Camera eye, Vector3 at)
         {
             if (!IsRippling || eye == null) return true;
             Vector3 v = eye.WorldToViewportPoint(at);
             if (v.z <= 0f) return true;   // behind the player
             float w = eye.pixelWidth, h = eye.pixelHeight;
-            return new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h).magnitude <= RippleRadius(rippleTime) * Mathf.Min(w, h);
+            return new Vector2((v.x - 0.5f) * w, (v.y - 0.5f) * h).magnitude <= RippleInner(rippleTime) * Mathf.Min(w, h);
         }
 
-        /// <summary>Sends a ring over the look that is shown now. A new look does this by itself.</summary>
-        public static void TriggerRipple() => Ripple(Lit(shown));
+        /// <summary>Sends the two waves over the look that is shown now. A new look does this by itself.</summary>
+        public static void TriggerRipple() => Ripple(Lit(shown), MotifsOf(Current, Current));
 
         /// <summary>Ends the change at once: the new look is everywhere. For tests, and for people who want less motion.</summary>
         public static void SnapRipple()
@@ -308,15 +335,35 @@ namespace ARPartyHorror.Haunt.Bodycam
             SendRipple();
         }
 
-        // ponytail: two rings at once. A third change inside about half a second lets go of the outermost one, which has the least screen left.
-        private static void Ripple(Shown from)
+        // ponytail: two pairs at once. A third change inside about half a second lets go of the outermost one, which has the least screen left.
+        private static void Ripple(Shown from, Vector2 newAndOld)
         {
             olderTime = rippleTime;
             older = before;
             before = from;
+            motifs = new Vector4(newAndOld.x, newAndOld.y, motifs.y, motifs.x);   // the older pair goes on as it was drawn until now
             rippleTime = 0f;
             SendRipple();
         }
+
+        // The first part whose motif differs draws the waves (world, then monsters, then props), so clean-room presets with distinct
+        // monsters still ripple in their monster motifs. Falls back to the changed engine or setting. x: new look   y: old look
+        private static Vector2 MotifsOf(JObject was, JObject now)
+        {
+            string set = null;
+            foreach (string part in new[] { "worldStyle", "monsterStyle", "propStyle" })
+            {
+                string plain = part == "worldStyle" ? "bodycam_dark" : "haunt_default";   // today's look
+                string a = (string)was?[part]?["engine"] ?? plain, b = (string)now?[part]?["engine"] ?? plain;
+                float ma = Motif(a), mb = Motif(b);
+                if (ma != mb) return new Vector2(mb, ma);
+                if (set == null && (a != b || !JToken.DeepEquals(was?[part], now?[part]))) set = b;
+            }
+            float same = Motif(set ?? (string)now?["worldStyle"]["engine"] ?? "bodycam_dark");
+            return new Vector2(same, same);
+        }
+
+        private static float Motif(string engine) => RippleMotifs.TryGetValue(engine, out int n) ? n : 0;
 
         // The bodycam as it is this moment: rooms and the tutorial change it too.
         private static Shown Lit(Shown s)
@@ -336,10 +383,11 @@ namespace ARPartyHorror.Haunt.Bodycam
 
         private static void SendRipple()
         {
-            Shader.SetGlobalVector(RippleId, new Vector4(RippleRadius(rippleTime), IsRippling ? 1f : 0f, RingHalf, RippleProgress));
-            Shader.SetGlobalVector(OlderRippleId, new Vector4(RippleRadius(olderTime), IsRippling && olderTime < RippleSeconds ? 1f : 0f, RingHalf, Eased(olderTime)));
+            Shader.SetGlobalVector(RippleId, new Vector4(RippleOuter(rippleTime), IsRippling ? 1f : 0f, RingHalf, RippleInner(rippleTime)));
+            Shader.SetGlobalVector(OlderRippleId, new Vector4(RippleOuter(olderTime), IsRippling && olderTime < RippleSeconds ? 1f : 0f, RingHalf, RippleInner(olderTime)));
             Shader.SetGlobalFloat(WorldFloorId, WalkFloor);
             if (!IsRippling) return;
+            Shader.SetGlobalVector(RippleMotifsId, motifs);
             Shader.SetGlobalColor(RippleColorId, new Color(1f, 1f, 1f, Kid ? 0.6f : 0.95f));
             Shader.SetGlobalFloat(PrevWorldModeId, before.world);
             Shader.SetGlobalFloat(PrevWorldMixId, before.worldMix);
@@ -460,7 +508,7 @@ namespace ARPartyHorror.Haunt.Bodycam
             Shader.SetGlobalFloat(PropModeId, shown.prop);
             Shader.SetGlobalFloat(PropMixId, shown.propMix);
             // Before Changed, so that monsters know they need not vanish and form up again.
-            if (shownKid != Kid || LooksDifferent(was, Current)) Ripple(from);
+            if (shownKid != Kid || LooksDifferent(was, Current)) Ripple(from, MotifsOf(was, Current));
             shownKid = Kid;
             Changed?.Invoke();
         }

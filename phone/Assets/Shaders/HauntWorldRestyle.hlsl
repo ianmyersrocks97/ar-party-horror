@@ -5,8 +5,8 @@
 //   - the result is never darker than _HauntWorldFloor times the camera picture, and never below 0.22 (adult) or 0.40 (KidMode)
 //   - things within arm's reach keep more of the real picture (_HauntEnvDepth), and nothing is moved, blurred for effect or shaken
 //   - monsters and items have their own style, so this one is held back on them
-//   - a new style comes in behind a ring that grows out of the middle of the screen (HauntPatterns.hlsl). It costs nothing when idle,
-//     one style per pixel while it runs, two in the soft edge, and no pass and no copy
+//   - a new style comes in behind two waves that grow out of the middle of the screen (HauntPatterns.hlsl). They cost nothing when idle,
+//     one style per pixel while they run, two between the waves, and no pass and no copy
 //   - patterns stand still. The two that move read _HauntStyleAge, which stops at ALL-STOP, and change 1 time a second or less
 //   - KidMode has no scan lines, at most 60% style and picture pixels of 2
 //
@@ -37,9 +37,8 @@ float _HauntWorldMix;     // manifest stylizeStrength
 float _HauntWorldFloor;   // manifest walkFloor. Zero: the style runtime is not running
 float4 _HauntWorldLook;   // x: cell in real pixels   y: steps of tone   z: ink on edges   w: paper, canvas or wool texture
 float4 _HauntWorldQuant;  // x: Bayer dither   y: real pixels per picture pixel
-float _HauntKidMode;
 
-// The style before this one, outside the ring that brings the new one.
+// The style before this one, outside the two waves that bring the new one.
 float _HauntPrevWorldMode, _HauntPrevWorldMix;
 float4 _HauntPrevWorldLook, _HauntPrevWorldQuant;
 float4 _HauntPrevLight;   // its bodycam   x: darkness   y: grain   z: vignette   w: scan lines
@@ -50,7 +49,7 @@ float4 _HauntOlderWorld;  // x: mode   y: mix
 float4 _HauntOlderWorldLook, _HauntOlderWorldQuant, _HauntOlderLight, _HauntOlderTint, _HauntOlderGrade;
 
 // Darkness, tint, grain and walking floor belong to a style as much as its pattern does. Without this the whole room would jump when the
-// ring starts. grade: saturation, strength of the tint, walking floor.
+// first wave starts. grade: saturation, strength of the tint, walking floor.
 // Called once by BodycamDarkness.shader, before it uses them.
 void HauntRippleGrade(float2 uv, inout float4 light, inout float3 tint, inout float3 grade)
 {
@@ -226,8 +225,8 @@ float3 HauntWorldRestyle(float3 col, float2 uv, float2 screen, float hold)
     float lum = WorldLum(col), lit = (lum + 0.015) / (WorldLum(feed) + 0.015);   // what darkness, torch and grade did to this pixel
     float edge = smoothstep(0.05, 0.16, fwidth(lum));      // outlines of real things, read before any branch
 
-    // The ring is measured where the picture was read, like the monsters and props in it, so the lens bend moves all of them together.
-    // Idle: the chosen style once and nothing else. While a ring runs: again only for a style this pixel still shows.
+    // The waves are measured where the picture was read, like the monsters and props in it, so the lens bend moves all of them together.
+    // Idle: the chosen style once and nothing else. While the waves run: again only for a style this pixel still shows.
     float3 share = HauntScreenRipple(uv), shown = 0.0;
     int layers = _HauntRipple.y < 0.5 ? 1 : 3;
     UNITY_LOOP for (int k = 0; k < layers; k++)
